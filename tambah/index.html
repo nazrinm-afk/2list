@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>+humba · Creator Studio</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="+humba">
+<meta name="theme-color" content="#ff6b4a">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..1000&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:'Google Sans Flex','Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --bg:#141416;
+  --paper:#1d1d22;
+  --paper-2:#25252c;
+  --line:#2f2f38;
+  --ink:#f4f4f6;
+  --muted:#9898a6;
+  --accent:#ff6b4a;
+  --accent-soft:rgba(255,107,74,0.14);
+  --accent-border:rgba(255,107,74,0.38);
+  --accent-ink:#141416;
+  --success:#4ade80;
+  --warning:#fb923c;
+  --danger:#ff7b7b;
+  --radius:14px;
+  --header-h:calc(58px + env(safe-area-inset-top,0px));
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}
+button{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:9px 15px;background:var(--paper-2);color:var(--ink);cursor:pointer;font-weight:650;transition:border-color .15s,background .15s,transform .1s}
+button:hover{border-color:#4b4b58}
+button:active{transform:scale(0.98)}
+button:disabled{opacity:.55;cursor:wait}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:750}
+button.primary:hover{filter:brightness(1.06)}
+button.text-btn{border:0;background:transparent;color:var(--accent);padding:6px 4px;min-height:34px;font-size:12.5px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-border);border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.6}
+label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:750;color:var(--muted);text-transform:uppercase;margin:0}
+
+/* App Shell — Sibling Ecosystem to 2List */
+#app{min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.topbar-shell{position:fixed;top:0;left:0;right:0;height:var(--header-h);padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;background:rgba(20,20,22,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1000}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-0.4px;flex-shrink:0}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1;box-shadow:0 4px 14px rgba(255,107,74,0.32)}
+.brand small{display:block;font-size:8.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-top:1px}
+.proj-controls{display:flex;align-items:center;gap:8px;min-width:0;flex:1;justify-content:flex-end}
+.proj-select{max-width:170px;min-height:36px;padding:6px 10px;font-size:13px;font-weight:650;background:var(--paper);border-radius:9px}
+.icon-btn{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);font-size:15px}
+
+main#main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:calc(var(--header-h) + 16px) 16px calc(104px + env(safe-area-inset-bottom,0px))}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head h1{margin:4px 0 2px;font-size:28px;font-weight:800;letter-spacing:-0.6px;line-height:1.1}
+.page-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* Home Hero: Huge Round + Button (One-Thumb Quick Idea Capture) */
+.home-stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:calc(100dvh - var(--header-h) - 135px);gap:18px}
+.persona-pill{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border)}
+.persona-pill strong{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.persona-pill small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-pill-btn{min-height:32px!important;padding:5px 12px!important;font-size:11.5px!important;border-radius:8px!important;flex-shrink:0}
+
+.plus-hero-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:12px 0}
+.huge-plus-btn{width:152px;height:152px;border-radius:999px;border:0;background:radial-gradient(circle at 32% 28%, #ff8a6b, var(--accent) 68%, #e44f2e);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(255,107,74,0.38), 0 0 0 12px rgba(255,107,74,0.09);transition:transform .16s cubic-bezier(0.22,1,0.36,1), box-shadow .16s ease}
+.huge-plus-btn:hover{transform:scale(1.03);box-shadow:0 22px 52px rgba(255,107,74,0.46), 0 0 0 16px rgba(255,107,74,0.12)}
+.huge-plus-btn:active{transform:scale(0.94)}
+.huge-plus-btn svg{width:64px;height:64px;stroke:currentColor;stroke-width:2.8}
+.plus-hero-label{font-size:15px;font-weight:750;color:var(--ink);margin:0}
+.plus-hero-sub{font-size:12px;color:var(--muted);margin:-10px 0 0;max-width:260px;line-height:1.45}
+
+/* Cards & Controls */
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.card-label{font-size:10.5px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:var(--accent)}
+.card-title{font-size:13.5px;font-weight:750;color:var(--ink)}
+.sub{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.row{display:flex;align-items:center;gap:8px}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quick-form{display:flex;gap:8px;align-items:center}
+.quick-form input{flex:1;min-height:42px}
+.quick-form button{min-height:42px;padding:0 16px;flex-shrink:0}
+
+.pill-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pill{min-height:33px!important;padding:5px 12px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:650!important;white-space:nowrap;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--muted)!important}
+.pill.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important}
+
+.status-btn{min-height:26px!important;padding:4px 10px!important;border-radius:999px!important;font-size:10px!important;font-weight:800!important;letter-spacing:0.5px;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--muted)!important;white-space:nowrap;flex-shrink:0}
+.status-btn.st-ready{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent-border)!important}
+.status-btn.st-edit{background:rgba(251,146,60,0.15)!important;color:var(--warning)!important;border-color:rgba(251,146,60,0.4)!important}
+.status-btn.st-posted{background:rgba(74,222,128,0.15)!important;color:var(--success)!important;border-color:rgba(74,222,128,0.4)!important}
+
+.video-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 15px;cursor:pointer;transition:border-color .15s}
+.video-card:hover,.video-card.is-selected{border-color:var(--accent)}
+.video-title{font-size:14.5px;font-weight:750;color:var(--ink);margin:0;line-height:1.35}
+.video-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.style-btn{min-height:40px!important;padding:8px 6px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;text-align:center;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--muted)!important}
+.style-btn.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important}
+.script-bar{display:flex;gap:8px;align-items:center}
+.script-bar select{flex:1;min-height:42px;font-size:13.5px;font-weight:650}
+.ai-btn{min-height:42px!important;padding:0 14px!important;white-space:nowrap;flex-shrink:0}
+.ta{min-height:80px;font-size:14.5px}
+.ta.is-tall{min-height:190px}
+
+.seg-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.seg-btn{min-height:38px!important;padding:6px 10px!important;border-radius:9px!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:12.5px!important;font-weight:700!important;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg-btn.is-active{background:var(--accent)!important;color:var(--accent-ink)!important}
+.pro-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:850;letter-spacing:0.6px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
+.seg-btn.is-active .pro-badge{background:rgba(20,20,22,0.2);color:var(--accent-ink);border-color:rgba(20,20,22,0.3)}
+.progress-bar{width:100%;height:7px;border-radius:999px;background:var(--bg);overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .2s ease}
+
+/* Drag & Drop Shot Checklist */
+.shot-list{display:flex;flex-direction:column;gap:8px}
+.shot-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);transition:border-color .15s,opacity .15s;touch-action:pan-y}
+.shot-item.is-dragging{opacity:0.45;border-color:var(--accent)}
+.shot-item.is-drag-over{border-color:var(--accent);box-shadow:0 -2px 0 0 var(--accent)}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:32px;color:var(--muted);cursor:grab;font-size:15px;letter-spacing:-2px;user-select:none;flex-shrink:0;touch-action:none}
+.shot-num{font-size:10.5px;font-weight:800;color:var(--muted);min-width:16px;text-align:center;flex-shrink:0}
+.shot-check{width:20px!important;height:20px!important;min-width:20px;margin:0;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.shot-text{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink);word-break:break-word}
+.shot-item.is-done .shot-text{text-decoration:line-through;color:var(--muted)}
+.shot-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.mini-icon-btn{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;border-radius:6px!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:12px!important;display:inline-flex;align-items:center;justify-content:center}
+.mini-icon-btn:hover{background:rgba(255,255,255,0.08)!important;color:var(--ink)!important}
+
+.pro-lock-card{background:var(--paper);border:1px dashed var(--accent-border);border-radius:16px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pro-lock-icon{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px}
+
+/* Floating Liquid Glass Bottom Tab Bar — Always Anchored at Bottom */
+#glass-nav{
+  position:fixed;
+  bottom:max(calc(env(safe-area-inset-bottom,0px) - 10px), 10px);
+  left:16px;
+  right:16px;
+  max-width:440px;
+  height:64px;
+  margin:0 auto;
+  padding:5px;
+  z-index:9999;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  align-items:stretch;
+  border-radius:9999px;
+  background:rgba(28,28,34,0.72);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 14px 34px rgba(0,0,0,0.48), 0 2px 8px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+#nav-pill{
+  position:absolute;
+  top:5px;
+  bottom:5px;
+  left:5px;
+  width:calc((100% - 10px) / 5);
+  border-radius:9999px;
+  background:rgba(255,255,255,0.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.25);
+  transition:transform 0.38s cubic-bezier(0.22,1,0.36,1);
+  pointer-events:none;
+}
+.nav-btn{
+  position:relative;
+  z-index:2;
+  border:0!important;
+  background:transparent!important;
+  padding:4px 2px!important;
+  min-height:0!important;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  color:rgba(255,255,255,0.7);
+  border-radius:9999px;
+}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn span{font-size:10px;font-weight:650;line-height:1}
+.nav-btn.is-active{color:var(--accent)}
+.nav-btn.is-active svg{stroke-width:2.3}
+.nav-btn.is-active span{font-weight:750}
+
+/* Fullscreen Read Mode (Locks out tab bar & header, clean X close) */
+.read-overlay{position:fixed;inset:0;z-index:10050;background:var(--bg);display:flex;flex-direction:column;padding-top:max(env(safe-area-inset-top,0px),10px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body:has(#read-overlay) #glass-nav,body:has(#read-overlay) .topbar-shell{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+.read-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+.read-close-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:18px!important;flex-shrink:0}
+.read-body{flex:1;overflow-y:auto;padding:20px 18px 34px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.read-block{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.read-text{color:var(--ink);line-height:1.65;white-space:pre-wrap;margin:8px 0 0}
+.read-body.sz-normal .read-text{font-size:17px}
+.read-body.sz-large .read-text{font-size:22px}
+.read-body.sz-xl .read-text{font-size:28px;line-height:1.5}
+.read-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+
+/* Dialog / 3-Step Clean Onboarding & Quick Capture Sheet */
+dialog{width:min(480px,calc(100% - 28px));max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,0.7)}
+dialog::backdrop{background:rgba(0,0,0,0.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dlg-head h2{margin:0;font-size:20px;font-weight:800}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.onboard-steps{display:flex;gap:6px;margin-bottom:16px}
+.onboard-bar{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.onboard-bar.is-done{background:var(--accent)}
+.onboard-q{font-size:19px;font-weight:800;margin:0 0 6px;line-height:1.3}
+.onboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.onboard-list{display:flex;flex-direction:column;gap:9px}
+.opt-card{position:relative;display:flex!important;flex-direction:column!important;gap:3px!important;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin:0!important}
+.opt-card input{position:absolute;opacity:0;width:1px;height:1px}
+.opt-card strong{font-size:13px;font-weight:700;color:var(--ink)}
+.opt-card small{font-size:11.5px;color:var(--muted);font-weight:450;line-height:1.35}
+.opt-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt-card:has(input:checked) strong{color:var(--accent)}
+
+#toast{position:fixed;bottom:86px;left:50%;transform:translate(-50%,16px);background:#26262f;color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:10100;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+
+<script type="module">
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+
+const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHVjN0w1NmNQcS0xbnhEb2NQZmc=');
+const STORE_PREFIX = 'thumba:project:';
+const ACTIVE_KEY = 'thumba:active_project';
+const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
+
+const STATUSES = ['IDEA','SEDIA RAKAM','TENGAH EDIT','DAH POST'];
+const WEEKS = ['Minggu Ini','Minggu Depan','Minggu Lepas'];
+const ROLES = ['Affiliate','Ejen Takaful','Ejen Emas / Public Gold','Peniaga Kecil / Servis','Kongsi Ilmu / Tips','Lifestyle / Harian'];
+const TONES = [
+  {id:'santai', label:'Santai & Mesra (Saya / Anda)', hint:'Mesra, sopan & mudah didekati'},
+  {id:'kasual', label:'Kasual Harian (Aku / Korang)', hint:'Macam borak dengan kawan rapat'},
+  {id:'profesional', label:'Profesional & Meyakinkan', hint:'Yakin, kemas & beri kepercayaan'},
+  {id:'story', label:'Tenang & Bercerita (Storytelling)', hint:'Santai bercerita pengalaman harian'}
+];
+const STYLES = {
+  visual:{label:'Visual + Teks Skrin', short:'Visual + Teks', hint:'Rakam video cantik + muzik + teks atas skrin', hookLabel:'Teks Pembuka (3 Saat Pertama)', bodyLabel:'Isi Utama & Teks Skrin (Ikut Babak)', bodyHint:'Susun babak visual dan teks skrin yang padat & menarik.'},
+  faceless:{label:'Faceless + Suara Latar', short:'Faceless + VO', hint:'Tak perlu tunjuk muka, masuk suara latar sahaja', hookLabel:'Ayat Pancing Suara (3 Saat)', bodyLabel:'Isi Utama & Skrip Suara Latar', bodyHint:'Skrip atau poin bernas untuk suara latar (voiceover).'},
+  camera:{label:'Cakap Depan Kamera', short:'Depan Kamera', hint:'Bercakap terus depan kamera guna poin atau skrip', hookLabel:'Ayat Mula Depan Kamera (3 Saat)', bodyLabel:'Isi Utama & Jalan Cerita', bodyHint:'Skrip penuh atau poin mendalam untuk bercakap depan kamera.'}
+};
+const TABS = [
+  {id:'shoot', label:'Shoot', icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>`},
+  {id:'script', label:'Script', icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>`},
+  {id:'home', label:'Home', icon:`<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`},
+  {id:'ideas', label:'Ideas', icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>`},
+  {id:'plan', label:'Plan', icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`}
+];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+function notify(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(notify._t);
+  notify._t = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+function openDialog(html){
+  const d = $('#dialog');
+  d.innerHTML = html;
+  d.showModal();
+  const focusEl = d.querySelector('input[type="text"], textarea, button.primary');
+  focusEl?.focus({preventScroll:true});
+}
+function closeDialog(){ $('#dialog').close(); }
+
+function newVideo(title='', style='visual', week='Minggu Ini', notes=''){
+  return {
+    id: uid(),
+    title: String(title||'').trim() || 'Idea Video Baru',
+    style: STYLES[style] ? style : 'visual',
+    depth: 'detailed',
+    notes: String(notes||'').trim(),
+    status: 'IDEA',
+    week: WEEKS.includes(week) ? week : 'Minggu Ini',
+    hook: '',
+    points: '',
+    cta: '',
+    caption: '',
+    aiSources: [],
+    shots: [
+      {id:uid(), text:'Klip pembuka 3 saat (Close-up aksi / produk terus)', done:false},
+      {id:uid(), text:'Klip proses kerja / sudut POV tangan', done:false},
+      {id:uid(), text:'Klip hasil akhir dengan cahaya terang', done:false}
+    ],
+    createdAt: new Date().toISOString()
+  };
+}
+
+function newProject(name='Ruang Idea Saya'){
+  return {
+    id: uid(),
+    name: String(name||'Ruang Idea Saya').trim(),
+    creator: {onboarded:false, role:'', niche:'', tone:'santai', defaultStyle:'visual', weeklyGoal:1},
+    aiMemory: [], // Isolated per-project learned preferences!
+    contents: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function listProjects(){
+  const arr = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith(STORE_PREFIX)){
+      try{ arr.push(JSON.parse(localStorage.getItem(k))); }catch{}
+    }
+  }
+  return arr.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function saveProject(proj){
+  proj.updatedAt = new Date().toISOString();
+  localStorage.setItem(STORE_PREFIX + proj.id, JSON.stringify(proj));
+  localStorage.setItem(ACTIVE_KEY, proj.id);
+}
+function loadInitialProject(){
+  let all = listProjects();
+  if(!all.length){
+    const p0 = newProject('Ruang Idea Saya');
+    saveProject(p0);
+    return p0;
+  }
+  const activeId = localStorage.getItem(ACTIVE_KEY);
+  return all.find(x=>x.id===activeId) || all[0];
+}
+
+let project = loadInitialProject();
+let view = 'home';
+let activeVideoId = project.contents[0]?.id || null;
+let ideaFilter = 'ALL';
+let shootTab = 'checklist';
+let readMode = false;
+let readSize = 'large';
+let aiBusy = false;
+let onboardStep = 1;
+let onboardDraft = null;
+
+function getActiveVideo(){
+  if(!project.contents.length) return null;
+  let v = project.contents.find(x=>x.id===activeVideoId);
+  if(!v){ v = project.contents[0]; activeVideoId = v.id; }
+  return v;
+}
+function statusCls(st){
+  if(st==='SEDIA RAKAM') return 'st-ready';
+  if(st==='TENGAH EDIT') return 'st-edit';
+  if(st==='DAH POST') return 'st-posted';
+  return '';
+}
+
+/* === Dialogs: Urgent + Capture, 3-Step Onboarding, New Project, Settings === */
+function quickCaptureDialog(){
+  openDialog(`<form id="quick-capture-form">
+    <div class="dlg-head">
+      <div><p class="eyebrow">+HUMBA · TANGKAP IDEA</p><h2>Tambah idea baru</h2></div>
+      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
+    </div>
+    <div class="stack">
+      <label>Apa idea yang baru terlintas?
+        <textarea name="title" rows="3" required maxlength="220" placeholder="Taip terus sebelum lupa... cth: Bandingkan 2 jenis serum Retinol, atau isu Nvidia &amp; peluang tambah emas"></textarea>
+      </label>
+      <label>Nota / produk / sudut tambahan (pilihan)
+        <input type="text" name="notes" maxlength="200" placeholder="Cth: kaitkan dengan rutin pagi atau harga jatuh">
+      </label>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" data-action="close">Batal</button>
+      <button type="submit" class="primary">+ Tambah Idea</button>
+    </div>
+  </form>`);
+}
+
+function onboardingDialog(step=1, reset=true){
+  const c = project.creator;
+  if(reset || !onboardDraft){
+    onboardDraft = {role:c.role||'', niche:c.niche||'', tone:c.tone||'santai', defaultStyle:c.defaultStyle||'visual'};
+  }
+  onboardStep = Math.min(3, Math.max(1, Number(step)||1));
+  const bars = [1,2,3].map(n=>`<div class="onboard-bar ${n<=onboardStep?'is-done':''}"></div>`).join('');
+  let body = '';
+  if(onboardStep===1){
+    body = `
+      <h3 class="onboard-q">Anda buat content sebagai apa?</h3>
+      <p class="sub" style="margin-bottom:14px">Pilih satu yang paling dekat dengan identiti projek ini.</p>
+      <div class="onboard-grid">
+        ${ROLES.map(r=>`<label class="opt-card"><input type="radio" name="role" value="${esc(r)}" ${onboardDraft.role===r?'checked':''}><strong>${esc(r)}</strong></label>`).join('')}
+      </div>
+      <div style="margin-top:14px">
+        <label>Produk / servis spesifik (pilihan)
+          <input type="text" name="niche" value="${esc(onboardDraft.niche)}" maxlength="120" placeholder="Cth: kek batik, takaful keluarga, Public Gold">
+        </label>
+      </div>`;
+  } else if(onboardStep===2){
+    body = `
+      <h3 class="onboard-q">Cara anda suka bercakap?</h3>
+      <p class="sub" style="margin-bottom:14px">AI akan ikut gaya bahasa ini secara terasing dalam projek ini sahaja.</p>
+      <div class="onboard-list">
+        ${TONES.map(t=>`<label class="opt-card"><input type="radio" name="tone" value="${esc(t.id)}" ${onboardDraft.tone===t.id?'checked':''}><strong>${esc(t.label)}</strong><small>${esc(t.hint)}</small></label>`).join('')}
+      </div>`;
+  } else {
+    body = `
+      <h3 class="onboard-q">Gaya video kegemaran anda?</h3>
+      <p class="sub" style="margin-bottom:14px">Boleh tukar bila-bila masa dalam skrip nanti.</p>
+      <div class="onboard-list">
+        ${Object.entries(STYLES).map(([k,info])=>`<label class="opt-card"><input type="radio" name="defaultStyle" value="${esc(k)}" ${onboardDraft.defaultStyle===k?'checked':''}><strong>${esc(info.label)}</strong><small>${esc(info.hint)}</small></label>`).join('')}
+      </div>`;
+  }
+  const actions = onboardStep < 3
+    ? `${onboardStep>1?'<button type="button" data-action="onboard-prev">← Balik</button>':'<button type="button" data-action="close">Nanti dulu</button>'}<button type="button" class="primary" data-action="onboard-next">Seterusnya →</button>`
+    : `<button type="button" data-action="onboard-prev">← Balik</button><button type="submit" class="primary">Siap &amp; Mula →</button>`;
+  openDialog(`<form id="onboard-form">
+    <div class="dlg-head">
+      <p class="eyebrow">LANGKAH ${onboardStep} / 3 · PERSONALIZE</p>
+      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
+    </div>
+    <div class="onboard-steps">${bars}</div>
+    ${body}
+    <div class="dlg-actions">${actions}</div>
+  </form>`);
+}
+
+function captureOnboard(){
+  const f = document.getElementById('onboard-form');
+  if(!f || !onboardDraft) return;
+  const fd = new FormData(f);
+  if(onboardStep===1){
+    if(fd.has('role')) onboardDraft.role = String(fd.get('role')||'').trim();
+    if(fd.has('niche')) onboardDraft.niche = String(fd.get('niche')||'').trim();
+  } else if(onboardStep===2){
+    if(fd.has('tone')) onboardDraft.tone = String(fd.get('tone')||'santai');
+  } else if(onboardStep===3){
+    if(fd.has('defaultStyle')) onboardDraft.defaultStyle = String(fd.get('defaultStyle')||'visual');
+  }
+}
+
+function settingsDialog(){
+  const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+  openDialog(`<form id="settings-form">
+    <div class="dlg-head">
+      <div><p class="eyebrow">+HUMBA · TETAPAN</p><h2>Tetapan Projek</h2></div>
+      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
+    </div>
+    <div class="stack">
+      <label>Nama projek / saluran (memori AI terasing setiap projek)
+        <input type="text" name="name" value="${esc(project.name)}" required maxlength="80">
+      </label>
+      <label>Sasaran video seminggu
+        <input type="number" name="weeklyGoal" value="${project.creator.weeklyGoal||1}" min="1" max="14">
+      </label>
+      <label>Gemini API Key sendiri (pilihan)
+        <input type="password" name="apiKey" value="${esc(savedKey)}" placeholder="Biarkan kosong untuk guna kunci lalai">
+      </label>
+      <div class="row" style="margin-top:4px">
+        <button type="button" style="flex:1" data-action="open-onboard">👤 Personaliti AI</button>
+        <button type="button" style="flex:1" data-action="new-project">＋ Projek Baru</button>
+      </div>
+      <div class="row">
+        <button type="button" style="flex:1" data-action="export-json">Muat Turun JSON</button>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" data-action="close">Tutup</button>
+      <button type="submit" class="primary">Simpan</button>
+    </div>
+  </form>`);
+}
+
+function newProjectDialog(){
+  openDialog(`<form id="new-project-form">
+    <div class="dlg-head">
+      <div><p class="eyebrow">+HUMBA · PROJEK BARU</p><h2>Cipta ruang berasingan</h2></div>
+      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
+    </div>
+    <p class="sub" style="margin-bottom:14px">Setiap projek mempunyai memori &amp; gaya bahasa AI tersendiri supaya intonasi tidak bercampur.</p>
+    <label>Nama projek / saluran baru
+      <input type="text" name="name" required maxlength="80" placeholder="Cth: Public Gold, Skincare, atau Harian">
+    </label>
+    <div class="dlg-actions">
+      <button type="button" data-action="close">Batal</button>
+      <button type="submit" class="primary">Cipta Projek</button>
+    </div>
+  </form>`);
+}
+
+/* === Real Gemini AI: Google Search Grounding + Isolated Project Creator Memory === */
+function buildProjectMemory(proj, currentId){
+  const others = (proj.contents||[]).filter(x=>x && x.id!==currentId).slice(0,12);
+  const lines = [];
+  if(others.length){
+    lines.push('SEJARAH KONTEN DALAM PROJEK INI SAHAJA:');
+    others.forEach((x,i)=>{
+      const snip = [x.title, x.notes?`Nota: ${x.notes}`:'', x.hook?`Hook: ${x.hook}`:'', x.points?`Isi: ${String(x.points).slice(0,180)}`:''].filter(Boolean).join(' | ');
+      lines.push(`${i+1}. [${STYLES[x.style]?.short||x.style}] ${snip}`);
+    });
+  }
+  if(proj.aiMemory?.length){
+    lines.push('NOTA PEMBELAJARAN GAYA PENGGUNA:');
+    proj.aiMemory.slice(-8).forEach(m=>lines.push(`- ${m}`));
+  }
+  return lines.length ? lines.join('\n') : 'Tiada sejarah konten terdahulu lagi dalam projek ini.';
+}
+
+async function requestCreatorAI(proj, video){
+  const apiKey = String(localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY).trim();
+  if(!apiKey) throw new Error('Gemini API Key diperlukan. Semak Tetapan.');
+  const c = proj.creator;
+  const toneObj = TONES.find(t=>t.id===c.tone) || TONES[0];
+  const styleObj = STYLES[video.style] || STYLES.visual;
+  const isDetailed = video.depth !== 'bullets';
+  const memoryText = buildProjectMemory(proj, video.id);
+
+  const prompt = `Anda ialah penyelidik kandungan & penulis skrip kreatif Malaysia yang teliti untuk aplikasi +humba. Anda BUKAN sekadar menulis ayat umum—anda mengkaji fakta sebenar dan memahami perangai, minat, serta gaya hidup pencipta kandungan dalam projek ini SAHAJA.
+
+PROFIL KREATOR (TERASING UNTUK PROJEK "${proj.name}"):
+- Peranan: ${c.role || 'Pencipta kandungan solo'}
+- Bidang / Produk / Servis: ${c.niche || proj.name}
+- Gaya bahasa & cara bercakap: ${toneObj.label}
+- Format video dipilih: ${styleObj.label}
+
+${memoryText}
+
+TOPIK VIDEO SEKARANG: "${video.title}"
+${video.notes ? `ARAH / PRODUK / ISU KHUSUS DARI PENGGUNA: "${video.notes}"` : ''}
+
+ARAHAN KRITIKAL:
+1. KAJIAN MENDALAM (ELAKKAN JAWAPAN CETEK / SURFACE LEVEL):
+   - Jika topik menyentuh PRODUK atau JENAMA (cth: Retinol, serum, skincare), guna Google Search untuk semak fungsi sebenar, urutan langkah yang betul, dan tip praktikal sebenar.
+   - Jika topik menyentuh BERITA SEMASA / EKONOMI / ISU TERKINI (cth: Nvidia, sekatan cip, harga emas), guna Google Search untuk cari fakta & konteks berita sebenar, jelaskan hubungan sebab-akibatnya, dan berikan sudut pandang bernas yang penonton dapat nilai sebenar.
+2. KAJI PERANGAI & SEJARAH KREATOR:
+   - Jika topik agak harian/umum (cth: "GRWM Sunday morning"), rujuk sejarah konten projek ini di atas dan kaitkan secara semula jadi dengan minat/hobi/gaya hidup mereka.
+3. KEDALAMAN (${isDetailed ? 'SKRIP PENUH MENDALAM' : 'POIN BERNAS BERSTRUKTUR'}):
+   - ${isDetailed
+     ? 'Tulis medan "body" sebagai SKRIP PENUH yang cukup daging, bernas, mengalir secara semula jadi (4–6 perenggan/babak pendek sesuai untuk video 45–90 saat).'
+     : 'Tulis medan "body" sebagai poin-poin berstruktur yang BERNAS & SPESIFIK (4–7 poin ikut keperluan topik, setiap poin ada huraian fakta/contoh).'}
+   - Guna Bahasa Melayu Malaysia yang natural mengikut gaya "${toneObj.label}".
+
+Balas DALAM FORMAT JSON SAHAJA (tiada teks luar JSON):
+{
+  "hook": "Ayat atau teks pembuka 3 saat pertama yang tajam",
+  "body": "Kandungan utama lengkap (guna \\n\\n untuk pisahkan perenggan/babak)",
+  "cta": "Penutup & ajakan yang natural",
+  "caption": "Caption lengkap + 5 hashtag relevan",
+  "shots": ["Klip 1: cadangan sudut/aksi visual spesifik", "Klip 2: ...", "Klip 3: ...", "Klip 4: ...", "Klip 5: ..."]
+}`;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const callApi = async (useSearch) => {
+    const payload = {
+      contents: [{parts:[{text:prompt}]}],
+      generationConfig: {temperature:0.75, maxOutputTokens:2800}
+    };
+    if(useSearch) payload.tools = [{google_search:{}}];
+    else payload.generationConfig.responseMimeType = 'application/json';
+    const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const data = await res.json().catch(()=>null);
+    return {ok:res.ok, status:res.status, data};
+  };
+
+  let resp = await callApi(true);
+  if(!resp.ok) resp = await callApi(false);
+  if(!resp.ok) throw new Error(resp.data?.error?.message || `Gemini API status ${resp.status}`);
+
+  const cand = resp.data?.candidates?.[0];
+  let raw = String(cand?.content?.parts?.map(pt=>pt.text||'').join('') || '').trim();
+  raw = raw.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = raw.match(/\{[\s\S]*\}/);
+  if(!match) throw new Error('AI tidak memulangkan JSON yang sah. Cuba lagi.');
+  const parsed = JSON.parse(match[0]);
+  const bodyVal = parsed.body ?? parsed.points ?? '';
+  const chunks = cand?.groundingMetadata?.groundingChunks || [];
+  const seen = new Set();
+  const sources = [];
+  chunks.forEach(ch=>{
+    const url = ch?.web?.uri;
+    if(url && /^https?:\/\//i.test(url) && !seen.has(url)){
+      seen.add(url);
+      sources.push({title:String(ch?.web?.title||url), url});
+    }
+  });
+  return {
+    hook: String(parsed.hook||'').trim(),
+    points: Array.isArray(bodyVal) ? bodyVal.map(x=>String(x).trim()).filter(Boolean).join('\n\n') : String(bodyVal||'').trim(),
+    cta: String(parsed.cta||'').trim(),
+    caption: String(parsed.caption||'').trim(),
+    shots: Array.isArray(parsed.shots) ? parsed.shots.map(x=>String(x).trim()).filter(Boolean) : [],
+    sources: sources.slice(0,6)
+  };
+}
+
+/* === Views === */
+function homeView(){
+  const c = project.creator;
+  const active = getActiveVideo();
+  const toneObj = TONES.find(t=>t.id===c.tone) || TONES[0];
+  const pTitle = c.role || c.niche || 'Tetapkan personaliti kreator anda';
+  const pSub = [c.niche && c.role ? c.niche : '', toneObj.label, STYLES[c.defaultStyle]?.short || ''].filter(Boolean).join(' · ');
+
+  return `<div class="home-stage">
+    <div class="persona-pill">
+      <div style="min-width:0;flex:1">
+        <strong>👤 ${esc(pTitle)}</strong>
+        <small>${esc(pSub)}</small>
+      </div>
+      <button type="button" class="mini-pill-btn" data-action="open-onboard">${c.onboarded?'Edit':'Personalize'}</button>
+    </div>
+
+    <div class="plus-hero-wrap">
+      <button type="button" class="huge-plus-btn" data-action="quick-capture" aria-label="Tambah idea baru">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <p class="plus-hero-label">Tekan untuk tambah idea</p>
+      <p class="plus-hero-sub">Terlintas idea masa buat kerja lain? Tangkap terus sebelum hilang.</p>
+    </div>
+
+    ${active ? `<div class="card" style="width:100%">
+      <div class="card-head">
+        <span class="card-label">Idea Terkini</span>
+        <button type="button" class="status-btn ${statusCls(active.status)}" data-action="cycle-status" data-id="${esc(active.id)}">${esc(active.status)}</button>
+      </div>
+      <h3 class="video-title" style="margin-bottom:4px">${esc(active.title)}</h3>
+      <p class="sub">${esc(STYLES[active.style].short)} · ${active.shots.filter(s=>s.done).length}/${active.shots.length} klip siap</p>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="primary" style="flex:1" data-action="open-script" data-id="${esc(active.id)}">Buka Skrip</button>
+        <button type="button" style="flex:1" data-action="open-shoot" data-id="${esc(active.id)}">Senarai Klip</button>
+      </div>
+    </div>` : `<div class="card" style="width:100%;text-align:center"><p class="sub">${project.contents.length} idea disimpan dalam projek ini.</p></div>`}
+  </div>`;
+}
+
+function ideasView(){
+  const list = ideaFilter==='ALL' ? project.contents : project.contents.filter(v=>v.status===ideaFilter);
+  return `<div class="stack">
+    <form class="quick-form" id="ideas-quick-form">
+      <input type="text" name="title" placeholder="Tambah idea pantas..." maxlength="200" autocomplete="off">
+      <button type="submit" class="primary">+ Tambah</button>
+    </form>
+    <div class="pill-row">
+      ${['ALL',...STATUSES].map(st=>`<button type="button" class="pill ${ideaFilter===st?'is-active':''}" data-action="filter-ideas" data-status="${esc(st)}">${st==='ALL'?'Semua':esc(st)}</button>`).join('')}
+    </div>
+    ${list.length ? list.map(v=>`<div class="video-card ${v.id===activeVideoId?'is-selected':''}" data-action="open-script" data-id="${esc(v.id)}">
+      <div class="row-between" style="align-items:flex-start">
+        <h3 class="video-title">${esc(v.title)}</h3>
+        <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
+      </div>
+      <div class="video-meta">
+        <span>${esc(STYLES[v.style].short)} · ${esc(v.week)}</span>
+        <span style="color:var(--accent);font-weight:700">Susun Skrip →</span>
+      </div>
+    </div>`).join('') : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Belum ada idea dalam status ini. Tekan butang + di Home atau taip di atas.</p></div>`}
+  </div>`;
+}
+
+function scriptView(){
+  const v = getActiveVideo();
+  if(!v){
+    return `<div class="card" style="text-align:center;padding:30px 18px">
+      <h3 style="margin:0 0 8px">Belum ada idea dipilih</h3>
+      <p class="sub" style="margin-bottom:16px">Tangkap satu idea dulu supaya kita boleh rangka skrip &amp; guna Bantu AI.</p>
+      <button type="button" class="primary" data-action="quick-capture">+ Tambah Idea Pertama</button>
+    </div>`;
+  }
+  const meta = STYLES[v.style] || STYLES.visual;
+  return `<div class="stack">
+    <div class="script-bar">
+      <select id="video-select" aria-label="Pilih video">
+        ${project.contents.map(x=>`<option value="${esc(x.id)}" ${x.id===v.id?'selected':''}>${esc(x.title)}</option>`).join('')}
+      </select>
+      <button type="button" class="primary ai-btn" data-action="ai-generate" ${aiBusy?'disabled':''}>${aiBusy?'Mengkaji AI…':'✨ Bantu AI'}</button>
+    </div>
+
+    <div class="style-grid">
+      ${Object.entries(STYLES).map(([k,info])=>`<button type="button" class="style-btn ${v.style===k?'is-active':''}" data-action="set-style" data-style="${esc(k)}">${esc(info.short)}</button>`).join('')}
+    </div>
+
+    <div class="card" style="padding:12px 14px">
+      <div class="card-head" style="margin-bottom:6px"><span class="card-title">🧠 Arah / Produk / Isu Khusus (untuk kajian AI)</span></div>
+      <input type="text" data-field="notes" value="${esc(v.notes||'')}" placeholder="Cth: Retinol serum + moisturizer, atau isu Nvidia &amp; peluang tambah emas" maxlength="240">
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-label">1. ${esc(meta.hookLabel)}</span>
+        <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
+      </div>
+      <textarea class="ta" data-field="hook" placeholder="Ayat atau teks 3 saat pertama supaya orang berhenti scroll...">${esc(v.hook)}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">2. ${esc(meta.bodyLabel)}</span>
+        <div class="row" style="gap:4px">
+          <button type="button" class="pill ${v.depth==='bullets'?'is-active':''}" style="min-height:28px!important;padding:3px 10px!important;font-size:11px!important" data-action="set-depth" data-depth="bullets">Poin</button>
+          <button type="button" class="pill ${v.depth!=='bullets'?'is-active':''}" style="min-height:28px!important;padding:3px 10px!important;font-size:11px!important" data-action="set-depth" data-depth="detailed">Skrip Penuh</button>
+        </div>
+      </div>
+      <p class="sub" style="margin-bottom:8px">${esc(meta.bodyHint)}</p>
+      <textarea class="ta is-tall" data-field="points" placeholder="Tulis skrip penuh atau poin mendalam — atau tekan ✨ Bantu AI...">${esc(v.points)}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">3. Penutup / Ajakan (CTA)</span></div>
+      <input type="text" data-field="cta" value="${esc(v.cta)}" placeholder="Cth: Simpan video ni atau komen NAK">
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="card-head">
+          <span class="card-title">Caption &amp; Hashtag Siap-Siap</span>
+          <button type="button" class="mini-pill-btn" data-action="copy-caption">📋 Copy</button>
+        </div>
+        <textarea class="ta" data-field="caption" placeholder="Caption sedia untuk ditampal ke TikTok / Reels / YouTube...">${esc(v.caption)}</textarea>
+      </div>
+    </div>
+
+    ${(v.aiSources && v.aiSources.length) ? `<details class="card" style="padding:12px 14px">
+      <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Rujukan Kajian Web AI (${v.aiSources.length} sumber)</summary>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:var(--muted)">
+        ${v.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}
+      </ul>
+    </details>` : ''}
+
+    <div class="row-between" style="padding:0 4px">
+      <button type="button" class="text-btn" data-action="open-onboard">👤 Ubah personaliti AI</button>
+      <button type="button" class="text-btn" style="color:var(--danger)" data-action="delete-video" data-id="${esc(v.id)}">Padam video</button>
+    </div>
+  </div>`;
+}
+
+function shootView(){
+  const v = getActiveVideo();
+  const done = v ? v.shots.filter(s=>s.done).length : 0;
+  const total = v ? v.shots.length : 0;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  return `<div class="stack">
+    <div class="seg-switch">
+      <button type="button" class="seg-btn ${shootTab==='checklist'?'is-active':''}" data-action="shoot-tab" data-tab="checklist">Shot Checklist</button>
+      <button type="button" class="seg-btn ${shootTab==='conti'?'is-active':''}" data-action="shoot-tab" data-tab="conti"><span>Conti Sheet</span><span class="pro-badge">PRO</span></button>
+    </div>
+
+    ${shootTab==='conti' ? `
+      <div class="pro-lock-card">
+        <div class="pro-lock-icon" aria-hidden="true">🔒</div>
+        <span class="pro-badge">+HUMBA PRO FEATURE</span>
+        <h3 style="margin:4px 0 0">Conti Sheet Multi-Cam</h3>
+        <p class="sub" style="max-width:340px">Fungsi Conti Sheet penuh (Scene, Shot, Take, multi-kamera) khusus untuk pelanggan <strong>PRO</strong> atau pengguna ekosistem <strong>2List</strong>. Untuk rakaman solo, gunakan <strong>Shot Checklist</strong>.</p>
+        <button type="button" class="primary" style="margin-top:6px" data-action="shoot-tab" data-tab="checklist">← Kembali ke Shot Checklist</button>
+      </div>
+    ` : (!v ? `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Tambah idea dahulu untuk mula bina senarai klip.</p></div>` : `
+      <div class="card">
+        <div class="script-bar" style="margin-bottom:10px">
+          <select id="video-select" aria-label="Pilih video">
+            ${project.contents.map(x=>`<option value="${esc(x.id)}" ${x.id===v.id?'selected':''}>${esc(x.title)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="row-between">
+          <span class="sub">Seret <strong>⋮⋮</strong> untuk susun urutan klip ikut lokasi atau jalan cerita.</span>
+          <strong style="font-size:13px;color:var(--accent);flex-shrink:0">${done}/${total}</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      <div class="shot-list" id="shot-list">
+        ${v.shots.map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-shot-idx="${idx}">
+          <span class="drag-handle" title="Seret untuk susun">⋮⋮</span>
+          <span class="shot-num">${idx+1}</span>
+          <input type="checkbox" class="shot-check" data-action="toggle-shot" data-shot-id="${esc(s.id)}" ${s.done?'checked':''}>
+          <span class="shot-text">${esc(s.text)}</span>
+          <div class="shot-actions">
+            <button type="button" class="mini-icon-btn" data-action="move-shot" data-shot-id="${esc(s.id)}" data-dir="-1" ${idx===0?'disabled':''}>▲</button>
+            <button type="button" class="mini-icon-btn" data-action="move-shot" data-shot-id="${esc(s.id)}" data-dir="1" ${idx===v.shots.length-1?'disabled':''}>▼</button>
+            <button type="button" class="mini-icon-btn" data-action="del-shot" data-shot-id="${esc(s.id)}">✕</button>
+          </div>
+        </div>`).join('') || `<div class="card" style="text-align:center"><p class="sub">Belum ada klip. Tambah di bawah atau tekan ✨ Bantu AI di tab Script.</p></div>`}
+      </div>
+
+      <form class="quick-form" id="add-shot-form">
+        <input type="text" name="shotText" placeholder="Tambah klip / angle baru..." maxlength="200" autocomplete="off">
+        <button type="submit" class="primary">+ Klip</button>
+      </form>
+    `)}
+  </div>`;
+}
+
+function planView(){
+  return `<div class="stack">
+    <div class="card"><p class="sub">Susunan santai ikut minggu (<strong style="color:var(--ink)">${project.creator.weeklyGoal||1} video / minggu</strong>). Klik kad untuk terus buka skrip.</p></div>
+    ${WEEKS.map(wk=>{
+      const items = project.contents.filter(v=>v.week===wk);
+      return `<div class="stack" style="gap:8px">
+        <span class="card-label" style="padding:0 4px">${esc(wk)} (${items.length})</span>
+        ${items.length ? items.map(v=>`<div class="video-card" data-action="open-script" data-id="${esc(v.id)}">
+          <div class="row-between">
+            <div style="min-width:0;flex:1">
+              <h3 class="video-title">${esc(v.title)}</h3>
+              <p class="sub" style="margin-top:3px">${esc(STYLES[v.style].short)}</p>
+            </div>
+            <div class="row">
+              <button type="button" class="mini-pill-btn" data-action="cycle-week" data-id="${esc(v.id)}" title="Tukar minggu">⇄</button>
+              <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
+            </div>
+          </div>
+        </div>`).join('') : `<div class="card" style="padding:13px"><p class="sub">Tiada video untuk ${esc(wk.toLowerCase())}.</p></div>`}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function readOverlayHtml(){
+  const v = getActiveVideo();
+  if(!v) return '';
+  const meta = STYLES[v.style] || STYLES.visual;
+  const sz = readSize==='xl'?'sz-xl':readSize==='normal'?'sz-normal':'sz-large';
+  return `<div class="read-overlay" id="read-overlay">
+    <div class="read-header">
+      <div style="min-width:0;flex:1">
+        <span class="card-label">MOD BACAAN SOLO</span>
+        <div style="font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</div>
+      </div>
+      <button type="button" class="read-close-btn" data-action="toggle-read" aria-label="Tutup Mod Bacaan">✕</button>
+    </div>
+    <div class="read-body ${sz}">
+      <div class="read-block"><span class="card-label">1. ${esc(meta.hookLabel)}</span><div class="read-text" style="font-weight:700">${esc(v.hook||'Belum diisi')}</div></div>
+      <div class="read-block"><span class="card-label">2. ${esc(meta.bodyLabel)}</span><div class="read-text">${esc(v.points||'Belum diisi')}</div></div>
+      <div class="read-block"><span class="card-label">3. Penutup / Ajakan (CTA)</span><div class="read-text">${esc(v.cta||'Belum diisi')}</div></div>
+    </div>
+    <div class="read-footer">
+      <span class="sub">Saiz tulisan:</span>
+      <div class="row">
+        <button type="button" class="pill ${readSize==='normal'?'is-active':''}" data-action="read-size" data-size="normal">Normal</button>
+        <button type="button" class="pill ${readSize==='large'?'is-active':''}" data-action="read-size" data-size="large">Besar</button>
+        <button type="button" class="pill ${readSize==='xl'?'is-active':''}" data-action="read-size" data-size="xl">Ekstra</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function reorderShots(fromIdx, toIdx){
+  const v = getActiveVideo();
+  if(!v || fromIdx===toIdx || fromIdx<0 || toIdx<0 || fromIdx>=v.shots.length || toIdx>=v.shots.length) return;
+  const [moved] = v.shots.splice(fromIdx, 1);
+  v.shots.splice(toIdx, 0, moved);
+  saveProject(project);
+  render();
+}
+
+function initShotDrag(){
+  const list = document.getElementById('shot-list');
+  if(!list) return;
+  let dragFrom = null;
+  list.querySelectorAll('.shot-item').forEach(item=>{
+    item.addEventListener('dragstart', e=>{
+      dragFrom = Number(item.dataset.shotIdx);
+      item.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    item.addEventListener('dragover', e=>{ e.preventDefault(); item.classList.add('is-drag-over'); });
+    item.addEventListener('dragleave', ()=>item.classList.remove('is-drag-over'));
+    item.addEventListener('drop', e=>{
+      e.preventDefault();
+      item.classList.remove('is-drag-over');
+      const to = Number(item.dataset.shotIdx);
+      if(dragFrom!==null && !Number.isNaN(to) && dragFrom!==to) reorderShots(dragFrom, to);
+      dragFrom = null;
+    });
+    item.addEventListener('dragend', ()=>{
+      item.classList.remove('is-dragging');
+      list.querySelectorAll('.is-drag-over').forEach(el=>el.classList.remove('is-drag-over'));
+      dragFrom = null;
+    });
+  });
+  list.querySelectorAll('.drag-handle').forEach(handle=>{
+    handle.addEventListener('touchstart', ()=>{
+      const row = handle.closest('.shot-item');
+      if(!row) return;
+      const startIdx = Number(row.dataset.shotIdx);
+      let targetIdx = startIdx;
+      row.classList.add('is-dragging');
+      const onMove = ev => {
+        if(!ev.touches?.[0]) return;
+        ev.preventDefault();
+        const y = ev.touches[0].clientY;
+        const rows = [...list.querySelectorAll('.shot-item')];
+        rows.forEach(r=>r.classList.remove('is-drag-over'));
+        for(let i=0;i<rows.length;i++){
+          const rect = rows[i].getBoundingClientRect();
+          if(y>=rect.top && y<=rect.bottom){
+            targetIdx = i;
+            if(i!==startIdx) rows[i].classList.add('is-drag-over');
+            break;
+          }
+        }
+      };
+      const onEnd = () => {
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+        document.removeEventListener('touchcancel', onEnd);
+        row.classList.remove('is-dragging');
+        list.querySelectorAll('.is-drag-over').forEach(el=>el.classList.remove('is-drag-over'));
+        if(targetIdx!==startIdx) reorderShots(startIdx, targetIdx);
+      };
+      document.addEventListener('touchmove', onMove, {passive:false});
+      document.addEventListener('touchend', onEnd, {passive:true});
+      document.addEventListener('touchcancel', onEnd, {passive:true});
+    }, {passive:true});
+  });
+}
+
+function render(){
+  const allProjects = listProjects();
+  const activeIdx = Math.max(0, TABS.findIndex(t=>t.id===view));
+  const titles = {
+    home:['', ''],
+    ideas:['Ideas', 'Semua idea yang ditangkap & status terkini.'],
+    script:['Script', 'Kajian web AI + memori gaya bahasa projek ini.'],
+    shoot:['Shoot', 'Susun urutan klip ikut lokasi atau jalan cerita.'],
+    plan:['Plan', 'Rentak mingguan santai tanpa tekanan.']
+  };
+  const showHead = view !== 'home';
+  const showReadBtn = (view==='script' || view==='shoot') && Boolean(getActiveVideo());
+  const contentHtml = view==='home' ? homeView() : view==='ideas' ? ideasView() : view==='script' ? scriptView() : view==='shoot' ? shootView() : planView();
+
+  $('#app').innerHTML = `
+    <header class="topbar-shell">
+      <a href="#" class="brand" data-action="nav" data-view="home">
+        <span class="brand-mark">+</span>
+        <span>+humba<small>CREATOR STUDIO</small></span>
+      </a>
+      <div class="proj-controls">
+        <select id="project-select" class="proj-select" aria-label="Pilih projek">
+          ${allProjects.map(pr=>`<option value="${esc(pr.id)}" ${pr.id===project.id?'selected':''}>${esc(pr.name)}</option>`).join('')}
+          <option value="__new__">＋ Projek baru…</option>
+        </select>
+        <button type="button" class="icon-btn" data-action="open-settings" title="Tetapan" aria-label="Tetapan">⚙</button>
+      </div>
+    </header>
+
+    <main id="main">
+      ${showHead ? `<div class="page-head">
+        <div>
+          <p class="eyebrow">${esc(project.name)}</p>
+          <h1>${esc(titles[view][0])}</h1>
+          <p>${esc(titles[view][1])}</p>
+        </div>
+        ${showReadBtn ? `<button type="button" class="primary" style="min-height:38px;padding:7px 13px;font-size:12px" data-action="toggle-read">👁️ Mod Bacaan</button>` : ''}
+      </div>` : ''}
+      ${contentHtml}
+    </main>
+
+    <nav id="glass-nav" aria-label="Navigasi Utama">
+      <div id="nav-pill" style="transform:translate3d(${activeIdx * 100}%,0,0)"></div>
+      ${TABS.map(t=>`<button type="button" class="nav-btn ${view===t.id?'is-active':''}" data-action="nav" data-view="${t.id}" aria-label="${t.label}">
+        ${t.icon}<span>${t.label}</span>
+      </button>`).join('')}
+    </nav>
+    ${readMode ? readOverlayHtml() : ''}
+  `;
+  if(view==='shoot' && shootTab==='checklist') initShotDrag();
+}
+
+/* === Event Delegation === */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const a = el.dataset.action;
+  if(el.tagName === 'A') e.preventDefault();
+
+  if(a==='close'){ closeDialog(); return; }
+  if(a==='nav'){ view = el.dataset.view || 'home'; readMode = false; render(); window.scrollTo(0,0); return; }
+  if(a==='quick-capture'){ quickCaptureDialog(); return; }
+  if(a==='open-onboard'){ onboardingDialog(1, true); return; }
+  if(a==='onboard-next'){ captureOnboard(); onboardingDialog(onboardStep+1, false); return; }
+  if(a==='onboard-prev'){ captureOnboard(); onboardingDialog(onboardStep-1, false); return; }
+  if(a==='open-settings'){ settingsDialog(); return; }
+  if(a==='new-project'){ closeDialog(); newProjectDialog(); return; }
+  if(a==='filter-ideas'){ ideaFilter = el.dataset.status || 'ALL'; render(); return; }
+  if(a==='open-script'){ activeVideoId = el.dataset.id || activeVideoId; view = 'script'; render(); window.scrollTo(0,0); return; }
+  if(a==='open-shoot'){ activeVideoId = el.dataset.id || activeVideoId; shootTab = 'checklist'; view = 'shoot'; render(); window.scrollTo(0,0); return; }
+  if(a==='shoot-tab'){ shootTab = el.dataset.tab==='conti' ? 'conti' : 'checklist'; render(); return; }
+  if(a==='toggle-read'){ readMode = !readMode; render(); return; }
+  if(a==='read-size'){ readSize = el.dataset.size || 'large'; render(); return; }
+  if(a==='cycle-status'){
+    const v = project.contents.find(x=>x.id===el.dataset.id);
+    if(v){ v.status = STATUSES[(STATUSES.indexOf(v.status)+1)%STATUSES.length]; saveProject(project); render(); notify(`Status: ${v.status}`); }
+    return;
+  }
+  if(a==='cycle-week'){
+    const v = project.contents.find(x=>x.id===el.dataset.id);
+    if(v){ v.week = WEEKS[(WEEKS.indexOf(v.week)+1)%WEEKS.length]; saveProject(project); render(); notify(`Minggu: ${v.week}`); }
+    return;
+  }
+  if(a==='set-style'){
+    const v = getActiveVideo();
+    if(v && STYLES[el.dataset.style]){ v.style = el.dataset.style; saveProject(project); render(); }
+    return;
+  }
+  if(a==='set-depth'){
+    const v = getActiveVideo();
+    if(v){ v.depth = el.dataset.depth==='bullets'?'bullets':'detailed'; saveProject(project); render(); }
+    return;
+  }
+  if(a==='copy-caption'){
+    const v = getActiveVideo();
+    if(!v?.caption){ notify('Caption masih kosong.'); return; }
+    try{ await navigator.clipboard.writeText(v.caption); notify('Caption disalin!'); }catch{ notify('Sila salin secara manual.'); }
+    return;
+  }
+  if(a==='delete-video'){
+    if(!confirm('Padam video ini?')) return;
+    project.contents = project.contents.filter(x=>x.id!==el.dataset.id);
+    activeVideoId = project.contents[0]?.id || null;
+    saveProject(project); render(); notify('Video dipadam.');
+    return;
+  }
+  if(a==='toggle-shot'){
+    const v = getActiveVideo();
+    const s = v?.shots.find(x=>x.id===el.dataset.shotId);
+    if(s){ s.done = !s.done; saveProject(project); render(); }
+    return;
+  }
+  if(a==='move-shot'){
+    const v = getActiveVideo();
+    if(!v) return;
+    const idx = v.shots.findIndex(x=>x.id===el.dataset.shotId);
+    if(idx!==-1) reorderShots(idx, idx + Number(el.dataset.dir||0));
+    return;
+  }
+  if(a==='del-shot'){
+    const v = getActiveVideo();
+    if(!v) return;
+    v.shots = v.shots.filter(x=>x.id!==el.dataset.shotId);
+    saveProject(project); render();
+    return;
+  }
+  if(a==='export-json'){
+    const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
+    const u = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = u; link.download = `thumba-${project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;
+    link.click(); setTimeout(()=>URL.revokeObjectURL(u), 5000);
+    notify('Salinan JSON dimuat turun.');
+    return;
+  }
+  if(a==='ai-generate'){
+    const v = getActiveVideo();
+    if(!v || aiBusy) return;
+    aiBusy = true; render();
+    try{
+      const res = await requestCreatorAI(project, v);
+      if(res.hook) v.hook = res.hook;
+      if(res.points) v.points = res.points;
+      if(res.cta) v.cta = res.cta;
+      if(res.caption) v.caption = res.caption;
+      if(res.shots.length) v.shots = res.shots.map(t=>({id:uid(), text:t, done:false}));
+      v.aiSources = res.sources || [];
+      saveProject(project);
+      notify(v.aiSources.length ? `✨ AI siap kaji (${v.aiSources.length} sumber web) & tulis skrip!` : '✨ AI siap kaji sejarah projek & tulis skrip!');
+    }catch(err){
+      notify(`AI gagal: ${err.message}`);
+    }finally{
+      aiBusy = false; render();
+    }
+  }
+});
+
+document.addEventListener('change', e => {
+  if(e.target.id==='video-select'){
+    activeVideoId = e.target.value;
+    render();
+    return;
+  }
+  if(e.target.id==='project-select'){
+    if(e.target.value==='__new__'){
+      e.target.value = project.id;
+      newProjectDialog();
+      return;
+    }
+    const found = listProjects().find(x=>x.id===e.target.value);
+    if(found){
+      project = found;
+      localStorage.setItem(ACTIVE_KEY, project.id);
+      activeVideoId = project.contents[0]?.id || null;
+      readMode = false;
+      render();
+      if(!project.creator.onboarded) onboardingDialog(1, true);
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.dataset.field){
+    const v = getActiveVideo();
+    if(v){
+      v[e.target.dataset.field] = e.target.value;
+      saveProject(project);
+    }
+  }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const data = Object.fromEntries(new FormData(f));
+
+  if(f.id==='quick-capture-form' || f.id==='ideas-quick-form'){
+    const title = String(data.title||'').trim();
+    if(!title) return;
+    const item = newVideo(title, project.creator.defaultStyle||'visual', 'Minggu Ini', data.notes||'');
+    project.contents.unshift(item);
+    activeVideoId = item.id;
+    saveProject(project);
+    if(f.id==='quick-capture-form') closeDialog();
+    else f.reset();
+    render();
+    notify('Idea ditambah! Tekan Buka Skrip bila sedia.');
+    return;
+  }
+  if(f.id==='onboard-form'){
+    captureOnboard();
+    const d = onboardDraft || {};
+    project.creator.role = String(d.role||project.creator.role||'').trim();
+    project.creator.niche = String(d.niche!==undefined?d.niche:(project.creator.niche||'')).trim();
+    project.creator.tone = String(d.tone||'santai');
+    project.creator.defaultStyle = STYLES[d.defaultStyle] ? d.defaultStyle : 'visual';
+    project.creator.onboarded = true;
+    onboardDraft = null;
+    saveProject(project);
+    closeDialog();
+    render();
+    notify('Personaliti kreator disimpan!');
+    return;
+  }
+  if(f.id==='add-shot-form'){
+    const txt = String(data.shotText||'').trim();
+    const v = getActiveVideo();
+    if(v && txt){
+      v.shots.push({id:uid(), text:txt, done:false});
+      saveProject(project);
+      f.reset();
+      render();
+    }
+    return;
+  }
+  if(f.id==='settings-form'){
+    project.name = String(data.name||project.name).trim() || project.name;
+    project.creator.weeklyGoal = Math.max(1, Math.min(14, Number(data.weeklyGoal)||1));
+    const key = String(data.apiKey||'').trim();
+    if(key) localStorage.setItem(GEMINI_KEY_STORAGE, key);
+    else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    saveProject(project);
+    closeDialog();
+    render();
+    notify('Tetapan disimpan.');
+    return;
+  }
+  if(f.id==='new-project-form'){
+    const nm = String(data.name||'').trim();
+    if(!nm) return;
+    const np = newProject(nm);
+    saveProject(np);
+    project = np;
+    activeVideoId = null;
+    view = 'home';
+    closeDialog();
+    render();
+    onboardingDialog(1, true);
+  }
+});
+
+render();
+if(!project.creator.onboarded){ onboardingDialog(1, true); }
+</script>
+</body>
+</html>

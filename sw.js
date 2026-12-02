@@ -1,4 +1,4 @@
-const CACHE_NAME = '2list-pwa-v20261127-09';
+const CACHE_NAME = '2list-pwa-v20261203-01';
 const PRECACHE_ASSETS = [
   './',
   'index.html',

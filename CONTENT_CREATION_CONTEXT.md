@@ -1,61 +1,39 @@
-# 2List — Content Creation Mode: Context & Architecture Dossier
+# +humba (Working Title: Tambah) — Content Creation Standalone App: Context & Strategy Dossier
 
-Dokumen ini berfungsi sebagai **Jambatan Memori (Context Bridge)** khusus untuk mereka bentuk dan membangunkan mod **Content Creation** (penciptaan kandungan digital / media sosial / video pendek & panjang) di dalam aplikasi 2List (`index.html`), secara terasing tanpa merosakkan aliran **TV Magazine** atau **Conti Sheet**.
-
----
-
-## 1. Latar Belakang & Kedudukan Semasa Dalam Kod
-
-Di dalam `index.html` sekarang, apabila pengguna mencipta projek baru (`projectDialog` → `projectTypeDialog` → `scriptFormatDialog`, baris ~2456–2462):
-1. Pengguna memilih antara **Conti Sheet** (`data-type="conti"`) atau **Script** (`data-type="script"`).
-2. Jika memilih **Script**, dialog `Choose script format` muncul dengan 4 pilihan:
-   - `TV Magazine` (`data-format="tv-magazine"`) — **Aktif**
-   - `Talk Show` — *Dikunci (`PRO` / disabled)*
-   - `Documentary` — *Dikunci (`PRO` / disabled)*
-   - `Social Media Content` — *Dikunci (`PRO` / disabled)*
-
-Buat masa ini, keseluruhan struktur skrin `Home`, `Item`, `Episode`, dan `Script` diikat secara tegar (*hardcoded*) kepada istilah penyiaran TV tradisional seperti *Station (TVS/TV3)*, *TX Date*, *Broadcast Slot (30/60 min)*, *Commercial Breaks*, *Host Throw*, dan *Capsules per Episode*.
+> [!IMPORTANT]
+> **PERUBAHAN STRATEGI TERKINI (Disahkan Pengguna — 3 Dis 2026):**
+> Mod **Content Creation** telah **DIPISAHKAN SEPENUHNYA** daripada aplikasi utama **2List** (`index.html`) untuk mengelakkan perangkap *Super App* dan memastikan pengasingan gaya bahasa/memori AI yang bersih. Kedua-duanya kini dibangunkan sebagai **2 aplikasi PWA *standalone* dalam satu ekosistem yang sama (ala Adobe Creative Cloud)** di dalam repo GitHub yang sama (`ToList`).
 
 ---
 
-## 2. Mengapa Content Creation Perlukan Aliran Tersendiri
+## 1. Seni Bina Ekosistem (2 Aplikasi, 1 Repo)
 
-Pencipta kandungan (*Content Creators*, produksi digital, Reels/TikTok/YouTube Shorts/YouTube Long-form, kempen jenama) **tidak menggunakan** struktur *Broadcast Slot*, *Commercial Breaks*, atau *Host Throw*. Sebaliknya, aliran kerja Content Creation memerlukan:
-
-- **Identiti Projek / Kempen / Saluran**:
-  - Platform sasaran (TikTok, IG Reels, YouTube Shorts, YouTube Video, Podcast/Vodcast).
-  - *Content Pillars* / Kategori atau Siri (bukannya *TV Station* & *Commercial Breaks*).
-- **Perancangan Idea & Batch Penggambaran (*Content Pipeline / Board*)**:
-  - Status pantas: `IDEA` → `SCRIPTING` → `READY TO SHOOT` → `FILMED` → `EDITING` → `POSTED`.
-  - *Sponsored / Brand Deal* tracker (deliverables, tarikh hantar draf, tarikh posting).
-- **Struktur Skrip Mesra Kreator (bukannya jadual A/V TV klasik semata-mata)**:
-  - **Hook (0–3 saat)** — visual hook & spoken/text hook.
-  - **Body / Talking Points / Story Beats** — poin penting atau skrip penuh + senarai *B-Roll / Shotlist* yang diperlukan.
-  - **CTA (Call to Action) & Outro**.
-  - **Caption, Hashtags & Posting Notes**.
-- **Integrasi Conti / Shotlist Ringkas di Set**:
-  - Boleh menyambung terus ke fungsi *Conti Sheet* sedia ada apabila penggambaran melibatkan banyak kamera (*multi-cam shoot* / kempen komersial), atau mod *Shot Checklist* pantas untuk penggambaran solo/kru kecil.
+| Aplikasi | Lokasi Fail & URL GitHub Pages | Fokus Utama | Warna Aksen Ekosistem | Penyimpanan |
+| :--- | :--- | :--- | :--- | :--- |
+| **2List** *(Tulis)* | `/index.html` (`.../2list/`) | Studio Produksi TV Profesional (*TV Magazine / ANGGUN S4, Conti Sheet, Talk Show, Documentary*) | Emas `#f4cc57` | `rs:project:*` & Google Sheets |
+| **+humba** *(Tambah)* | `/tambah/index.html` (`.../2list/tambah/`) | Pembantu AI Content Creator Individu (rakyat marhaen, solopreneur, affiliate, ejen) | Electric Coral `#ff6b4a` | `thumba:project:*` (terasing per projek) |
 
 ---
 
-## 3. Rujukan Teknikal Dalam `index.html`
+## 2. Visi & Konsep Teras `+humba`
 
-- **Titik Masuk Format**:
-  - `projectTypeDialog(name)` & `scriptFormatDialog(name)` (baris ~2457–2462).
-  - `doAction('select-project-type')` & `doAction('select-script-format')` (baris ~2552–2574).
-  - Pemboleh ubah projek: `p.settings.projectType` dan `p.settings.scriptFormat` (contoh: `'content-creation'` atau `'social-media'`).
-  - `document.body.dataset.projectType` pada `render()` (baris ~1508).
-- **Enjin AI Sedia Ada**:
-  - Integrasi Gemini (`buildGeminiPrompt`, `requestAI`, baris ~1269 & ~3399) boleh disesuaikan untuk menjana *Hooks*, *Talking Points*, dan *B-Roll suggestions* khusus untuk mod Content Creation.
-- **Penyimpanan & Sinkronisasi**:
-  - Menggunakan adapter `safeStorage` / IndexedDB dan Google Sheets (`adapter.save(p, token)`), di mana objek projek `p` disimpan sebagai JSON fleksibel—bermakna medan tambahan untuk Content Creation boleh disimpan di dalam `p.settings` dan `p.items` / `p.records` tanpa memecahkan skema projek lama!
+- **Nama & Identiti (Dalam Kajian Logo):** Working title **`+humba`** (gabungan *Tambah* + *Thumb* + simbol `+` menggantikan huruf `T`), mengekalkan bahasa reka bentuk ekosistem 2List (fon *Google Sans Flex*, tema gelap `#141416`, Liquid Glass floating bottom tab bar) tetapi dengan warna aksen berbeza (`#ff6b4a`).
+- **Halaman Utama (`Home`) — Butang Bulat Besar `+` di Tengah:**
+  - Direka untuk menangkap **idea kilat (*out-of-nowhere*)** dengan satu sentuhan ibu jari semasa pengguna sedang buat kerja lain, menggantikan Apple Notes.
+- **Individu vs Syarikat:**
+  - Versi semasa fokus 100% kepada **Individu / Solopreneur**. Fungsi **Syarikat / Agensi** akan diasingkan kemudian supaya aliran individu kekal ringan dan potensi *monetization* B2B lebih tinggi.
+- **Enjin AI Berfakta & Memori Terasing (*Project-Scoped Memory*):**
+  - **Google Search Grounding:** AI membuat kajian web sebenar untuk produk (cth: rutin Retinol) dan berita semasa (cth: isu Nvidia & strategi tambah emas) — bukan jawapan *surface level*.
+  - **Memori Terasing Per Projek:** Setiap projek dalam `+humba` menyimpan `creator` persona, `aiMemory`, dan `contents` secara terasing supaya intonasi projek A tidak pernah bocor ke projek B (dan langsung tidak bersentuhan dengan projek TV Magazine di `2List`).
+  - **3-Step Clean Onboarding:** 1 soalan setiap skrin (*Peranan → Gaya Bahasa → Gaya Video*).
+  - **Mod Bacaan Skrin Penuh:** Menutup tab bar & header sepenuhnya, boleh skrol lancar, dan keluar melalui ikon `✕` sahaja.
+  - **Tab `Shoot`:** *Shot Checklist* dengan *drag-and-drop* susun urutan klip (desktop & sentuhan telefon) + tab *Conti Sheet (`PRO`)* terkunci.
 
 ---
 
-## 4. Sempadan Keselamatan (Jangan Usik!)
+## 3. Sempadan Keselamatan
 
-1. **Pastikan pengasingan berdasarkan `p.settings.scriptFormat` / `p.settings.projectType`**:
-   - Projek sedia ada seperti `ANGGUN S4` (`scriptFormat: 'tv-magazine'`) mesti terus berfungsi tanpa gangguan.
-2. **JANGAN ubah penggayaan atau fizik Liquid Glass Tab Bar** (`.sidebar nav`, `.nav-active-pill`), tetapi label/ikon tab boleh disesuaikan secara dinamik mengikut mod projek jika dipersetujui pengguna.
-3. **JANGAN rosakkan mod `Conti Sheet`**.
-4. Setiap kali mengubah `index.html`, naik taraf `CACHE_NAME` di dalam `sw.js`.
+1. **JANGAN campurkan semula kod Content Creation ke dalam `/index.html` (2List).**
+2. **JANGAN ubah fizik atau CSS Liquid Glass Tab Bar** di dalam `/index.html` (2List).
+3. Apabila mengemas kini `/tambah/index.html`, sentiasa naik taraf `CACHE_NAME` di dalam `/tambah/sw.js`.
+4. Apabila mengemas kini `/index.html` (2List), sentiasa naik taraf `CACHE_NAME` di dalam `/sw.js`.
