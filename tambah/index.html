@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="+humba">
-<meta name="theme-color" content="#ff6b4a">
+<meta name="theme-color" content="#a78bfa">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,9 +23,9 @@
   --line:#2f2f38;
   --ink:#f4f4f6;
   --muted:#9898a6;
-  --accent:#ff6b4a;
-  --accent-soft:rgba(255,107,74,0.14);
-  --accent-border:rgba(255,107,74,0.38);
+  --accent:#a78bfa;
+  --accent-soft:rgba(167,139,250,0.14);
+  --accent-border:rgba(167,139,250,0.38);
   --accent-ink:#141416;
   --success:#4ade80;
   --warning:#fb923c;
@@ -53,7 +53,7 @@ label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;
 #app{min-height:100dvh;display:flex;flex-direction:column;position:relative}
 .topbar-shell{position:fixed;top:0;left:0;right:0;height:var(--header-h);padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;background:rgba(20,20,22,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1000}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-0.4px;flex-shrink:0}
-.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1;box-shadow:0 4px 14px rgba(255,107,74,0.32)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1;box-shadow:0 4px 14px rgba(167,139,250,0.32)}
 .brand small{display:block;font-size:8.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-top:1px}
 .proj-controls{display:flex;align-items:center;gap:8px;min-width:0;flex:1;justify-content:flex-end}
 .proj-select{max-width:170px;min-height:36px;padding:6px 10px;font-size:13px;font-weight:650;background:var(--paper);border-radius:9px}
@@ -72,8 +72,8 @@ main#main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:calc(var(--hea
 .mini-pill-btn{min-height:32px!important;padding:5px 12px!important;font-size:11.5px!important;border-radius:8px!important;flex-shrink:0}
 
 .plus-hero-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:12px 0}
-.huge-plus-btn{width:152px;height:152px;border-radius:999px;border:0;background:radial-gradient(circle at 32% 28%, #ff8a6b, var(--accent) 68%, #e44f2e);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(255,107,74,0.38), 0 0 0 12px rgba(255,107,74,0.09);transition:transform .16s cubic-bezier(0.22,1,0.36,1), box-shadow .16s ease}
-.huge-plus-btn:hover{transform:scale(1.03);box-shadow:0 22px 52px rgba(255,107,74,0.46), 0 0 0 16px rgba(255,107,74,0.12)}
+.huge-plus-btn{width:152px;height:152px;border-radius:999px;border:0;background:radial-gradient(circle at 32% 28%, #c4b5fd, var(--accent) 68%, #7c3aed);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(167,139,250,0.38), 0 0 0 12px rgba(167,139,250,0.09);transition:transform .16s cubic-bezier(0.22,1,0.36,1), box-shadow .16s ease}
+.huge-plus-btn:hover{transform:scale(1.03);box-shadow:0 22px 52px rgba(167,139,250,0.46), 0 0 0 16px rgba(167,139,250,0.12)}
 .huge-plus-btn:active{transform:scale(0.94)}
 .huge-plus-btn svg{width:64px;height:64px;stroke:currentColor;stroke-width:2.8}
 .plus-hero-label{font-size:15px;font-weight:750;color:var(--ink);margin:0}
@@ -140,58 +140,182 @@ main#main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:calc(var(--hea
 .pro-lock-card{background:var(--paper);border:1px dashed var(--accent-border);border-radius:16px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .pro-lock-icon{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px}
 
-/* Floating Liquid Glass Bottom Tab Bar — Always Anchored at Bottom */
+/* Floating iOS 26 Liquid Glass Bottom Tab Bar — Full Engine Ported from 2List (Electric Violet Accent) */
 #glass-nav{
   position:fixed;
-  bottom:max(calc(env(safe-area-inset-bottom,0px) - 10px), 10px);
+  bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px);
   left:16px;
   right:16px;
   max-width:440px;
   height:64px;
+  min-height:64px;
   margin:0 auto;
   padding:5px;
   z-index:9999;
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
+  display:flex;
+  flex-direction:row;
   align-items:stretch;
+  justify-content:space-between;
+  gap:0;
+  box-sizing:border-box;
   border-radius:9999px;
-  background:rgba(28,28,34,0.72);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  box-shadow:0 14px 34px rgba(0,0,0,0.48), 0 2px 8px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.1);
+  border:none;
+  background:transparent;
+  box-shadow:none;
+  isolation:isolate;
+  overflow:visible;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#glass-nav .glass-backdrop-layer{
+  display:block;
+  position:absolute;
+  inset:0;
+  border-radius:9999px;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+  background:rgba(22,24,30,0.35);
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
+  -webkit-backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
+  backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
+}
+#glass-nav.has-svg-lg .glass-backdrop-layer{
+  -webkit-backdrop-filter:url(#whole-pill-type-a) saturate(135%) contrast(1.02)!important;
+  backdrop-filter:url(#whole-pill-type-a) saturate(135%) contrast(1.02)!important;
+}
+#glass-nav .lg-webgl-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:9999px;
+  pointer-events:none;
+  display:block;
+}
+#glass-nav.has-svg-lg .lg-webgl-canvas{display:none!important}
+#glass-nav .glass-rim-layer{
+  display:block;
+  position:absolute;
+  inset:0;
+  border-radius:9999px;
+  pointer-events:none;
+  z-index:1;
+  box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
 }
 #nav-pill{
+  --lens-mix:0;
+  display:block;
   position:absolute;
   top:5px;
   bottom:5px;
   left:5px;
   width:calc((100% - 10px) / 5);
   border-radius:9999px;
-  background:rgba(255,255,255,0.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.25);
-  transition:transform 0.38s cubic-bezier(0.22,1,0.36,1);
+  background:rgba(255,255,255,0.06);
+  -webkit-backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
+  backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
+  box-shadow:0 4px 14px rgba(0,0,0,0.06);
+  border:none;
+  pointer-events:none;
+  z-index:2;
+  transform-origin:center center;
+  overflow:hidden;
+  will-change:transform;
+}
+#nav-pill.is-lens-active{
+  z-index:5;
+  background:rgba(255,255,255,0.04);
+  box-shadow:0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.14);
+}
+#glass-nav.has-svg-lg #nav-pill.is-lens-active{
+  -webkit-backdrop-filter:url(#active-pill-glass-rgb) saturate(140%) contrast(1.04)!important;
+  backdrop-filter:url(#active-pill-glass-rgb) saturate(140%) contrast(1.04)!important;
+}
+#nav-pill .ap-webgl-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:9999px;
+  pointer-events:none;
+  display:block;
+  opacity:0;
+}
+#glass-nav.has-svg-lg #nav-pill .ap-webgl-canvas{display:none!important}
+#nav-pill .active-pill-rim{
+  position:absolute;
+  inset:0;
+  border-radius:9999px;
+  pointer-events:none;
+  opacity:1;
+  box-shadow:inset 0 1.2px 1.6px rgba(255,255,255,0.11), inset 0 -1px 1.4px rgba(255,255,255,0.03);
+  transition:box-shadow 0.16s ease;
+}
+#nav-pill.is-lens-active .active-pill-rim{
+  box-shadow:inset 0 1.3px 1.8px rgba(255,255,255,0.24), inset 0 -1.1px 1.6px rgba(255,255,255,0.07);
+}
+#glass-nav .crisp-overlay-layer{
+  position:absolute;
+  inset:5px;
+  z-index:6;
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  justify-content:space-between;
   pointer-events:none;
 }
+#glass-nav .crisp-tab-slot{
+  flex:1 1 0;
+  min-width:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  color:#a78bfa;
+  opacity:0;
+  transform:none;
+  transition:none;
+  user-select:none;
+  pointer-events:none;
+}
+#glass-nav .crisp-tab-slot.is-visible{
+  opacity:1;
+  transition:opacity 0.1s ease;
+}
+#glass-nav .crisp-tab-slot svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#glass-nav .crisp-tab-slot span{font-size:10px;font-weight:700;line-height:12px;letter-spacing:0.01em;white-space:nowrap}
 .nav-btn{
+  flex:1 1 0;
+  min-width:0;
+  height:100%;
   position:relative;
-  z-index:2;
+  z-index:3;
   border:0!important;
   background:transparent!important;
-  padding:4px 2px!important;
+  padding:0!important;
+  margin:0!important;
   min-height:0!important;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:3px;
-  color:rgba(255,255,255,0.7);
+  gap:2px;
+  color:rgba(255,255,255,0.62);
   border-radius:9999px;
+  box-shadow:none!important;
+  transition:none;
+  -webkit-tap-highlight-color:transparent;
 }
-.nav-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.nav-btn span{font-size:10px;font-weight:650;line-height:1}
-.nav-btn.is-active{color:var(--accent)}
-.nav-btn.is-active svg{stroke-width:2.3}
-.nav-btn.is-active span{font-weight:750}
+.nav-btn.crisp-covered{opacity:0!important}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn span{font-size:10px;font-weight:500;line-height:12px;letter-spacing:0.01em;white-space:nowrap}
+.nav-btn.is-active{color:#ffffff}
+.nav-btn.is-active svg{stroke-width:2.2}
+.nav-btn.is-active span{font-weight:700;color:#ffffff}
 
 /* Fullscreen Read Mode (Locks out tab bar & header, clean X close) */
 .read-overlay{position:fixed;inset:0;z-index:10050;background:var(--bg);display:flex;flex-direction:column;padding-top:max(env(safe-area-inset-top,0px),10px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -230,7 +354,9 @@ dialog::backdrop{background:rgba(0,0,0,0.72);backdrop-filter:blur(5px);-webkit-b
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none" aria-hidden="true"><defs><filter id="whole-pill-type-a" filterUnits="userSpaceOnUse" x="0" y="0" width="358" height="64" color-interpolation-filters="sRGB"><feImage id="wp-img-r" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapR"/><feImage id="wp-img-g" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapG"/><feImage id="wp-img-b" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapB"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="blurred"/><feDisplacementMap id="wp-disp-r" in="blurred" in2="dispMapR" scale="56" xChannelSelector="R" yChannelSelector="G" result="rDisp"/><feColorMatrix in="rDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/><feDisplacementMap id="wp-disp-g" in="blurred" in2="dispMapG" scale="56" xChannelSelector="R" yChannelSelector="G" result="gDisp"/><feColorMatrix in="gDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/><feDisplacementMap id="wp-disp-b" in="blurred" in2="dispMapB" scale="56" xChannelSelector="R" yChannelSelector="G" result="bDisp"/><feColorMatrix in="bDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/><feBlend in="redOnly" in2="greenOnly" mode="screen" result="rg"/><feBlend in="rg" in2="blueOnly" mode="screen" result="rgb"/></filter><filter id="active-pill-glass-rgb" filterUnits="userSpaceOnUse" x="0" y="0" width="70" height="56" color-interpolation-filters="sRGB"><feImage id="ap-img-r" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapR"/><feImage id="ap-img-g" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapG"/><feImage id="ap-img-b" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapB"/><feGaussianBlur id="ap-blur-rgb" in="SourceGraphic" stdDeviation="1.4" result="apBlur"/><feDisplacementMap id="ap-disp-r" in="apBlur" in2="apMapR" scale="21" xChannelSelector="R" yChannelSelector="G" result="apRDisp"/><feColorMatrix in="apRDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="apRedOnly"/><feDisplacementMap id="ap-disp-g" in="apBlur" in2="apMapG" scale="21" xChannelSelector="R" yChannelSelector="G" result="apGDisp"/><feColorMatrix in="apGDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="apGreenOnly"/><feDisplacementMap id="ap-disp-b" in="apBlur" in2="apMapB" scale="21" xChannelSelector="R" yChannelSelector="G" result="apBDisp"/><feColorMatrix in="apBDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="apBlueOnly"/><feBlend in="apRedOnly" in2="apGreenOnly" mode="screen" result="apRG"/><feBlend in="apRG" in2="apBlueOnly" mode="screen" result="apRGB"/></filter></defs></svg>
 <div id="app"></div>
+<div id="glass-nav-host"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dialog"></dialog>
 
@@ -962,16 +1088,27 @@ function render(){
       </div>` : ''}
       ${contentHtml}
     </main>
-
-    <nav id="glass-nav" aria-label="Navigasi Utama">
-      <div id="nav-pill" style="transform:translate3d(${activeIdx * 100}%,0,0)"></div>
-      ${TABS.map(t=>`<button type="button" class="nav-btn ${view===t.id?'is-active':''}" data-action="nav" data-view="${t.id}" aria-label="${t.label}">
-        ${t.icon}<span>${t.label}</span>
-      </button>`).join('')}
-    </nav>
     ${readMode ? readOverlayHtml() : ''}
   `;
+  ensurePersistentGlassNav(activeIdx);
   if(view==='shoot' && shootTab==='checklist') initShotDrag();
+  window.__rebuildSafariMirror?.();
+}
+
+function ensurePersistentGlassNav(activeIdx){
+  const host = $('#glass-nav-host');
+  if(!host) return;
+  let nav = $('#glass-nav');
+  if(!nav){
+    host.innerHTML = `<nav id="glass-nav" aria-label="Navigasi Utama"><div class="glass-backdrop-layer" id="glass-backdrop-layer" aria-hidden="true"></div><div class="glass-rim-layer" id="glass-rim-layer" aria-hidden="true"></div>${TABS.map(t=>`<button type="button" class="nav-btn ${view===t.id?'is-active':''}" data-action="nav" data-view="${t.id}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join('')}<div id="nav-pill" style="transform:translate3d(${activeIdx * 100}%,0,0)"><div class="active-pill-rim" aria-hidden="true"></div></div><div class="crisp-overlay-layer" aria-hidden="true">${TABS.map((t,i)=>`<div class="crisp-tab-slot ${i===activeIdx?'is-visible':''}" data-cidx="${i}">${t.icon}<span>${t.label}</span></div>`).join('')}</div></nav>`;
+    window.__syncLiquidTabBar?.(true);
+  }else{
+    nav.querySelectorAll('.nav-btn').forEach(btn=>{
+      btn.classList.toggle('is-active', btn.dataset.view === view);
+    });
+    window.__setLiquidTabTarget?.(activeIdx, false);
+    window.__syncLiquidTabBar?.(false);
+  }
 }
 
 /* === Event Delegation === */
@@ -982,7 +1119,15 @@ document.addEventListener('click', async e => {
   if(el.tagName === 'A') e.preventDefault();
 
   if(a==='close'){ closeDialog(); return; }
-  if(a==='nav'){ view = el.dataset.view || 'home'; readMode = false; render(); window.scrollTo(0,0); return; }
+  if(a==='nav'){
+    const targetView = el.dataset.view || 'home';
+    const targetIdx = TABS.findIndex(t=>t.id===targetView);
+    if(targetIdx !== -1) window.__setLiquidTabTarget?.(targetIdx, false);
+    view = targetView;
+    readMode = false;
+    requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); });
+    return;
+  }
   if(a==='quick-capture'){ quickCaptureDialog(); return; }
   if(a==='open-onboard'){ onboardingDialog(1, true); return; }
   if(a==='onboard-next'){ captureOnboard(); onboardingDialog(onboardStep+1, false); return; }
@@ -1182,6 +1327,573 @@ document.addEventListener('submit', e => {
     onboardingDialog(1, true);
   }
 });
+
+/* === Liquid Glass Tab Bar Optical & Spring Engine (Ported 1:1 from 2List) === */
+(()=>{
+ const ua=navigator.userAgent||'';
+ const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isWebKitOnly=/AppleWebKit/.test(ua)&&(isIOS||!/Chrome|Chromium|Edg/.test(ua));
+ const canUseSvgBackdrop=!isWebKitOnly;
+ const WHOLE_PILL_TYPE_A={K:2.00,rgb:2.5,bevel:42,blur:0.8,tint:35,rim:7};
+ const ACTIVE_PILL_FINAL={K:1.00,rgb:1.5,bevel:26,blur:1.4,tint:0,rim:11,stretch:40,crispOnLand:true};
+ let lastSizeKey='',ro=null,glState=null,apGlState=null,lastMainCanvas=null;
+ let xPos=2,vx=0,target=2,dragging=false,scaleBoost=0,lensMix=0,rafId=0,lastT=0;
+ let ptrId=null,startX=0,startY=0,didScrub=false,suppressClickUntil=0;
+
+ function drawRoundRect(ctx,x,y,w,h,r){
+  const rr=Math.max(0,Math.min(r,w/2,h/2));
+  ctx.beginPath();
+  ctx.moveTo(x+rr,y);
+  ctx.arcTo(x+w,y,x+w,y+h,rr);
+  ctx.arcTo(x+w,y+h,x,y+h,rr);
+  ctx.arcTo(x,y+h,x,y,rr);
+  ctx.arcTo(x,y,x+w,y,rr);
+  ctx.closePath();
+ }
+
+ function generateCapsuleRgbMaps(W,H,K,bevelPct,rgbPx){
+  const R=H/2;
+  const bevelRatio=Math.max(0.12,Math.min(0.62,bevelPct/100));
+  const start=1-bevelRatio;
+  const L=bevelRatio*R;
+  const baseScalePx=Math.max(0.01,2*K*L);
+  const prismRatio=(rgbPx>0&&K>0.5)?(rgbPx/(baseScalePx*0.5)):0;
+  const maxNorm=1+prismRatio;
+  const uFold=Math.min(1,1/(2*Math.max(0.01,K)));
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');return {c,ctx,img:ctx.createImageData(w,h)};};
+  const mR=mk(W,H),mG=mk(W,H),mB=mk(W,H);
+  const cy=H/2,leftX=R,rightX=Math.max(R,W-R);
+  for(let y=0;y<H;y++){
+   for(let x=0;x<W;x++){
+    const cx=Math.max(leftX,Math.min(rightX,x));
+    const dx=x-cx,dy=y-cy;
+    const dist=Math.hypot(dx,dy);
+    const t=Math.min(1,dist/R);
+    let base=0,prism=0,nx=0,ny=0;
+    if(t>start&&dist>0.0001){
+     const u=(t-start)/bevelRatio;
+     base=u*u;
+     nx=dx/dist;ny=dy/dist;
+     if(prismRatio>0&&u>uFold&&uFold<0.999){
+      const v=(u-uFold)/(1-uFold);
+      prism=v*v;
+     }
+    }
+    const sR=(base+prismRatio*prism)/maxNorm;
+    const sG=base/maxNorm;
+    const sB=Math.max(0,base-prismRatio*prism)/maxNorm;
+    const idx=(y*W+x)*4;
+    mR.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sR*127)));
+    mR.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sR*127)));
+    mR.img.data[idx+2]=128;mR.img.data[idx+3]=255;
+    mG.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sG*127)));
+    mG.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sG*127)));
+    mG.img.data[idx+2]=128;mG.img.data[idx+3]=255;
+    mB.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sB*127)));
+    mB.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sB*127)));
+    mB.img.data[idx+2]=128;mB.img.data[idx+3]=255;
+   }
+  }
+  mR.ctx.putImageData(mR.img,0,0);
+  mG.ctx.putImageData(mG.img,0,0);
+  mB.ctx.putImageData(mB.img,0,0);
+  return {
+   rUrl:mR.c.toDataURL('image/png'),
+   gUrl:mG.c.toDataURL('image/png'),
+   bUrl:mB.c.toDataURL('image/png'),
+   effScale:(baseScalePx*maxNorm).toFixed(1)
+  };
+ }
+
+ function buildOpticalMaps(W,H,nav){
+  if(W<40||H<24)return;
+  const apEl=nav?.querySelector('#nav-pill');
+  const apW=Math.max(40,Math.round(apEl?.offsetWidth||((W-10)/TABS.length)));
+  const apH=Math.max(36,Math.round(apEl?.offsetHeight||(H-10)));
+  const sizeKey=`${W}x${H}:${apW}x${apH}:${canUseSvgBackdrop?1:0}`;
+  if(sizeKey===lastSizeKey)return;
+  lastSizeKey=sizeKey;
+  if(!canUseSvgBackdrop){initWebGLGlass(nav);return;}
+
+  const wpFilter=document.getElementById('whole-pill-type-a');
+  if(wpFilter){
+   wpFilter.setAttribute('width',W);wpFilter.setAttribute('height',H);
+   ['wp-img-r','wp-img-g','wp-img-b'].forEach(id=>{const el=document.getElementById(id);if(el){el.setAttribute('width',W);el.setAttribute('height',H);}});
+   const wp=generateCapsuleRgbMaps(W,H,WHOLE_PILL_TYPE_A.K,WHOLE_PILL_TYPE_A.bevel,WHOLE_PILL_TYPE_A.rgb);
+   document.getElementById('wp-img-r')?.setAttribute('href',wp.rUrl);
+   document.getElementById('wp-img-g')?.setAttribute('href',wp.gUrl);
+   document.getElementById('wp-img-b')?.setAttribute('href',wp.bUrl);
+   ['wp-disp-r','wp-disp-g','wp-disp-b'].forEach(id=>document.getElementById(id)?.setAttribute('scale',wp.effScale));
+  }
+  const apFilter=document.getElementById('active-pill-glass-rgb');
+  if(apFilter){
+   apFilter.setAttribute('width',apW);apFilter.setAttribute('height',apH);
+   ['ap-img-r','ap-img-g','ap-img-b'].forEach(id=>{const el=document.getElementById(id);if(el){el.setAttribute('width',apW);el.setAttribute('height',apH);}});
+   const ap=generateCapsuleRgbMaps(apW,apH,ACTIVE_PILL_FINAL.K,ACTIVE_PILL_FINAL.bevel,ACTIVE_PILL_FINAL.rgb);
+   document.getElementById('ap-img-r')?.setAttribute('href',ap.rUrl);
+   document.getElementById('ap-img-g')?.setAttribute('href',ap.gUrl);
+   document.getElementById('ap-img-b')?.setAttribute('href',ap.bUrl);
+   ['ap-disp-r','ap-disp-g','ap-disp-b'].forEach(id=>document.getElementById(id)?.setAttribute('scale',ap.effScale));
+  }
+ }
+
+ function initWebGLGlass(nav){
+  if(canUseSvgBackdrop||!nav)return null;
+  const bd=nav.querySelector('.glass-backdrop-layer');
+  if(!bd)return null;
+  let canvas=bd.querySelector('.lg-webgl-canvas');
+  if(glState&&glState.canvas===canvas&&glState.gl&&!glState.gl.isContextLost()){resizeWebGLCanvas(nav);return glState;}
+  bd.innerHTML='';
+  canvas=document.createElement('canvas');
+  canvas.className='lg-webgl-canvas';
+  canvas.setAttribute('aria-hidden','true');
+  bd.appendChild(canvas);
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});
+  if(!gl)return null;
+  const vsSrc=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
+  const fsSrc=`precision highp float;
+   uniform sampler2D u_tex;uniform vec2 u_texSize;uniform vec2 u_pillSize;uniform vec2 u_navOffset;
+   uniform float u_K;uniform float u_bevel;uniform float u_rgbPx;uniform float u_blurPx;uniform vec4 u_tint;
+   varying vec2 v_uv;
+   vec4 sBlur(vec2 px,float r){
+    vec2 uv=clamp(px/u_texSize,vec2(0.0005),vec2(0.9995));
+    if(r<=0.1)return texture2D(u_tex,uv);
+    vec2 d=vec2(r)/u_texSize;
+    return texture2D(u_tex,uv)*0.40
+     +texture2D(u_tex,clamp(uv+vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
+     +texture2D(u_tex,clamp(uv-vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
+     +texture2D(u_tex,clamp(uv+vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15
+     +texture2D(u_tex,clamp(uv-vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15;
+   }
+   void main(){
+    vec2 p=v_uv*u_pillSize;float R=u_pillSize.y*0.5;
+    float cx=clamp(p.x,R,max(R,u_pillSize.x-R));
+    vec2 delta=p-vec2(cx,R);float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
+    float start=1.0-u_bevel;vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
+    float L=u_bevel*R;float baseDisp=0.0;float prismDisp=0.0;
+    if(t>start){
+     float u=(t-start)/u_bevel;baseDisp=u_K*L*(u*u);
+     float uFold=clamp(1.0/(2.0*max(0.01,u_K)),0.0,1.0);
+     if(u>uFold&&uFold<0.999){float v=(u-uFold)/(1.0-uFold);prismDisp=u_rgbPx*(v*v);}
+    }
+    vec2 baseSample=u_navOffset+p;
+    float r=sBlur(baseSample-n*(baseDisp+prismDisp),u_blurPx).r;
+    float g=sBlur(baseSample-n*baseDisp,u_blurPx).g;
+    float b=sBlur(baseSample-n*max(0.0,baseDisp-prismDisp),u_blurPx).b;
+    vec3 col=vec3(r,g,b);
+    float lum=dot(col,vec3(0.299,0.587,0.114));
+    col=mix(vec3(lum),col,1.35);col=(col-0.5)*1.02+0.5;col=mix(col,u_tint.rgb,u_tint.a);
+    gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+   }`;
+  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vsSrc));
+  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+  const aPos=gl.getAttribLocation(prog,'a_pos');
+  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  glState={
+   canvas,gl,prog,tex,hasTex:false,texW:1,texH:1,
+   uTexSize:gl.getUniformLocation(prog,'u_texSize'),uPillSize:gl.getUniformLocation(prog,'u_pillSize'),
+   uNavOffset:gl.getUniformLocation(prog,'u_navOffset'),uK:gl.getUniformLocation(prog,'u_K'),
+   uBevel:gl.getUniformLocation(prog,'u_bevel'),uRgbPx:gl.getUniformLocation(prog,'u_rgbPx'),
+   uBlurPx:gl.getUniformLocation(prog,'u_blurPx'),uTint:gl.getUniformLocation(prog,'u_tint')
+  };
+  resizeWebGLCanvas(nav);
+  return glState;
+ }
+
+ function resizeWebGLCanvas(nav){
+  if(!glState||!nav)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(nav.offsetWidth*dpr)),h=Math.max(1,Math.round(nav.offsetHeight*dpr));
+  if(glState.canvas.width!==w||glState.canvas.height!==h){
+   glState.canvas.width=w;glState.canvas.height=h;glState.gl.viewport(0,0,w,h);
+  }
+ }
+
+ function renderWebGLFrame(){
+  if(canUseSvgBackdrop||!glState||!glState.hasTex)return;
+  const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
+  if(!nav||!mainEl)return;
+  resizeWebGLCanvas(nav);
+  const navRect=nav.getBoundingClientRect(),mainRect=mainEl.getBoundingClientRect();
+  const {gl}=glState;
+  gl.useProgram(glState.prog);gl.bindTexture(gl.TEXTURE_2D,glState.tex);
+  gl.uniform2f(glState.uTexSize,glState.texW,glState.texH);
+  gl.uniform2f(glState.uPillSize,navRect.width,navRect.height);
+  gl.uniform2f(glState.uNavOffset,navRect.left-mainRect.left,navRect.top-mainRect.top);
+  gl.uniform1f(glState.uK,WHOLE_PILL_TYPE_A.K);
+  gl.uniform1f(glState.uBevel,WHOLE_PILL_TYPE_A.bevel/100);
+  gl.uniform1f(glState.uRgbPx,WHOLE_PILL_TYPE_A.rgb);
+  gl.uniform1f(glState.uBlurPx,WHOLE_PILL_TYPE_A.blur);
+  gl.uniform4f(glState.uTint,22/255,24/255,30/255,WHOLE_PILL_TYPE_A.tint/100);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ }
+
+ function paintNavIconsCanvas(nav){
+  const W=Math.max(100,Math.round(nav.offsetWidth||358)),H=Math.max(40,Math.round(nav.offsetHeight||64));
+  const dpr=2,c=document.createElement('canvas');
+  c.width=W*dpr;c.height=H*dpr;
+  const ctx=c.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const slotW=(W-10)/TABS.length;
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle';
+  const col='rgba(255,255,255,0.92)';
+  TABS.forEach((t,i)=>{
+   const cx=5+(i+0.5)*slotW,cy=H*0.5-6;
+   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.9;
+   ctx.save();ctx.translate(cx-10,cy-10);ctx.scale(20/24,20/24);
+   ctx.beginPath();
+   if(t.id==='shoot'){
+    drawRoundRect(ctx,3,4,18,16,2);ctx.moveTo(3,10);ctx.lineTo(21,10);ctx.moveTo(9,4);ctx.lineTo(9,20);
+   }else if(t.id==='script'){
+    ctx.moveTo(14,2);ctx.lineTo(6,2);ctx.quadraticCurveTo(4,2,4,4);ctx.lineTo(4,20);ctx.quadraticCurveTo(4,22,6,22);ctx.lineTo(18,22);ctx.quadraticCurveTo(20,22,20,20);ctx.lineTo(20,8);ctx.closePath();
+    ctx.moveTo(14,2);ctx.lineTo(14,8);ctx.lineTo(20,8);ctx.moveTo(8,13);ctx.lineTo(16,13);ctx.moveTo(8,17);ctx.lineTo(14,17);
+   }else if(t.id==='home'){
+    ctx.moveTo(3,10.5);ctx.lineTo(12,3);ctx.lineTo(21,10.5);ctx.lineTo(21,20);ctx.quadraticCurveTo(21,21,20,21);ctx.lineTo(15,21);ctx.lineTo(15,15);ctx.lineTo(9,15);ctx.lineTo(9,21);ctx.lineTo(4,21);ctx.quadraticCurveTo(3,21,3,20);ctx.closePath();
+   }else if(t.id==='ideas'){
+    ctx.arc(12,9,7,Math.PI*0.75,Math.PI*2.25);ctx.moveTo(8,14.7);ctx.lineTo(8,17);ctx.lineTo(16,17);ctx.lineTo(16,14.7);
+    ctx.moveTo(9,19.5);ctx.lineTo(15,19.5);ctx.moveTo(10,22);ctx.lineTo(14,22);
+   }else{
+    drawRoundRect(ctx,3,4,18,18,2);ctx.moveTo(16,2);ctx.lineTo(16,6);ctx.moveTo(8,2);ctx.lineTo(8,6);ctx.moveTo(3,10);ctx.lineTo(21,10);
+   }
+   ctx.stroke();ctx.restore();
+   ctx.font='600 10px -apple-system,BlinkMacSystemFont,sans-serif';
+   ctx.fillText(t.label,cx,H*0.5+14);
+  });
+  return {c,W,H};
+ }
+
+ function initActivePillWebGL(nav){
+  if(canUseSvgBackdrop||!nav)return null;
+  const apEl=nav.querySelector('#nav-pill');
+  if(!apEl)return null;
+  let canvas=apEl.querySelector('.ap-webgl-canvas');
+  if(apGlState&&apGlState.canvas===canvas&&apGlState.gl&&!apGlState.gl.isContextLost())return apGlState;
+  if(!canvas){
+   canvas=document.createElement('canvas');canvas.className='ap-webgl-canvas';canvas.setAttribute('aria-hidden','true');
+   apEl.insertBefore(canvas,apEl.firstChild);
+  }
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});
+  if(!gl)return null;
+  const vsSrc=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
+  const fsSrc=`precision highp float;
+   uniform sampler2D u_bgTex;uniform sampler2D u_iconTex;
+   uniform vec2 u_bgSize;uniform vec2 u_navSize;uniform vec2 u_navOffset;
+   uniform vec2 u_apCenter;uniform vec2 u_apSize;uniform vec4 u_tint;
+   varying vec2 v_uv;
+   vec3 sampleScene(vec2 navP){
+    vec2 bgUv=clamp((u_navOffset+navP)/u_bgSize,vec2(0.0005),vec2(0.9995));
+    vec3 bg=texture2D(u_bgTex,bgUv).rgb;
+    float wpR=u_navSize.y*0.5;
+    float wpCx=clamp(navP.x,wpR,max(wpR,u_navSize.x-wpR));
+    float wpDist=length(navP-vec2(wpCx,wpR));
+    float inWhole=1.0-smoothstep(wpR-1.2,wpR+0.8,wpDist);
+    bg=mix(bg,mix(bg,u_tint.rgb,u_tint.a),inWhole);
+    float wpEdge=smoothstep(wpR-2.2,wpR-0.6,wpDist)*inWhole;
+    bg+=vec3(wpEdge*0.16);
+    vec2 icUv=navP/u_navSize;
+    if(icUv.x>=0.0&&icUv.x<=1.0&&icUv.y>=0.0&&icUv.y<=1.0){
+     vec4 ic=texture2D(u_iconTex,icUv);
+     bg=mix(bg,ic.rgb,ic.a*inWhole);
+    }
+    return bg;
+   }
+   void main(){
+    vec2 p=v_uv*u_apSize;float R=u_apSize.y*0.5;
+    float cx=clamp(p.x,R,max(R,u_apSize.x-R));
+    vec2 delta=p-vec2(cx,R);float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
+    vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
+    vec2 localFromCenter=(p-u_apSize*0.5)*(1.0+0.22*(0.35+0.65*t*t));
+    float start=0.74;float baseDisp=0.0;float prismDisp=0.0;
+    if(t>start){
+     float u=(t-start)/(1.0-start);baseDisp=1.00*(0.26*R)*(u*u);
+     if(u>0.50){float v=(u-0.50)/0.50;prismDisp=1.5*(v*v);}
+    }
+    vec2 baseNavP=u_apCenter+localFromCenter;
+    float r=sampleScene(baseNavP-n*(baseDisp+prismDisp)).r;
+    float g=sampleScene(baseNavP-n*baseDisp).g;
+    float b=sampleScene(baseNavP-n*max(0.0,baseDisp-prismDisp)).b;
+    vec3 col=vec3(r,g,b);
+    float lum=dot(col,vec3(0.299,0.587,0.114));
+    col=mix(vec3(lum),col,1.35);
+    float glint=smoothstep(0.68,1.0,t)*smoothstep(0.15,-0.85,n.y)*0.12;
+    col+=vec3(glint);
+    gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+   }`;
+  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vsSrc));
+  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+  const aPos=gl.getAttribLocation(prog,'a_pos');
+  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+  const mkTex=()=>{
+   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   return t;
+  };
+  const bgTex=mkTex(),iconTex=mkTex();
+  apGlState={
+   canvas,gl,prog,bgTex,iconTex,hasBg:false,hasIcon:false,bgW:1,bgH:1,navW:358,navH:64,
+   uBgTex:gl.getUniformLocation(prog,'u_bgTex'),uIconTex:gl.getUniformLocation(prog,'u_iconTex'),
+   uBgSize:gl.getUniformLocation(prog,'u_bgSize'),uNavSize:gl.getUniformLocation(prog,'u_navSize'),
+   uNavOffset:gl.getUniformLocation(prog,'u_navOffset'),uApCenter:gl.getUniformLocation(prog,'u_apCenter'),
+   uApSize:gl.getUniformLocation(prog,'u_apSize'),uTint:gl.getUniformLocation(prog,'u_tint')
+  };
+  if(lastMainCanvas&&glState){
+   gl.bindTexture(gl.TEXTURE_2D,bgTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lastMainCanvas);
+   apGlState.bgW=glState.texW;apGlState.bgH=glState.texH;apGlState.hasBg=true;
+  }
+  return apGlState;
+ }
+
+ function renderActivePillWebGL(sx,sy){
+  if(canUseSvgBackdrop)return;
+  const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
+  if(!nav||!mainEl)return;
+  const st=initActivePillWebGL(nav);
+  if(!st)return;
+  st.canvas.style.opacity=lensMix>0.02?Math.min(1,lensMix*1.25).toFixed(3):'0';
+  if(lensMix<=0.02||!st.hasBg)return;
+  if(!st.hasIcon){
+   const ic=paintNavIconsCanvas(nav);
+   st.gl.bindTexture(st.gl.TEXTURE_2D,st.iconTex);
+   st.gl.texImage2D(st.gl.TEXTURE_2D,0,st.gl.RGBA,st.gl.RGBA,st.gl.UNSIGNED_BYTE,ic.c);
+   st.navW=ic.W;st.navH=ic.H;st.hasIcon=true;
+  }
+  const apEl=nav.querySelector('#nav-pill');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const apW=Math.max(40,apEl.offsetWidth*sx),apH=Math.max(36,apEl.offsetHeight*sy);
+  const cw=Math.round(apW*dpr),ch=Math.round(apH*dpr);
+  if(st.canvas.width!==cw||st.canvas.height!==ch){st.canvas.width=cw;st.canvas.height=ch;st.gl.viewport(0,0,cw,ch);}
+  const navRect=nav.getBoundingClientRect(),mainRect=mainEl.getBoundingClientRect();
+  const slotW=(navRect.width-10)/TABS.length;
+  const apCx=5+(xPos+0.5)*slotW,apCy=navRect.height*0.5;
+  const {gl}=st;
+  gl.useProgram(st.prog);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.bgTex);gl.uniform1i(st.uBgTex,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.iconTex);gl.uniform1i(st.uIconTex,1);
+  gl.uniform2f(st.uBgSize,st.bgW,st.bgH);gl.uniform2f(st.uNavSize,st.navW,st.navH);
+  gl.uniform2f(st.uNavOffset,navRect.left-mainRect.left,navRect.top-mainRect.top);
+  gl.uniform2f(st.uApCenter,apCx,apCy);gl.uniform2f(st.uApSize,apW,apH);
+  gl.uniform4f(st.uTint,22/255,24/255,30/255,0.26);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ }
+
+ let mirrorRebuildTimer=0;
+ window.__rebuildSafariMirror=()=>{
+  if(canUseSvgBackdrop)return;
+  clearTimeout(mirrorRebuildTimer);
+  mirrorRebuildTimer=setTimeout(()=>{
+   const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
+   if(!nav||!mainEl)return;
+   const st=initWebGLGlass(nav);
+   if(!st)return;
+   const mainRect=mainEl.getBoundingClientRect();
+   const texW=Math.max(1,Math.ceil(mainRect.width));
+   const texH=Math.max(1,Math.min(3800,Math.ceil(Math.max(mainEl.scrollHeight,mainRect.height))));
+   const c=document.createElement('canvas');c.width=texW;c.height=texH;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#101011';ctx.fillRect(0,0,texW,texH);
+   const els=mainEl.querySelectorAll('*');
+   for(let i=0;i<els.length;i++){
+    const el=els[i];if(el.tagName==='SVG'||el.closest('svg'))continue;
+    const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+    const y=r.top-mainRect.top;if(y>texH||y+r.height<0)continue;
+    const x=r.left-mainRect.left;const cs=getComputedStyle(el);
+    if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)continue;
+    const bg=cs.backgroundColor,bw=parseFloat(cs.borderTopWidth)||0,bc=cs.borderTopColor,rad=parseFloat(cs.borderTopLeftRadius)||0;
+    const hasBg=bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent';
+    const hasBorder=bw>0&&bc&&bc!=='rgba(0, 0, 0, 0)'&&bc!=='transparent';
+    if(hasBg||hasBorder){drawRoundRect(ctx,x,y,r.width,r.height,rad);if(hasBg){ctx.fillStyle=bg;ctx.fill();}if(hasBorder){ctx.strokeStyle=bc;ctx.lineWidth=bw;ctx.stroke();}}
+   }
+   const walker=document.createTreeWalker(mainEl,NodeFilter.SHOW_TEXT),range=document.createRange();
+   ctx.textBaseline='top';let node;
+   while((node=walker.nextNode())){
+    const txt=node.nodeValue;if(!txt||!txt.trim())continue;
+    const parent=node.parentElement;if(!parent||parent.closest('svg'))continue;
+    const cs=getComputedStyle(parent);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)continue;
+    range.selectNodeContents(node);const rects=range.getClientRects();if(!rects.length)continue;
+    const firstY=rects[0].top-mainRect.top;if(firstY>texH||firstY+120<0)continue;
+    ctx.font=`${cs.fontWeight||'400'} ${cs.fontSize||'14px'} ${cs.fontFamily||'-apple-system,sans-serif'}`;
+    ctx.fillStyle=cs.color||'#ffffff';
+    const clean=txt.replace(/\s+/g,' ').trim();
+    if(rects.length===1){const rr=rects[0];ctx.fillText(clean,rr.left-mainRect.left,rr.top-mainRect.top+1,rr.width+4);}
+    else{
+     const words=clean.split(' ');let wi=0;
+     for(let ri=0;ri<rects.length&&wi<words.length;ri++){
+      const rr=rects[ri];let line=words[wi++];
+      while(wi<words.length&&ctx.measureText(line+' '+words[wi]).width<=rr.width+6)line+=' '+words[wi++];
+      ctx.fillText(line,rr.left-mainRect.left,rr.top-mainRect.top+1,rr.width+6);
+     }
+    }
+   }
+   const {gl}=st;
+   gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+   st.texW=texW;st.texH=texH;st.hasTex=true;lastMainCanvas=c;
+   if(apGlState&&apGlState.gl&&!apGlState.gl.isContextLost()){
+    apGlState.gl.bindTexture(apGlState.gl.TEXTURE_2D,apGlState.bgTex);
+    apGlState.gl.texImage2D(apGlState.gl.TEXTURE_2D,0,apGlState.gl.RGBA,apGlState.gl.RGBA,apGlState.gl.UNSIGNED_BYTE,c);
+    apGlState.bgW=texW;apGlState.bgH=texH;apGlState.hasBg=true;
+   }
+   renderWebGLFrame();
+  },140);
+ };
+
+ if(!canUseSvgBackdrop){
+  let scrollRaf=0;
+  const onSafariScroll=()=>{if(!scrollRaf){scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;renderWebGLFrame();});}};
+  window.addEventListener('scroll',onSafariScroll,{passive:true});
+  document.addEventListener('scroll',onSafariScroll,{capture:true,passive:true});
+ }
+
+ function updateCrispOverlay(){
+  const slots=document.querySelectorAll('#glass-nav .crisp-tab-slot');
+  const links=document.querySelectorAll('#glass-nav .nav-btn');
+  if(!slots.length)return;
+  const snapIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
+  const settled=ACTIVE_PILL_FINAL.crispOnLand&&lensMix<0.12&&!dragging&&Math.abs(xPos-snapIdx)<0.07&&Math.abs(vx)<0.45;
+  slots.forEach((slot,i)=>{
+   const show=settled&&i===snapIdx;
+   slot.classList.toggle('is-visible',show);
+   if(links[i])links[i].classList.toggle('crisp-covered',show);
+  });
+ }
+
+ function applyPillTransform(){
+  const apEl=document.getElementById('nav-pill');
+  if(!apEl)return;
+  const speed=Math.abs(vx);
+  const stretchFactor=ACTIVE_PILL_FINAL.stretch/100;
+  const velStretch=Math.min(0.46,speed*0.028*(stretchFactor/0.20));
+  const sx=1+0.24*lensMix+velStretch;
+  const sy=1+0.26*lensMix-velStretch*0.42;
+  apEl.classList.toggle('is-lens-active',lensMix>0.04);
+  apEl.style.setProperty('--lens-mix',lensMix.toFixed(3));
+  apEl.style.transform=`translate3d(${(xPos*100).toFixed(3)}%,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  renderActivePillWebGL(sx,sy);
+  updateCrispOverlay();
+ }
+
+ function tick(now){
+  const dt=lastT?Math.min(0.024,Math.max(0.001,(now-lastT)/1000)):0.016;
+  lastT=now;
+  const stiffness=dragging?290:215;
+  const damping=dragging?18:13.5;
+  const force=(target-xPos)*stiffness;
+  vx+=(force-vx*damping)*dt;
+  xPos+=vx*dt;
+  const targetBoost=dragging?1:0;
+  scaleBoost+=(targetBoost-scaleBoost)*Math.min(1,dt*18);
+  const isMoving=dragging||Math.abs(target-xPos)>0.06||Math.abs(vx)>0.35;
+  const targetLens=isMoving?1:0;
+  lensMix+=(targetLens-lensMix)*Math.min(1,dt*(isMoving?18:13));
+  applyPillTransform();
+  if(Math.abs(target-xPos)>0.0006||Math.abs(vx)>0.002||Math.abs(targetBoost-scaleBoost)>0.004||Math.abs(targetLens-lensMix)>0.004||dragging){
+   rafId=requestAnimationFrame(tick);
+  }else{
+   xPos=target;vx=0;scaleBoost=targetBoost;lensMix=targetLens;
+   applyPillTransform();
+   rafId=0;lastT=0;
+  }
+ }
+
+ function startSpring(){if(!rafId){lastT=0;rafId=requestAnimationFrame(tick);}}
+
+ function bindNav(nav){
+  if(!nav||nav.dataset.lgBound==='1')return;
+  nav.dataset.lgBound='1';
+  if(canUseSvgBackdrop)nav.classList.add('has-svg-lg');
+  if(typeof ResizeObserver!=='undefined'){
+   ro?.disconnect();
+   ro=new ResizeObserver(()=>{
+    const w=Math.round(nav.offsetWidth),h=Math.round(nav.offsetHeight);
+    if(w>0&&h>0)buildOpticalMaps(w,h,nav);
+    renderWebGLFrame();
+   });
+   ro.observe(nav);
+  }
+  nav.addEventListener('click',e=>{
+   if(performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  nav.addEventListener('pointerdown',e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   ptrId=e.pointerId;startX=e.clientX;startY=e.clientY;didScrub=false;dragging=true;
+   const rect=nav.getBoundingClientRect();
+   const rel=(e.clientX-rect.left-5)/Math.max(1,rect.width-10);
+   target=Math.max(0,Math.min(TABS.length-1,Math.round(rel*TABS.length-0.5)));
+   startSpring();
+  },{passive:true});
+  nav.addEventListener('pointermove',e=>{
+   if(ptrId===null||e.pointerId!==ptrId)return;
+   const dx=e.clientX-startX,dy=e.clientY-startY;
+   if(!didScrub){
+    if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ptrId=null;dragging=false;startSpring();return;}
+    if(Math.abs(dx)>3&&Math.abs(dx)>=Math.abs(dy)){didScrub=true;try{nav.setPointerCapture(e.pointerId);}catch{}}
+   }
+   if(didScrub){
+    const rect=nav.getBoundingClientRect();
+    const rel=(e.clientX-rect.left-5)/Math.max(1,rect.width-10);
+    target=Math.max(0,Math.min(TABS.length-1,rel*TABS.length-0.5));
+    const nearIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
+    const nearView=TABS[nearIdx]?.id;
+    nav.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.view===nearView));
+    startSpring();
+   }
+  },{passive:true});
+  const finishPointer=e=>{
+   if(ptrId===null||e.pointerId!==ptrId)return;
+   const wasScrub=didScrub;ptrId=null;didScrub=false;dragging=false;
+   try{if(nav.hasPointerCapture?.(e.pointerId))nav.releasePointerCapture(e.pointerId);}catch{}
+   if(wasScrub){
+    suppressClickUntil=performance.now()+360;
+    const snapIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
+    target=snapIdx;startSpring();
+    const chosen=TABS[snapIdx]?.id;
+    if(chosen&&chosen!==view){view=chosen;readMode=false;requestAnimationFrame(()=>{render();window.scrollTo(0,0);});}
+   }else{startSpring();}
+  };
+  nav.addEventListener('pointerup',finishPointer,{passive:true});
+  nav.addEventListener('pointercancel',finishPointer,{passive:true});
+ }
+
+ window.__setLiquidTabTarget=(idx,instant=false)=>{
+  if(typeof idx!=='number'||idx<0||idx>=TABS.length)return;
+  target=idx;
+  if(instant){xPos=idx;vx=0;applyPillTransform();}
+  else startSpring();
+ };
+
+ window.__syncLiquidTabBar=(freshMount=false)=>{
+  const nav=document.getElementById('glass-nav');
+  if(!nav)return;
+  bindNav(nav);
+  const w=Math.round(nav.offsetWidth),h=Math.round(nav.offsetHeight);
+  if(w>0&&h>0)buildOpticalMaps(w,h,nav);
+  const idx=TABS.findIndex(t=>t.id===view);
+  if(idx!==-1){
+   if(freshMount){xPos=idx;target=idx;vx=0;lensMix=0;applyPillTransform();}
+   else{target=idx;startSpring();}
+  }
+ };
+ window.addEventListener('resize',()=>window.__syncLiquidTabBar?.(),{passive:true});
+})();
 
 render();
 if(!project.creator.onboarded){ onboardingDialog(1, true); }

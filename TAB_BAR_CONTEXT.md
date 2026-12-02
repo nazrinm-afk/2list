@@ -42,8 +42,9 @@ Dokumen ini dicipta khas sebagai **jambatan memori (Context Bridge)** untuk meny
 - **Logik Skrol**: Baris ~3520–3575 (`window.addEventListener('scroll')` dan element scroll capture).
 - **Logik Pertukaran Tab**: `function doAction('nav', b)` di baris ~2524.
 
-### Fail Service Worker: `sw.js`
-- Cache terkini: `2list-pwa-v20261127-09`. Sentiasa bump versi cache apabila mengemas kini `index.html`.
+### Fail Service Worker: `sw.js` & `tambah/sw.js`
+- Cache terkini `2List`: `2list-pwa-v20261127-09` (`/sw.js`).
+- Cache terkini `+humba`: `thumba-pwa-v20261203-03` (`/tambah/sw.js`) — enjin penuh Liquid Glass Tab Bar telah di-*port* dengan aksen Electric Violet `#a78bfa`.
 
 ### Artifak Berkaitan
 - **Atomization Deck**: `tabbar_atomization_deck.html` (Simulator 3D interaktif 6 atom & tuning sandbox).
