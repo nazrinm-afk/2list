@@ -1,12 +1,12 @@
 {
   "name": "+humba · Creator Studio",
   "short_name": "+humba",
-  "description": "Tangkap idea kilat dan bina skrip kandungan AI mengikut gaya anda sendiri.",
+  "description": "Capture ideas fast, shape them non-linearly, and script in your own voice with +humbaprint.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#141416",
-  "theme_color": "#ff6b4a",
+  "background_color": "#0e1014",
+  "theme_color": "#38bdf8",
   "orientation": "portrait-primary",
   "icons": [
     {

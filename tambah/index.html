@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="+humba">
-<meta name="theme-color" content="#a78bfa">
+<meta name="theme-color" content="#38bdf8">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,1886 +17,1222 @@
 <style>
 :root{
   --font-sans:'Google Sans Flex','Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --bg:#141416;
-  --paper:#1d1d22;
-  --paper-2:#25252c;
-  --line:#2f2f38;
-  --ink:#f4f4f6;
-  --muted:#9898a6;
-  --accent:#a78bfa;
-  --accent-soft:rgba(167,139,250,0.14);
-  --accent-border:rgba(167,139,250,0.38);
-  --accent-ink:#141416;
+  --bg:#0e1014;
+  --paper:#171a21;
+  --paper-2:#20242e;
+  --line:rgba(255,255,255,0.11);
+  --ink:#f3f6fb;
+  --muted:#8f9bb0;
+  --accent:#38bdf8;
+  --accent-hi:#bae6fd;
+  --accent-soft:rgba(56,189,248,0.15);
+  --accent-border:rgba(56,189,248,0.42);
+  --accent-ink:#07131d;
   --success:#4ade80;
-  --warning:#fb923c;
-  --danger:#ff7b7b;
-  --radius:14px;
-  --header-h:calc(58px + env(safe-area-inset-top,0px));
+  --warning:#fbbf24;
+  --danger:#f87171;
+  --radius:16px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}
-button{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:9px 15px;background:var(--paper-2);color:var(--ink);cursor:pointer;font-weight:650;transition:border-color .15s,background .15s,transform .1s}
-button:hover{border-color:#4b4b58}
+button{min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:rgba(255,255,255,0.06);color:var(--ink);cursor:pointer;font-weight:650;transition:border-color .15s,background .15s,transform .12s}
+button:hover{border-color:rgba(255,255,255,0.25)}
 button:active{transform:scale(0.98)}
 button:disabled{opacity:.55;cursor:wait}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:750}
-button.primary:hover{filter:brightness(1.06)}
-button.text-btn{border:0;background:transparent;color:var(--accent);padding:6px 4px;min-height:34px;font-size:12.5px}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;min-width:0}
+button.primary{background:linear-gradient(135deg,var(--accent-hi),var(--accent));border-color:transparent;color:var(--accent-ink);font-weight:750}
+button.text-btn{border:0;background:transparent;color:var(--accent);padding:6px 4px;min-height:32px;font-size:12.5px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(10,12,16,0.72);color:var(--ink);font-size:15px;min-width:0}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-border);border-color:var(--accent)}
 textarea{resize:vertical;line-height:1.6}
-label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;color:var(--muted)}
-.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:750;color:var(--muted);text-transform:uppercase;margin:0}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:var(--muted)}
+.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent);text-transform:uppercase;margin:0}
 
-/* App Shell — Sibling Ecosystem to 2List */
-#app{min-height:100dvh;display:flex;flex-direction:column;position:relative}
-.topbar-shell{position:fixed;top:0;left:0;right:0;height:var(--header-h);padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;background:rgba(20,20,22,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1000}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-0.4px;flex-shrink:0}
-.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1;box-shadow:0 4px 14px rgba(167,139,250,0.32)}
-.brand small{display:block;font-size:8.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-top:1px}
-.proj-controls{display:flex;align-items:center;gap:8px;min-width:0;flex:1;justify-content:flex-end}
-.proj-select{max-width:170px;min-height:36px;padding:6px 10px;font-size:13px;font-weight:650;background:var(--paper);border-radius:9px}
-.icon-btn{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);font-size:15px}
+/* Ambient Liquid Backdrop (subtle depth behind Liquid Glass Bubbles) */
+#app{position:relative;width:100%;height:100dvh;overflow:hidden;background:
+  radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
+  radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
+  radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
 
-main#main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:calc(var(--header-h) + 16px) 16px calc(104px + env(safe-area-inset-bottom,0px))}
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
-.page-head h1{margin:4px 0 2px;font-size:28px;font-weight:800;letter-spacing:-0.6px;line-height:1.1}
-.page-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+/* Minimal Floating Brand Pill (Zero Heavy Header, Zero Tab Bar) */
+.floating-top{
+  position:fixed;
+  top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
+  left:16px;right:16px;
+  z-index:25;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  pointer-events:none;
+}
+.glass-pill{
+  pointer-events:auto;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 13px;border-radius:9999px;
+  background:rgba(24,28,38,0.58);
+  border:1px solid rgba(255,255,255,0.14);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 8px 24px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
+  color:var(--ink);font-size:12.5px;font-weight:750;
+}
+.brand-dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;line-height:1}
+.glass-pill-btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;color:var(--muted)}
+.glass-pill-btn:hover{color:var(--ink)}
 
-/* Home Hero: Huge Round + Button (One-Thumb Quick Idea Capture) */
-.home-stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:calc(100dvh - var(--header-h) - 135px);gap:18px}
-.persona-pill{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border)}
-.persona-pill strong{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.persona-pill small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mini-pill-btn{min-height:32px!important;padding:5px 12px!important;font-size:11.5px!important;border-radius:8px!important;flex-shrink:0}
+/* Apple Watch Exact Hexagonal Honeycomb Stage on 3:1 Spherical Dome */
+#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#sphere-stage:active{cursor:grabbing}
+.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.84) 86%);z-index:22}
+#sphere-layer{position:absolute;inset:0}
 
-.plus-hero-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:12px 0}
-.huge-plus-btn{width:152px;height:152px;border-radius:999px;border:0;background:radial-gradient(circle at 32% 28%, #c4b5fd, var(--accent) 68%, #7c3aed);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(167,139,250,0.38), 0 0 0 12px rgba(167,139,250,0.09);transition:transform .16s cubic-bezier(0.22,1,0.36,1), box-shadow .16s ease}
-.huge-plus-btn:hover{transform:scale(1.03);box-shadow:0 22px 52px rgba(167,139,250,0.46), 0 0 0 16px rgba(167,139,250,0.12)}
-.huge-plus-btn:active{transform:scale(0.94)}
-.huge-plus-btn svg{width:64px;height:64px;stroke:currentColor;stroke-width:2.8}
-.plus-hero-label{font-size:15px;font-weight:750;color:var(--ink);margin:0}
-.plus-hero-sub{font-size:12px;color:var(--muted);margin:-10px 0 0;max-width:260px;line-height:1.45}
+/* Equal Base-Size Liquid Glass Bubbles */
+.s-bubble{
+  position:absolute;left:50%;top:50%;
+  width:84px;height:84px;border-radius:9999px;
+  padding:0!important;min-height:0!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  text-align:center;will-change:transform,opacity,filter;cursor:pointer;
+  transition:background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.s-bubble svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.s-bubble.is-accent svg{width:32px;height:32px;stroke-width:2.7}
 
-/* Cards & Controls */
-.stack{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
-.card-label{font-size:10.5px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;color:var(--accent)}
+/* CATEGORY 1: VISIBLE BUBBLES (Liquid Glass Crystal Look) */
+.s-bubble.is-visible-cat{
+  background:linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(20,24,34,0.62) 100%);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,0.24);
+  backdrop-filter:blur(22px) saturate(190%);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);
+  box-shadow:
+    0 14px 32px rgba(0,0,0,0.44),
+    0 2px 8px rgba(0,0,0,0.22),
+    inset 0 1.5px 1px rgba(255,255,255,0.34),
+    inset 0 -1px 2px rgba(0,0,0,0.35);
+}
+.s-bubble.is-visible-cat.is-accent{
+  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.88) 58%, rgba(2,132,199,0.92) 100%);
+  color:var(--accent-ink);
+  border:1px solid rgba(255,255,255,0.52);
+  box-shadow:
+    0 18px 42px rgba(56,189,248,0.42),
+    inset 0 2px 2px rgba(255,255,255,0.68),
+    inset 0 -2px 6px rgba(2,80,130,0.4);
+}
+.s-bubble.is-visible-cat.is-center-king:not(.is-accent){
+  border-color:rgba(186,230,253,0.55);
+  box-shadow:
+    0 18px 38px rgba(56,189,248,0.22),
+    0 4px 12px rgba(0,0,0,0.36),
+    inset 0 1.5px 1.5px rgba(255,255,255,0.45);
+}
+
+/* CATEGORY 2: EDGE BUBBLES (Soft Translucent Horizon Glass) */
+.s-bubble.is-edge-cat{
+  background:rgba(255,255,255,0.04);
+  color:rgba(220,230,245,0.55);
+  border:1px solid rgba(255,255,255,0.09);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.s-bubble.is-edge-cat .b-label{opacity:0;transform:scale(0.8)}
+.b-label{font-size:10px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .18s ease,transform .18s ease}
+.b-badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
+
+/* Subtle Bottom Readout Pill (NOT a tab bar) */
+.bottom-hint{
+  position:fixed;bottom:max(calc(env(safe-area-inset-bottom,0px) + 14px), 18px);
+  left:0;right:0;z-index:25;text-align:center;pointer-events:none;padding:0 16px;
+}
+
+/* Expand-to-Dominate Bubble Morph */
+#morph-bubble{position:fixed;border-radius:9999px;pointer-events:none;z-index:45;transform:translate(-50%,-50%) scale(1);will-change:transform,opacity}
+
+/* Fullscreen Sheet Overlay (When any Bubble opens) */
+#sheet-backdrop{
+  position:fixed;inset:0;z-index:50;background:var(--bg);
+  display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  transition:opacity .22s ease;
+}
+#sheet-backdrop.hidden{display:none!important}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(23,26,33,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);flex-shrink:0}
+.sheet-head h2{margin:3px 0 0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close-circle{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:17px!important;flex-shrink:0}
+.sheet-body{flex:1;overflow-y:auto;padding:18px 16px 36px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+
+/* Clean Liquid Glass Cards Inside Sheets */
+.card{background:rgba(255,255,255,0.045);border:1px solid var(--line);border-radius:var(--radius);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .card-title{font-size:13.5px;font-weight:750;color:var(--ink)}
-.sub{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.sub{font-size:12.5px;color:var(--muted);margin:0;line-height:1.55}
 .row{display:flex;align-items:center;gap:8px}
 .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.quick-form{display:flex;gap:8px;align-items:center}
-.quick-form input{flex:1;min-height:42px}
-.quick-form button{min-height:42px;padding:0 16px;flex-shrink:0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pill-btn{min-height:34px!important;padding:6px 12px!important;border-radius:9999px!important;font-size:12px!important;font-weight:650!important;background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--line)}
+.pill-btn.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important;font-weight:750!important}
+.idea-card{background:rgba(255,255,255,0.045);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
+.idea-card:hover{border-color:var(--accent)}
+.idea-title{font-size:14.5px;font-weight:750;margin:4px 0 0;line-height:1.4;color:var(--ink)}
+.maturity-dots{font-size:11px;letter-spacing:2px;color:var(--accent)}
 
-.pill-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
-.pill{min-height:33px!important;padding:5px 12px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:650!important;white-space:nowrap;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--muted)!important}
-.pill.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important}
+/* Mic Capture Button */
+.capture-box-wrap{position:relative}
+.capture-box-wrap textarea{padding-right:56px;min-height:110px}
+.mic-btn{position:absolute;right:10px;bottom:10px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center}
+.mic-btn.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.55)}50%{box-shadow:0 0 0 10px rgba(239,68,68,0)}}
 
-.status-btn{min-height:26px!important;padding:4px 10px!important;border-radius:999px!important;font-size:10px!important;font-weight:800!important;letter-spacing:0.5px;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--muted)!important;white-space:nowrap;flex-shrink:0}
-.status-btn.st-ready{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent-border)!important}
-.status-btn.st-edit{background:rgba(251,146,60,0.15)!important;color:var(--warning)!important;border-color:rgba(251,146,60,0.4)!important}
-.status-btn.st-posted{background:rgba(74,222,128,0.15)!important;color:var(--success)!important;border-color:rgba(74,222,128,0.4)!important}
-
-.video-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 15px;cursor:pointer;transition:border-color .15s}
-.video-card:hover,.video-card.is-selected{border-color:var(--accent)}
-.video-title{font-size:14.5px;font-weight:750;color:var(--ink);margin:0;line-height:1.35}
-.video-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted)}
-
-.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.style-btn{min-height:40px!important;padding:8px 6px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;text-align:center;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--muted)!important}
-.style-btn.is-active{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important}
-.script-bar{display:flex;gap:8px;align-items:center}
-.script-bar select{flex:1;min-height:42px;font-size:13.5px;font-weight:650}
-.ai-btn{min-height:42px!important;padding:0 14px!important;white-space:nowrap;flex-shrink:0}
-.ta{min-height:80px;font-size:14.5px}
-.ta.is-tall{min-height:190px}
-
-.seg-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
-.seg-btn{min-height:38px!important;padding:6px 10px!important;border-radius:9px!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:12.5px!important;font-weight:700!important;display:flex;align-items:center;justify-content:center;gap:6px}
-.seg-btn.is-active{background:var(--accent)!important;color:var(--accent-ink)!important}
-.pro-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:850;letter-spacing:0.6px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
-.seg-btn.is-active .pro-badge{background:rgba(20,20,22,0.2);color:var(--accent-ink);border-color:rgba(20,20,22,0.3)}
-.progress-bar{width:100%;height:7px;border-radius:999px;background:var(--bg);overflow:hidden;margin-top:8px}
-.progress-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .2s ease}
-
-/* Drag & Drop Shot Checklist */
+/* Drag & Drop Shotlist */
 .shot-list{display:flex;flex-direction:column;gap:8px}
-.shot-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);transition:border-color .15s,opacity .15s;touch-action:pan-y}
-.shot-item.is-dragging{opacity:0.45;border-color:var(--accent)}
+.shot-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.045);border:1px solid var(--line);touch-action:pan-y}
+.shot-item.is-dragging{opacity:.45;border-color:var(--accent)}
 .shot-item.is-drag-over{border-color:var(--accent);box-shadow:0 -2px 0 0 var(--accent)}
-.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:32px;color:var(--muted);cursor:grab;font-size:15px;letter-spacing:-2px;user-select:none;flex-shrink:0;touch-action:none}
-.shot-num{font-size:10.5px;font-weight:800;color:var(--muted);min-width:16px;text-align:center;flex-shrink:0}
-.shot-check{width:20px!important;height:20px!important;min-width:20px;margin:0;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
-.shot-text{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink);word-break:break-word}
+.drag-handle{width:24px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:grab;letter-spacing:-2px;user-select:none;touch-action:none}
+.shot-check{width:20px!important;height:20px!important;min-width:20px;margin:0;accent-color:var(--accent)}
+.shot-text{flex:1;min-width:0;font-size:13.5px;line-height:1.45}
 .shot-item.is-done .shot-text{text-decoration:line-through;color:var(--muted)}
-.shot-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
-.mini-icon-btn{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;border-radius:6px!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:12px!important;display:inline-flex;align-items:center;justify-content:center}
-.mini-icon-btn:hover{background:rgba(255,255,255,0.08)!important;color:var(--ink)!important}
+.mini-icon{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;border-radius:7px!important;border:0!important;background:transparent!important;color:var(--muted)!important;font-size:12px!important}
 
-.pro-lock-card{background:var(--paper);border:1px dashed var(--accent-border);border-radius:16px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
-.pro-lock-icon{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px}
-
-/* Floating iOS 26 Liquid Glass Bottom Tab Bar — Full Engine Ported from 2List (Electric Violet Accent) */
-#glass-nav{
-  position:fixed;
-  bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px);
-  left:16px;
-  right:16px;
-  max-width:440px;
-  height:64px;
-  min-height:64px;
-  margin:0 auto;
-  padding:5px;
-  z-index:9999;
-  display:flex;
-  flex-direction:row;
-  align-items:stretch;
-  justify-content:space-between;
-  gap:0;
-  box-sizing:border-box;
-  border-radius:9999px;
-  border:none;
-  background:transparent;
-  box-shadow:none;
-  isolation:isolate;
-  overflow:visible;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-#glass-nav .glass-backdrop-layer{
-  display:block;
-  position:absolute;
-  inset:0;
-  border-radius:9999px;
-  pointer-events:none;
-  z-index:0;
-  overflow:hidden;
-  background:rgba(22,24,30,0.35);
-  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
-  -webkit-backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
-  backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
-}
-#glass-nav.has-svg-lg .glass-backdrop-layer{
-  -webkit-backdrop-filter:url(#whole-pill-type-a) saturate(135%) contrast(1.02)!important;
-  backdrop-filter:url(#whole-pill-type-a) saturate(135%) contrast(1.02)!important;
-}
-#glass-nav .lg-webgl-canvas{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  border-radius:9999px;
-  pointer-events:none;
-  display:block;
-}
-#glass-nav.has-svg-lg .lg-webgl-canvas{display:none!important}
-#glass-nav .glass-rim-layer{
-  display:block;
-  position:absolute;
-  inset:0;
-  border-radius:9999px;
-  pointer-events:none;
-  z-index:1;
-  box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
-}
-#nav-pill{
-  --lens-mix:0;
-  display:block;
-  position:absolute;
-  top:5px;
-  bottom:5px;
-  left:5px;
-  width:calc((100% - 10px) / 5);
-  border-radius:9999px;
-  background:rgba(255,255,255,0.06);
-  -webkit-backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
-  backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
-  box-shadow:0 4px 14px rgba(0,0,0,0.06);
-  border:none;
-  pointer-events:none;
-  z-index:2;
-  transform-origin:center center;
-  overflow:hidden;
-  will-change:transform;
-}
-#nav-pill.is-lens-active{
-  z-index:5;
-  background:rgba(255,255,255,0.04);
-  box-shadow:0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.14);
-}
-#glass-nav.has-svg-lg #nav-pill.is-lens-active{
-  -webkit-backdrop-filter:url(#active-pill-glass-rgb) saturate(140%) contrast(1.04)!important;
-  backdrop-filter:url(#active-pill-glass-rgb) saturate(140%) contrast(1.04)!important;
-}
-#nav-pill .ap-webgl-canvas{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  border-radius:9999px;
-  pointer-events:none;
-  display:block;
-  opacity:0;
-}
-#glass-nav.has-svg-lg #nav-pill .ap-webgl-canvas{display:none!important}
-#nav-pill .active-pill-rim{
-  position:absolute;
-  inset:0;
-  border-radius:9999px;
-  pointer-events:none;
-  opacity:1;
-  box-shadow:inset 0 1.2px 1.6px rgba(255,255,255,0.11), inset 0 -1px 1.4px rgba(255,255,255,0.03);
-  transition:box-shadow 0.16s ease;
-}
-#nav-pill.is-lens-active .active-pill-rim{
-  box-shadow:inset 0 1.3px 1.8px rgba(255,255,255,0.24), inset 0 -1.1px 1.6px rgba(255,255,255,0.07);
-}
-#glass-nav .crisp-overlay-layer{
-  position:absolute;
-  inset:5px;
-  z-index:6;
-  display:flex;
-  flex-direction:row;
-  align-items:stretch;
-  justify-content:space-between;
-  pointer-events:none;
-}
-#glass-nav .crisp-tab-slot{
-  flex:1 1 0;
-  min-width:0;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  color:#a78bfa;
-  opacity:0;
-  transform:none;
-  transition:none;
-  user-select:none;
-  pointer-events:none;
-}
-#glass-nav .crisp-tab-slot.is-visible{
-  opacity:1;
-  transition:opacity 0.1s ease;
-}
-#glass-nav .crisp-tab-slot svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#glass-nav .crisp-tab-slot span{font-size:10px;font-weight:700;line-height:12px;letter-spacing:0.01em;white-space:nowrap}
-.nav-btn{
-  flex:1 1 0;
-  min-width:0;
-  height:100%;
-  position:relative;
-  z-index:3;
-  border:0!important;
-  background:transparent!important;
-  padding:0!important;
-  margin:0!important;
-  min-height:0!important;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  color:rgba(255,255,255,0.62);
-  border-radius:9999px;
-  box-shadow:none!important;
-  transition:none;
-  -webkit-tap-highlight-color:transparent;
-}
-.nav-btn.crisp-covered{opacity:0!important}
-.nav-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.nav-btn span{font-size:10px;font-weight:500;line-height:12px;letter-spacing:0.01em;white-space:nowrap}
-.nav-btn.is-active{color:#ffffff}
-.nav-btn.is-active svg{stroke-width:2.2}
-.nav-btn.is-active span{font-weight:700;color:#ffffff}
-
-/* Fullscreen Read Mode (Locks out tab bar & header, clean X close) */
-.read-overlay{position:fixed;inset:0;z-index:10050;background:var(--bg);display:flex;flex-direction:column;padding-top:max(env(safe-area-inset-top,0px),10px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body:has(#read-overlay) #glass-nav,body:has(#read-overlay) .topbar-shell{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
-.read-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
-.read-close-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:18px!important;flex-shrink:0}
-.read-body{flex:1;overflow-y:auto;padding:20px 18px 34px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
-.read-block{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
-.read-text{color:var(--ink);line-height:1.65;white-space:pre-wrap;margin:8px 0 0}
+/* Fullscreen Read Mode */
+#read-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#read-overlay.hidden{display:none!important}
+.read-body{flex:1;overflow-y:auto;padding:22px 18px 34px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.read-text{white-space:pre-wrap;line-height:1.65;color:var(--ink);margin:8px 0 0}
 .read-body.sz-normal .read-text{font-size:17px}
 .read-body.sz-large .read-text{font-size:22px}
 .read-body.sz-xl .read-text{font-size:28px;line-height:1.5}
-.read-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+.read-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
 
-/* Dialog / 3-Step Clean Onboarding & Quick Capture Sheet */
-dialog{width:min(480px,calc(100% - 28px));max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,0.7)}
-dialog::backdrop{background:rgba(0,0,0,0.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.dlg-head h2{margin:0;font-size:20px;font-weight:800}
-.dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
-.onboard-steps{display:flex;gap:6px;margin-bottom:16px}
-.onboard-bar{flex:1;height:4px;border-radius:999px;background:var(--line)}
-.onboard-bar.is-done{background:var(--accent)}
-.onboard-q{font-size:19px;font-weight:800;margin:0 0 6px;line-height:1.3}
-.onboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.onboard-list{display:flex;flex-direction:column;gap:9px}
-.opt-card{position:relative;display:flex!important;flex-direction:column!important;gap:3px!important;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin:0!important}
-.opt-card input{position:absolute;opacity:0;width:1px;height:1px}
-.opt-card strong{font-size:13px;font-weight:700;color:var(--ink)}
-.opt-card small{font-size:11.5px;color:var(--muted);font-weight:450;line-height:1.35}
-.opt-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.opt-card:has(input:checked) strong{color:var(--accent)}
-
-#toast{position:fixed;bottom:86px;left:50%;transform:translate(-50%,16px);background:#26262f;color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:10100;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:fixed;left:-9999px;top:-9999px;pointer-events:none" aria-hidden="true"><defs><filter id="whole-pill-type-a" filterUnits="userSpaceOnUse" x="0" y="0" width="358" height="64" color-interpolation-filters="sRGB"><feImage id="wp-img-r" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapR"/><feImage id="wp-img-g" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapG"/><feImage id="wp-img-b" x="0" y="0" width="358" height="64" preserveAspectRatio="none" result="dispMapB"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="blurred"/><feDisplacementMap id="wp-disp-r" in="blurred" in2="dispMapR" scale="56" xChannelSelector="R" yChannelSelector="G" result="rDisp"/><feColorMatrix in="rDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/><feDisplacementMap id="wp-disp-g" in="blurred" in2="dispMapG" scale="56" xChannelSelector="R" yChannelSelector="G" result="gDisp"/><feColorMatrix in="gDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/><feDisplacementMap id="wp-disp-b" in="blurred" in2="dispMapB" scale="56" xChannelSelector="R" yChannelSelector="G" result="bDisp"/><feColorMatrix in="bDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/><feBlend in="redOnly" in2="greenOnly" mode="screen" result="rg"/><feBlend in="rg" in2="blueOnly" mode="screen" result="rgb"/></filter><filter id="active-pill-glass-rgb" filterUnits="userSpaceOnUse" x="0" y="0" width="70" height="56" color-interpolation-filters="sRGB"><feImage id="ap-img-r" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapR"/><feImage id="ap-img-g" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapG"/><feImage id="ap-img-b" x="0" y="0" width="70" height="56" preserveAspectRatio="none" result="apMapB"/><feGaussianBlur id="ap-blur-rgb" in="SourceGraphic" stdDeviation="1.4" result="apBlur"/><feDisplacementMap id="ap-disp-r" in="apBlur" in2="apMapR" scale="21" xChannelSelector="R" yChannelSelector="G" result="apRDisp"/><feColorMatrix in="apRDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="apRedOnly"/><feDisplacementMap id="ap-disp-g" in="apBlur" in2="apMapG" scale="21" xChannelSelector="R" yChannelSelector="G" result="apGDisp"/><feColorMatrix in="apGDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="apGreenOnly"/><feDisplacementMap id="ap-disp-b" in="apBlur" in2="apMapB" scale="21" xChannelSelector="R" yChannelSelector="G" result="apBDisp"/><feColorMatrix in="apBDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="apBlueOnly"/><feBlend in="apRedOnly" in2="apGreenOnly" mode="screen" result="apRG"/><feBlend in="apRG" in2="apBlueOnly" mode="screen" result="apRGB"/></filter></defs></svg>
-<div id="app"></div>
-<div id="glass-nav-host"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<dialog id="dialog"></dialog>
+<div id="app">
+  <!-- Floating Minimal Top Brand Bar -->
+  <div class="floating-top">
+    <div class="glass-pill">
+      <span class="brand-dot">+</span>
+      <span>+humba</span>
+      <span id="space-label" style="color:var(--muted);font-weight:600;font-size:11px;margin-left:2px"></span>
+    </div>
+    <button type="button" id="recenter-btn" class="glass-pill glass-pill-btn">Center ◎</button>
+  </div>
+
+  <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
+  <div id="sphere-stage">
+    <div class="horizon-vignette"></div>
+    <div id="sphere-layer"></div>
+  </div>
+
+  <div class="bottom-hint">
+    <span id="center-readout" class="glass-pill" style="font-size:11.5px;color:var(--muted)">Glide bubbles · Center: Add</span>
+  </div>
+
+  <!-- Expanding Bubble Morph Layer -->
+  <div id="morph-bubble" style="display:none"></div>
+
+  <!-- Active Bubble Fullscreen Sheet -->
+  <div id="sheet-backdrop" class="hidden" style="opacity:0">
+    <div class="sheet-head">
+      <div style="min-width:0;flex:1">
+        <p id="sheet-eyebrow" class="eyebrow"></p>
+        <h2 id="sheet-title"></h2>
+      </div>
+      <div id="sheet-head-right" class="row"></div>
+      <button type="button" id="sheet-close-btn" class="close-circle" aria-label="Close">✕</button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+
+  <!-- Fullscreen Read Mode (Locks out everything, X close only) -->
+  <div id="read-overlay" class="hidden">
+    <div class="sheet-head">
+      <div style="min-width:0;flex:1">
+        <p class="eyebrow">READ MODE</p>
+        <h2 id="read-title"></h2>
+      </div>
+      <button type="button" id="read-close-btn" class="close-circle" aria-label="Close Read Mode">✕</button>
+    </div>
+    <div id="read-body" class="read-body sz-large"></div>
+    <div class="read-footer">
+      <span class="sub">Text size</span>
+      <div class="row">
+        <button type="button" class="pill-btn" data-read-size="normal">Normal</button>
+        <button type="button" class="pill-btn is-active" data-read-size="large">Large</button>
+        <button type="button" class="pill-btn" data-read-size="xl">XL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
 
 <script type="module">
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 
 const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHVjN0w1NmNQcS0xbnhEb2NQZmc=');
-const STORE_PREFIX = 'thumba:project:';
-const ACTIVE_KEY = 'thumba:active_project';
+const STORE_PREFIX = 'thumba:space:';
+const ACTIVE_SPACE_KEY = 'thumba:active_space';
 const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
 
-const STATUSES = ['IDEA','SEDIA RAKAM','TENGAH EDIT','DAH POST'];
-const WEEKS = ['Minggu Ini','Minggu Depan','Minggu Lepas'];
-const ROLES = ['Affiliate','Ejen Takaful','Ejen Emas / Public Gold','Peniaga Kecil / Servis','Kongsi Ilmu / Tips','Lifestyle / Harian'];
-const TONES = [
-  {id:'santai', label:'Santai & Mesra (Saya / Anda)', hint:'Mesra, sopan & mudah didekati'},
-  {id:'kasual', label:'Kasual Harian (Aku / Korang)', hint:'Macam borak dengan kawan rapat'},
-  {id:'profesional', label:'Profesional & Meyakinkan', hint:'Yakin, kemas & beri kepercayaan'},
-  {id:'story', label:'Tenang & Bercerita (Storytelling)', hint:'Santai bercerita pengalaman harian'}
-];
-const STYLES = {
-  visual:{label:'Visual + Teks Skrin', short:'Visual + Teks', hint:'Rakam video cantik + muzik + teks atas skrin', hookLabel:'Teks Pembuka (3 Saat Pertama)', bodyLabel:'Isi Utama & Teks Skrin (Ikut Babak)', bodyHint:'Susun babak visual dan teks skrin yang padat & menarik.'},
-  faceless:{label:'Faceless + Suara Latar', short:'Faceless + VO', hint:'Tak perlu tunjuk muka, masuk suara latar sahaja', hookLabel:'Ayat Pancing Suara (3 Saat)', bodyLabel:'Isi Utama & Skrip Suara Latar', bodyHint:'Skrip atau poin bernas untuk suara latar (voiceover).'},
-  camera:{label:'Cakap Depan Kamera', short:'Depan Kamera', hint:'Bercakap terus depan kamera guna poin atau skrip', hookLabel:'Ayat Mula Depan Kamera (3 Saat)', bodyLabel:'Isi Utama & Jalan Cerita', bodyHint:'Skrip penuh atau poin mendalam untuk bercakap depan kamera.'}
-};
-const TABS = [
-  {id:'shoot', label:'Shoot', icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>`},
-  {id:'script', label:'Script', icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>`},
-  {id:'home', label:'Home', icon:`<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`},
-  {id:'ideas', label:'Ideas', icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>`},
-  {id:'plan', label:'Plan', icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`}
+const BUBBLE_CATALOG = [
+  { id:'add',        label:'Add',         group:'core',     pinned:true,  accent:true,  icon:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>` },
+  { id:'ideas',      label:'Ideas',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
+  { id:'shoot',      label:'Shoot',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>` },
+  { id:'vo',         label:'Quick VO',    group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>` },
+  { id:'plan',       label:'Plan',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
+  { id:'humbaprint', label:'+humbaprint', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>` },
+  { id:'radar',      label:'Radar',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>` },
+  { id:'tiktok',     label:'TikTok',      group:'platform', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
+  { id:'instagram',  label:'Instagram',   group:'platform', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>` },
+  { id:'youtube',    label:'YouTube',     group:'platform', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>` },
+  { id:'threads',    label:'Threads',     group:'platform', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/></svg>` },
+  { id:'facebook',   label:'Facebook',    group:'platform', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` },
+  { id:'settings',   label:'Settings',    group:'core',     pinned:true,  accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>` }
 ];
 
+const PLATFORMS = ['All','TikTok','Instagram','YouTube','Threads','Facebook'];
+const WEEKS = ['This Week','Next Week','Archive'];
 const $ = s => document.querySelector(s);
 const esc = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-function notify(msg){
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(notify._t);
-  notify._t = setTimeout(()=>t.classList.remove('show'), 3200);
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove('show'), 3200);
 }
-function openDialog(html){
-  const d = $('#dialog');
-  d.innerHTML = html;
-  d.showModal();
-  const focusEl = d.querySelector('input[type="text"], textarea, button.primary');
-  focusEl?.focus({preventScroll:true});
-}
-function closeDialog(){ $('#dialog').close(); }
 
-function newVideo(title='', style='visual', week='Minggu Ini', notes=''){
+/* === Isolated Per-Space Storage === */
+function createSpace(name='Personal Space'){
   return {
     id: uid(),
-    title: String(title||'').trim() || 'Idea Video Baru',
-    style: STYLES[style] ? style : 'visual',
+    name: String(name||'Personal Space').trim(),
+    enabledBubbles: BUBBLE_CATALOG.map(b=>b.id),
+    humbaprint: {
+      ownHandle: '',
+      inspoHandles: '',
+      niche: '',
+      voiceDNA: '',
+      videosStudied: 0,
+      lastStudiedAt: ''
+    },
+    radarTopics: [],
+    items: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+function listSpaces(){
+  const out = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith(STORE_PREFIX)){
+      try{ out.push(JSON.parse(localStorage.getItem(k))); }catch{}
+    }
+  }
+  return out.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function saveSpace(sp){
+  sp.updatedAt = new Date().toISOString();
+  localStorage.setItem(STORE_PREFIX + sp.id, JSON.stringify(sp));
+  localStorage.setItem(ACTIVE_SPACE_KEY, sp.id);
+}
+function loadSpace(){
+  let all = listSpaces();
+  if(!all.length){
+    const s0 = createSpace('My Space');
+    saveSpace(s0);
+    return s0;
+  }
+  const activeId = localStorage.getItem(ACTIVE_SPACE_KEY);
+  const found = all.find(x=>x.id===activeId) || all[0];
+  if(!Array.isArray(found.enabledBubbles)) found.enabledBubbles = BUBBLE_CATALOG.map(b=>b.id);
+  if(!found.humbaprint) found.humbaprint = createSpace().humbaprint;
+  if(!Array.isArray(found.items)) found.items = [];
+  if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
+  return found;
+}
+
+function createItem({raw='', mode='idea', platform='TikTok', duration=35}){
+  return {
+    id: uid(),
+    raw: String(raw||'').trim(),
+    mode: ['idea','raw','vo'].includes(mode) ? mode : 'idea',
+    platform: PLATFORMS.includes(platform) ? platform : 'TikTok',
+    duration: mode==='vo' ? (Number(duration)||35) : null,
+    tier: 1, // Invisible internal maturity (1=Seed, 2=Shaped, 3=Ready)
     depth: 'detailed',
-    notes: String(notes||'').trim(),
-    status: 'IDEA',
-    week: WEEKS.includes(week) ? week : 'Minggu Ini',
+    hasProduct: false,
+    productName: '',
+    productPos: 'middle',
+    notes: '',
+    week: 'This Week',
     hook: '',
-    points: '',
+    body: '',
     cta: '',
     caption: '',
     aiSources: [],
-    shots: [
-      {id:uid(), text:'Klip pembuka 3 saat (Close-up aksi / produk terus)', done:false},
-      {id:uid(), text:'Klip proses kerja / sudut POV tangan', done:false},
-      {id:uid(), text:'Klip hasil akhir dengan cahaya terang', done:false}
-    ],
+    shots: [],
     createdAt: new Date().toISOString()
   };
 }
 
-function newProject(name='Ruang Idea Saya'){
-  return {
-    id: uid(),
-    name: String(name||'Ruang Idea Saya').trim(),
-    creator: {onboarded:false, role:'', niche:'', tone:'santai', defaultStyle:'visual', weeklyGoal:1},
-    aiMemory: [], // Isolated per-project learned preferences!
-    contents: [],
-    updatedAt: new Date().toISOString()
-  };
-}
+let space = loadSpace();
+let activeSheet = null;       // bubble id or 'idea-detail'
+let activePlatform = 'All';
+let selectedIdeaId = null;
+let captureMode = 'idea';
+let capturePlatform = 'TikTok';
+let aiBusy = false;
+let readSize = 'large';
+let mediaRec = null, recChunks = [], isRecording = false;
 
-function listProjects(){
-  const arr = [];
-  for(let i=0;i<localStorage.length;i++){
-    const k = localStorage.key(i);
-    if(k && k.startsWith(STORE_PREFIX)){
-      try{ arr.push(JSON.parse(localStorage.getItem(k))); }catch{}
+/* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome === */
+const BASE_SIZE = 84;
+const DX = 98;
+const DY = DX * Math.sqrt(3) / 2;
+const COLS = 8, ROWS = 8;
+const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
+const DOME_R = 330;
+
+let cells = [];
+let panX = 0, panY = 0, velX = 0, velY = 0;
+let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
+let activeMorphCell = null;
+
+function wrapCoord(v, period){ return ((v + period/2) % period + period) % period - period/2; }
+
+function buildHoneycomb(){
+  const activeItems = BUBBLE_CATALOG.filter(b => space.enabledBubbles.includes(b.id));
+  const layer = $('#sphere-layer');
+  cells = [];
+  const rawCoords = [];
+  for(let r = -ROWS/2; r < ROWS/2; r++){
+    for(let c = -COLS/2; c < COLS/2; c++){
+      const x = c * DX + (Math.abs(r) % 2 === 1 ? DX/2 : 0);
+      const y = r * DY;
+      rawCoords.push({x, y, dist: Math.hypot(x, y)});
     }
   }
-  return arr.sort((a,b)=>a.name.localeCompare(b.name));
-}
-function saveProject(proj){
-  proj.updatedAt = new Date().toISOString();
-  localStorage.setItem(STORE_PREFIX + proj.id, JSON.stringify(proj));
-  localStorage.setItem(ACTIVE_KEY, proj.id);
-}
-function loadInitialProject(){
-  let all = listProjects();
-  if(!all.length){
-    const p0 = newProject('Ruang Idea Saya');
-    saveProject(p0);
-    return p0;
-  }
-  const activeId = localStorage.getItem(ACTIVE_KEY);
-  return all.find(x=>x.id===activeId) || all[0];
-}
+  rawCoords.sort((a,b)=>a.dist - b.dist);
+  rawCoords.forEach((pt, idx)=>{
+    const item = activeItems[idx % activeItems.length];
+    cells.push({idx, item, bx:pt.x, by:pt.y, sx:0, sy:0, scale:1, rx:0, ry:0});
+  });
 
-let project = loadInitialProject();
-let view = 'home';
-let activeVideoId = project.contents[0]?.id || null;
-let ideaFilter = 'ALL';
-let shootTab = 'checklist';
-let readMode = false;
-let readSize = 'large';
-let aiBusy = false;
-let onboardStep = 1;
-let onboardDraft = null;
+  layer.innerHTML = cells.map(c=>`
+    <button type="button" data-cidx="${c.idx}" class="s-bubble ${c.item.accent?'is-accent':''}" aria-label="${esc(c.item.label)}">
+      ${c.item.icon}
+      ${c.item.accent?'':`<span class="b-label">${esc(c.item.label)}</span>`}
+      ${c.item.id==='ideas' && space.items.length ? `<span class="b-badge">${space.items.length}</span>` : ''}
+    </button>
+  `).join('');
 
-function getActiveVideo(){
-  if(!project.contents.length) return null;
-  let v = project.contents.find(x=>x.id===activeVideoId);
-  if(!v){ v = project.contents[0]; activeVideoId = v.id; }
-  return v;
-}
-function statusCls(st){
-  if(st==='SEDIA RAKAM') return 'st-ready';
-  if(st==='TENGAH EDIT') return 'st-edit';
-  if(st==='DAH POST') return 'st-posted';
-  return '';
-}
-
-/* === Dialogs: Urgent + Capture, 3-Step Onboarding, New Project, Settings === */
-function quickCaptureDialog(){
-  openDialog(`<form id="quick-capture-form">
-    <div class="dlg-head">
-      <div><p class="eyebrow">+HUMBA · TANGKAP IDEA</p><h2>Tambah idea baru</h2></div>
-      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
-    </div>
-    <div class="stack">
-      <label>Apa idea yang baru terlintas?
-        <textarea name="title" rows="3" required maxlength="220" placeholder="Taip terus sebelum lupa... cth: Bandingkan 2 jenis serum Retinol, atau isu Nvidia &amp; peluang tambah emas"></textarea>
-      </label>
-      <label>Nota / produk / sudut tambahan (pilihan)
-        <input type="text" name="notes" maxlength="200" placeholder="Cth: kaitkan dengan rutin pagi atau harga jatuh">
-      </label>
-    </div>
-    <div class="dlg-actions">
-      <button type="button" data-action="close">Batal</button>
-      <button type="submit" class="primary">+ Tambah Idea</button>
-    </div>
-  </form>`);
-}
-
-function onboardingDialog(step=1, reset=true){
-  const c = project.creator;
-  if(reset || !onboardDraft){
-    onboardDraft = {role:c.role||'', niche:c.niche||'', tone:c.tone||'santai', defaultStyle:c.defaultStyle||'visual'};
-  }
-  onboardStep = Math.min(3, Math.max(1, Number(step)||1));
-  const bars = [1,2,3].map(n=>`<div class="onboard-bar ${n<=onboardStep?'is-done':''}"></div>`).join('');
-  let body = '';
-  if(onboardStep===1){
-    body = `
-      <h3 class="onboard-q">Anda buat content sebagai apa?</h3>
-      <p class="sub" style="margin-bottom:14px">Pilih satu yang paling dekat dengan identiti projek ini.</p>
-      <div class="onboard-grid">
-        ${ROLES.map(r=>`<label class="opt-card"><input type="radio" name="role" value="${esc(r)}" ${onboardDraft.role===r?'checked':''}><strong>${esc(r)}</strong></label>`).join('')}
-      </div>
-      <div style="margin-top:14px">
-        <label>Produk / servis spesifik (pilihan)
-          <input type="text" name="niche" value="${esc(onboardDraft.niche)}" maxlength="120" placeholder="Cth: kek batik, takaful keluarga, Public Gold">
-        </label>
-      </div>`;
-  } else if(onboardStep===2){
-    body = `
-      <h3 class="onboard-q">Cara anda suka bercakap?</h3>
-      <p class="sub" style="margin-bottom:14px">AI akan ikut gaya bahasa ini secara terasing dalam projek ini sahaja.</p>
-      <div class="onboard-list">
-        ${TONES.map(t=>`<label class="opt-card"><input type="radio" name="tone" value="${esc(t.id)}" ${onboardDraft.tone===t.id?'checked':''}><strong>${esc(t.label)}</strong><small>${esc(t.hint)}</small></label>`).join('')}
-      </div>`;
-  } else {
-    body = `
-      <h3 class="onboard-q">Gaya video kegemaran anda?</h3>
-      <p class="sub" style="margin-bottom:14px">Boleh tukar bila-bila masa dalam skrip nanti.</p>
-      <div class="onboard-list">
-        ${Object.entries(STYLES).map(([k,info])=>`<label class="opt-card"><input type="radio" name="defaultStyle" value="${esc(k)}" ${onboardDraft.defaultStyle===k?'checked':''}><strong>${esc(info.label)}</strong><small>${esc(info.hint)}</small></label>`).join('')}
-      </div>`;
-  }
-  const actions = onboardStep < 3
-    ? `${onboardStep>1?'<button type="button" data-action="onboard-prev">← Balik</button>':'<button type="button" data-action="close">Nanti dulu</button>'}<button type="button" class="primary" data-action="onboard-next">Seterusnya →</button>`
-    : `<button type="button" data-action="onboard-prev">← Balik</button><button type="submit" class="primary">Siap &amp; Mula →</button>`;
-  openDialog(`<form id="onboard-form">
-    <div class="dlg-head">
-      <p class="eyebrow">LANGKAH ${onboardStep} / 3 · PERSONALIZE</p>
-      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
-    </div>
-    <div class="onboard-steps">${bars}</div>
-    ${body}
-    <div class="dlg-actions">${actions}</div>
-  </form>`);
-}
-
-function captureOnboard(){
-  const f = document.getElementById('onboard-form');
-  if(!f || !onboardDraft) return;
-  const fd = new FormData(f);
-  if(onboardStep===1){
-    if(fd.has('role')) onboardDraft.role = String(fd.get('role')||'').trim();
-    if(fd.has('niche')) onboardDraft.niche = String(fd.get('niche')||'').trim();
-  } else if(onboardStep===2){
-    if(fd.has('tone')) onboardDraft.tone = String(fd.get('tone')||'santai');
-  } else if(onboardStep===3){
-    if(fd.has('defaultStyle')) onboardDraft.defaultStyle = String(fd.get('defaultStyle')||'visual');
-  }
-}
-
-function settingsDialog(){
-  const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-  openDialog(`<form id="settings-form">
-    <div class="dlg-head">
-      <div><p class="eyebrow">+HUMBA · TETAPAN</p><h2>Tetapan Projek</h2></div>
-      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
-    </div>
-    <div class="stack">
-      <label>Nama projek / saluran (memori AI terasing setiap projek)
-        <input type="text" name="name" value="${esc(project.name)}" required maxlength="80">
-      </label>
-      <label>Sasaran video seminggu
-        <input type="number" name="weeklyGoal" value="${project.creator.weeklyGoal||1}" min="1" max="14">
-      </label>
-      <label>Gemini API Key sendiri (pilihan)
-        <input type="password" name="apiKey" value="${esc(savedKey)}" placeholder="Biarkan kosong untuk guna kunci lalai">
-      </label>
-      <div class="row" style="margin-top:4px">
-        <button type="button" style="flex:1" data-action="open-onboard">👤 Personaliti AI</button>
-        <button type="button" style="flex:1" data-action="new-project">＋ Projek Baru</button>
-      </div>
-      <div class="row">
-        <button type="button" style="flex:1" data-action="export-json">Muat Turun JSON</button>
-      </div>
-    </div>
-    <div class="dlg-actions">
-      <button type="button" data-action="close">Tutup</button>
-      <button type="submit" class="primary">Simpan</button>
-    </div>
-  </form>`);
-}
-
-function newProjectDialog(){
-  openDialog(`<form id="new-project-form">
-    <div class="dlg-head">
-      <div><p class="eyebrow">+HUMBA · PROJEK BARU</p><h2>Cipta ruang berasingan</h2></div>
-      <button type="button" class="icon-btn" data-action="close" aria-label="Tutup">✕</button>
-    </div>
-    <p class="sub" style="margin-bottom:14px">Setiap projek mempunyai memori &amp; gaya bahasa AI tersendiri supaya intonasi tidak bercampur.</p>
-    <label>Nama projek / saluran baru
-      <input type="text" name="name" required maxlength="80" placeholder="Cth: Public Gold, Skincare, atau Harian">
-    </label>
-    <div class="dlg-actions">
-      <button type="button" data-action="close">Batal</button>
-      <button type="submit" class="primary">Cipta Projek</button>
-    </div>
-  </form>`);
-}
-
-/* === Real Gemini AI: Google Search Grounding + Isolated Project Creator Memory === */
-function buildProjectMemory(proj, currentId){
-  const others = (proj.contents||[]).filter(x=>x && x.id!==currentId).slice(0,12);
-  const lines = [];
-  if(others.length){
-    lines.push('SEJARAH KONTEN DALAM PROJEK INI SAHAJA:');
-    others.forEach((x,i)=>{
-      const snip = [x.title, x.notes?`Nota: ${x.notes}`:'', x.hook?`Hook: ${x.hook}`:'', x.points?`Isi: ${String(x.points).slice(0,180)}`:''].filter(Boolean).join(' | ');
-      lines.push(`${i+1}. [${STYLES[x.style]?.short||x.style}] ${snip}`);
+  layer.querySelectorAll('.s-bubble').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(movedDist > 8) return;
+      const cell = cells[Number(btn.dataset.cidx)];
+      if(cell) expandBubble(cell);
     });
-  }
-  if(proj.aiMemory?.length){
-    lines.push('NOTA PEMBELAJARAN GAYA PENGGUNA:');
-    proj.aiMemory.slice(-8).forEach(m=>lines.push(`- ${m}`));
-  }
-  return lines.length ? lines.join('\n') : 'Tiada sejarah konten terdahulu lagi dalam projek ini.';
+  });
+  $('#space-label').textContent = `· ${space.name}`;
 }
 
-async function requestCreatorAI(proj, video){
-  const apiKey = String(localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY).trim();
-  if(!apiKey) throw new Error('Gemini API Key diperlukan. Semak Tetapan.');
-  const c = proj.creator;
-  const toneObj = TONES.find(t=>t.id===c.tone) || TONES[0];
-  const styleObj = STYLES[video.style] || STYLES.visual;
-  const isDetailed = video.depth !== 'bullets';
-  const memoryText = buildProjectMemory(proj, video.id);
+function animateHoneycomb(){
+  if(!dragging){
+    panX += velX; panY += velY;
+    velX *= 0.91; velY *= 0.91;
+  }
+  const els = document.querySelectorAll('#sphere-layer .s-bubble');
+  let king = null, minR = Infinity;
+  const maxVisibleRadius = Math.min(window.innerWidth, window.innerHeight) * 0.40;
+  const horizonLimit = Math.max(window.innerWidth, window.innerHeight) * 0.62;
 
-  const prompt = `Anda ialah penyelidik kandungan & penulis skrip kreatif Malaysia yang teliti untuk aplikasi +humba. Anda BUKAN sekadar menulis ayat umum—anda mengkaji fakta sebenar dan memahami perangai, minat, serta gaya hidup pencipta kandungan dalam projek ini SAHAJA.
+  cells.forEach(c=>{
+    const fx = wrapCoord(c.bx + panX, PERIOD_X);
+    const fy = wrapCoord(c.by + panY, PERIOD_Y);
+    const flatR = Math.hypot(fx, fy);
+    c.flatR = flatR;
+    const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
+    c.z = Math.cos(angle);
+    const curvedR = flatR > 0.001 ? Math.sin(angle) * DOME_R * 1.15 : 0;
+    const ratio = flatR > 0.001 ? curvedR / flatR : 0;
+    c.px = fx * ratio;
+    c.py = fy * ratio;
+    if(flatR < minR){ minR = flatR; king = c; }
+  });
 
-PROFIL KREATOR (TERASING UNTUK PROJEK "${proj.name}"):
-- Peranan: ${c.role || 'Pencipta kandungan solo'}
-- Bidang / Produk / Servis: ${c.niche || proj.name}
-- Gaya bahasa & cara bercakap: ${toneObj.label}
-- Format video dipilih: ${styleObj.label}
-
-${memoryText}
-
-TOPIK VIDEO SEKARANG: "${video.title}"
-${video.notes ? `ARAH / PRODUK / ISU KHUSUS DARI PENGGUNA: "${video.notes}"` : ''}
-
-ARAHAN KRITIKAL:
-1. KAJIAN MENDALAM (ELAKKAN JAWAPAN CETEK / SURFACE LEVEL):
-   - Jika topik menyentuh PRODUK atau JENAMA (cth: Retinol, serum, skincare), guna Google Search untuk semak fungsi sebenar, urutan langkah yang betul, dan tip praktikal sebenar.
-   - Jika topik menyentuh BERITA SEMASA / EKONOMI / ISU TERKINI (cth: Nvidia, sekatan cip, harga emas), guna Google Search untuk cari fakta & konteks berita sebenar, jelaskan hubungan sebab-akibatnya, dan berikan sudut pandang bernas yang penonton dapat nilai sebenar.
-2. KAJI PERANGAI & SEJARAH KREATOR:
-   - Jika topik agak harian/umum (cth: "GRWM Sunday morning"), rujuk sejarah konten projek ini di atas dan kaitkan secara semula jadi dengan minat/hobi/gaya hidup mereka.
-3. KEDALAMAN (${isDetailed ? 'SKRIP PENUH MENDALAM' : 'POIN BERNAS BERSTRUKTUR'}):
-   - ${isDetailed
-     ? 'Tulis medan "body" sebagai SKRIP PENUH yang cukup daging, bernas, mengalir secara semula jadi (4–6 perenggan/babak pendek sesuai untuk video 45–90 saat).'
-     : 'Tulis medan "body" sebagai poin-poin berstruktur yang BERNAS & SPESIFIK (4–7 poin ikut keperluan topik, setiap poin ada huraian fakta/contoh).'}
-   - Guna Bahasa Melayu Malaysia yang natural mengikut gaya "${toneObj.label}".
-
-Balas DALAM FORMAT JSON SAHAJA (tiada teks luar JSON):
-{
-  "hook": "Ayat atau teks pembuka 3 saat pertama yang tajam",
-  "body": "Kandungan utama lengkap (guna \\n\\n untuk pisahkan perenggan/babak)",
-  "cta": "Penutup & ajakan yang natural",
-  "caption": "Caption lengkap + 5 hashtag relevan",
-  "shots": ["Klip 1: cadangan sudut/aksi visual spesifik", "Klip 2: ...", "Klip 3: ...", "Klip 4: ...", "Klip 5: ..."]
-}`;
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const callApi = async (useSearch) => {
-    const payload = {
-      contents: [{parts:[{text:prompt}]}],
-      generationConfig: {temperature:0.75, maxOutputTokens:2800}
-    };
-    if(useSearch) payload.tools = [{google_search:{}}];
-    else payload.generationConfig.responseMimeType = 'application/json';
-    const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-    const data = await res.json().catch(()=>null);
-    return {ok:res.ok, status:res.status, data};
-  };
-
-  let resp = await callApi(true);
-  if(!resp.ok) resp = await callApi(false);
-  if(!resp.ok) throw new Error(resp.data?.error?.message || `Gemini API status ${resp.status}`);
-
-  const cand = resp.data?.candidates?.[0];
-  let raw = String(cand?.content?.parts?.map(pt=>pt.text||'').join('') || '').trim();
-  raw = raw.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
-  const match = raw.match(/\{[\s\S]*\}/);
-  if(!match) throw new Error('AI tidak memulangkan JSON yang sah. Cuba lagi.');
-  const parsed = JSON.parse(match[0]);
-  const bodyVal = parsed.body ?? parsed.points ?? '';
-  const chunks = cand?.groundingMetadata?.groundingChunks || [];
-  const seen = new Set();
-  const sources = [];
-  chunks.forEach(ch=>{
-    const url = ch?.web?.uri;
-    if(url && /^https?:\/\//i.test(url) && !seen.has(url)){
-      seen.add(url);
-      sources.push({title:String(ch?.web?.title||url), url});
+  // Gentle ricochet nudge on the 6 immediate hex neighbors of the enlarged center bubble
+  cells.forEach(c=>{
+    if(!king || c === king || c.flatR > horizonLimit){ c.rx *= 0.8; c.ry *= 0.8; return; }
+    const dx = c.px - king.px, dy = c.py - king.py;
+    const d = Math.hypot(dx, dy) || 1;
+    const kingProx = Math.max(0, 1 - king.flatR / 62);
+    if(d < 130 && kingProx > 0.05){
+      const nudge = (130 - d) * 0.20 * kingProx;
+      c.rx += ((dx/d)*nudge - c.rx) * 0.24;
+      c.ry += ((dy/d)*nudge - c.ry) * 0.24;
+    } else {
+      c.rx *= 0.82; c.ry *= 0.82;
     }
   });
-  return {
-    hook: String(parsed.hook||'').trim(),
-    points: Array.isArray(bodyVal) ? bodyVal.map(x=>String(x).trim()).filter(Boolean).join('\n\n') : String(bodyVal||'').trim(),
-    cta: String(parsed.cta||'').trim(),
-    caption: String(parsed.caption||'').trim(),
-    shots: Array.isArray(parsed.shots) ? parsed.shots.map(x=>String(x).trim()).filter(Boolean) : [],
-    sources: sources.slice(0,6)
-  };
+
+  const visibleCutoff = Math.max(145, Math.min(205, maxVisibleRadius));
+  cells.forEach((c, i)=>{
+    const el = els[i];
+    if(!el) return;
+    if(c.flatR > Math.max(310, horizonLimit)){ el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+
+    const fx = c.px + c.rx, fy = c.py + c.ry;
+    const r = Math.hypot(fx, fy);
+    const isVisibleCat = r < visibleCutoff;
+    const isKing = c === king && c.flatR < 54;
+
+    el.classList.toggle('is-visible-cat', isVisibleCat);
+    el.classList.toggle('is-edge-cat', !isVisibleCat);
+    el.classList.toggle('is-center-king', isKing);
+
+    const kingBoost = isKing ? (1 - c.flatR / 54) * 0.22 : 0;
+    const targetScale = isVisibleCat
+      ? 0.96 + (1 - r / visibleCutoff) * 0.06 + kingBoost
+      : Math.max(0.50, 0.92 - ((r - visibleCutoff) / 145) * 0.42);
+    c.scale += (targetScale - c.scale) * 0.24;
+    c.sx = fx; c.sy = fy;
+
+    const opacity = isVisibleCat ? 1 : Math.max(0.16, 0.60 - ((r - visibleCutoff) / 145) * 0.44);
+    const blurPx = isVisibleCat ? 0 : Math.min(2.2, ((r - visibleCutoff) / 145) * 2.2);
+
+    el.style.transform = `translate3d(calc(-50% + ${fx.toFixed(1)}px), calc(-50% + ${fy.toFixed(1)}px), 0) scale(${c.scale.toFixed(3)})`;
+    el.style.opacity = opacity.toFixed(3);
+    el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+    el.style.zIndex = isKing ? '20' : String(Math.round(c.z * 18));
+  });
+
+  if(king) $('#center-readout').textContent = `Glide bubbles · Center: ${king.item.label}`;
+  requestAnimationFrame(animateHoneycomb);
 }
 
-/* === Views === */
-function homeView(){
-  const c = project.creator;
-  const active = getActiveVideo();
-  const toneObj = TONES.find(t=>t.id===c.tone) || TONES[0];
-  const pTitle = c.role || c.niche || 'Tetapkan personaliti kreator anda';
-  const pSub = [c.niche && c.role ? c.niche : '', toneObj.label, STYLES[c.defaultStyle]?.short || ''].filter(Boolean).join(' · ');
+const stage = $('#sphere-stage');
+stage.addEventListener('pointerdown', e=>{
+  dragging = true; movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
+});
+window.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  movedDist += Math.hypot(dx, dy);
+  lastX = e.clientX; lastY = e.clientY;
+  panX += dx; panY += dy;
+  velX = dx * 0.88; velY = dy * 0.88;
+});
+window.addEventListener('pointerup', ()=>{ dragging = false; });
+window.addEventListener('pointercancel', ()=>{ dragging = false; });
 
-  return `<div class="home-stage">
-    <div class="persona-pill">
-      <div style="min-width:0;flex:1">
-        <strong>👤 ${esc(pTitle)}</strong>
-        <small>${esc(pSub)}</small>
-      </div>
-      <button type="button" class="mini-pill-btn" data-action="open-onboard">${c.onboarded?'Edit':'Personalize'}</button>
-    </div>
+$('#recenter-btn').addEventListener('click', ()=>{
+  panX = wrapCoord(panX, PERIOD_X); panY = wrapCoord(panY, PERIOD_Y);
+  velX = -panX * 0.14; velY = -panY * 0.14;
+  toast('Centered on +');
+});
 
-    <div class="plus-hero-wrap">
-      <button type="button" class="huge-plus-btn" data-action="quick-capture" aria-label="Tambah idea baru">
-        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-      <p class="plus-hero-label">Tekan untuk tambah idea</p>
-      <p class="plus-hero-sub">Terlintas idea masa buat kerja lain? Tangkap terus sebelum hilang.</p>
-    </div>
+/* === Expand Bubble to Dominate Screen === */
+function expandBubble(c){
+  activeMorphCell = c;
+  const morph = $('#morph-bubble');
+  const cx = window.innerWidth / 2 + c.sx;
+  const cy = window.innerHeight / 2 + c.sy;
 
-    ${active ? `<div class="card" style="width:100%">
-      <div class="card-head">
-        <span class="card-label">Idea Terkini</span>
-        <button type="button" class="status-btn ${statusCls(active.status)}" data-action="cycle-status" data-id="${esc(active.id)}">${esc(active.status)}</button>
-      </div>
-      <h3 class="video-title" style="margin-bottom:4px">${esc(active.title)}</h3>
-      <p class="sub">${esc(STYLES[active.style].short)} · ${active.shots.filter(s=>s.done).length}/${active.shots.length} klip siap</p>
-      <div class="row" style="margin-top:12px">
-        <button type="button" class="primary" style="flex:1" data-action="open-script" data-id="${esc(active.id)}">Buka Skrip</button>
-        <button type="button" style="flex:1" data-action="open-shoot" data-id="${esc(active.id)}">Senarai Klip</button>
-      </div>
-    </div>` : `<div class="card" style="width:100%;text-align:center"><p class="sub">${project.contents.length} idea disimpan dalam projek ini.</p></div>`}
-  </div>`;
+  morph.style.display = 'block';
+  morph.style.transition = 'none';
+  morph.style.left = `${cx}px`;
+  morph.style.top = `${cy}px`;
+  morph.style.width = `${BASE_SIZE}px`;
+  morph.style.height = `${BASE_SIZE}px`;
+  morph.style.background = c.item.accent ? 'var(--accent)' : 'var(--paper)';
+  morph.style.border = c.item.accent ? 'none' : '1.5px solid var(--accent-border)';
+  morph.style.opacity = '1';
+  morph.style.transform = `translate(-50%,-50%) scale(${c.scale})`;
+
+  morph.getBoundingClientRect();
+  morph.style.transition = 'transform 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.24s ease';
+  morph.style.transform = 'translate(-50%,-50%) scale(24)';
+
+  if(c.item.id === 'vo'){ activeSheet = 'add'; captureMode = 'vo'; }
+  else if(c.item.group === 'platform'){ activeSheet = 'platform'; activePlatform = c.item.label; capturePlatform = c.item.label; }
+  else { activeSheet = c.item.id; if(c.item.id==='add') captureMode = 'idea'; }
+
+  renderSheet();
+  const sheet = $('#sheet-backdrop');
+  sheet.classList.remove('hidden');
+  sheet.style.opacity = '0';
+  setTimeout(()=>{ sheet.style.opacity = '1'; morph.style.opacity = '0'; }, 160);
+  setTimeout(()=>{ morph.style.display = 'none'; }, 440);
 }
 
-function ideasView(){
-  const list = ideaFilter==='ALL' ? project.contents : project.contents.filter(v=>v.status===ideaFilter);
-  return `<div class="stack">
-    <form class="quick-form" id="ideas-quick-form">
-      <input type="text" name="title" placeholder="Tambah idea pantas..." maxlength="200" autocomplete="off">
-      <button type="submit" class="primary">+ Tambah</button>
-    </form>
-    <div class="pill-row">
-      ${['ALL',...STATUSES].map(st=>`<button type="button" class="pill ${ideaFilter===st?'is-active':''}" data-action="filter-ideas" data-status="${esc(st)}">${st==='ALL'?'Semua':esc(st)}</button>`).join('')}
-    </div>
-    ${list.length ? list.map(v=>`<div class="video-card ${v.id===activeVideoId?'is-selected':''}" data-action="open-script" data-id="${esc(v.id)}">
-      <div class="row-between" style="align-items:flex-start">
-        <h3 class="video-title">${esc(v.title)}</h3>
-        <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
-      </div>
-      <div class="video-meta">
-        <span>${esc(STYLES[v.style].short)} · ${esc(v.week)}</span>
-        <span style="color:var(--accent);font-weight:700">Susun Skrip →</span>
-      </div>
-    </div>`).join('') : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Belum ada idea dalam status ini. Tekan butang + di Home atau taip di atas.</p></div>`}
-  </div>`;
-}
+function closeSheet(){
+  const sheet = $('#sheet-backdrop');
+  const morph = $('#morph-bubble');
+  const c = activeMorphCell || cells[0];
+  const cx = window.innerWidth / 2 + (c?.sx || 0);
+  const cy = window.innerHeight / 2 + (c?.sy || 0);
 
-function scriptView(){
-  const v = getActiveVideo();
-  if(!v){
-    return `<div class="card" style="text-align:center;padding:30px 18px">
-      <h3 style="margin:0 0 8px">Belum ada idea dipilih</h3>
-      <p class="sub" style="margin-bottom:16px">Tangkap satu idea dulu supaya kita boleh rangka skrip &amp; guna Bantu AI.</p>
-      <button type="button" class="primary" data-action="quick-capture">+ Tambah Idea Pertama</button>
-    </div>`;
+  morph.style.display = 'block';
+  morph.style.transition = 'none';
+  morph.style.left = `${cx}px`;
+  morph.style.top = `${cy}px`;
+  morph.style.background = c?.item?.accent ? 'var(--accent)' : 'var(--paper)';
+  morph.style.opacity = '1';
+  morph.style.transform = 'translate(-50%,-50%) scale(22)';
+  sheet.style.opacity = '0';
+
+  morph.getBoundingClientRect();
+  morph.style.transition = 'transform 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease';
+  morph.style.transform = `translate(-50%,-50%) scale(${c?.scale || 1})`;
+
+  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; buildHoneycomb(); }, 220);
+  setTimeout(()=>{ morph.style.display = 'none'; }, 370);
+}
+$('#sheet-close-btn').addEventListener('click', closeSheet);
+
+/* === Real Gemini API Engine (Audio, Zero-Storage Video DNA, Search Grounding, Adaptive Language) === */
+function getApiKey(){
+  return String(localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY).trim();
+}
+async function geminiGenerate(parts, {useSearch=false, jsonMode=false, maxTokens=2600}={}){
+  const key = getApiKey();
+  if(!key) throw new Error('Gemini API key missing. Add one in Settings.');
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
+  const body = { contents:[{parts}], generationConfig:{temperature:0.75, maxOutputTokens:maxTokens} };
+  if(useSearch) body.tools = [{google_search:{}}];
+  else if(jsonMode) body.generationConfig.responseMimeType = 'application/json';
+  const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const data = await res.json().catch(()=>null);
+  if(!res.ok){
+    if(useSearch) return geminiGenerate(parts, {useSearch:false, jsonMode, maxTokens});
+    throw new Error(data?.error?.message || `Gemini API status ${res.status}`);
   }
-  const meta = STYLES[v.style] || STYLES.visual;
-  return `<div class="stack">
-    <div class="script-bar">
-      <select id="video-select" aria-label="Pilih video">
-        ${project.contents.map(x=>`<option value="${esc(x.id)}" ${x.id===v.id?'selected':''}>${esc(x.title)}</option>`).join('')}
-      </select>
-      <button type="button" class="primary ai-btn" data-action="ai-generate" ${aiBusy?'disabled':''}>${aiBusy?'Mengkaji AI…':'✨ Bantu AI'}</button>
-    </div>
-
-    <div class="style-grid">
-      ${Object.entries(STYLES).map(([k,info])=>`<button type="button" class="style-btn ${v.style===k?'is-active':''}" data-action="set-style" data-style="${esc(k)}">${esc(info.short)}</button>`).join('')}
-    </div>
-
-    <div class="card" style="padding:12px 14px">
-      <div class="card-head" style="margin-bottom:6px"><span class="card-title">🧠 Arah / Produk / Isu Khusus (untuk kajian AI)</span></div>
-      <input type="text" data-field="notes" value="${esc(v.notes||'')}" placeholder="Cth: Retinol serum + moisturizer, atau isu Nvidia &amp; peluang tambah emas" maxlength="240">
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span class="card-label">1. ${esc(meta.hookLabel)}</span>
-        <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
-      </div>
-      <textarea class="ta" data-field="hook" placeholder="Ayat atau teks 3 saat pertama supaya orang berhenti scroll...">${esc(v.hook)}</textarea>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">2. ${esc(meta.bodyLabel)}</span>
-        <div class="row" style="gap:4px">
-          <button type="button" class="pill ${v.depth==='bullets'?'is-active':''}" style="min-height:28px!important;padding:3px 10px!important;font-size:11px!important" data-action="set-depth" data-depth="bullets">Poin</button>
-          <button type="button" class="pill ${v.depth!=='bullets'?'is-active':''}" style="min-height:28px!important;padding:3px 10px!important;font-size:11px!important" data-action="set-depth" data-depth="detailed">Skrip Penuh</button>
-        </div>
-      </div>
-      <p class="sub" style="margin-bottom:8px">${esc(meta.bodyHint)}</p>
-      <textarea class="ta is-tall" data-field="points" placeholder="Tulis skrip penuh atau poin mendalam — atau tekan ✨ Bantu AI...">${esc(v.points)}</textarea>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><span class="card-title">3. Penutup / Ajakan (CTA)</span></div>
-      <input type="text" data-field="cta" value="${esc(v.cta)}" placeholder="Cth: Simpan video ni atau komen NAK">
-      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-        <div class="card-head">
-          <span class="card-title">Caption &amp; Hashtag Siap-Siap</span>
-          <button type="button" class="mini-pill-btn" data-action="copy-caption">📋 Copy</button>
-        </div>
-        <textarea class="ta" data-field="caption" placeholder="Caption sedia untuk ditampal ke TikTok / Reels / YouTube...">${esc(v.caption)}</textarea>
-      </div>
-    </div>
-
-    ${(v.aiSources && v.aiSources.length) ? `<details class="card" style="padding:12px 14px">
-      <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Rujukan Kajian Web AI (${v.aiSources.length} sumber)</summary>
-      <ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:var(--muted)">
-        ${v.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}
-      </ul>
-    </details>` : ''}
-
-    <div class="row-between" style="padding:0 4px">
-      <button type="button" class="text-btn" data-action="open-onboard">👤 Ubah personaliti AI</button>
-      <button type="button" class="text-btn" style="color:var(--danger)" data-action="delete-video" data-id="${esc(v.id)}">Padam video</button>
-    </div>
-  </div>`;
+  const cand = data?.candidates?.[0];
+  const text = String(cand?.content?.parts?.map(p=>p.text||'').join('') || '').trim();
+  const chunks = cand?.groundingMetadata?.groundingChunks || [];
+  const seen = new Set(), sources = [];
+  chunks.forEach(ch=>{
+    const url = ch?.web?.uri;
+    if(url && /^https?:\/\//i.test(url) && !seen.has(url)){ seen.add(url); sources.push({title:String(ch?.web?.title||url), url}); }
+  });
+  return {text, sources: sources.slice(0,6)};
 }
 
-function shootView(){
-  const v = getActiveVideo();
-  const done = v ? v.shots.filter(s=>s.done).length : 0;
-  const total = v ? v.shots.length : 0;
-  const pct = total ? Math.round((done/total)*100) : 0;
-  return `<div class="stack">
-    <div class="seg-switch">
-      <button type="button" class="seg-btn ${shootTab==='checklist'?'is-active':''}" data-action="shoot-tab" data-tab="checklist">Shot Checklist</button>
-      <button type="button" class="seg-btn ${shootTab==='conti'?'is-active':''}" data-action="shoot-tab" data-tab="conti"><span>Conti Sheet</span><span class="pro-badge">PRO</span></button>
-    </div>
+function fileToBase64(fileOrBlob){
+  return new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result||'').split(',')[1] || '');
+    r.onerror = () => reject(new Error('Could not read file.'));
+    r.readAsDataURL(fileOrBlob);
+  });
+}
 
-    ${shootTab==='conti' ? `
-      <div class="pro-lock-card">
-        <div class="pro-lock-icon" aria-hidden="true">🔒</div>
-        <span class="pro-badge">+HUMBA PRO FEATURE</span>
-        <h3 style="margin:4px 0 0">Conti Sheet Multi-Cam</h3>
-        <p class="sub" style="max-width:340px">Fungsi Conti Sheet penuh (Scene, Shot, Take, multi-kamera) khusus untuk pelanggan <strong>PRO</strong> atau pengguna ekosistem <strong>2List</strong>. Untuk rakaman solo, gunakan <strong>Shot Checklist</strong>.</p>
-        <button type="button" class="primary" style="margin-top:6px" data-action="shoot-tab" data-tab="checklist">← Kembali ke Shot Checklist</button>
+function buildIsolatedMemory(excludeId){
+  const past = space.items.filter(x=>x.id!==excludeId).slice(0,10);
+  if(!past.length) return 'No past items yet in this space.';
+  return past.map((x,i)=>`${i+1}. [${x.platform}] ${x.raw}${x.hook?` | Hook: ${x.hook}`:''}`).join('\n');
+}
+
+async function expandIdeaWithAI(item){
+  const hp = space.humbaprint;
+  const prodRule = item.hasProduct && item.productName.trim()
+    ? `SOFT-SELL PRODUCT PLACEMENT: Integrate "${item.productName.trim()}" naturally at the ${item.productPos.toUpperCase()} of the video (never hard-sell).`
+    : 'No sponsored product placement required.';
+  const modeRule = item.mode==='vo'
+    ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
+    : item.mode==='raw'
+      ? 'NON-LINEAR MODE (RAW CLIPS ALREADY FILMED): Organize the creator’s filmed clips into a gripping story sequence + script.'
+      : 'IDEA EVOLUTION: Research real facts/steps/news using Google Search (no surface-level fluff) and expand into a full engaging script + shotlist.';
+
+  const prompt = `You are +humba's creative research & scripting partner.
+LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their +humbaprint DNA and raw input below (e.g. Malay, Manglish, English, Indonesian, etc.) and write ALL script outputs strictly in THAT language & natural speaking voice.
+
+ISOLATED SPACE "+humbaprint" (SPACE: "${space.name}"):
+- Niche / Focus: ${hp.niche || space.name}
+- Voice DNA: ${hp.voiceDNA || 'Natural, conversational, non-robotic'}
+- Creator Handle: ${hp.ownHandle || 'N/A'} | Inspo: ${hp.inspoHandles || 'N/A'}
+
+PAST CONTENT IN THIS SPACE ONLY (study habits/interests to personalize generic topics):
+${buildIsolatedMemory(item.id)}
+
+CURRENT ITEM:
+- Platform: ${item.platform}
+- Raw Input: "${item.raw}"
+${item.notes ? `- Extra Context: "${item.notes}"` : ''}
+- ${modeRule}
+- ${prodRule}
+- Depth: ${item.depth==='bullets' ? 'Structured deep bullet beats with real facts/examples' : 'Full natural script ready to read aloud (4-6 short paragraphs)'}
+
+Return ONLY valid JSON (no extra text outside JSON):
+{
+  "hook": "Strong 0-3s opening hook",
+  "body": "Main script or voiceover (use \\n\\n between beats)",
+  "cta": "Natural closing call-to-action",
+  "caption": "Ready-to-post caption + 5 relevant hashtags",
+  "shots": ["Clip 1...", "Clip 2...", "Clip 3...", "Clip 4..."]
+}`;
+
+  const {text, sources} = await geminiGenerate([{text:prompt}], {useSearch:true, jsonMode:true, maxTokens:2800});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = clean.match(/\{[\s\S]*\}/);
+  if(!match) throw new Error('AI returned unexpected format. Please try again.');
+  const p = JSON.parse(match[0]);
+  item.hook = String(p.hook||'').trim();
+  item.body = Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim();
+  item.cta = String(p.cta||'').trim();
+  item.caption = String(p.caption||'').trim();
+  if(item.mode !== 'vo' && Array.isArray(p.shots) && p.shots.length){
+    item.shots = p.shots.map(t=>({id:uid(), text:String(t).trim(), done:false})).filter(s=>s.text);
+  }
+  item.aiSources = sources;
+  item.tier = 3;
+  saveSpace(space);
+}
+
+async function analyzePastMediaZeroStorage(file){
+  if(file.size > 20 * 1024 * 1024) throw new Error('Please choose a short clip under 20 MB for instant zero-storage analysis.');
+  const b64 = await fileToBase64(file);
+  const mime = file.type || 'video/mp4';
+  const prompt = `Transcribe the spoken voice in this creator's past content and extract their "+humbaprint" Voice DNA:
+1) Exact language / dialect mix (e.g. Malay, Manglish, English, etc.)
+2) Pronouns & recurring slang/phrases
+3) Pacing, hook style, and storytelling vibe.
+Respond in 3 concise sentences summarizing their Voice DNA so future AI scripts sound 100% like them.`;
+  const {text} = await geminiGenerate([
+    {inlineData:{mimeType:mime, data:b64}},
+    {text:prompt}
+  ], {useSearch:false, maxTokens:800});
+  // Zero storage: file & b64 are immediately garbage-collected!
+  space.humbaprint.voiceDNA = text.trim();
+  space.humbaprint.videosStudied = (space.humbaprint.videosStudied || 0) + 1;
+  space.humbaprint.lastStudiedAt = new Date().toLocaleDateString();
+  saveSpace(space);
+}
+
+async function studyPublicProfiles(){
+  const hp = space.humbaprint;
+  const prompt = `Using Google Search, study the public creator style/niche for:
+- Creator handle: ${hp.ownHandle || 'N/A'}
+- Niche: ${hp.niche || space.name}
+- Inspiration creators: ${hp.inspoHandles || 'N/A'}
+Summarize in 3 concise sentences the tone, content themes, hook patterns, and audience language to guide future scripts.`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:true, maxTokens:700});
+  space.humbaprint.voiceDNA = text.trim();
+  space.humbaprint.lastStudiedAt = new Date().toLocaleDateString();
+  saveSpace(space);
+}
+
+async function fetchRadarTopics(){
+  const hp = space.humbaprint;
+  const prompt = `Using Google Search, find 3 timely, high-interest video topics or news angles right now for this creator:
+- Niche: ${hp.niche || space.name}
+- Voice DNA: ${hp.voiceDNA || 'Conversational creator'}
+Write the topics in the creator's natural language (detected from their DNA/niche).
+Return ONLY JSON array: [{"title":"...","angle":"..."}]`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:true, jsonMode:true, maxTokens:900});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = clean.match(/\[[\s\S]*\]/);
+  if(!match) throw new Error('Could not parse Radar topics.');
+  space.radarTopics = JSON.parse(match[0]).slice(0,5);
+  saveSpace(space);
+}
+
+/* === Microphone Capture via Gemini Audio === */
+async function toggleMicCapture(){
+  if(isRecording && mediaRec){
+    mediaRec.stop();
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = e => { if(e.data.size > 0) recChunks.push(e.data); };
+    mediaRec.onstop = async () => {
+      isRecording = false;
+      stream.getTracks().forEach(t=>t.stop());
+      const btn = $('#mic-capture-btn');
+      if(btn) btn.classList.remove('is-recording');
+      const blob = new Blob(recChunks, {type: mediaRec.mimeType || 'audio/webm'});
+      toast('Transcribing with Gemini Audio…');
+      try{
+        const b64 = await fileToBase64(blob);
+        const {text} = await geminiGenerate([
+          {inlineData:{mimeType: blob.type || 'audio/webm', data:b64}},
+          {text:'Transcribe this voice note accurately in the exact language/dialect spoken (including Malay/Manglish/English). Return ONLY the clean transcription text.'}
+        ], {useSearch:false, maxTokens:600});
+        const box = $('#cap-raw');
+        if(box) box.value = (box.value ? box.value + ' ' : '') + text.trim();
+        toast('Voice captured cleanly!');
+      }catch(err){
+        toast(`Mic AI error: ${err.message}`);
+      }
+    };
+    mediaRec.start();
+    isRecording = true;
+    const btn = $('#mic-capture-btn');
+    if(btn) btn.classList.add('is-recording');
+    toast('Listening… tap mic again to finish.');
+  }catch(err){
+    toast('Microphone permission needed.');
+  }
+}
+
+/* === Sheet Rendering === */
+function renderSheet(){
+  const ey = $('#sheet-eyebrow'), ti = $('#sheet-title'), right = $('#sheet-head-right'), body = $('#sheet-body');
+  right.innerHTML = '';
+
+  if(activeSheet === 'add'){
+    ey.textContent = 'NON-LINEAR CAPTURE';
+    ti.textContent = captureMode==='vo' ? 'Quick VO' : 'Add to +humba';
+    const hints = {
+      idea: 'Drop a keyword, rough thought, or tap the mic to speak freely in any language.',
+      raw: 'Describe the raw clips you already filmed — AI will shape the storyline before editing.',
+      vo: 'Video already edited? Enter its duration & summary — AI writes a timed voiceover.'
+    };
+    body.innerHTML = `
+      <div class="grid-3">
+        ${[['idea','💡 New Idea'],['raw','🎞️ Raw Clips'],['vo','🎙️ VO Only']].map(([k,lbl])=>`
+          <button type="button" class="pill-btn ${captureMode===k?'is-active':''}" data-act="cap-mode" data-val="${k}">${lbl}</button>
+        `).join('')}
       </div>
-    ` : (!v ? `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Tambah idea dahulu untuk mula bina senarai klip.</p></div>` : `
-      <div class="card">
-        <div class="script-bar" style="margin-bottom:10px">
-          <select id="video-select" aria-label="Pilih video">
-            ${project.contents.map(x=>`<option value="${esc(x.id)}" ${x.id===v.id?'selected':''}>${esc(x.title)}</option>`).join('')}
-          </select>
-        </div>
+      <p class="sub">${hints[captureMode]}</p>
+      <div class="capture-box-wrap">
+        <textarea id="cap-raw" placeholder="Type or tap the mic to speak in any language…"></textarea>
+        <button type="button" id="mic-capture-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-mic" title="Speak with Gemini Audio">
+          <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+      </div>
+      ${captureMode==='vo'?`<label>Edited video duration (seconds)<input id="cap-dur" type="number" value="35" min="5" max="600"></label>`:''}
+      <label>Target Platform
+        <select id="cap-platform">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
+      </label>
+      <button type="button" class="primary" data-act="save-capture">+ Save to Ideas</button>
+    `;
+  } else if(activeSheet === 'ideas' || activeSheet === 'platform'){
+    const isPlat = activeSheet === 'platform';
+    const list = isPlat ? space.items.filter(x=>x.platform===activePlatform) : space.items;
+    ey.textContent = isPlat ? 'PLATFORM CHANNEL' : 'YOUR VAULT';
+    ti.textContent = isPlat ? `${activePlatform} (${list.length})` : `Ideas (${list.length})`;
+    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-add">+ Add</button>`;
+    body.innerHTML = list.length ? list.map(it=>{
+      const dots = it.tier===3 ? '●●●' : it.tier===2 ? '●●○' : '●○○';
+      return `<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
         <div class="row-between">
-          <span class="sub">Seret <strong>⋮⋮</strong> untuk susun urutan klip ikut lokasi atau jalan cerita.</span>
-          <strong style="font-size:13px;color:var(--accent);flex-shrink:0">${done}/${total}</strong>
+          <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${it.mode==='vo'?'VO Only':it.mode==='raw'?'Raw Clips':'Idea'}</span>
+          <span class="maturity-dots">${dots}</span>
         </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-      </div>
-
-      <div class="shot-list" id="shot-list">
-        ${v.shots.map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-shot-idx="${idx}">
-          <span class="drag-handle" title="Seret untuk susun">⋮⋮</span>
-          <span class="shot-num">${idx+1}</span>
-          <input type="checkbox" class="shot-check" data-action="toggle-shot" data-shot-id="${esc(s.id)}" ${s.done?'checked':''}>
-          <span class="shot-text">${esc(s.text)}</span>
-          <div class="shot-actions">
-            <button type="button" class="mini-icon-btn" data-action="move-shot" data-shot-id="${esc(s.id)}" data-dir="-1" ${idx===0?'disabled':''}>▲</button>
-            <button type="button" class="mini-icon-btn" data-action="move-shot" data-shot-id="${esc(s.id)}" data-dir="1" ${idx===v.shots.length-1?'disabled':''}>▼</button>
-            <button type="button" class="mini-icon-btn" data-action="del-shot" data-shot-id="${esc(s.id)}">✕</button>
-          </div>
-        </div>`).join('') || `<div class="card" style="text-align:center"><p class="sub">Belum ada klip. Tambah di bawah atau tekan ✨ Bantu AI di tab Script.</p></div>`}
-      </div>
-
-      <form class="quick-form" id="add-shot-form">
-        <input type="text" name="shotText" placeholder="Tambah klip / angle baru..." maxlength="200" autocomplete="off">
-        <button type="submit" class="primary">+ Klip</button>
-      </form>
-    `)}
-  </div>`;
-}
-
-function planView(){
-  return `<div class="stack">
-    <div class="card"><p class="sub">Susunan santai ikut minggu (<strong style="color:var(--ink)">${project.creator.weeklyGoal||1} video / minggu</strong>). Klik kad untuk terus buka skrip.</p></div>
-    ${WEEKS.map(wk=>{
-      const items = project.contents.filter(v=>v.week===wk);
-      return `<div class="stack" style="gap:8px">
-        <span class="card-label" style="padding:0 4px">${esc(wk)} (${items.length})</span>
-        ${items.length ? items.map(v=>`<div class="video-card" data-action="open-script" data-id="${esc(v.id)}">
-          <div class="row-between">
-            <div style="min-width:0;flex:1">
-              <h3 class="video-title">${esc(v.title)}</h3>
-              <p class="sub" style="margin-top:3px">${esc(STYLES[v.style].short)}</p>
-            </div>
-            <div class="row">
-              <button type="button" class="mini-pill-btn" data-action="cycle-week" data-id="${esc(v.id)}" title="Tukar minggu">⇄</button>
-              <button type="button" class="status-btn ${statusCls(v.status)}" data-action="cycle-status" data-id="${esc(v.id)}">${esc(v.status)}</button>
-            </div>
-          </div>
-        </div>`).join('') : `<div class="card" style="padding:13px"><p class="sub">Tiada video untuk ${esc(wk.toLowerCase())}.</p></div>`}
+        <div class="idea-title">${esc(it.raw)}</div>
+        ${it.hasProduct?`<p class="sub" style="margin-top:6px">🏷️ Soft-sell (${esc(it.productPos)}) · ${esc(it.productName||'Product')}</p>`:''}
       </div>`;
-    }).join('')}
-  </div>`;
-}
-
-function readOverlayHtml(){
-  const v = getActiveVideo();
-  if(!v) return '';
-  const meta = STYLES[v.style] || STYLES.visual;
-  const sz = readSize==='xl'?'sz-xl':readSize==='normal'?'sz-normal':'sz-large';
-  return `<div class="read-overlay" id="read-overlay">
-    <div class="read-header">
-      <div style="min-width:0;flex:1">
-        <span class="card-label">MOD BACAAN SOLO</span>
-        <div style="font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</div>
+    }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas here yet. Tap <strong>+ Add</strong> to capture your first spark.</p></div>`;
+  } else if(activeSheet === 'idea-detail'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it){ activeSheet='ideas'; renderSheet(); return; }
+    ey.textContent = `${it.platform} · ${it.mode==='vo'?'TIMED VO':it.mode==='raw'?'RAW CLIPS':'IDEA WORKSPACE'}`;
+    ti.textContent = it.raw;
+    if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+    body.innerHTML = `
+      <div class="row-between">
+        <button type="button" class="pill-btn" data-act="back-ideas">← Ideas</button>
+        <select id="detail-week" style="width:auto;padding:6px 10px;font-size:12px">${WEEKS.map(w=>`<option value="${w}" ${it.week===w?'selected':''}>${w}</option>`).join('')}</select>
       </div>
-      <button type="button" class="read-close-btn" data-action="toggle-read" aria-label="Tutup Mod Bacaan">✕</button>
-    </div>
-    <div class="read-body ${sz}">
-      <div class="read-block"><span class="card-label">1. ${esc(meta.hookLabel)}</span><div class="read-text" style="font-weight:700">${esc(v.hook||'Belum diisi')}</div></div>
-      <div class="read-block"><span class="card-label">2. ${esc(meta.bodyLabel)}</span><div class="read-text">${esc(v.points||'Belum diisi')}</div></div>
-      <div class="read-block"><span class="card-label">3. Penutup / Ajakan (CTA)</span><div class="read-text">${esc(v.cta||'Belum diisi')}</div></div>
-    </div>
-    <div class="read-footer">
-      <span class="sub">Saiz tulisan:</span>
-      <div class="row">
-        <button type="button" class="pill ${readSize==='normal'?'is-active':''}" data-action="read-size" data-size="normal">Normal</button>
-        <button type="button" class="pill ${readSize==='large'?'is-active':''}" data-action="read-size" data-size="large">Besar</button>
-        <button type="button" class="pill ${readSize==='xl'?'is-active':''}" data-action="read-size" data-size="xl">Ekstra</button>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px">
+          <span class="card-title">🏷️ Paid Review / Soft-Sell Product?</span>
+          <input type="checkbox" id="prod-toggle" ${it.hasProduct?'checked':''} style="width:20px;height:20px;accent-color:var(--accent)">
+        </div>
+        ${it.hasProduct?`
+          <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line);margin-bottom:12px">
+            <input type="text" data-item-field="productName" value="${esc(it.productName)}" placeholder="Product name (e.g. Retinol 0.3% Serum)">
+            <div class="grid-3">
+              ${['start','middle','end'].map(pos=>`<button type="button" class="pill-btn ${it.productPos===pos?'is-active':''}" data-act="set-pos" data-val="${pos}" style="text-transform:capitalize">${pos}</button>`).join('')}
+            </div>
+          </div>
+        `:''}
+        <input type="text" data-item-field="notes" value="${esc(it.notes||'')}" placeholder="Optional direction / product / news context for AI…" style="margin-bottom:10px">
+        <div class="row-between" style="margin-bottom:10px">
+          <span class="sub">Script depth</span>
+          <div class="row">
+            <button type="button" class="pill-btn ${it.depth==='bullets'?'is-active':''}" data-act="set-depth" data-val="bullets">Bullets</button>
+            <button type="button" class="pill-btn ${it.depth!=='bullets'?'is-active':''}" data-act="set-depth" data-val="detailed">Full Script</button>
+          </div>
+        </div>
+        <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Writing…':'✨ Research & Expand with AI'}</button>
       </div>
-    </div>
-  </div>`;
-}
-
-function reorderShots(fromIdx, toIdx){
-  const v = getActiveVideo();
-  if(!v || fromIdx===toIdx || fromIdx<0 || toIdx<0 || fromIdx>=v.shots.length || toIdx>=v.shots.length) return;
-  const [moved] = v.shots.splice(fromIdx, 1);
-  v.shots.splice(toIdx, 0, moved);
-  saveProject(project);
-  render();
+      ${(it.hook || it.body) ? `
+        <div class="card">
+          <div class="card-head"><span class="eyebrow">1. Hook (0–3s)</span></div>
+          <textarea data-item-field="hook" rows="2">${esc(it.hook)}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="eyebrow">2. ${it.mode==='vo'?'Timed Voiceover':'Main Script'}</span></div>
+          <textarea data-item-field="body" rows="7">${esc(it.body)}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="eyebrow">3. Closing CTA &amp; Caption</span><button type="button" class="pill-btn" data-act="copy-caption">📋 Copy</button></div>
+          <input type="text" data-item-field="cta" value="${esc(it.cta)}" placeholder="Closing CTA" style="margin-bottom:10px">
+          <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
+        </div>
+        ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
+      `:''}
+      <button type="button" class="text-btn" style="color:var(--danger);align-self:flex-end" data-act="delete-item">Delete idea</button>
+    `;
+  } else if(activeSheet === 'shoot'){
+    ey.textContent = 'ON-SET CHECKLIST';
+    ti.textContent = 'Shoot';
+    const it = space.items.find(x=>x.id===selectedIdeaId) || space.items[0];
+    if(it) selectedIdeaId = it.id;
+    if(it && (it.hook || it.body)) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+    if(!it){
+      body.innerHTML = `<div class="card" style="text-align:center;padding:28px"><p class="sub">Add an idea first to build your solo shot checklist.</p></div>`;
+    } else {
+      const done = it.shots.filter(s=>s.done).length;
+      body.innerHTML = `
+        <select id="shoot-item-select">${space.items.map(x=>`<option value="${esc(x.id)}" ${x.id===it.id?'selected':''}>${esc(x.raw)}</option>`).join('')}</select>
+        <div class="row-between"><span class="sub">Drag <strong>⋮⋮</strong> to reorder shots by location or flow.</span><strong style="color:var(--accent)">${done}/${it.shots.length}</strong></div>
+        <div class="shot-list" id="shot-list">
+          ${it.shots.map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-sidx="${idx}">
+            <span class="drag-handle">⋮⋮</span>
+            <input type="checkbox" class="shot-check" data-act="toggle-shot" data-sid="${esc(s.id)}" ${s.done?'checked':''}>
+            <span class="shot-text">${esc(s.text)}</span>
+            <button type="button" class="mini-icon" data-act="del-shot" data-sid="${esc(s.id)}">✕</button>
+          </div>`).join('') || `<div class="card"><p class="sub">No shots yet. Add below or expand this idea with AI.</p></div>`}
+        </div>
+        <form id="add-shot-form" class="row"><input type="text" name="shotText" placeholder="Add a shot / angle…" required><button type="submit" class="primary" style="flex-shrink:0">+ Shot</button></form>
+      `;
+      initShotDrag();
+    }
+  } else if(activeSheet === 'plan'){
+    ey.textContent = 'WEEKLY RHYTHM';
+    ti.textContent = 'Plan';
+    body.innerHTML = WEEKS.map(wk=>{
+      const list = space.items.filter(x=>x.week===wk);
+      return `<div style="display:flex;flex-direction:column;gap:8px">
+        <span class="eyebrow">${wk} (${list.length})</span>
+        ${list.length ? list.map(it=>`<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
+          <div class="row-between"><span class="sub">${esc(it.platform)}</span>${it.hasProduct?`<span class="eyebrow">PAID REVIEW</span>`:''}</div>
+          <div class="idea-title">${esc(it.raw)}</div>
+        </div>`).join('') : `<div class="card" style="padding:12px"><p class="sub">Nothing scheduled for ${wk.toLowerCase()}.</p></div>`}
+      </div>`;
+    }).join('');
+  } else if(activeSheet === 'humbaprint'){
+    const hp = space.humbaprint;
+    ey.textContent = 'ISOLATED VOICE DNA';
+    ti.textContent = '+humbaprint';
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-head"><span class="eyebrow">ACTIVE VOICE DNA</span><span class="sub">${hp.videosStudied||0} clips studied</span></div>
+        <p class="sub" style="color:var(--ink)">${esc(hp.voiceDNA || 'No Voice DNA yet. Upload a short past clip below or enter your handles so AI writes in your exact language & style.')}</p>
+      </div>
+      <div class="card" style="border-style:dashed;border-color:var(--accent-border);text-align:center">
+        <div class="card-title" style="margin-bottom:6px">🎥 Study a Past Video (Zero Storage)</div>
+        <p class="sub" style="margin-bottom:12px">Gemini transcribes your past clip to learn your exact tone, language &amp; slang, then discards the video immediately (0 KB stored).</p>
+        <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
+        <button type="button" class="primary" style="width:100%" data-act="pick-dna-file" ${aiBusy?'disabled':''}>${aiBusy?'Studying Clip…':'Choose Past Video / Audio'}</button>
+      </div>
+      <form id="humbaprint-form" class="card" style="display:flex;flex-direction:column;gap:12px">
+        <span class="card-title">🔍 Public Profile &amp; Inspo Accounts</span>
+        <label>Your Niche / Focus<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Skincare tips, Public Gold, daily coffee"></label>
+        <label>Your Public Handle<input type="text" name="ownHandle" value="${esc(hp.ownHandle)}" placeholder="@yourhandle"></label>
+        <label>Inspiration Creators<input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@creator1, @creator2"></label>
+        <div class="row">
+          <button type="submit" style="flex:1">Save Profile</button>
+          <button type="button" class="primary" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>${aiBusy?'Studying…':'Study Profiles'}</button>
+        </div>
+      </form>
+    `;
+  } else if(activeSheet === 'radar'){
+    ey.textContent = 'AI IDEA RADAR';
+    ti.textContent = 'Radar';
+    body.innerHTML = `
+      <div class="card">
+        <p class="sub" style="margin-bottom:12px">Blank mind? Let AI scan live web trends tailored to your <strong>+humbaprint</strong> niche and language.</p>
+        <button type="button" class="primary" style="width:100%" data-act="run-radar" ${aiBusy?'disabled':''}>${aiBusy?'Scanning Trends…':'🔍 Scan Fresh Topics'}</button>
+      </div>
+      ${space.radarTopics.map((t,i)=>`<div class="card">
+        <div class="card-title">${esc(t.title)}</div>
+        <p class="sub" style="margin:6px 0 12px">${esc(t.angle)}</p>
+        <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Ideas</button>
+      </div>`).join('')}
+    `;
+  } else if(activeSheet === 'settings'){
+    const allSpaces = listSpaces();
+    ey.textContent = 'SPACES & BUBBLES';
+    ti.textContent = 'Settings';
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-head"><span class="card-title">Ever-Changing Bubbles</span><span class="sub">${space.enabledBubbles.length}/${BUBBLE_CATALOG.length}</span></div>
+        <p class="sub" style="margin-bottom:12px">Show or hide any platform or tool bubble on your honeycomb.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          ${BUBBLE_CATALOG.map(b=>{
+            const on = space.enabledBubbles.includes(b.id);
+            return `<button type="button" class="pill-btn ${on?'is-active':''}" data-act="toggle-bubble" data-bid="${b.id}">${on?'✓ ':'+ '}${esc(b.label)}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <span class="card-title">Isolated Spaces (Separate +humbaprint)</span>
+        <select id="space-switcher">${allSpaces.map(s=>`<option value="${esc(s.id)}" ${s.id===space.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+        <form id="new-space-form" class="row"><input type="text" name="spaceName" placeholder="New space name (e.g. Skincare, Gold)…" required><button type="submit" class="primary" style="flex-shrink:0">+ New</button></form>
+      </div>
+      <form id="api-key-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+        <label>Custom Gemini API Key (optional)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Leave blank to use built-in key"></label>
+        <div class="row">
+          <button type="submit" class="primary" style="flex:1">Save Key</button>
+          <button type="button" style="flex:1" data-act="export-json">Export JSON</button>
+        </div>
+      </form>
+    `;
+  }
 }
 
 function initShotDrag(){
-  const list = document.getElementById('shot-list');
-  if(!list) return;
-  let dragFrom = null;
-  list.querySelectorAll('.shot-item').forEach(item=>{
-    item.addEventListener('dragstart', e=>{
-      dragFrom = Number(item.dataset.shotIdx);
-      item.classList.add('is-dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    item.addEventListener('dragover', e=>{ e.preventDefault(); item.classList.add('is-drag-over'); });
-    item.addEventListener('dragleave', ()=>item.classList.remove('is-drag-over'));
-    item.addEventListener('drop', e=>{
-      e.preventDefault();
-      item.classList.remove('is-drag-over');
-      const to = Number(item.dataset.shotIdx);
-      if(dragFrom!==null && !Number.isNaN(to) && dragFrom!==to) reorderShots(dragFrom, to);
-      dragFrom = null;
-    });
-    item.addEventListener('dragend', ()=>{
-      item.classList.remove('is-dragging');
-      list.querySelectorAll('.is-drag-over').forEach(el=>el.classList.remove('is-drag-over'));
-      dragFrom = null;
-    });
+  const list = $('#shot-list');
+  const it = space.items.find(x=>x.id===selectedIdeaId);
+  if(!list || !it) return;
+  let fromIdx = null;
+  const move = (a,b)=>{ if(a===b||a<0||b<0||a>=it.shots.length||b>=it.shots.length)return; const [m]=it.shots.splice(a,1); it.shots.splice(b,0,m); saveSpace(space); renderSheet(); };
+  list.querySelectorAll('.shot-item').forEach(el=>{
+    el.addEventListener('dragstart', ()=>{ fromIdx = Number(el.dataset.sidx); el.classList.add('is-dragging'); });
+    el.addEventListener('dragover', e=>{ e.preventDefault(); el.classList.add('is-drag-over'); });
+    el.addEventListener('dragleave', ()=>el.classList.remove('is-drag-over'));
+    el.addEventListener('drop', e=>{ e.preventDefault(); el.classList.remove('is-drag-over'); const to=Number(el.dataset.sidx); if(fromIdx!==null) move(fromIdx,to); fromIdx=null; });
+    el.addEventListener('dragend', ()=>{ el.classList.remove('is-dragging'); fromIdx=null; });
   });
-  list.querySelectorAll('.drag-handle').forEach(handle=>{
-    handle.addEventListener('touchstart', ()=>{
-      const row = handle.closest('.shot-item');
-      if(!row) return;
-      const startIdx = Number(row.dataset.shotIdx);
-      let targetIdx = startIdx;
+  list.querySelectorAll('.drag-handle').forEach(h=>{
+    h.addEventListener('touchstart', ()=>{
+      const row = h.closest('.shot-item');
+      const start = Number(row.dataset.sidx); let target = start;
       row.classList.add('is-dragging');
       const onMove = ev => {
-        if(!ev.touches?.[0]) return;
-        ev.preventDefault();
+        if(!ev.touches?.[0]) return; ev.preventDefault();
         const y = ev.touches[0].clientY;
         const rows = [...list.querySelectorAll('.shot-item')];
         rows.forEach(r=>r.classList.remove('is-drag-over'));
         for(let i=0;i<rows.length;i++){
-          const rect = rows[i].getBoundingClientRect();
-          if(y>=rect.top && y<=rect.bottom){
-            targetIdx = i;
-            if(i!==startIdx) rows[i].classList.add('is-drag-over');
-            break;
-          }
+          const rc = rows[i].getBoundingClientRect();
+          if(y>=rc.top && y<=rc.bottom){ target=i; if(i!==start) rows[i].classList.add('is-drag-over'); break; }
         }
       };
       const onEnd = () => {
         document.removeEventListener('touchmove', onMove);
         document.removeEventListener('touchend', onEnd);
-        document.removeEventListener('touchcancel', onEnd);
         row.classList.remove('is-dragging');
-        list.querySelectorAll('.is-drag-over').forEach(el=>el.classList.remove('is-drag-over'));
-        if(targetIdx!==startIdx) reorderShots(startIdx, targetIdx);
+        if(target!==start) move(start, target);
       };
       document.addEventListener('touchmove', onMove, {passive:false});
       document.addEventListener('touchend', onEnd, {passive:true});
-      document.addEventListener('touchcancel', onEnd, {passive:true});
     }, {passive:true});
   });
 }
 
-function render(){
-  const allProjects = listProjects();
-  const activeIdx = Math.max(0, TABS.findIndex(t=>t.id===view));
-  const titles = {
-    home:['', ''],
-    ideas:['Ideas', 'Semua idea yang ditangkap & status terkini.'],
-    script:['Script', 'Kajian web AI + memori gaya bahasa projek ini.'],
-    shoot:['Shoot', 'Susun urutan klip ikut lokasi atau jalan cerita.'],
-    plan:['Plan', 'Rentak mingguan santai tanpa tekanan.']
-  };
-  const showHead = view !== 'home';
-  const showReadBtn = (view==='script' || view==='shoot') && Boolean(getActiveVideo());
-  const contentHtml = view==='home' ? homeView() : view==='ideas' ? ideasView() : view==='script' ? scriptView() : view==='shoot' ? shootView() : planView();
-
-  $('#app').innerHTML = `
-    <header class="topbar-shell">
-      <a href="#" class="brand" data-action="nav" data-view="home">
-        <span class="brand-mark">+</span>
-        <span>+humba<small>CREATOR STUDIO</small></span>
-      </a>
-      <div class="proj-controls">
-        <select id="project-select" class="proj-select" aria-label="Pilih projek">
-          ${allProjects.map(pr=>`<option value="${esc(pr.id)}" ${pr.id===project.id?'selected':''}>${esc(pr.name)}</option>`).join('')}
-          <option value="__new__">＋ Projek baru…</option>
-        </select>
-        <button type="button" class="icon-btn" data-action="open-settings" title="Tetapan" aria-label="Tetapan">⚙</button>
-      </div>
-    </header>
-
-    <main id="main">
-      ${showHead ? `<div class="page-head">
-        <div>
-          <p class="eyebrow">${esc(project.name)}</p>
-          <h1>${esc(titles[view][0])}</h1>
-          <p>${esc(titles[view][1])}</p>
-        </div>
-        ${showReadBtn ? `<button type="button" class="primary" style="min-height:38px;padding:7px 13px;font-size:12px" data-action="toggle-read">👁️ Mod Bacaan</button>` : ''}
-      </div>` : ''}
-      ${contentHtml}
-    </main>
-    ${readMode ? readOverlayHtml() : ''}
+function openReadMode(){
+  const it = space.items.find(x=>x.id===selectedIdeaId);
+  if(!it) return;
+  $('#read-title').textContent = it.raw;
+  $('#read-body').className = `read-body sz-${readSize}`;
+  $('#read-body').innerHTML = `
+    ${it.hook?`<div class="card"><span class="eyebrow">1. Hook (0–3s)</span><div class="read-text" style="font-weight:750">${esc(it.hook)}</div></div>`:''}
+    ${it.body?`<div class="card"><span class="eyebrow">2. Script / Voiceover</span><div class="read-text">${esc(it.body)}</div></div>`:''}
+    ${it.cta?`<div class="card"><span class="eyebrow">3. Closing CTA</span><div class="read-text">${esc(it.cta)}</div></div>`:''}
   `;
-  ensurePersistentGlassNav(activeIdx);
-  if(view==='shoot' && shootTab==='checklist') initShotDrag();
-  window.__rebuildSafariMirror?.();
+  $('#read-overlay').classList.remove('hidden');
 }
+$('#read-close-btn').addEventListener('click', ()=>$('#read-overlay').classList.add('hidden'));
+document.querySelectorAll('[data-read-size]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    readSize = btn.dataset.readSize;
+    document.querySelectorAll('[data-read-size]').forEach(b=>b.classList.toggle('is-active', b===btn));
+    openReadMode();
+  });
+});
 
-function ensurePersistentGlassNav(activeIdx){
-  const host = $('#glass-nav-host');
-  if(!host) return;
-  let nav = $('#glass-nav');
-  if(!nav){
-    host.innerHTML = `<nav id="glass-nav" aria-label="Navigasi Utama"><div class="glass-backdrop-layer" id="glass-backdrop-layer" aria-hidden="true"></div><div class="glass-rim-layer" id="glass-rim-layer" aria-hidden="true"></div>${TABS.map(t=>`<button type="button" class="nav-btn ${view===t.id?'is-active':''}" data-action="nav" data-view="${t.id}" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`).join('')}<div id="nav-pill" style="transform:translate3d(${activeIdx * 100}%,0,0)"><div class="active-pill-rim" aria-hidden="true"></div></div><div class="crisp-overlay-layer" aria-hidden="true">${TABS.map((t,i)=>`<div class="crisp-tab-slot ${i===activeIdx?'is-visible':''}" data-cidx="${i}">${t.icon}<span>${t.label}</span></div>`).join('')}</div></nav>`;
-    window.__syncLiquidTabBar?.(true);
-  }else{
-    nav.querySelectorAll('.nav-btn').forEach(btn=>{
-      btn.classList.toggle('is-active', btn.dataset.view === view);
-    });
-    window.__setLiquidTabTarget?.(activeIdx, false);
-    window.__syncLiquidTabBar?.(false);
-  }
-}
-
-/* === Event Delegation === */
-document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-action]');
+/* === Global Event Delegation Inside Sheet === */
+document.addEventListener('click', async e=>{
+  const el = e.target.closest('[data-act]');
   if(!el) return;
-  const a = el.dataset.action;
-  if(el.tagName === 'A') e.preventDefault();
+  const act = el.dataset.act;
 
-  if(a==='close'){ closeDialog(); return; }
-  if(a==='nav'){
-    const targetView = el.dataset.view || 'home';
-    const targetIdx = TABS.findIndex(t=>t.id===targetView);
-    if(targetIdx !== -1) window.__setLiquidTabTarget?.(targetIdx, false);
-    view = targetView;
-    readMode = false;
-    requestAnimationFrame(()=>{ render(); window.scrollTo(0,0); });
+  if(act==='cap-mode'){ captureMode = el.dataset.val; renderSheet(); return; }
+  if(act==='toggle-mic'){ toggleMicCapture(); return; }
+  if(act==='open-add'){ activeSheet='add'; captureMode='idea'; renderSheet(); return; }
+  if(act==='back-ideas'){ activeSheet='ideas'; renderSheet(); return; }
+  if(act==='open-read'){ openReadMode(); return; }
+  if(act==='open-idea'){ selectedIdeaId = el.dataset.id; activeSheet = 'idea-detail'; renderSheet(); return; }
+
+  if(act==='save-capture'){
+    const raw = $('#cap-raw')?.value.trim();
+    if(!raw){ toast('Type or speak an idea first.'); return; }
+    const item = createItem({raw, mode:captureMode, platform:$('#cap-platform')?.value||'TikTok', duration:$('#cap-dur')?.value||35});
+    space.items.unshift(item);
+    selectedIdeaId = item.id;
+    saveSpace(space);
+    activeSheet = 'idea-detail';
+    toast('Saved! Expand it whenever you are ready.');
+    renderSheet();
     return;
   }
-  if(a==='quick-capture'){ quickCaptureDialog(); return; }
-  if(a==='open-onboard'){ onboardingDialog(1, true); return; }
-  if(a==='onboard-next'){ captureOnboard(); onboardingDialog(onboardStep+1, false); return; }
-  if(a==='onboard-prev'){ captureOnboard(); onboardingDialog(onboardStep-1, false); return; }
-  if(a==='open-settings'){ settingsDialog(); return; }
-  if(a==='new-project'){ closeDialog(); newProjectDialog(); return; }
-  if(a==='filter-ideas'){ ideaFilter = el.dataset.status || 'ALL'; render(); return; }
-  if(a==='open-script'){ activeVideoId = el.dataset.id || activeVideoId; view = 'script'; render(); window.scrollTo(0,0); return; }
-  if(a==='open-shoot'){ activeVideoId = el.dataset.id || activeVideoId; shootTab = 'checklist'; view = 'shoot'; render(); window.scrollTo(0,0); return; }
-  if(a==='shoot-tab'){ shootTab = el.dataset.tab==='conti' ? 'conti' : 'checklist'; render(); return; }
-  if(a==='toggle-read'){ readMode = !readMode; render(); return; }
-  if(a==='read-size'){ readSize = el.dataset.size || 'large'; render(); return; }
-  if(a==='cycle-status'){
-    const v = project.contents.find(x=>x.id===el.dataset.id);
-    if(v){ v.status = STATUSES[(STATUSES.indexOf(v.status)+1)%STATUSES.length]; saveProject(project); render(); notify(`Status: ${v.status}`); }
+  if(act==='set-pos'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.productPos = el.dataset.val; saveSpace(space); renderSheet(); }
     return;
   }
-  if(a==='cycle-week'){
-    const v = project.contents.find(x=>x.id===el.dataset.id);
-    if(v){ v.week = WEEKS[(WEEKS.indexOf(v.week)+1)%WEEKS.length]; saveProject(project); render(); notify(`Minggu: ${v.week}`); }
+  if(act==='set-depth'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.depth = el.dataset.val; saveSpace(space); renderSheet(); }
     return;
   }
-  if(a==='set-style'){
-    const v = getActiveVideo();
-    if(v && STYLES[el.dataset.style]){ v.style = el.dataset.style; saveProject(project); render(); }
+  if(act==='copy-caption'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it?.caption){ toast('Caption is empty.'); return; }
+    try{ await navigator.clipboard.writeText(it.caption); toast('Caption copied!'); }catch{ toast('Copy manually.'); }
     return;
   }
-  if(a==='set-depth'){
-    const v = getActiveVideo();
-    if(v){ v.depth = el.dataset.depth==='bullets'?'bullets':'detailed'; saveProject(project); render(); }
+  if(act==='delete-item'){
+    if(!confirm('Delete this idea?')) return;
+    space.items = space.items.filter(x=>x.id!==selectedIdeaId);
+    selectedIdeaId = space.items[0]?.id || null;
+    saveSpace(space); activeSheet = 'ideas'; renderSheet(); toast('Idea deleted.');
     return;
   }
-  if(a==='copy-caption'){
-    const v = getActiveVideo();
-    if(!v?.caption){ notify('Caption masih kosong.'); return; }
-    try{ await navigator.clipboard.writeText(v.caption); notify('Caption disalin!'); }catch{ notify('Sila salin secara manual.'); }
-    return;
-  }
-  if(a==='delete-video'){
-    if(!confirm('Padam video ini?')) return;
-    project.contents = project.contents.filter(x=>x.id!==el.dataset.id);
-    activeVideoId = project.contents[0]?.id || null;
-    saveProject(project); render(); notify('Video dipadam.');
-    return;
-  }
-  if(a==='toggle-shot'){
-    const v = getActiveVideo();
-    const s = v?.shots.find(x=>x.id===el.dataset.shotId);
-    if(s){ s.done = !s.done; saveProject(project); render(); }
-    return;
-  }
-  if(a==='move-shot'){
-    const v = getActiveVideo();
-    if(!v) return;
-    const idx = v.shots.findIndex(x=>x.id===el.dataset.shotId);
-    if(idx!==-1) reorderShots(idx, idx + Number(el.dataset.dir||0));
-    return;
-  }
-  if(a==='del-shot'){
-    const v = getActiveVideo();
-    if(!v) return;
-    v.shots = v.shots.filter(x=>x.id!==el.dataset.shotId);
-    saveProject(project); render();
-    return;
-  }
-  if(a==='export-json'){
-    const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
-    const u = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = u; link.download = `thumba-${project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;
-    link.click(); setTimeout(()=>URL.revokeObjectURL(u), 5000);
-    notify('Salinan JSON dimuat turun.');
-    return;
-  }
-  if(a==='ai-generate'){
-    const v = getActiveVideo();
-    if(!v || aiBusy) return;
-    aiBusy = true; render();
+  if(act==='run-ai'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it || aiBusy) return;
+    aiBusy = true; renderSheet();
     try{
-      const res = await requestCreatorAI(project, v);
-      if(res.hook) v.hook = res.hook;
-      if(res.points) v.points = res.points;
-      if(res.cta) v.cta = res.cta;
-      if(res.caption) v.caption = res.caption;
-      if(res.shots.length) v.shots = res.shots.map(t=>({id:uid(), text:t, done:false}));
-      v.aiSources = res.sources || [];
-      saveProject(project);
-      notify(v.aiSources.length ? `✨ AI siap kaji (${v.aiSources.length} sumber web) & tulis skrip!` : '✨ AI siap kaji sejarah projek & tulis skrip!');
-    }catch(err){
-      notify(`AI gagal: ${err.message}`);
-    }finally{
-      aiBusy = false; render();
-    }
-  }
-});
-
-document.addEventListener('change', e => {
-  if(e.target.id==='video-select'){
-    activeVideoId = e.target.value;
-    render();
+      await expandIdeaWithAI(it);
+      toast(it.aiSources.length ? `✨ Researched (${it.aiSources.length} sources) & drafted in your voice!` : '✨ Drafted in your +humbaprint voice!');
+    }catch(err){ toast(`AI error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
     return;
   }
-  if(e.target.id==='project-select'){
-    if(e.target.value==='__new__'){
-      e.target.value = project.id;
-      newProjectDialog();
-      return;
-    }
-    const found = listProjects().find(x=>x.id===e.target.value);
-    if(found){
-      project = found;
-      localStorage.setItem(ACTIVE_KEY, project.id);
-      activeVideoId = project.contents[0]?.id || null;
-      readMode = false;
-      render();
-      if(!project.creator.onboarded) onboardingDialog(1, true);
-    }
+  if(act==='toggle-shot'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    const s = it?.shots.find(x=>x.id===el.dataset.sid);
+    if(s){ s.done = !s.done; saveSpace(space); renderSheet(); }
+    return;
+  }
+  if(act==='del-shot'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.shots = it.shots.filter(x=>x.id!==el.dataset.sid); saveSpace(space); renderSheet(); }
+    return;
+  }
+  if(act==='pick-dna-file'){ $('#dna-file-input')?.click(); return; }
+  if(act==='study-profiles'){
+    if(aiBusy) return;
+    const f = $('#humbaprint-form');
+    if(f){ const d=Object.fromEntries(new FormData(f)); space.humbaprint.niche=d.niche||''; space.humbaprint.ownHandle=d.ownHandle||''; space.humbaprint.inspoHandles=d.inspoHandles||''; }
+    aiBusy = true; renderSheet();
+    try{ await studyPublicProfiles(); toast('🔍 Public profile & inspo studied!'); }
+    catch(err){ toast(`Study failed: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
+  if(act==='run-radar'){
+    if(aiBusy) return;
+    aiBusy = true; renderSheet();
+    try{ await fetchRadarTopics(); toast('Fresh topics ready!'); }
+    catch(err){ toast(`Radar error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
+  if(act==='save-radar'){
+    const t = space.radarTopics[Number(el.dataset.ridx)];
+    if(!t) return;
+    const it = createItem({raw:`${t.title} — ${t.angle}`, mode:'idea', platform:'TikTok'});
+    space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
+    activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Ideas!');
+    return;
+  }
+  if(act==='toggle-bubble'){
+    const bid = el.dataset.bid;
+    const meta = BUBBLE_CATALOG.find(b=>b.id===bid);
+    if(meta?.pinned){ toast(`${meta.label} stays pinned.`); return; }
+    if(space.enabledBubbles.includes(bid)) space.enabledBubbles = space.enabledBubbles.filter(x=>x!==bid);
+    else space.enabledBubbles.push(bid);
+    saveSpace(space); buildHoneycomb(); renderSheet();
+    return;
+  }
+  if(act==='export-json'){
+    const blob = new Blob([JSON.stringify(space,null,2)], {type:'application/json'});
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=u; a.download=`thumba-${space.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(u), 5000);
+    toast('JSON backup downloaded.');
   }
 });
 
-document.addEventListener('input', e => {
-  if(e.target.dataset.field){
-    const v = getActiveVideo();
-    if(v){
-      v[e.target.dataset.field] = e.target.value;
-      saveProject(project);
-    }
+document.addEventListener('change', async e=>{
+  if(e.target.id==='prod-toggle'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.hasProduct = e.target.checked; saveSpace(space); renderSheet(); }
+  }
+  if(e.target.id==='detail-week'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.week = e.target.value; saveSpace(space); toast(`Moved to ${it.week}`); }
+  }
+  if(e.target.id==='shoot-item-select'){ selectedIdeaId = e.target.value; renderSheet(); }
+  if(e.target.id==='space-switcher'){
+    const found = listSpaces().find(s=>s.id===e.target.value);
+    if(found){ space = found; localStorage.setItem(ACTIVE_SPACE_KEY, space.id); selectedIdeaId = space.items[0]?.id||null; buildHoneycomb(); renderSheet(); toast(`Switched to ${space.name}`); }
+  }
+  if(e.target.id==='dna-file-input' && e.target.files?.[0]){
+    const file = e.target.files[0];
+    aiBusy = true; renderSheet();
+    try{
+      await analyzePastMediaZeroStorage(file);
+      toast('🎥 Clip studied & discarded (0 KB stored)!');
+    }catch(err){ toast(`Analysis failed: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
   }
 });
 
-document.addEventListener('submit', e => {
+document.addEventListener('input', e=>{
+  if(e.target.dataset.itemField){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it[e.target.dataset.itemField] = e.target.value; saveSpace(space); }
+  }
+});
+
+document.addEventListener('submit', e=>{
   e.preventDefault();
-  const f = e.target;
-  const data = Object.fromEntries(new FormData(f));
-
-  if(f.id==='quick-capture-form' || f.id==='ideas-quick-form'){
-    const title = String(data.title||'').trim();
-    if(!title) return;
-    const item = newVideo(title, project.creator.defaultStyle||'visual', 'Minggu Ini', data.notes||'');
-    project.contents.unshift(item);
-    activeVideoId = item.id;
-    saveProject(project);
-    if(f.id==='quick-capture-form') closeDialog();
-    else f.reset();
-    render();
-    notify('Idea ditambah! Tekan Buka Skrip bila sedia.');
-    return;
-  }
-  if(f.id==='onboard-form'){
-    captureOnboard();
-    const d = onboardDraft || {};
-    project.creator.role = String(d.role||project.creator.role||'').trim();
-    project.creator.niche = String(d.niche!==undefined?d.niche:(project.creator.niche||'')).trim();
-    project.creator.tone = String(d.tone||'santai');
-    project.creator.defaultStyle = STYLES[d.defaultStyle] ? d.defaultStyle : 'visual';
-    project.creator.onboarded = true;
-    onboardDraft = null;
-    saveProject(project);
-    closeDialog();
-    render();
-    notify('Personaliti kreator disimpan!');
-    return;
-  }
+  const f = e.target, d = Object.fromEntries(new FormData(f));
   if(f.id==='add-shot-form'){
-    const txt = String(data.shotText||'').trim();
-    const v = getActiveVideo();
-    if(v && txt){
-      v.shots.push({id:uid(), text:txt, done:false});
-      saveProject(project);
-      f.reset();
-      render();
-    }
-    return;
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it && d.shotText?.trim()){ it.shots.push({id:uid(), text:d.shotText.trim(), done:false}); saveSpace(space); renderSheet(); }
   }
-  if(f.id==='settings-form'){
-    project.name = String(data.name||project.name).trim() || project.name;
-    project.creator.weeklyGoal = Math.max(1, Math.min(14, Number(data.weeklyGoal)||1));
-    const key = String(data.apiKey||'').trim();
-    if(key) localStorage.setItem(GEMINI_KEY_STORAGE, key);
-    else localStorage.removeItem(GEMINI_KEY_STORAGE);
-    saveProject(project);
-    closeDialog();
-    render();
-    notify('Tetapan disimpan.');
-    return;
+  if(f.id==='humbaprint-form'){
+    space.humbaprint.niche = String(d.niche||'').trim();
+    space.humbaprint.ownHandle = String(d.ownHandle||'').trim();
+    space.humbaprint.inspoHandles = String(d.inspoHandles||'').trim();
+    saveSpace(space); toast('+humbaprint saved!');
   }
-  if(f.id==='new-project-form'){
-    const nm = String(data.name||'').trim();
+  if(f.id==='new-space-form'){
+    const nm = String(d.spaceName||'').trim();
     if(!nm) return;
-    const np = newProject(nm);
-    saveProject(np);
-    project = np;
-    activeVideoId = null;
-    view = 'home';
-    closeDialog();
-    render();
-    onboardingDialog(1, true);
+    const ns = createSpace(nm);
+    saveSpace(ns); space = ns; selectedIdeaId = null;
+    buildHoneycomb(); renderSheet(); toast(`Space "${nm}" created!`);
+  }
+  if(f.id==='api-key-form'){
+    const k = String(d.apiKey||'').trim();
+    if(k) localStorage.setItem(GEMINI_KEY_STORAGE, k);
+    else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    toast('API key saved.');
   }
 });
 
-/* === Liquid Glass Tab Bar Optical & Spring Engine (Ported 1:1 from 2List) === */
-(()=>{
- const ua=navigator.userAgent||'';
- const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const isWebKitOnly=/AppleWebKit/.test(ua)&&(isIOS||!/Chrome|Chromium|Edg/.test(ua));
- const canUseSvgBackdrop=!isWebKitOnly;
- const WHOLE_PILL_TYPE_A={K:2.00,rgb:2.5,bevel:42,blur:0.8,tint:35,rim:7};
- const ACTIVE_PILL_FINAL={K:1.00,rgb:1.5,bevel:26,blur:1.4,tint:0,rim:11,stretch:40,crispOnLand:true};
- let lastSizeKey='',ro=null,glState=null,apGlState=null,lastMainCanvas=null;
- let xPos=2,vx=0,target=2,dragging=false,scaleBoost=0,lensMix=0,rafId=0,lastT=0;
- let ptrId=null,startX=0,startY=0,didScrub=false,suppressClickUntil=0;
-
- function drawRoundRect(ctx,x,y,w,h,r){
-  const rr=Math.max(0,Math.min(r,w/2,h/2));
-  ctx.beginPath();
-  ctx.moveTo(x+rr,y);
-  ctx.arcTo(x+w,y,x+w,y+h,rr);
-  ctx.arcTo(x+w,y+h,x,y+h,rr);
-  ctx.arcTo(x,y+h,x,y,rr);
-  ctx.arcTo(x,y,x+w,y,rr);
-  ctx.closePath();
- }
-
- function generateCapsuleRgbMaps(W,H,K,bevelPct,rgbPx){
-  const R=H/2;
-  const bevelRatio=Math.max(0.12,Math.min(0.62,bevelPct/100));
-  const start=1-bevelRatio;
-  const L=bevelRatio*R;
-  const baseScalePx=Math.max(0.01,2*K*L);
-  const prismRatio=(rgbPx>0&&K>0.5)?(rgbPx/(baseScalePx*0.5)):0;
-  const maxNorm=1+prismRatio;
-  const uFold=Math.min(1,1/(2*Math.max(0.01,K)));
-  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');return {c,ctx,img:ctx.createImageData(w,h)};};
-  const mR=mk(W,H),mG=mk(W,H),mB=mk(W,H);
-  const cy=H/2,leftX=R,rightX=Math.max(R,W-R);
-  for(let y=0;y<H;y++){
-   for(let x=0;x<W;x++){
-    const cx=Math.max(leftX,Math.min(rightX,x));
-    const dx=x-cx,dy=y-cy;
-    const dist=Math.hypot(dx,dy);
-    const t=Math.min(1,dist/R);
-    let base=0,prism=0,nx=0,ny=0;
-    if(t>start&&dist>0.0001){
-     const u=(t-start)/bevelRatio;
-     base=u*u;
-     nx=dx/dist;ny=dy/dist;
-     if(prismRatio>0&&u>uFold&&uFold<0.999){
-      const v=(u-uFold)/(1-uFold);
-      prism=v*v;
-     }
-    }
-    const sR=(base+prismRatio*prism)/maxNorm;
-    const sG=base/maxNorm;
-    const sB=Math.max(0,base-prismRatio*prism)/maxNorm;
-    const idx=(y*W+x)*4;
-    mR.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sR*127)));
-    mR.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sR*127)));
-    mR.img.data[idx+2]=128;mR.img.data[idx+3]=255;
-    mG.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sG*127)));
-    mG.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sG*127)));
-    mG.img.data[idx+2]=128;mG.img.data[idx+3]=255;
-    mB.img.data[idx]=Math.max(0,Math.min(255,Math.round(128-nx*sB*127)));
-    mB.img.data[idx+1]=Math.max(0,Math.min(255,Math.round(128-ny*sB*127)));
-    mB.img.data[idx+2]=128;mB.img.data[idx+3]=255;
-   }
-  }
-  mR.ctx.putImageData(mR.img,0,0);
-  mG.ctx.putImageData(mG.img,0,0);
-  mB.ctx.putImageData(mB.img,0,0);
-  return {
-   rUrl:mR.c.toDataURL('image/png'),
-   gUrl:mG.c.toDataURL('image/png'),
-   bUrl:mB.c.toDataURL('image/png'),
-   effScale:(baseScalePx*maxNorm).toFixed(1)
-  };
- }
-
- function buildOpticalMaps(W,H,nav){
-  if(W<40||H<24)return;
-  const apEl=nav?.querySelector('#nav-pill');
-  const apW=Math.max(40,Math.round(apEl?.offsetWidth||((W-10)/TABS.length)));
-  const apH=Math.max(36,Math.round(apEl?.offsetHeight||(H-10)));
-  const sizeKey=`${W}x${H}:${apW}x${apH}:${canUseSvgBackdrop?1:0}`;
-  if(sizeKey===lastSizeKey)return;
-  lastSizeKey=sizeKey;
-  if(!canUseSvgBackdrop){initWebGLGlass(nav);return;}
-
-  const wpFilter=document.getElementById('whole-pill-type-a');
-  if(wpFilter){
-   wpFilter.setAttribute('width',W);wpFilter.setAttribute('height',H);
-   ['wp-img-r','wp-img-g','wp-img-b'].forEach(id=>{const el=document.getElementById(id);if(el){el.setAttribute('width',W);el.setAttribute('height',H);}});
-   const wp=generateCapsuleRgbMaps(W,H,WHOLE_PILL_TYPE_A.K,WHOLE_PILL_TYPE_A.bevel,WHOLE_PILL_TYPE_A.rgb);
-   document.getElementById('wp-img-r')?.setAttribute('href',wp.rUrl);
-   document.getElementById('wp-img-g')?.setAttribute('href',wp.gUrl);
-   document.getElementById('wp-img-b')?.setAttribute('href',wp.bUrl);
-   ['wp-disp-r','wp-disp-g','wp-disp-b'].forEach(id=>document.getElementById(id)?.setAttribute('scale',wp.effScale));
-  }
-  const apFilter=document.getElementById('active-pill-glass-rgb');
-  if(apFilter){
-   apFilter.setAttribute('width',apW);apFilter.setAttribute('height',apH);
-   ['ap-img-r','ap-img-g','ap-img-b'].forEach(id=>{const el=document.getElementById(id);if(el){el.setAttribute('width',apW);el.setAttribute('height',apH);}});
-   const ap=generateCapsuleRgbMaps(apW,apH,ACTIVE_PILL_FINAL.K,ACTIVE_PILL_FINAL.bevel,ACTIVE_PILL_FINAL.rgb);
-   document.getElementById('ap-img-r')?.setAttribute('href',ap.rUrl);
-   document.getElementById('ap-img-g')?.setAttribute('href',ap.gUrl);
-   document.getElementById('ap-img-b')?.setAttribute('href',ap.bUrl);
-   ['ap-disp-r','ap-disp-g','ap-disp-b'].forEach(id=>document.getElementById(id)?.setAttribute('scale',ap.effScale));
-  }
- }
-
- function initWebGLGlass(nav){
-  if(canUseSvgBackdrop||!nav)return null;
-  const bd=nav.querySelector('.glass-backdrop-layer');
-  if(!bd)return null;
-  let canvas=bd.querySelector('.lg-webgl-canvas');
-  if(glState&&glState.canvas===canvas&&glState.gl&&!glState.gl.isContextLost()){resizeWebGLCanvas(nav);return glState;}
-  bd.innerHTML='';
-  canvas=document.createElement('canvas');
-  canvas.className='lg-webgl-canvas';
-  canvas.setAttribute('aria-hidden','true');
-  bd.appendChild(canvas);
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});
-  if(!gl)return null;
-  const vsSrc=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
-  const fsSrc=`precision highp float;
-   uniform sampler2D u_tex;uniform vec2 u_texSize;uniform vec2 u_pillSize;uniform vec2 u_navOffset;
-   uniform float u_K;uniform float u_bevel;uniform float u_rgbPx;uniform float u_blurPx;uniform vec4 u_tint;
-   varying vec2 v_uv;
-   vec4 sBlur(vec2 px,float r){
-    vec2 uv=clamp(px/u_texSize,vec2(0.0005),vec2(0.9995));
-    if(r<=0.1)return texture2D(u_tex,uv);
-    vec2 d=vec2(r)/u_texSize;
-    return texture2D(u_tex,uv)*0.40
-     +texture2D(u_tex,clamp(uv+vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
-     +texture2D(u_tex,clamp(uv-vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
-     +texture2D(u_tex,clamp(uv+vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15
-     +texture2D(u_tex,clamp(uv-vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15;
-   }
-   void main(){
-    vec2 p=v_uv*u_pillSize;float R=u_pillSize.y*0.5;
-    float cx=clamp(p.x,R,max(R,u_pillSize.x-R));
-    vec2 delta=p-vec2(cx,R);float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
-    float start=1.0-u_bevel;vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
-    float L=u_bevel*R;float baseDisp=0.0;float prismDisp=0.0;
-    if(t>start){
-     float u=(t-start)/u_bevel;baseDisp=u_K*L*(u*u);
-     float uFold=clamp(1.0/(2.0*max(0.01,u_K)),0.0,1.0);
-     if(u>uFold&&uFold<0.999){float v=(u-uFold)/(1.0-uFold);prismDisp=u_rgbPx*(v*v);}
-    }
-    vec2 baseSample=u_navOffset+p;
-    float r=sBlur(baseSample-n*(baseDisp+prismDisp),u_blurPx).r;
-    float g=sBlur(baseSample-n*baseDisp,u_blurPx).g;
-    float b=sBlur(baseSample-n*max(0.0,baseDisp-prismDisp),u_blurPx).b;
-    vec3 col=vec3(r,g,b);
-    float lum=dot(col,vec3(0.299,0.587,0.114));
-    col=mix(vec3(lum),col,1.35);col=(col-0.5)*1.02+0.5;col=mix(col,u_tint.rgb,u_tint.a);
-    gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
-   }`;
-  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;};
-  const prog=gl.createProgram();
-  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vsSrc));
-  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fsSrc));
-  gl.linkProgram(prog);gl.useProgram(prog);
-  const buf=gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
-  const aPos=gl.getAttribLocation(prog,'a_pos');
-  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
-  const tex=gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D,tex);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  glState={
-   canvas,gl,prog,tex,hasTex:false,texW:1,texH:1,
-   uTexSize:gl.getUniformLocation(prog,'u_texSize'),uPillSize:gl.getUniformLocation(prog,'u_pillSize'),
-   uNavOffset:gl.getUniformLocation(prog,'u_navOffset'),uK:gl.getUniformLocation(prog,'u_K'),
-   uBevel:gl.getUniformLocation(prog,'u_bevel'),uRgbPx:gl.getUniformLocation(prog,'u_rgbPx'),
-   uBlurPx:gl.getUniformLocation(prog,'u_blurPx'),uTint:gl.getUniformLocation(prog,'u_tint')
-  };
-  resizeWebGLCanvas(nav);
-  return glState;
- }
-
- function resizeWebGLCanvas(nav){
-  if(!glState||!nav)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  const w=Math.max(1,Math.round(nav.offsetWidth*dpr)),h=Math.max(1,Math.round(nav.offsetHeight*dpr));
-  if(glState.canvas.width!==w||glState.canvas.height!==h){
-   glState.canvas.width=w;glState.canvas.height=h;glState.gl.viewport(0,0,w,h);
-  }
- }
-
- function renderWebGLFrame(){
-  if(canUseSvgBackdrop||!glState||!glState.hasTex)return;
-  const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
-  if(!nav||!mainEl)return;
-  resizeWebGLCanvas(nav);
-  const navRect=nav.getBoundingClientRect(),mainRect=mainEl.getBoundingClientRect();
-  const {gl}=glState;
-  gl.useProgram(glState.prog);gl.bindTexture(gl.TEXTURE_2D,glState.tex);
-  gl.uniform2f(glState.uTexSize,glState.texW,glState.texH);
-  gl.uniform2f(glState.uPillSize,navRect.width,navRect.height);
-  gl.uniform2f(glState.uNavOffset,navRect.left-mainRect.left,navRect.top-mainRect.top);
-  gl.uniform1f(glState.uK,WHOLE_PILL_TYPE_A.K);
-  gl.uniform1f(glState.uBevel,WHOLE_PILL_TYPE_A.bevel/100);
-  gl.uniform1f(glState.uRgbPx,WHOLE_PILL_TYPE_A.rgb);
-  gl.uniform1f(glState.uBlurPx,WHOLE_PILL_TYPE_A.blur);
-  gl.uniform4f(glState.uTint,22/255,24/255,30/255,WHOLE_PILL_TYPE_A.tint/100);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
- }
-
- function paintNavIconsCanvas(nav){
-  const W=Math.max(100,Math.round(nav.offsetWidth||358)),H=Math.max(40,Math.round(nav.offsetHeight||64));
-  const dpr=2,c=document.createElement('canvas');
-  c.width=W*dpr;c.height=H*dpr;
-  const ctx=c.getContext('2d');
-  ctx.scale(dpr,dpr);
-  const slotW=(W-10)/TABS.length;
-  ctx.lineCap='round';ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle';
-  const col='rgba(255,255,255,0.92)';
-  TABS.forEach((t,i)=>{
-   const cx=5+(i+0.5)*slotW,cy=H*0.5-6;
-   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.9;
-   ctx.save();ctx.translate(cx-10,cy-10);ctx.scale(20/24,20/24);
-   ctx.beginPath();
-   if(t.id==='shoot'){
-    drawRoundRect(ctx,3,4,18,16,2);ctx.moveTo(3,10);ctx.lineTo(21,10);ctx.moveTo(9,4);ctx.lineTo(9,20);
-   }else if(t.id==='script'){
-    ctx.moveTo(14,2);ctx.lineTo(6,2);ctx.quadraticCurveTo(4,2,4,4);ctx.lineTo(4,20);ctx.quadraticCurveTo(4,22,6,22);ctx.lineTo(18,22);ctx.quadraticCurveTo(20,22,20,20);ctx.lineTo(20,8);ctx.closePath();
-    ctx.moveTo(14,2);ctx.lineTo(14,8);ctx.lineTo(20,8);ctx.moveTo(8,13);ctx.lineTo(16,13);ctx.moveTo(8,17);ctx.lineTo(14,17);
-   }else if(t.id==='home'){
-    ctx.moveTo(3,10.5);ctx.lineTo(12,3);ctx.lineTo(21,10.5);ctx.lineTo(21,20);ctx.quadraticCurveTo(21,21,20,21);ctx.lineTo(15,21);ctx.lineTo(15,15);ctx.lineTo(9,15);ctx.lineTo(9,21);ctx.lineTo(4,21);ctx.quadraticCurveTo(3,21,3,20);ctx.closePath();
-   }else if(t.id==='ideas'){
-    ctx.arc(12,9,7,Math.PI*0.75,Math.PI*2.25);ctx.moveTo(8,14.7);ctx.lineTo(8,17);ctx.lineTo(16,17);ctx.lineTo(16,14.7);
-    ctx.moveTo(9,19.5);ctx.lineTo(15,19.5);ctx.moveTo(10,22);ctx.lineTo(14,22);
-   }else{
-    drawRoundRect(ctx,3,4,18,18,2);ctx.moveTo(16,2);ctx.lineTo(16,6);ctx.moveTo(8,2);ctx.lineTo(8,6);ctx.moveTo(3,10);ctx.lineTo(21,10);
-   }
-   ctx.stroke();ctx.restore();
-   ctx.font='600 10px -apple-system,BlinkMacSystemFont,sans-serif';
-   ctx.fillText(t.label,cx,H*0.5+14);
-  });
-  return {c,W,H};
- }
-
- function initActivePillWebGL(nav){
-  if(canUseSvgBackdrop||!nav)return null;
-  const apEl=nav.querySelector('#nav-pill');
-  if(!apEl)return null;
-  let canvas=apEl.querySelector('.ap-webgl-canvas');
-  if(apGlState&&apGlState.canvas===canvas&&apGlState.gl&&!apGlState.gl.isContextLost())return apGlState;
-  if(!canvas){
-   canvas=document.createElement('canvas');canvas.className='ap-webgl-canvas';canvas.setAttribute('aria-hidden','true');
-   apEl.insertBefore(canvas,apEl.firstChild);
-  }
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});
-  if(!gl)return null;
-  const vsSrc=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
-  const fsSrc=`precision highp float;
-   uniform sampler2D u_bgTex;uniform sampler2D u_iconTex;
-   uniform vec2 u_bgSize;uniform vec2 u_navSize;uniform vec2 u_navOffset;
-   uniform vec2 u_apCenter;uniform vec2 u_apSize;uniform vec4 u_tint;
-   varying vec2 v_uv;
-   vec3 sampleScene(vec2 navP){
-    vec2 bgUv=clamp((u_navOffset+navP)/u_bgSize,vec2(0.0005),vec2(0.9995));
-    vec3 bg=texture2D(u_bgTex,bgUv).rgb;
-    float wpR=u_navSize.y*0.5;
-    float wpCx=clamp(navP.x,wpR,max(wpR,u_navSize.x-wpR));
-    float wpDist=length(navP-vec2(wpCx,wpR));
-    float inWhole=1.0-smoothstep(wpR-1.2,wpR+0.8,wpDist);
-    bg=mix(bg,mix(bg,u_tint.rgb,u_tint.a),inWhole);
-    float wpEdge=smoothstep(wpR-2.2,wpR-0.6,wpDist)*inWhole;
-    bg+=vec3(wpEdge*0.16);
-    vec2 icUv=navP/u_navSize;
-    if(icUv.x>=0.0&&icUv.x<=1.0&&icUv.y>=0.0&&icUv.y<=1.0){
-     vec4 ic=texture2D(u_iconTex,icUv);
-     bg=mix(bg,ic.rgb,ic.a*inWhole);
-    }
-    return bg;
-   }
-   void main(){
-    vec2 p=v_uv*u_apSize;float R=u_apSize.y*0.5;
-    float cx=clamp(p.x,R,max(R,u_apSize.x-R));
-    vec2 delta=p-vec2(cx,R);float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
-    vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
-    vec2 localFromCenter=(p-u_apSize*0.5)*(1.0+0.22*(0.35+0.65*t*t));
-    float start=0.74;float baseDisp=0.0;float prismDisp=0.0;
-    if(t>start){
-     float u=(t-start)/(1.0-start);baseDisp=1.00*(0.26*R)*(u*u);
-     if(u>0.50){float v=(u-0.50)/0.50;prismDisp=1.5*(v*v);}
-    }
-    vec2 baseNavP=u_apCenter+localFromCenter;
-    float r=sampleScene(baseNavP-n*(baseDisp+prismDisp)).r;
-    float g=sampleScene(baseNavP-n*baseDisp).g;
-    float b=sampleScene(baseNavP-n*max(0.0,baseDisp-prismDisp)).b;
-    vec3 col=vec3(r,g,b);
-    float lum=dot(col,vec3(0.299,0.587,0.114));
-    col=mix(vec3(lum),col,1.35);
-    float glint=smoothstep(0.68,1.0,t)*smoothstep(0.15,-0.85,n.y)*0.12;
-    col+=vec3(glint);
-    gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
-   }`;
-  const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;};
-  const prog=gl.createProgram();
-  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vsSrc));
-  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fsSrc));
-  gl.linkProgram(prog);gl.useProgram(prog);
-  const buf=gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
-  const aPos=gl.getAttribLocation(prog,'a_pos');
-  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
-  const mkTex=()=>{
-   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-   return t;
-  };
-  const bgTex=mkTex(),iconTex=mkTex();
-  apGlState={
-   canvas,gl,prog,bgTex,iconTex,hasBg:false,hasIcon:false,bgW:1,bgH:1,navW:358,navH:64,
-   uBgTex:gl.getUniformLocation(prog,'u_bgTex'),uIconTex:gl.getUniformLocation(prog,'u_iconTex'),
-   uBgSize:gl.getUniformLocation(prog,'u_bgSize'),uNavSize:gl.getUniformLocation(prog,'u_navSize'),
-   uNavOffset:gl.getUniformLocation(prog,'u_navOffset'),uApCenter:gl.getUniformLocation(prog,'u_apCenter'),
-   uApSize:gl.getUniformLocation(prog,'u_apSize'),uTint:gl.getUniformLocation(prog,'u_tint')
-  };
-  if(lastMainCanvas&&glState){
-   gl.bindTexture(gl.TEXTURE_2D,bgTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lastMainCanvas);
-   apGlState.bgW=glState.texW;apGlState.bgH=glState.texH;apGlState.hasBg=true;
-  }
-  return apGlState;
- }
-
- function renderActivePillWebGL(sx,sy){
-  if(canUseSvgBackdrop)return;
-  const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
-  if(!nav||!mainEl)return;
-  const st=initActivePillWebGL(nav);
-  if(!st)return;
-  st.canvas.style.opacity=lensMix>0.02?Math.min(1,lensMix*1.25).toFixed(3):'0';
-  if(lensMix<=0.02||!st.hasBg)return;
-  if(!st.hasIcon){
-   const ic=paintNavIconsCanvas(nav);
-   st.gl.bindTexture(st.gl.TEXTURE_2D,st.iconTex);
-   st.gl.texImage2D(st.gl.TEXTURE_2D,0,st.gl.RGBA,st.gl.RGBA,st.gl.UNSIGNED_BYTE,ic.c);
-   st.navW=ic.W;st.navH=ic.H;st.hasIcon=true;
-  }
-  const apEl=nav.querySelector('#nav-pill');
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  const apW=Math.max(40,apEl.offsetWidth*sx),apH=Math.max(36,apEl.offsetHeight*sy);
-  const cw=Math.round(apW*dpr),ch=Math.round(apH*dpr);
-  if(st.canvas.width!==cw||st.canvas.height!==ch){st.canvas.width=cw;st.canvas.height=ch;st.gl.viewport(0,0,cw,ch);}
-  const navRect=nav.getBoundingClientRect(),mainRect=mainEl.getBoundingClientRect();
-  const slotW=(navRect.width-10)/TABS.length;
-  const apCx=5+(xPos+0.5)*slotW,apCy=navRect.height*0.5;
-  const {gl}=st;
-  gl.useProgram(st.prog);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.bgTex);gl.uniform1i(st.uBgTex,0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.iconTex);gl.uniform1i(st.uIconTex,1);
-  gl.uniform2f(st.uBgSize,st.bgW,st.bgH);gl.uniform2f(st.uNavSize,st.navW,st.navH);
-  gl.uniform2f(st.uNavOffset,navRect.left-mainRect.left,navRect.top-mainRect.top);
-  gl.uniform2f(st.uApCenter,apCx,apCy);gl.uniform2f(st.uApSize,apW,apH);
-  gl.uniform4f(st.uTint,22/255,24/255,30/255,0.26);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
- }
-
- let mirrorRebuildTimer=0;
- window.__rebuildSafariMirror=()=>{
-  if(canUseSvgBackdrop)return;
-  clearTimeout(mirrorRebuildTimer);
-  mirrorRebuildTimer=setTimeout(()=>{
-   const nav=document.getElementById('glass-nav'),mainEl=document.getElementById('main');
-   if(!nav||!mainEl)return;
-   const st=initWebGLGlass(nav);
-   if(!st)return;
-   const mainRect=mainEl.getBoundingClientRect();
-   const texW=Math.max(1,Math.ceil(mainRect.width));
-   const texH=Math.max(1,Math.min(3800,Math.ceil(Math.max(mainEl.scrollHeight,mainRect.height))));
-   const c=document.createElement('canvas');c.width=texW;c.height=texH;
-   const ctx=c.getContext('2d');
-   ctx.fillStyle='#101011';ctx.fillRect(0,0,texW,texH);
-   const els=mainEl.querySelectorAll('*');
-   for(let i=0;i<els.length;i++){
-    const el=els[i];if(el.tagName==='SVG'||el.closest('svg'))continue;
-    const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;
-    const y=r.top-mainRect.top;if(y>texH||y+r.height<0)continue;
-    const x=r.left-mainRect.left;const cs=getComputedStyle(el);
-    if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)continue;
-    const bg=cs.backgroundColor,bw=parseFloat(cs.borderTopWidth)||0,bc=cs.borderTopColor,rad=parseFloat(cs.borderTopLeftRadius)||0;
-    const hasBg=bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent';
-    const hasBorder=bw>0&&bc&&bc!=='rgba(0, 0, 0, 0)'&&bc!=='transparent';
-    if(hasBg||hasBorder){drawRoundRect(ctx,x,y,r.width,r.height,rad);if(hasBg){ctx.fillStyle=bg;ctx.fill();}if(hasBorder){ctx.strokeStyle=bc;ctx.lineWidth=bw;ctx.stroke();}}
-   }
-   const walker=document.createTreeWalker(mainEl,NodeFilter.SHOW_TEXT),range=document.createRange();
-   ctx.textBaseline='top';let node;
-   while((node=walker.nextNode())){
-    const txt=node.nodeValue;if(!txt||!txt.trim())continue;
-    const parent=node.parentElement;if(!parent||parent.closest('svg'))continue;
-    const cs=getComputedStyle(parent);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0)continue;
-    range.selectNodeContents(node);const rects=range.getClientRects();if(!rects.length)continue;
-    const firstY=rects[0].top-mainRect.top;if(firstY>texH||firstY+120<0)continue;
-    ctx.font=`${cs.fontWeight||'400'} ${cs.fontSize||'14px'} ${cs.fontFamily||'-apple-system,sans-serif'}`;
-    ctx.fillStyle=cs.color||'#ffffff';
-    const clean=txt.replace(/\s+/g,' ').trim();
-    if(rects.length===1){const rr=rects[0];ctx.fillText(clean,rr.left-mainRect.left,rr.top-mainRect.top+1,rr.width+4);}
-    else{
-     const words=clean.split(' ');let wi=0;
-     for(let ri=0;ri<rects.length&&wi<words.length;ri++){
-      const rr=rects[ri];let line=words[wi++];
-      while(wi<words.length&&ctx.measureText(line+' '+words[wi]).width<=rr.width+6)line+=' '+words[wi++];
-      ctx.fillText(line,rr.left-mainRect.left,rr.top-mainRect.top+1,rr.width+6);
-     }
-    }
-   }
-   const {gl}=st;
-   gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
-   st.texW=texW;st.texH=texH;st.hasTex=true;lastMainCanvas=c;
-   if(apGlState&&apGlState.gl&&!apGlState.gl.isContextLost()){
-    apGlState.gl.bindTexture(apGlState.gl.TEXTURE_2D,apGlState.bgTex);
-    apGlState.gl.texImage2D(apGlState.gl.TEXTURE_2D,0,apGlState.gl.RGBA,apGlState.gl.RGBA,apGlState.gl.UNSIGNED_BYTE,c);
-    apGlState.bgW=texW;apGlState.bgH=texH;apGlState.hasBg=true;
-   }
-   renderWebGLFrame();
-  },140);
- };
-
- if(!canUseSvgBackdrop){
-  let scrollRaf=0;
-  const onSafariScroll=()=>{if(!scrollRaf){scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;renderWebGLFrame();});}};
-  window.addEventListener('scroll',onSafariScroll,{passive:true});
-  document.addEventListener('scroll',onSafariScroll,{capture:true,passive:true});
- }
-
- function updateCrispOverlay(){
-  const slots=document.querySelectorAll('#glass-nav .crisp-tab-slot');
-  const links=document.querySelectorAll('#glass-nav .nav-btn');
-  if(!slots.length)return;
-  const snapIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
-  const settled=ACTIVE_PILL_FINAL.crispOnLand&&lensMix<0.12&&!dragging&&Math.abs(xPos-snapIdx)<0.07&&Math.abs(vx)<0.45;
-  slots.forEach((slot,i)=>{
-   const show=settled&&i===snapIdx;
-   slot.classList.toggle('is-visible',show);
-   if(links[i])links[i].classList.toggle('crisp-covered',show);
-  });
- }
-
- function applyPillTransform(){
-  const apEl=document.getElementById('nav-pill');
-  if(!apEl)return;
-  const speed=Math.abs(vx);
-  const stretchFactor=ACTIVE_PILL_FINAL.stretch/100;
-  const velStretch=Math.min(0.46,speed*0.028*(stretchFactor/0.20));
-  const sx=1+0.24*lensMix+velStretch;
-  const sy=1+0.26*lensMix-velStretch*0.42;
-  apEl.classList.toggle('is-lens-active',lensMix>0.04);
-  apEl.style.setProperty('--lens-mix',lensMix.toFixed(3));
-  apEl.style.transform=`translate3d(${(xPos*100).toFixed(3)}%,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-  renderActivePillWebGL(sx,sy);
-  updateCrispOverlay();
- }
-
- function tick(now){
-  const dt=lastT?Math.min(0.024,Math.max(0.001,(now-lastT)/1000)):0.016;
-  lastT=now;
-  const stiffness=dragging?290:215;
-  const damping=dragging?18:13.5;
-  const force=(target-xPos)*stiffness;
-  vx+=(force-vx*damping)*dt;
-  xPos+=vx*dt;
-  const targetBoost=dragging?1:0;
-  scaleBoost+=(targetBoost-scaleBoost)*Math.min(1,dt*18);
-  const isMoving=dragging||Math.abs(target-xPos)>0.06||Math.abs(vx)>0.35;
-  const targetLens=isMoving?1:0;
-  lensMix+=(targetLens-lensMix)*Math.min(1,dt*(isMoving?18:13));
-  applyPillTransform();
-  if(Math.abs(target-xPos)>0.0006||Math.abs(vx)>0.002||Math.abs(targetBoost-scaleBoost)>0.004||Math.abs(targetLens-lensMix)>0.004||dragging){
-   rafId=requestAnimationFrame(tick);
-  }else{
-   xPos=target;vx=0;scaleBoost=targetBoost;lensMix=targetLens;
-   applyPillTransform();
-   rafId=0;lastT=0;
-  }
- }
-
- function startSpring(){if(!rafId){lastT=0;rafId=requestAnimationFrame(tick);}}
-
- function bindNav(nav){
-  if(!nav||nav.dataset.lgBound==='1')return;
-  nav.dataset.lgBound='1';
-  if(canUseSvgBackdrop)nav.classList.add('has-svg-lg');
-  if(typeof ResizeObserver!=='undefined'){
-   ro?.disconnect();
-   ro=new ResizeObserver(()=>{
-    const w=Math.round(nav.offsetWidth),h=Math.round(nav.offsetHeight);
-    if(w>0&&h>0)buildOpticalMaps(w,h,nav);
-    renderWebGLFrame();
-   });
-   ro.observe(nav);
-  }
-  nav.addEventListener('click',e=>{
-   if(performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}
-  },true);
-  nav.addEventListener('pointerdown',e=>{
-   if(e.button!==undefined&&e.button!==0)return;
-   ptrId=e.pointerId;startX=e.clientX;startY=e.clientY;didScrub=false;dragging=true;
-   const rect=nav.getBoundingClientRect();
-   const rel=(e.clientX-rect.left-5)/Math.max(1,rect.width-10);
-   target=Math.max(0,Math.min(TABS.length-1,Math.round(rel*TABS.length-0.5)));
-   startSpring();
-  },{passive:true});
-  nav.addEventListener('pointermove',e=>{
-   if(ptrId===null||e.pointerId!==ptrId)return;
-   const dx=e.clientX-startX,dy=e.clientY-startY;
-   if(!didScrub){
-    if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ptrId=null;dragging=false;startSpring();return;}
-    if(Math.abs(dx)>3&&Math.abs(dx)>=Math.abs(dy)){didScrub=true;try{nav.setPointerCapture(e.pointerId);}catch{}}
-   }
-   if(didScrub){
-    const rect=nav.getBoundingClientRect();
-    const rel=(e.clientX-rect.left-5)/Math.max(1,rect.width-10);
-    target=Math.max(0,Math.min(TABS.length-1,rel*TABS.length-0.5));
-    const nearIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
-    const nearView=TABS[nearIdx]?.id;
-    nav.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.view===nearView));
-    startSpring();
-   }
-  },{passive:true});
-  const finishPointer=e=>{
-   if(ptrId===null||e.pointerId!==ptrId)return;
-   const wasScrub=didScrub;ptrId=null;didScrub=false;dragging=false;
-   try{if(nav.hasPointerCapture?.(e.pointerId))nav.releasePointerCapture(e.pointerId);}catch{}
-   if(wasScrub){
-    suppressClickUntil=performance.now()+360;
-    const snapIdx=Math.max(0,Math.min(TABS.length-1,Math.round(target)));
-    target=snapIdx;startSpring();
-    const chosen=TABS[snapIdx]?.id;
-    if(chosen&&chosen!==view){view=chosen;readMode=false;requestAnimationFrame(()=>{render();window.scrollTo(0,0);});}
-   }else{startSpring();}
-  };
-  nav.addEventListener('pointerup',finishPointer,{passive:true});
-  nav.addEventListener('pointercancel',finishPointer,{passive:true});
- }
-
- window.__setLiquidTabTarget=(idx,instant=false)=>{
-  if(typeof idx!=='number'||idx<0||idx>=TABS.length)return;
-  target=idx;
-  if(instant){xPos=idx;vx=0;applyPillTransform();}
-  else startSpring();
- };
-
- window.__syncLiquidTabBar=(freshMount=false)=>{
-  const nav=document.getElementById('glass-nav');
-  if(!nav)return;
-  bindNav(nav);
-  const w=Math.round(nav.offsetWidth),h=Math.round(nav.offsetHeight);
-  if(w>0&&h>0)buildOpticalMaps(w,h,nav);
-  const idx=TABS.findIndex(t=>t.id===view);
-  if(idx!==-1){
-   if(freshMount){xPos=idx;target=idx;vx=0;lensMix=0;applyPillTransform();}
-   else{target=idx;startSpring();}
-  }
- };
- window.addEventListener('resize',()=>window.__syncLiquidTabBar?.(),{passive:true});
-})();
-
-render();
-if(!project.creator.onboarded){ onboardingDialog(1, true); }
+buildHoneycomb();
+animateHoneycomb();
 </script>
 </body>
 </html>

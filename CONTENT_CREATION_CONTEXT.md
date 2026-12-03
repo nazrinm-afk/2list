@@ -1,39 +1,44 @@
-# +humba (Working Title: Tambah) — Content Creation Standalone App: Context & Strategy Dossier
+# +humba (Folder `/tambah/`) — Content Creation Standalone App: Context & Architecture Dossier
 
 > [!IMPORTANT]
-> **PERUBAHAN STRATEGI TERKINI (Disahkan Pengguna — 3 Dis 2026):**
-> Mod **Content Creation** telah **DIPISAHKAN SEPENUHNYA** daripada aplikasi utama **2List** (`index.html`) untuk mengelakkan perangkap *Super App* dan memastikan pengasingan gaya bahasa/memori AI yang bersih. Kedua-duanya kini dibangunkan sebagai **2 aplikasi PWA *standalone* dalam satu ekosistem yang sama (ala Adobe Creative Cloud)** di dalam repo GitHub yang sama (`ToList`).
+> **LATEST ARCHITECTURE (Confirmed — 3 Dec 2026):**
+> **`+humba`** (`/tambah/index.html`) is a standalone creator PWA in the same ecosystem as **2List** (`/index.html`), completely severed from 2List's TV production codebase.
+> **`+humba` has RETIRED the traditional top-header + bottom-tab-bar layout** in favor of a single **Liquid Glass Apple Watch Hexagonal Honeycomb Canvas** mapped onto an invisible **3:1 Spherical Dome**.
 
 ---
 
-## 1. Seni Bina Ekosistem (2 Aplikasi, 1 Repo)
+## 1. Core Terminology: What Are "Bubbles"?
 
-| Aplikasi | Lokasi Fail & URL GitHub Pages | Fokus Utama | Warna Aksen Ekosistem | Penyimpanan |
-| :--- | :--- | :--- | :--- | :--- |
-| **2List** *(Tulis)* | `/index.html` (`.../2list/`) | Studio Produksi TV Profesional (*TV Magazine / ANGGUN S4, Conti Sheet, Talk Show, Documentary*) | Emas `#f4cc57` | `rs:project:*` & Google Sheets |
-| **+humba** *(Tambah)* | `/tambah/index.html` (`.../2list/tambah/`) | Pembantu AI Content Creator Individu (rakyat marhaen, solopreneur, affiliate, ejen) | Electric Coral `#ff6b4a` | `thumba:project:*` (terasing per projek) |
+In **`+humba`**, every menu item and tool is a circular Liquid Glass button called a **Bubble** (`84×84px` equal base size), arranged on an **exact hexagonal honeycomb lattice** that glides infinitely (360° wrap) across an invisible **3:1 spherical dome**:
 
----
-
-## 2. Visi & Konsep Teras `+humba`
-
-- **Nama & Identiti (Dalam Kajian Logo):** Working title **`+humba`** (gabungan *Tambah* + *Thumb* + simbol `+` menggantikan huruf `T`), mengekalkan bahasa reka bentuk ekosistem 2List (fon *Google Sans Flex*, tema gelap `#141416`, Liquid Glass floating bottom tab bar) tetapi dengan warna aksen berbeza (`#ff6b4a`).
-- **Halaman Utama (`Home`) — Butang Bulat Besar `+` di Tengah:**
-  - Direka untuk menangkap **idea kilat (*out-of-nowhere*)** dengan satu sentuhan ibu jari semasa pengguna sedang buat kerja lain, menggantikan Apple Notes.
-- **Individu vs Syarikat:**
-  - Versi semasa fokus 100% kepada **Individu / Solopreneur**. Fungsi **Syarikat / Agensi** akan diasingkan kemudian supaya aliran individu kekal ringan dan potensi *monetization* B2B lebih tinggi.
-- **Enjin AI Berfakta & Memori Terasing (*Project-Scoped Memory*):**
-  - **Google Search Grounding:** AI membuat kajian web sebenar untuk produk (cth: rutin Retinol) dan berita semasa (cth: isu Nvidia & strategi tambah emas) — bukan jawapan *surface level*.
-  - **Memori Terasing Per Projek:** Setiap projek dalam `+humba` menyimpan `creator` persona, `aiMemory`, dan `contents` secara terasing supaya intonasi projek A tidak pernah bocor ke projek B (dan langsung tidak bersentuhan dengan projek TV Magazine di `2List`).
-  - **3-Step Clean Onboarding:** 1 soalan setiap skrin (*Peranan → Gaya Bahasa → Gaya Video*).
-  - **Mod Bacaan Skrin Penuh:** Menutup tab bar & header sepenuhnya, boleh skrol lancar, dan keluar melalui ikon `✕` sahaja.
-  - **Tab `Shoot`:** *Shot Checklist* dengan *drag-and-drop* susun urutan klip (desktop & sentuhan telefon) + tab *Conti Sheet (`PRO`)* terkunci.
+1. **`Visible Bubbles` (Center / Front Zone):**
+   - Crisp, refractive Liquid Glass spheres (`backdrop-filter: blur(22px) saturate(190%)`, bright top specular rim, clear icon & label).
+   - Whichever bubble glides into dead center dynamically enlarges (~`1.22×`) and gently nudges/ricochets its 6 immediate hex neighbors outward.
+2. **`Edge Bubbles` (Outer Horizon Zone):**
+   - Intentionally distinct look & feel: softer, translucent frosted glass silhouettes (`opacity: 0.16–0.60`, subtle depth blur, labels hidden) so the eye stays calm on the center while signaling 360° spatial depth.
+3. **Tap Anywhere & Expand-to-Dominate Transition:**
+   - Every bubble (center or edge) is immediately tappable. Tapping a bubble launches a smooth radial expansion from that bubble's live coordinates until it dominates the screen and reveals its workspace (collapsing back into the bubble on `✕`).
+4. **Ever-Changing Bubbles:**
+   - Users can show or hide tool & platform bubbles live inside the **`Settings`** bubble.
+   - Current catalog: **`+` (Add)** *(pinned)*, **`Ideas`**, **`Shoot`** *(solo shot checklist + drag-drop + Read Mode — NO Conti Sheet)*, **`Quick VO`**, **`Plan`**, **`+humbaprint`** *(Voice DNA)*, **`Radar`** *(AI topic trends)*, **`TikTok`**, **`Instagram`**, **`YouTube`**, **`Threads`**, **`Facebook`**, and **`Settings`** *(pinned)*.
 
 ---
 
-## 3. Sempadan Keselamatan
+## 2. Language, AI & Non-Linear Workflow Spec
 
-1. **JANGAN campurkan semula kod Content Creation ke dalam `/index.html` (2List).**
-2. **JANGAN ubah fizik atau CSS Liquid Glass Tab Bar** di dalam `/index.html` (2List).
-3. Apabila mengemas kini `/tambah/index.html`, sentiasa naik taraf `CACHE_NAME` di dalam `/tambah/sw.js`.
-4. Apabila mengemas kini `/index.html` (2List), sentiasa naik taraf `CACHE_NAME` di dalam `/sw.js`.
+- **Global English UI + Adaptive-Language AI Output:** All UI labels are clean English for worldwide users; Gemini AI automatically detects and writes scripts in the user's own language/dialect (Malay, Manglish, English, Indonesian, etc.) from their **`+humbaprint`**.
+- **Non-Linear Capture (`+` Bubble):** Supports 3 entry paths — **New Idea** (text or real **Gemini Audio** mic capture), **Raw Clips** (already filmed, needs story flow before editing), and **VO Only** (already edited video, generates timed voiceover by duration).
+- **Invisible Idea Evolution (T1 → T2 → T3):** Ideas start as lightweight sparks (no rigid T1/T2/T3 labels shown; only subtle maturity dots `●○○` → `●●●`) and expand modularly inside one Idea Workspace.
+- **Soft-Sell Paid Review Toggle:** Hidden when OFF; when ON, lets creators specify Product Name + natural placement (`Start` / `Middle` / `End`).
+- **`+humbaprint` (Zero-Storage Video DNA + Public Profiles):**
+  - Users can upload a past short video/audio clip (under 20 MB); Gemini Multimodal transcribes and extracts their Voice DNA, then immediately discards the media file (**0 KB stored**).
+  - Also supports public `@handle` & Inspo creator study via Google Search Grounding.
+  - Strictly isolated per **Space** (`thumba:space:*`) so tone never bleeds across projects or into 2List.
+
+---
+
+## 3. Safety Boundaries
+
+1. **NEVER** mix `+humba` / Content Creation code back into `/index.html` (`2List`).
+2. Whenever editing `/tambah/index.html`, always bump `CACHE_NAME` in `/tambah/sw.js`.
+3. Whenever editing `/index.html` (`2List`), always bump `CACHE_NAME` in `/sw.js`.

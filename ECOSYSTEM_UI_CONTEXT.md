@@ -1,34 +1,30 @@
 # 2List & +humba — Unified Ecosystem UI: Context Bridge
 
-Dokumen ini berfungsi sebagai **Jambatan Memori (Context Bridge)** khusus untuk perbualan reka bentuk **Unified UI & Design System** bagi ekosistem 2 aplikasi dalam repo `ToList` (ala Adobe Creative Cloud).
+Dokumen ini berfungsi sebagai **Jambatan Memori (Context Bridge)** untuk penyelarasan **Unified Ecosystem UI** antara **2List** (`/index.html`) dan **`+humba`** (`/tambah/index.html`) dalam repo `ToList` (ala Adobe Creative Cloud).
 
 ---
 
-## 1. Dua Aplikasi Dalam Satu Ekosistem
+## 1. Dua Aplikasi, Satu Bahasa Visual Liquid Glass
 
-| Aplikasi | Laluan Fail | Warna Aksen Semasa | Status UI |
+| Aplikasi | Laluan Fail | Navigasi | Warna Aksen Semasa |
 | :--- | :--- | :--- | :--- |
-| **2List** *(Produksi TV & Conti)* | `/index.html` + `/sw.js` | Emas `#f4cc57` *(Kekal / Rujukan Utama)* | Mempunyai enjin penuh **iOS 26 Liquid Glass Tab Bar** (`d5db2c7`: Whole Pill refraction + morphing Active Pill droplet + spring wobble) |
-| **+humba** *(Content Creator Standalone)* | `/tambah/index.html` + `/tambah/sw.js` + `/tambah/manifest.json` + `/tambah/icon.svg` | **Electric Violet** *(cth. `#a78bfa` — menggantikan oren `#ff6b4a`, akan ditala dalam chat `Theme`)* | Enjin penuh **iOS 26 Liquid Glass Tab Bar** telah di-*port* (`thumba-pwa-v20261203-03`: Whole Pill Type A + morphing Active Pill kanta pengecil + spring wobble + aksen `#a78bfa` pada tab terpilih) |
+| **2List** *(Produksi TV & Conti)* | `/index.html` + `/sw.js` | **5-Tab Floating iOS 26 Liquid Glass Tab Bar** (`d5db2c7`) | Emas `#f4cc57` |
+| **`+humba`** *(Content Creator Standalone)* | `/tambah/index.html` + `/tambah/sw.js` + `/tambah/manifest.json` + `/tambah/icon.svg` | **Tiada Tab Bar!** Menggunakan **Liquid Glass Apple Watch Hexagonal Honeycomb Bubbles** pada kubah sfera 3:1 | Ice Sky Blue `#38bdf8` *(menggantikan oren `#ff6b4a` yang ditolak pengguna; sedia diperhalusi)* |
 
 ---
 
-## 2. Pembahagian Aliran Kerja (2 Perbualan Berasingan)
+## 2. Definisi "Bubbles" Dalam `+humba` (Penting Untuk Semua Ejen UI!)
 
-Bagi mengelakkan konteks terlalu padat dan memastikan setiap bahagian dibangunkan dengan teliti, kerja UI ekosistem dibahagikan kepada **2 perbualan khusus**:
-
-1. **Perbualan `Theme` (Keseluruhan Identiti & Reka Bentuk Aplikasi)**:
-   - Fokus: Tipografi (`Google Sans Flex`), palet warna (**2List Emas `#f4cc57`** ↔ **`+humba` Electric Violet**), token permukaan (`--bg`, `--paper`, `--line`), struktur header atas, gaya kad, spacing, ikon, dan **koleksi *inspo screenshots*** daripada aplikasi lain untuk membentuk *look & feel* ekosistem ala Adobe.
-   - **Tidak** menyentuh enjin dalaman Liquid Glass Tab Bar.
-2. **Perbualan `Tab Bar` (Khusus Liquid Glass Tab Bar)**:
-   - Fokus: Segala pembangunan, talaan optik/fizik, dan *porting* enjin penuh **Liquid Glass Tab Bar** (SVG/WebGL Whole Pill + morphing Active Pill + spring wobble + paras bawah) bagi kedua-dua `2List` (`/index.html`) dan `+humba` (`/tambah/index.html`).
-   - Mengguna pakai warna aksen yang diputuskan dalam perbualan `Theme` (**Emas `#f4cc57`** untuk `2List`, **Electric Violet** untuk `+humba`).
-   - Rujuk juga `TAB_BAR_CONTEXT.md` untuk sejarah & spesifikasi optik Liquid Glass Tab Bar.
+Apabila pengguna menyebut **`bubbles`** di dalam `+humba`, ia merujuk kepada **butang navigasi bulat Liquid Glass** (`84×84px`, saiz asas sama) yang tersusun rapi dalam **grid heksagon Apple Watch** pada kubah sfera tersembunyi (skala 3:1, pusingan tanpa henti 360°):
+- **`Visible Bubbles` (Zon Tengah):** Kaca Liquid Glass penuh (specular rim, blur 22px, tajam, label jelas; *bubble* tepat di tengah membesar lembut ~`1.22×` dan menolak sedikit 6 jiran heksagonnya).
+- **`Edge Bubbles` (Zon Ufuk / Pinggir):** Rupa kaca lut sinar lebih lembut, kabur halus, label disembunyikan supaya skrin kekal tenang.
+- **Interaksi:** Mana-mana *bubble* (tengah atau pinggir) boleh ditekan → membesar mendominasi keseluruhan skrin untuk membuka halamannya, dan mengecut semula ke *bubble* asal bila ditutup (`✕`).
+- **Ever-Changing:** Pengguna boleh tambah/sorok *bubbles* platform (`TikTok, Instagram, YouTube, Threads, Facebook`) dan alatan (`Ideas, Shoot, Quick VO, Plan, +humbaprint, Radar`) secara langsung di `Settings`.
 
 ---
 
 ## 3. Sempadan Keselamatan
 
-- **JANGAN** campurkan semula logik Content Creation ke dalam `/index.html` (2List).
-- Setiap kali mengemas kini `/index.html`, bump `CACHE_NAME` di `/sw.js`.
-- Setiap kali mengemas kini `/tambah/index.html`, bump `CACHE_NAME` di `/tambah/sw.js`.
+- **JANGAN** masukkan semula tab bar tradisional ke dalam `+humba` (`/tambah/index.html`) kecuali diarahkan semula oleh pengguna.
+- **JANGAN** ubah fizik Liquid Glass Tab Bar di dalam `/index.html` (`2List`) tanpa kebenaran.
+- Sentiasa naik taraf `CACHE_NAME` dalam `/sw.js` (untuk 2List) atau `/tambah/sw.js` (untuk `+humba`) setiap kali mengemas kini kod.
