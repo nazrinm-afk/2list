@@ -175,6 +175,62 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 }
 @keyframes popIn{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
+/* Plus (+) Radial 3 Sub-Bubbles (Voice, Photo, Text) — Tap or Press-and-Slide */
+#plus-radial-backdrop{
+  position:fixed;inset:0;z-index:55;
+  background:rgba(7,9,13,0.46);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity .2s ease;
+}
+#plus-radial-backdrop.hidden{display:none!important}
+.radial-anchor{position:fixed;left:50%;top:50%;width:0;height:0;z-index:56}
+.radial-hub{
+  position:absolute;left:0;top:0;width:72px;height:72px;border-radius:9999px;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.9));
+  color:var(--accent-ink);border:1px solid rgba(255,255,255,0.55);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 16px 38px rgba(56,189,248,0.42), inset 0 2px 2px rgba(255,255,255,0.65);
+  font-size:28px;font-weight:900;cursor:pointer;padding:0!important;min-height:0!important;
+}
+.radial-sub{
+  position:absolute;left:0;top:0;width:82px;height:82px;border-radius:9999px;
+  padding:0!important;min-height:0!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(155deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 55%, rgba(20,24,34,0.78) 100%);
+  color:var(--ink);border:1px solid rgba(255,255,255,0.28);
+  backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);
+  box-shadow:0 14px 32px rgba(0,0,0,0.48), inset 0 1.5px 1px rgba(255,255,255,0.38);
+  transform:translate(-50%,-50%) scale(0.35);opacity:0;
+  transition:transform .28s cubic-bezier(0.22,1,0.36,1), opacity .2s ease, border-color .15s, background .15s, box-shadow .15s;
+  cursor:pointer;user-select:none;
+}
+.radial-sub svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.radial-sub span{font-size:10.5px;font-weight:750;line-height:1}
+#plus-radial-backdrop.is-open .radial-sub{
+  opacity:1;
+  transform:translate(calc(-50% + var(--rx)), calc(-50% + var(--ry))) scale(1);
+}
+#plus-radial-backdrop.is-open .radial-sub.is-hovered,
+#plus-radial-backdrop.is-open .radial-sub:hover{
+  transform:translate(calc(-50% + var(--rx)), calc(-50% + var(--ry))) scale(1.18);
+  border-color:var(--accent-hi);
+  background:linear-gradient(145deg, rgba(186,230,253,0.95), rgba(56,189,248,0.92));
+  color:var(--accent-ink);
+  box-shadow:0 18px 40px rgba(56,189,248,0.45), inset 0 1.5px 2px rgba(255,255,255,0.7);
+}
+.radial-hint{
+  position:fixed;bottom:max(calc(env(safe-area-inset-bottom,0px) + 28px), 32px);
+  left:0;right:0;text-align:center;pointer-events:none;
+}
+.voice-ring{
+  width:84px;height:84px;border-radius:9999px;margin:8px auto;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);
+  border:0;padding:0!important;box-shadow:0 12px 30px rgba(56,189,248,0.36);
+}
+.voice-ring.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
+
 /* Fullscreen Sheet Overlay (When any Bubble opens) */
 #sheet-backdrop{
   position:fixed;inset:0;z-index:50;background:var(--bg);
@@ -259,6 +315,27 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 
   <!-- Expanding Bubble Morph Layer -->
   <div id="morph-bubble" style="display:none"></div>
+
+  <!-- Plus (+) Radial 3 Sub-Bubbles Overlay (Voice, Photo, Text) -->
+  <div id="plus-radial-backdrop" class="hidden">
+    <div id="radial-anchor" class="radial-anchor">
+      <button type="button" class="radial-sub" data-radial="voice" style="--rx:-96px;--ry:-62px" aria-label="Voice Idea">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Voice</span>
+      </button>
+      <button type="button" class="radial-sub" data-radial="photo" style="--rx:0px;--ry:-112px" aria-label="Snap Photo">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Photo</span>
+      </button>
+      <button type="button" class="radial-sub" data-radial="text" style="--rx:96px;--ry:-62px" aria-label="Text Idea">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Text</span>
+      </button>
+      <button type="button" id="radial-hub-btn" class="radial-hub" aria-label="Close">✕</button>
+    </div>
+    <div class="radial-hint"><span class="glass-pill" style="font-size:11.5px;color:var(--muted)">Slide or tap Voice · Photo · Text</span></div>
+  </div>
+  <input type="file" id="plus-photo-input" accept="image/*" capture="environment" style="display:none">
 
   <!-- Floating Center Liquid Glass Popup for Plus (+) -->
   <div id="plus-popup-backdrop" class="hidden">
@@ -490,9 +567,9 @@ function buildHoneycomb(){
         window.open(cell.item.url, '_blank', 'noopener,noreferrer');
         return;
       }
-      // 2. Confirmed Plus (+) Bubble: Floating Center Liquid Glass Popup (no auto-keyboard!)
+      // 2. Confirmed Plus (+) Bubble: Bloom 3 Radial Sub-Bubbles (Voice · Photo · Text)
       if(cell.item.id === 'add'){
-        openPlusPopup('idea');
+        openPlusRadial(cell);
         return;
       }
       // 3. Other workspace bubbles: Expand-to-Dominate Page Morph
@@ -622,7 +699,7 @@ if(window.visualViewport){
 window.addEventListener('resize', syncViewportHeight);
 syncViewportHeight();
 
-function renderPlusPopup(){
+function renderPlusPopup(initialText=''){
   const hints = {
     idea: 'Type a quick spark or tap the mic — keyboard only opens when you tap the box.',
     raw: 'Describe clips you already filmed — AI shapes the storyline.',
@@ -643,7 +720,7 @@ function renderPlusPopup(){
     </div>
     <p class="sub">${hints[captureMode]}</p>
     <div class="capture-box-wrap">
-      <textarea id="cap-raw" rows="3" placeholder="Tap here to type, or tap the mic to speak…"></textarea>
+      <textarea id="cap-raw" rows="3" placeholder="Tap here to type, or tap the mic to speak…">${esc(initialText)}</textarea>
       <button type="button" id="mic-capture-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-mic" title="Speak with Gemini Audio">
         <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </button>
@@ -655,12 +732,36 @@ function renderPlusPopup(){
     </div>
   `;
 }
-function openPlusPopup(mode='idea'){
+function openPlusPopup(mode='idea', initialText=''){
   captureMode = mode;
   syncViewportHeight();
-  renderPlusPopup();
+  renderPlusPopup(initialText);
   $('#plus-popup-backdrop').classList.remove('hidden');
   // Deliberately NO auto-focus so keyboard does NOT pop up until user taps the text field!
+}
+function openVoiceQuickPopup(){
+  captureMode = 'idea';
+  syncViewportHeight();
+  $('#plus-popup-card').innerHTML = `
+    <div class="row-between">
+      <div>
+        <p class="eyebrow">+HUMBA · VOICE CAPTURE</p>
+        <h3 style="margin:3px 0 0;font-size:17px;font-weight:800">Speak Your Idea</h3>
+      </div>
+      <button type="button" class="close-circle" data-act="close-plus-popup" aria-label="Close">✕</button>
+    </div>
+    <p class="sub" style="text-align:center">Speak freely in any language. Gemini Audio transcribes cleanly &amp; discards the recording (0 KB stored).</p>
+    <button type="button" id="mic-capture-btn" class="voice-ring ${isRecording?'is-recording':''}" data-act="toggle-mic" aria-label="Record voice">
+      <svg style="width:34px;height:34px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </button>
+    <textarea id="cap-raw" rows="3" placeholder="Your spoken idea will appear here…"></textarea>
+    <div class="row">
+      <select id="cap-platform" style="flex:1;min-height:40px;padding:8px 10px;font-size:13px">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
+      <button type="button" class="primary" style="flex:1" data-act="save-popup-capture">+ Save Idea</button>
+    </div>
+  `;
+  $('#plus-popup-backdrop').classList.remove('hidden');
+  setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
 function closePlusPopup(){
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
@@ -668,6 +769,109 @@ function closePlusPopup(){
 }
 $('#plus-popup-backdrop').addEventListener('click', e=>{
   if(e.target.id === 'plus-popup-backdrop') closePlusPopup();
+});
+
+/* === Plus (+) Radial 3 Sub-Bubbles (Tap or Slide-to-Select) === */
+let radialHoveredChoice = null;
+let radialSliding = false;
+
+function openPlusRadial(cell){
+  const bd = $('#plus-radial-backdrop');
+  const anchor = $('#radial-anchor');
+  // Clamp anchor comfortably inside screen so all 3 orbiting bubbles (Voice, Photo, Text) never clip!
+  const rawX = window.innerWidth / 2 + (cell?.sx || 0);
+  const rawY = window.innerHeight / 2 + (cell?.sy || 0);
+  const ax = Math.max(148, Math.min(window.innerWidth - 148, rawX));
+  const ay = Math.max(185, Math.min(window.innerHeight - 130, rawY));
+  anchor.style.left = `${ax}px`;
+  anchor.style.top = `${ay}px`;
+  radialHoveredChoice = null;
+  bd.querySelectorAll('.radial-sub').forEach(el=>el.classList.remove('is-hovered'));
+  bd.classList.remove('hidden');
+  requestAnimationFrame(()=>bd.classList.add('is-open'));
+}
+function closePlusRadial(){
+  const bd = $('#plus-radial-backdrop');
+  bd.classList.remove('is-open');
+  radialSliding = false;
+  radialHoveredChoice = null;
+  setTimeout(()=>bd.classList.add('hidden'), 180);
+}
+function triggerRadialChoice(choice){
+  closePlusRadial();
+  if(choice === 'text'){
+    openPlusPopup('idea');
+  } else if(choice === 'voice'){
+    openVoiceQuickPopup();
+  } else if(choice === 'photo'){
+    const inp = $('#plus-photo-input');
+    if(inp){ inp.value = ''; inp.click(); }
+  }
+}
+
+const radialBd = $('#plus-radial-backdrop');
+radialBd.addEventListener('pointerdown', e=>{
+  const sub = e.target.closest('.radial-sub');
+  if(sub){
+    radialSliding = true;
+    radialHoveredChoice = sub.dataset.radial;
+    radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===sub));
+    return;
+  }
+  if(e.target.id === 'radial-hub-btn'){
+    radialSliding = true;
+    radialHoveredChoice = null;
+    return;
+  }
+  if(e.target.id === 'plus-radial-backdrop') closePlusRadial();
+});
+radialBd.addEventListener('pointermove', e=>{
+  if(!radialSliding) return;
+  const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.radial-sub');
+  radialHoveredChoice = hit ? hit.dataset.radial : null;
+  radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===hit));
+});
+radialBd.addEventListener('pointerup', ()=>{
+  if(!radialSliding) return;
+  const chosen = radialHoveredChoice;
+  radialSliding = false;
+  if(chosen) triggerRadialChoice(chosen);
+  else closePlusRadial();
+});
+
+async function analyzePhotoIdeaZeroStorage(file){
+  if(file.size > 15 * 1024 * 1024) throw new Error('Please choose a photo under 15 MB.');
+  const b64 = await fileToBase64(file);
+  const mime = file.type || 'image/jpeg';
+  const hp = space.humbaprint;
+  const prompt = `You are +humba's visual idea capture assistant. Look closely at this photo:
+- If it shows a PRODUCT (skincare, food, gadget, gold bar, etc.), identify the exact brand & product name and suggest a crisp 1-sentence content idea about it.
+- If it shows a PLACE, OBJECT, or SCENE (e.g. a house, beach, coffee, workout), describe what is shown and frame a crisp 1-sentence content idea tied to the creator's +humbaprint below.
+
+CREATOR +humbaprint:
+- Niche: ${hp.niche || space.name}
+- Voice DNA: ${hp.voiceDNA || 'Natural conversational creator'}
+
+Write the 1-sentence idea in the creator's natural language (from their +humbaprint, or English if none). Return ONLY the clean idea text (no markdown, no quotes).`;
+  const {text} = await geminiGenerate([
+    {inlineData:{mimeType:mime, data:b64}},
+    {text:prompt}
+  ], {useSearch:false, maxTokens:300});
+  return text.trim();
+}
+$('#plus-photo-input').addEventListener('change', async e=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  toast('📷 Analyzing photo with Gemini Vision (0 KB stored)…');
+  try{
+    const ideaText = await analyzePhotoIdeaZeroStorage(file);
+    openPlusPopup('idea', ideaText);
+    toast('Photo studied & discarded (0 KB stored)!');
+  }catch(err){
+    toast(`Photo AI error: ${err.message}`);
+  }finally{
+    e.target.value = '';
+  }
 });
 
 /* === Expand Bubble to Dominate Screen === */

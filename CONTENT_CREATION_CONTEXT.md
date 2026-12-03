@@ -20,7 +20,7 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
    - Every bubble (center or edge) is immediately tappable. Tapping a bubble launches a smooth radial expansion from that bubble's live coordinates until it dominates the screen and reveals its workspace (collapsing back into the bubble on `✕`).
 4. **Ever-Changing Bubbles & Official Status Board (Confirmed vs Testing):**
    - **Confirmed:**
-     - **`+` (Add)** *(pinned — opens as a **Floating Center Liquid Glass Popup**, NOT a full page; never auto-summons keyboard until user taps text field; keyboard-safe via `visualViewport`)*
+     - **`+` (Add)** *(pinned — blooms **3 hovering Liquid Glass Radial Sub-Bubbles** supporting Tap or Slide-to-Select: **🎤 Voice** via Gemini Audio, **📷 Photo** via zero-storage Gemini Vision + `+humbaprint`, and **⌨️ Text** opening the Floating Center Liquid Glass Popup with no auto-keyboard & `visualViewport` keyboard-safe alignment)*
      - **`Settings`** *(pinned — Spaces switcher, Bubble Manager, API key, JSON backup)*
      - **`+humbaprint`** *(Voice DNA — zero-storage past video/audio study + public/inspo handles)*
      - **`Instagram`, `Facebook`, `YouTube`, `TikTok`, `Threads`** *(Direct App Launchers — quick pop straight into external social media app, NOT internal pages)*
