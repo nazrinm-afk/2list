@@ -30,9 +30,9 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
 
 ---
 
-## 2. Brainstorm Blueprint (Locked for Next Build — NOT Yet Coded into `/tambah/index.html`)
+## 2. +humbaprint, T1→T3 & 30-Day Calendar Architecture (LIVE in `/tambah/index.html`)
 
-The following architecture decisions were brainstormed after commit `3152dac` and are saved here so nothing is lost:
+The following architecture decisions are now implemented live in `/tambah/index.html`:
 
 1. **`+humbaprint` Two-Layer Powerhouse Architecture:**
    - **Layer 1 — `DNA` (Always Active, even in `Custom` mode):** The creator's permanent identity & voice fingerprint — *Identity & Niche, Products/Core Topics, Target Audience, Language & Tone, Personal Life Angles (hobbies/travel/daily habits), and Voice Samples (0%-storage past video/audio + public/inspo handles)*.

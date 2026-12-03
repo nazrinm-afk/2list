@@ -287,6 +287,18 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .read-body.sz-xl .read-text{font-size:28px;line-height:1.5}
 .read-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
 
+/* 30-Day AI Content Calendar inside Plan */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{font-size:10px;font-weight:750;color:var(--muted);text-align:center;padding-bottom:4px}
+.cal-cell{min-height:54px;padding:5px 4px!important;border-radius:10px!important;border:1px solid var(--line);background:rgba(255,255,255,0.03);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;font-size:11px;color:var(--muted)}
+.cal-cell.has-idea{background:var(--accent-soft);border-color:var(--accent-border);color:var(--ink)}
+.cal-cell.is-selected{border-color:var(--accent-hi)!important;box-shadow:0 0 0 1px var(--accent-hi)}
+.cal-dot{width:6px;height:6px;border-radius:999px;background:var(--accent)}
+.cal-cell.is-empty{opacity:0;pointer-events:none}
+.t2-steps{display:flex;gap:6px;margin-bottom:4px}
+.t2-step-btn{flex:1;min-height:34px!important;padding:6px 8px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--line)}
+.t2-step-btn.is-active{background:var(--accent-soft)!important;color:var(--accent-hi)!important;border-color:var(--accent-border)!important}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -425,13 +437,25 @@ function createSpace(name='Personal Space'){
     name: String(name||'Personal Space').trim(),
     enabledBubbles: BUBBLE_CATALOG.map(b=>b.id),
     humbaprint: {
+      // Layer 1: DNA (Permanent Voice & Identity — stays active even in Custom mode)
       ownHandle: '',
       inspoHandles: '',
       niche: '',
+      coreTopics: '',
+      audience: '',
+      languageTone: '',
+      lifeAngles: '',
       voiceDNA: '',
       videosStudied: 0,
-      lastStudiedAt: ''
+      lastStudiedAt: '',
+      // Layer 2: Default Setting (Skipped on +humbaprint default; overridden in Custom mode)
+      defaultNature: '',
+      defaultDuration: '60s',
+      defaultStyle: 'Visual + Text',
+      weeklyRhythm: 3,
+      defaultCta: ''
     },
+    calendarPlan: {}, // { 'YYYY-MM-DD': { idea: '1 sentence', linkedItemId: null } }
     radarTopics: [],
     notes: [],
     copyDraft: {platform:'Instagram', brief:'', output:''},
@@ -465,6 +489,8 @@ function loadSpace(){
   const found = all.find(x=>x.id===activeId) || all[0];
   if(!Array.isArray(found.enabledBubbles)) found.enabledBubbles = BUBBLE_CATALOG.map(b=>b.id);
   if(!found.humbaprint) found.humbaprint = createSpace().humbaprint;
+  else found.humbaprint = {...createSpace().humbaprint, ...found.humbaprint};
+  if(!found.calendarPlan || typeof found.calendarPlan !== 'object') found.calendarPlan = {};
   if(!Array.isArray(found.items)) found.items = [];
   if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
   if(!Array.isArray(found.notes)) found.notes = [];
@@ -482,13 +508,21 @@ function loadSpace(){
   return found;
 }
 
-function createItem({raw='', mode='idea', platform='TikTok', duration=35}){
+function createItem({raw='', title='', story='', mode='idea', platform='TikTok', duration=null}){
+  const hp = space?.humbaprint || {};
   return {
     id: uid(),
     raw: String(raw||'').trim(),
+    title: String(title||raw||'').trim(),
+    story: String(story||'').trim(),
     mode: ['idea','raw','vo'].includes(mode) ? mode : 'idea',
     platform: PLATFORMS.includes(platform) ? platform : 'TikTok',
     duration: mode==='vo' ? (Number(duration)||35) : null,
+    targetDuration: hp.defaultDuration || '60s',
+    videoStyle: hp.defaultStyle || 'Visual + Text',
+    presetMode: 'humbaprint', // 'humbaprint' (default) | 'custom' (overrides Default Setting, keeps DNA)
+    customNature: '',
+    customCta: '',
     tier: 1, // Invisible internal maturity (1=Seed, 2=Shaped, 3=Ready)
     depth: 'detailed',
     hasProduct: false,
@@ -507,10 +541,13 @@ function createItem({raw='', mode='idea', platform='TikTok', duration=35}){
 }
 
 let space = loadSpace();
-let activeSheet = null;       // bubble id or 'idea-detail'
+let activeSheet = null;
 let activePlatform = 'All';
 let selectedIdeaId = null;
 let selectedNoteId = null;
+let ideaListFilter = 'all'; // 'all' | 'sparks' | 'ready'
+let ideaStageTab = 'story'; // 'story' (T2a) | 'direction' (T2b) | 'script' (T3)
+let selectedCalDate = null;
 let captureMode = 'idea';
 let capturePlatform = 'TikTok';
 let aiBusy = false;
@@ -986,33 +1023,51 @@ function buildIsolatedMemory(excludeId){
 
 async function expandIdeaWithAI(item){
   const hp = space.humbaprint;
+  const isCustom = item.presetMode === 'custom';
+  const effectiveNature = isCustom ? (item.customNature || 'General video') : (hp.defaultNature || hp.niche || 'Creator video');
+  const effectiveDuration = item.targetDuration || hp.defaultDuration || '60s';
+  const effectiveStyle = item.videoStyle || hp.defaultStyle || 'Visual + Text';
+  const effectiveCta = isCustom ? (item.customCta || '') : (hp.defaultCta || '');
+
   const prodRule = item.hasProduct && item.productName.trim()
     ? `SOFT-SELL PRODUCT PLACEMENT: Integrate "${item.productName.trim()}" naturally at the ${item.productPos.toUpperCase()} of the video (never hard-sell).`
-    : 'No sponsored product placement required.';
+    : 'No extra sponsored product placement unless mentioned in the story.';
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
       ? 'NON-LINEAR MODE (RAW CLIPS ALREADY FILMED): Organize the creator’s filmed clips into a gripping story sequence + script.'
-      : 'IDEA EVOLUTION: Research real facts/steps/news using Google Search (no surface-level fluff) and expand into a full engaging script + shotlist.';
+      : `IDEA EVOLUTION: Target duration ${effectiveDuration}, delivery style "${effectiveStyle}". Use Google Search for real facts/products/news (no surface-level fluff) and weave in the creator's personal story if provided.`;
 
   const prompt = `You are +humba's creative research & scripting partner.
-LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their +humbaprint DNA and raw input below (e.g. Malay, Manglish, English, Indonesian, etc.) and write ALL script outputs strictly in THAT language & natural speaking voice.
+LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their DNA and input below (e.g. Malay, Manglish, English, Indonesian, etc.) and write ALL outputs strictly in THAT language & natural speaking voice.
 
-ISOLATED SPACE "+humbaprint" (SPACE: "${space.name}"):
-- Niche / Focus: ${hp.niche || space.name}
-- Voice DNA: ${hp.voiceDNA || 'Natural, conversational, non-robotic'}
-- Creator Handle: ${hp.ownHandle || 'N/A'} | Inspo: ${hp.inspoHandles || 'N/A'}
+LAYER 1 — PERMANENT CREATOR DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
+- Identity & Niche: ${hp.niche || space.name}
+- Products / Core Topics: ${hp.coreTopics || 'N/A'}
+- Target Audience: ${hp.audience || 'General social media viewers'}
+- Language & Tone: ${hp.languageTone || hp.voiceDNA || 'Natural, conversational, non-robotic'}
+- Personal Life Angles (hobbies/habits): ${hp.lifeAngles || 'N/A'}
+- Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
+- Handles / Inspo: ${hp.ownHandle || 'N/A'} | ${hp.inspoHandles || 'N/A'}
 
-PAST CONTENT IN THIS SPACE ONLY (study habits/interests to personalize generic topics):
+LAYER 2 — VIDEO SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
+- Content Nature / Angle: ${effectiveNature}
+- Target Duration: ${effectiveDuration}
+- Delivery Style: ${effectiveStyle}
+${effectiveCta ? `- Preferred CTA style: ${effectiveCta}` : ''}
+
+PAST CONTENT IN THIS SPACE ONLY:
 ${buildIsolatedMemory(item.id)}
 
-CURRENT ITEM:
+CURRENT VIDEO:
 - Platform: ${item.platform}
-- Raw Input: "${item.raw}"
-${item.notes ? `- Extra Context: "${item.notes}"` : ''}
+- Keyword / Spark (T1): "${item.raw}"
+- Title: "${item.title || item.raw}"
+${item.story ? `- Creator's Story / Context Dump (T2a):\n"""\n${item.story}\n"""` : '- No personal story dump provided (use Google Search + DNA to enrich with real value).'}
+${item.notes ? `- Extra Direction: "${item.notes}"` : ''}
 - ${modeRule}
 - ${prodRule}
-- Depth: ${item.depth==='bullets' ? 'Structured deep bullet beats with real facts/examples' : 'Full natural script ready to read aloud (4-6 short paragraphs)'}
+- Depth: ${item.depth==='bullets' ? 'Structured deep bullet beats with real facts/examples' : 'Full natural script ready to read aloud matching the target duration'}
 
 Return ONLY valid JSON (no extra text outside JSON):
 {
@@ -1037,6 +1092,58 @@ Return ONLY valid JSON (no extra text outside JSON):
   }
   item.aiSources = sources;
   item.tier = 3;
+  ideaStageTab = 'script';
+  saveSpace(space);
+}
+
+function getMonthTargetDates(){
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const perWeek = Math.max(1, Math.min(7, Number(space.humbaprint?.weeklyRhythm) || 3));
+  const step = perWeek >= 7 ? 1 : Math.max(1, Math.round(7 / perWeek));
+  const dates = [];
+  for(let d = 1; d <= daysInMonth; d += step){
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    dates.push(key);
+  }
+  return {year, month, daysInMonth, dates};
+}
+
+async function fillMonthCalendarAI(){
+  const hp = space.humbaprint;
+  const {dates} = getMonthTargetDates();
+  const prompt = `You are +humba's 30-Day AI Content Calendar planner.
+Based strictly on this creator's +humbaprint DNA:
+- Identity & Niche: ${hp.niche || space.name}
+- Products / Core Topics: ${hp.coreTopics || space.name}
+- Target Audience: ${hp.audience || 'General audience'}
+- Language & Tone: ${hp.languageTone || hp.voiceDNA || 'Natural creator language'}
+- Personal Life Angles: ${hp.lifeAngles || 'Daily lifestyle'}
+
+Generate exactly ${dates.length} distinct, fresh, non-repetitive 1-sentence content ideas (each 8–18 words, concrete angle — e.g. "Angle selling gold for financial freedom", "How to automate monthly Public Gold savings via auto-debit", etc.) in the creator's natural language!
+Return ONLY a JSON array of ${dates.length} strings: ["idea 1", "idea 2", ...]`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, jsonMode:true, maxTokens:2200});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = clean.match(/\[[\s\S]*\]/);
+  if(!match) throw new Error('Could not parse calendar ideas.');
+  const arr = JSON.parse(match[0]);
+  dates.forEach((dk, i)=>{
+    const txt = String(arr[i] || arr[i % arr.length] || '').trim();
+    if(txt) space.calendarPlan[dk] = {idea: txt, linkedItemId: space.calendarPlan[dk]?.linkedItemId || null};
+  });
+  selectedCalDate = dates[0] || null;
+  saveSpace(space);
+}
+
+async function swapCalendarDayAI(dateKey){
+  const hp = space.humbaprint;
+  const cur = space.calendarPlan[dateKey]?.idea || '';
+  const prompt = `Suggest ONE fresh, different 1-sentence content idea (8–18 words) for ${dateKey} that is different from "${cur}".
+Creator +humbaprint: Niche: ${hp.niche||space.name}, Topics: ${hp.coreTopics||space.name}, Language: ${hp.languageTone||hp.voiceDNA||'Natural'}.
+Return ONLY the 1-sentence idea text (no quotes).`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:200});
+  space.calendarPlan[dateKey] = {idea: text.trim().replace(/^["']|["']$/g,''), linkedItemId: null};
   saveSpace(space);
 }
 
@@ -1089,7 +1196,7 @@ Return ONLY JSON array: [{"title":"...","angle":"..."}]`;
 }
 
 /* === Microphone Capture via Gemini Audio === */
-async function toggleMicCapture(){
+async function toggleMicCapture(targetSelector='#cap-raw', btnSelector='#mic-capture-btn'){
   if(isRecording && mediaRec){
     mediaRec.stop();
     return;
@@ -1102,7 +1209,7 @@ async function toggleMicCapture(){
     mediaRec.onstop = async () => {
       isRecording = false;
       stream.getTracks().forEach(t=>t.stop());
-      const btn = $('#mic-capture-btn');
+      const btn = $(btnSelector);
       if(btn) btn.classList.remove('is-recording');
       const blob = new Blob(recChunks, {type: mediaRec.mimeType || 'audio/webm'});
       toast('Transcribing with Gemini Audio…');
@@ -1111,9 +1218,12 @@ async function toggleMicCapture(){
         const {text} = await geminiGenerate([
           {inlineData:{mimeType: blob.type || 'audio/webm', data:b64}},
           {text:'Transcribe this voice note accurately in the exact language/dialect spoken (including Malay/Manglish/English). Return ONLY the clean transcription text.'}
-        ], {useSearch:false, maxTokens:600});
-        const box = $('#cap-raw');
-        if(box) box.value = (box.value ? box.value + ' ' : '') + text.trim();
+        ], {useSearch:false, maxTokens:900});
+        const box = $(targetSelector);
+        if(box){
+          box.value = (box.value ? box.value + ' ' : '') + text.trim();
+          box.dispatchEvent(new Event('input', {bubbles:true}));
+        }
         toast('Voice captured cleanly!');
       }catch(err){
         toast(`Mic AI error: ${err.message}`);
@@ -1121,7 +1231,7 @@ async function toggleMicCapture(){
     };
     mediaRec.start();
     isRecording = true;
-    const btn = $('#mic-capture-btn');
+    const btn = $(btnSelector);
     if(btn) btn.classList.add('is-recording');
     toast('Listening… tap mic again to finish.');
   }catch(err){
@@ -1163,71 +1273,139 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'ideas' || activeSheet === 'platform'){
     const isPlat = activeSheet === 'platform';
-    const list = isPlat ? space.items.filter(x=>x.platform===activePlatform) : space.items;
+    let list = isPlat ? space.items.filter(x=>x.platform===activePlatform) : space.items;
+    if(ideaListFilter==='sparks') list = list.filter(x=>!(x.hook||x.body));
+    else if(ideaListFilter==='ready') list = list.filter(x=>Boolean(x.hook||x.body));
     ey.textContent = isPlat ? 'PLATFORM CHANNEL' : 'YOUR VAULT';
     ti.textContent = isPlat ? `${activePlatform} (${list.length})` : `Ideas (${list.length})`;
     right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-add">+ Add</button>`;
-    body.innerHTML = list.length ? list.map(it=>{
-      const dots = it.tier===3 ? '●●●' : it.tier===2 ? '●●○' : '●○○';
-      return `<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
-        <div class="row-between">
-          <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${it.mode==='vo'?'VO Only':it.mode==='raw'?'Raw Clips':'Idea'}</span>
-          <span class="maturity-dots">${dots}</span>
-        </div>
-        <div class="idea-title">${esc(it.raw)}</div>
-        ${it.hasProduct?`<p class="sub" style="margin-top:6px">🏷️ Soft-sell (${esc(it.productPos)}) · ${esc(it.productName||'Product')}</p>`:''}
-      </div>`;
-    }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas here yet. Tap <strong>+ Add</strong> to capture your first spark.</p></div>`;
+    body.innerHTML = `
+      <div class="row" style="gap:6px">
+        ${[['all','All'],['sparks','Sparks'],['ready','Ready to Shoot']].map(([k,lbl])=>`
+          <button type="button" class="pill-btn ${ideaListFilter===k?'is-active':''}" data-act="filter-ideas" data-val="${k}">${lbl}</button>
+        `).join('')}
+      </div>
+      ${list.length ? list.map(it=>{
+        const hasScript = Boolean(it.hook || it.body);
+        const dots = hasScript ? '●●●' : (it.story ? '●●○' : '●○○');
+        return `<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
+          <div class="row-between">
+            <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}</span>
+            <div class="row" style="gap:8px">
+              <span class="maturity-dots">${dots}</span>
+              ${hasScript ? `<button type="button" class="pill-btn is-active" style="min-height:28px!important;padding:3px 9px!important;font-size:11px!important" data-act="quick-read-idea" data-id="${esc(it.id)}" title="Open Read Mode">👁️ Read</button>` : ''}
+            </div>
+          </div>
+          <div class="idea-title">${esc(it.title || it.raw)}</div>
+          ${it.title && it.title !== it.raw ? `<p class="sub" style="margin-top:3px;font-size:11.5px">Keyword: ${esc(it.raw)}</p>` : ''}
+          ${it.hasProduct?`<p class="sub" style="margin-top:5px">🏷️ Soft-sell (${esc(it.productPos)}) · ${esc(it.productName||'Product')}</p>`:''}
+        </div>`;
+      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in this view yet. Tap <strong>+ Add</strong> to capture your first spark.</p></div>`}
+    `;
   } else if(activeSheet === 'idea-detail'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it){ activeSheet='ideas'; renderSheet(); return; }
-    ey.textContent = `${it.platform} · ${it.mode==='vo'?'TIMED VO':it.mode==='raw'?'RAW CLIPS':'IDEA WORKSPACE'}`;
-    ti.textContent = it.raw;
-    if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+    const hasScript = Boolean(it.hook || it.body);
+    ey.textContent = `${it.platform} · ${it.presetMode==='custom'?'CUSTOM':'+HUMBAPRINT'}`;
+    ti.textContent = it.title || it.raw;
+    if(hasScript) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
     body.innerHTML = `
       <div class="row-between">
         <button type="button" class="pill-btn" data-act="back-ideas">← Ideas</button>
-        <select id="detail-week" style="width:auto;padding:6px 10px;font-size:12px">${WEEKS.map(w=>`<option value="${w}" ${it.week===w?'selected':''}>${w}</option>`).join('')}</select>
-      </div>
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px">
-          <span class="card-title">🏷️ Paid Review / Soft-Sell Product?</span>
-          <input type="checkbox" id="prod-toggle" ${it.hasProduct?'checked':''} style="width:20px;height:20px;accent-color:var(--accent)">
+        <div class="t2-steps" style="flex:1;max-width:260px;margin:0">
+          <button type="button" class="t2-step-btn ${ideaStageTab==='story'?'is-active':''}" data-act="idea-stage" data-val="story">1. Story</button>
+          <button type="button" class="t2-step-btn ${ideaStageTab==='direction'?'is-active':''}" data-act="idea-stage" data-val="direction">2. Setup</button>
+          <button type="button" class="t2-step-btn ${ideaStageTab==='script'?'is-active':''}" data-act="idea-stage" data-val="script">3. Script</button>
         </div>
-        ${it.hasProduct?`
-          <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line);margin-bottom:12px">
-            <input type="text" data-item-field="productName" value="${esc(it.productName)}" placeholder="Product name (e.g. Retinol 0.3% Serum)">
-            <div class="grid-3">
-              ${['start','middle','end'].map(pos=>`<button type="button" class="pill-btn ${it.productPos===pos?'is-active':''}" data-act="set-pos" data-val="${pos}" style="text-transform:capitalize">${pos}</button>`).join('')}
+      </div>
+
+      ${ideaStageTab==='story' ? `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <span class="sub">Keyword captured: <strong style="color:var(--ink)">${esc(it.raw)}</strong></span>
+          <label>Idea Title
+            <input type="text" data-item-field="title" value="${esc(it.title || it.raw)}" placeholder="e.g. Day 1 in Langkawi">
+          </label>
+          <label>Story / Context Dump (optional — type or tap 🎤 to speak freely)
+            <div class="capture-box-wrap">
+              <textarea id="story-dump-box" data-item-field="story" rows="6" placeholder="Tell the real story, experience, or details you want in this video… (leave blank for pure AI web research)">${esc(it.story||'')}</textarea>
+              <button type="button" id="story-mic-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-story-mic" title="Speak story with Gemini Audio">
+                <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </button>
+            </div>
+          </label>
+          <button type="button" class="primary" data-act="idea-stage" data-val="direction">Next: AI Direction →</button>
+        </div>
+      ` : ideaStageTab==='direction' ? `
+        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <span class="eyebrow" style="display:block;margin-bottom:8px">AI PRESET (YOUR DNA ALWAYS STAYS ACTIVE)</span>
+            <div class="row">
+              <button type="button" class="pill-btn ${it.presetMode!=='custom'?'is-active':''}" style="flex:1" data-act="set-preset-mode" data-val="humbaprint">🧬 +humbaprint (Default)</button>
+              <button type="button" class="pill-btn ${it.presetMode==='custom'?'is-active':''}" style="flex:1" data-act="set-preset-mode" data-val="custom">🎛️ Custom</button>
+            </div>
+            <p class="sub" style="margin-top:6px">${it.presetMode==='custom' ? 'Your DNA stays intact, while you override content nature/CTA just for this video.' : 'Instant shortcut — uses your saved +humbaprint DNA & Default Settings.'}</p>
+          </div>
+
+          ${it.presetMode==='custom' ? `
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+              <label>Custom Content Nature / Angle
+                <input type="text" data-item-field="customNature" value="${esc(it.customNature||'')}" placeholder="e.g. Travel vlog, funny rant, unboxing, educational">
+              </label>
+              <label>Custom CTA (optional)
+                <input type="text" data-item-field="customCta" value="${esc(it.customCta||'')}" placeholder="e.g. Comment 'GUIDE' below">
+              </label>
+            </div>
+          ` : ''}
+
+          <div>
+            <span class="sub" style="display:block;margin-bottom:6px">Target Duration</span>
+            <div class="row" style="flex-wrap:wrap">
+              ${['15s','30s','60s','90s+'].map(dur=>`<button type="button" class="pill-btn ${(it.targetDuration||'60s')===dur?'is-active':''}" data-act="set-duration" data-val="${dur}">${dur}</button>`).join('')}
             </div>
           </div>
-        `:''}
-        <input type="text" data-item-field="notes" value="${esc(it.notes||'')}" placeholder="Optional direction / product / news context for AI…" style="margin-bottom:10px">
-        <div class="row-between" style="margin-bottom:10px">
-          <span class="sub">Script depth</span>
-          <div class="row">
-            <button type="button" class="pill-btn ${it.depth==='bullets'?'is-active':''}" data-act="set-depth" data-val="bullets">Bullets</button>
-            <button type="button" class="pill-btn ${it.depth!=='bullets'?'is-active':''}" data-act="set-depth" data-val="detailed">Full Script</button>
+
+          <div>
+            <span class="sub" style="display:block;margin-bottom:6px">Delivery Style</span>
+            <div class="grid-3">
+              ${['Visual + Text','Faceless + VO','On Camera'].map(st=>`<button type="button" class="pill-btn ${(it.videoStyle||'Visual + Text')===st?'is-active':''}" data-act="set-vstyle" data-val="${st}">${st}</button>`).join('')}
+            </div>
           </div>
+
+          <div style="padding-top:10px;border-top:1px solid var(--line)">
+            <div class="row-between" style="margin-bottom:8px">
+              <span class="card-title">🏷️ Paid Review / Soft-Sell Product?</span>
+              <input type="checkbox" id="prod-toggle" ${it.hasProduct?'checked':''} style="width:20px;height:20px;accent-color:var(--accent)">
+            </div>
+            ${it.hasProduct?`
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <input type="text" data-item-field="productName" value="${esc(it.productName)}" placeholder="Product name (e.g. Retinol 0.3% Serum)">
+                <div class="grid-3">
+                  ${['start','middle','end'].map(pos=>`<button type="button" class="pill-btn ${it.productPos===pos?'is-active':''}" data-act="set-pos" data-val="${pos}" style="text-transform:capitalize">${pos}</button>`).join('')}
+                </div>
+              </div>
+            `:''}
+          </div>
+
+          <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting…':'✨ Craft Script with AI'}</button>
         </div>
-        <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Writing…':'✨ Research & Expand with AI'}</button>
-      </div>
-      ${(it.hook || it.body) ? `
-        <div class="card">
-          <div class="card-head"><span class="eyebrow">1. Hook (0–3s)</span></div>
-          <textarea data-item-field="hook" rows="2">${esc(it.hook)}</textarea>
-        </div>
-        <div class="card">
-          <div class="card-head"><span class="eyebrow">2. ${it.mode==='vo'?'Timed Voiceover':'Main Script'}</span></div>
-          <textarea data-item-field="body" rows="7">${esc(it.body)}</textarea>
-        </div>
-        <div class="card">
-          <div class="card-head"><span class="eyebrow">3. Closing CTA &amp; Caption</span><button type="button" class="pill-btn" data-act="copy-caption">📋 Copy</button></div>
-          <input type="text" data-item-field="cta" value="${esc(it.cta)}" placeholder="Closing CTA" style="margin-bottom:10px">
-          <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
-        </div>
-        ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
-      `:''}
+      ` : `
+        ${hasScript ? `
+          <div class="card">
+            <div class="card-head"><span class="eyebrow">1. Hook (0–3s)</span><button type="button" class="pill-btn" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ Regenerate'}</button></div>
+            <textarea data-item-field="hook" rows="2">${esc(it.hook)}</textarea>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="eyebrow">2. ${it.mode==='vo'?'Timed Voiceover':'Main Script'}</span></div>
+            <textarea data-item-field="body" rows="8">${esc(it.body)}</textarea>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="eyebrow">3. Closing CTA &amp; Caption</span><button type="button" class="pill-btn is-active" data-act="copy-caption">📋 Copy</button></div>
+            <input type="text" data-item-field="cta" value="${esc(it.cta)}" placeholder="Closing CTA" style="margin-bottom:10px">
+            <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
+          </div>
+          ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
+        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">No script crafted yet. Set your direction or hit Craft below.</p><button type="button" class="primary" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Crafting…':'✨ Craft Script Now'}</button></div>`}
+      `}
       <button type="button" class="text-btn" style="color:var(--danger);align-self:flex-end" data-act="delete-item">Delete idea</button>
     `;
   } else if(activeSheet === 'shoot'){
@@ -1256,42 +1434,94 @@ function renderSheet(){
       initShotDrag();
     }
   } else if(activeSheet === 'plan'){
-    ey.textContent = 'WEEKLY RHYTHM';
-    ti.textContent = 'Plan';
-    body.innerHTML = WEEKS.map(wk=>{
-      const list = space.items.filter(x=>x.week===wk);
-      return `<div style="display:flex;flex-direction:column;gap:8px">
-        <span class="eyebrow">${wk} (${list.length})</span>
-        ${list.length ? list.map(it=>`<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
-          <div class="row-between"><span class="sub">${esc(it.platform)}</span>${it.hasProduct?`<span class="eyebrow">PAID REVIEW</span>`:''}</div>
-          <div class="idea-title">${esc(it.raw)}</div>
-        </div>`).join('') : `<div class="card" style="padding:12px"><p class="sub">Nothing scheduled for ${wk.toLowerCase()}.</p></div>`}
-      </div>`;
-    }).join('');
+    const now = new Date();
+    const monthLabel = now.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+    const year = now.getFullYear(), month = now.getMonth();
+    const firstDow = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const rhythm = space.humbaprint?.weeklyRhythm || 3;
+    ey.textContent = '30-DAY AI CONTENT CALENDAR';
+    ti.textContent = monthLabel;
+    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="fill-calendar" ${aiBusy?'disabled':''}>${aiBusy?'Filling…':'✨ Fill Month'}</button>`;
+
+    const cellsHtml = [];
+    ['S','M','T','W','T','F','S'].forEach(d=>cellsHtml.push(`<div class="cal-dow">${d}</div>`));
+    for(let e=0; e<firstDow; e++) cellsHtml.push(`<div class="cal-cell is-empty"></div>`);
+    for(let d=1; d<=daysInMonth; d++){
+      const dk = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const entry = space.calendarPlan?.[dk];
+      const isSel = selectedCalDate === dk;
+      cellsHtml.push(`<button type="button" class="cal-cell ${entry?'has-idea':''} ${isSel?'is-selected':''}" data-act="select-cal-day" data-date="${dk}"><span>${d}</span>${entry?'<span class="cal-dot"></span>':'<span></span>'}</button>`);
+    }
+    const selEntry = selectedCalDate ? space.calendarPlan?.[selectedCalDate] : null;
+    body.innerHTML = `
+      <div class="card" style="padding:12px">
+        <div class="row-between" style="margin-bottom:10px">
+          <span class="sub">Rhythm: <strong style="color:var(--ink)">${rhythm >= 7 ? 'Daily (30 days)' : `${rhythm}× / week`}</strong> (from +humbaprint)</span>
+        </div>
+        <div class="cal-grid">${cellsHtml.join('')}</div>
+      </div>
+      ${selectedCalDate ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-between">
+          <span class="eyebrow">${esc(selectedCalDate)}</span>
+          ${selEntry ? `<button type="button" class="pill-btn" data-act="swap-cal-day" data-date="${esc(selectedCalDate)}" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ Swap Idea'}</button>` : ''}
+        </div>
+        ${selEntry ? `
+          <div class="idea-title" style="margin:0">${esc(selEntry.idea)}</div>
+          <button type="button" class="primary" data-act="open-cal-idea" data-date="${esc(selectedCalDate)}">Develop in Ideas (T2 → Script) →</button>
+        ` : `<p class="sub">No content scheduled on this day. Tap <strong>✨ Fill Month</strong> above to generate your month automatically.</p>`}
+      </div>` : `<div class="card"><p class="sub">Tap <strong>✨ Fill Month</strong> to populate your calendar using your <strong>+humbaprint</strong> DNA, then tap any highlighted date to develop it into a script.</p></div>`}
+    `;
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
-    ey.textContent = 'ISOLATED VOICE DNA';
+    ey.textContent = 'DNA + DEFAULT SETTINGS';
     ti.textContent = '+humbaprint';
     body.innerHTML = `
-      <div class="card">
-        <div class="card-head"><span class="eyebrow">ACTIVE VOICE DNA</span><span class="sub">${hp.videosStudied||0} clips studied</span></div>
-        <p class="sub" style="color:var(--ink)">${esc(hp.voiceDNA || 'No Voice DNA yet. Upload a short past clip below or enter your handles so AI writes in your exact language & style.')}</p>
-      </div>
-      <div class="card" style="border-style:dashed;border-color:var(--accent-border);text-align:center">
-        <div class="card-title" style="margin-bottom:6px">🎥 Study a Past Video (Zero Storage)</div>
-        <p class="sub" style="margin-bottom:12px">Gemini transcribes your past clip to learn your exact tone, language &amp; slang, then discards the video immediately (0 KB stored).</p>
-        <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
-        <button type="button" class="primary" style="width:100%" data-act="pick-dna-file" ${aiBusy?'disabled':''}>${aiBusy?'Studying Clip…':'Choose Past Video / Audio'}</button>
-      </div>
-      <form id="humbaprint-form" class="card" style="display:flex;flex-direction:column;gap:12px">
-        <span class="card-title">🔍 Public Profile &amp; Inspo Accounts</span>
-        <label>Your Niche / Focus<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Skincare tips, Public Gold, daily coffee"></label>
-        <label>Your Public Handle<input type="text" name="ownHandle" value="${esc(hp.ownHandle)}" placeholder="@yourhandle"></label>
-        <label>Inspiration Creators<input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@creator1, @creator2"></label>
-        <div class="row">
-          <button type="submit" style="flex:1">Save Profile</button>
-          <button type="button" class="primary" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>${aiBusy?'Studying…':'Study Profiles'}</button>
+      <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:flex;flex-direction:column;gap:11px">
+          <div class="card-head" style="margin-bottom:0">
+            <span class="eyebrow">1. DNA (ALWAYS ACTIVE, EVEN IN CUSTOM)</span>
+            <span class="sub">${hp.videosStudied||0} clips</span>
+          </div>
+          <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Full-time Public Gold agent helping young earners save gold"></label>
+          <label>Products / Core Topics<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold basics, location-free work"></label>
+          <label>Target Audience<input type="text" name="audience" value="${esc(hp.audience||'')}" placeholder="e.g. Salaried workers age 25-40 who struggle to save"></label>
+          <label>Language &amp; Speaking Tone<input type="text" name="languageTone" value="${esc(hp.languageTone||'')}" placeholder="e.g. Casual Malay (Saya/Anda), warm, zero hard-sell"></label>
+          <label>Personal Life Angles (Hobbies / Daily Flavor)<input type="text" name="lifeAngles" value="${esc(hp.lifeAngles||'')}" placeholder="e.g. Travel (Langkawi), Sunday cycling, coffee mornings"></label>
+          <label>Your Handle &amp; Inspo Accounts
+            <div class="row">
+              <input type="text" name="ownHandle" value="${esc(hp.ownHandle)}" placeholder="@yourhandle" style="flex:1">
+              <input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@inspo1, @inspo2" style="flex:1">
+            </div>
+          </label>
+          ${hp.voiceDNA?`<p class="sub" style="color:var(--ink);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04)"><strong>Studied Voice DNA:</strong> ${esc(hp.voiceDNA)}</p>`:''}
+          <div class="row">
+            <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
+            <button type="button" style="flex:1" data-act="pick-dna-file" ${aiBusy?'disabled':''}>🎥 Study Clip (0 KB)</button>
+            <button type="button" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>🔍 Study Handles</button>
+          </div>
         </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:11px">
+          <span class="eyebrow">2. DEFAULT SETTINGS (OVERRIDDEN IN CUSTOM MODE)</span>
+          <label>Default Content Nature<input type="text" name="defaultNature" value="${esc(hp.defaultNature||'')}" placeholder="e.g. Practical tips + soft-sell gold education"></label>
+          <div class="row">
+            <label style="flex:1">Default Duration
+              <select name="defaultDuration">${['15s','30s','60s','90s+'].map(d=>`<option value="${d}" ${(hp.defaultDuration||'60s')===d?'selected':''}>${d}</option>`).join('')}</select>
+            </label>
+            <label style="flex:1">Default Style
+              <select name="defaultStyle">${['Visual + Text','Faceless + VO','On Camera'].map(st=>`<option value="${st}" ${(hp.defaultStyle||'Visual + Text')===st?'selected':''}>${st}</option>`).join('')}</select>
+            </label>
+          </div>
+          <label>Weekly Posting Rhythm (Used by 30-Day Calendar)
+            <select name="weeklyRhythm">
+              ${[[1,'1× per week (~4/month)'],[2,'2× per week (~8/month)'],[3,'3× per week (~12/month)'],[5,'5× per week (~20/month)'],[7,'Daily (30 days)']].map(([n,lbl])=>`<option value="${n}" ${Number(hp.weeklyRhythm||3)===n?'selected':''}>${lbl}</option>`).join('')}
+            </select>
+          </label>
+          <label>Default CTA<input type="text" name="defaultCta" value="${esc(hp.defaultCta||'')}" placeholder="e.g. Click link in bio or comment GOLD"></label>
+        </div>
+
+        <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
       </form>
     `;
   } else if(activeSheet === 'notes'){
@@ -1478,11 +1708,52 @@ document.addEventListener('click', async e=>{
     toast('Saved to Ideas!');
     return;
   }
-  if(act==='toggle-mic'){ toggleMicCapture(); return; }
+  if(act==='toggle-mic'){ toggleMicCapture('#cap-raw','#mic-capture-btn'); return; }
+  if(act==='toggle-story-mic'){ toggleMicCapture('#story-dump-box','#story-mic-btn'); return; }
+  if(act==='filter-ideas'){ ideaListFilter = el.dataset.val || 'all'; renderSheet(); return; }
+  if(act==='quick-read-idea'){ e.stopPropagation(); selectedIdeaId = el.dataset.id; openReadMode(); return; }
+  if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
+  if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
+  if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
+  if(act==='set-vstyle'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.videoStyle = el.dataset.val; saveSpace(space); renderSheet(); } return; }
+  if(act==='fill-calendar'){
+    if(aiBusy) return;
+    aiBusy = true; renderSheet();
+    try{ await fillMonthCalendarAI(); toast('✨ Calendar filled with +humbaprint ideas!'); }
+    catch(err){ toast(`Calendar AI error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
+  if(act==='select-cal-day'){ selectedCalDate = el.dataset.date; renderSheet(); return; }
+  if(act==='swap-cal-day'){
+    if(aiBusy) return;
+    aiBusy = true; renderSheet();
+    try{ await swapCalendarDayAI(el.dataset.date); toast('Swapped with a fresh idea!'); }
+    catch(err){ toast(`Swap error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
+  if(act==='open-cal-idea'){
+    const dk = el.dataset.date;
+    const entry = space.calendarPlan?.[dk];
+    if(!entry) return;
+    let it = entry.linkedItemId ? space.items.find(x=>x.id===entry.linkedItemId) : null;
+    if(!it){
+      it = createItem({raw:entry.idea, title:entry.idea, mode:'idea', platform:'TikTok'});
+      space.items.unshift(it);
+      entry.linkedItemId = it.id;
+      saveSpace(space);
+    }
+    selectedIdeaId = it.id;
+    ideaStageTab = (it.hook || it.body) ? 'script' : 'story';
+    activeSheet = 'idea-detail';
+    renderSheet();
+    return;
+  }
   if(act==='open-add'){ openPlusPopup('idea'); return; }
   if(act==='back-ideas'){ activeSheet='ideas'; renderSheet(); return; }
   if(act==='open-read'){ openReadMode(); return; }
-  if(act==='open-idea'){ selectedIdeaId = el.dataset.id; activeSheet = 'idea-detail'; renderSheet(); return; }
+  if(act==='open-idea'){ selectedIdeaId = el.dataset.id; const foundIt = space.items.find(x=>x.id===selectedIdeaId); ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : 'story'; activeSheet = 'idea-detail'; renderSheet(); return; }
   if(act==='new-note'){
     if(!Array.isArray(space.notes)) space.notes = [];
     const n = {id:uid(), title:'', body:'', updatedLabel:new Date().toLocaleDateString()};
@@ -1709,10 +1980,20 @@ document.addEventListener('submit', e=>{
     if(it && d.shotText?.trim()){ it.shots.push({id:uid(), text:d.shotText.trim(), done:false}); saveSpace(space); renderSheet(); }
   }
   if(f.id==='humbaprint-form'){
-    space.humbaprint.niche = String(d.niche||'').trim();
-    space.humbaprint.ownHandle = String(d.ownHandle||'').trim();
-    space.humbaprint.inspoHandles = String(d.inspoHandles||'').trim();
-    saveSpace(space); toast('+humbaprint saved!');
+    const hp = space.humbaprint;
+    hp.niche = String(d.niche||'').trim();
+    hp.coreTopics = String(d.coreTopics||'').trim();
+    hp.audience = String(d.audience||'').trim();
+    hp.languageTone = String(d.languageTone||'').trim();
+    hp.lifeAngles = String(d.lifeAngles||'').trim();
+    hp.ownHandle = String(d.ownHandle||'').trim();
+    hp.inspoHandles = String(d.inspoHandles||'').trim();
+    hp.defaultNature = String(d.defaultNature||'').trim();
+    hp.defaultDuration = String(d.defaultDuration||'60s');
+    hp.defaultStyle = String(d.defaultStyle||'Visual + Text');
+    hp.weeklyRhythm = Math.max(1, Math.min(7, Number(d.weeklyRhythm)||3));
+    hp.defaultCta = String(d.defaultCta||'').trim();
+    saveSpace(space); toast('+humbaprint DNA & Defaults saved!');
   }
   if(f.id==='new-space-form'){
     const nm = String(d.spaceName||'').trim();
