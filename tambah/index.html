@@ -317,6 +317,7 @@ const BUBBLE_CATALOG = [
   { id:'plan',       label:'Plan',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
   { id:'humbaprint', label:'+humbaprint', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>` },
   { id:'radar',      label:'Radar',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>` },
+  { id:'notes',      label:'Notes',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>` },
   { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
   { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>` },
   { id:'youtube',    label:'YouTube',     group:'platform', url:'https://www.youtube.com/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>` },
@@ -354,6 +355,7 @@ function createSpace(name='Personal Space'){
       lastStudiedAt: ''
     },
     radarTopics: [],
+    notes: [],
     items: [],
     updatedAt: new Date().toISOString()
   };
@@ -386,6 +388,12 @@ function loadSpace(){
   if(!found.humbaprint) found.humbaprint = createSpace().humbaprint;
   if(!Array.isArray(found.items)) found.items = [];
   if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
+  if(!Array.isArray(found.notes)) found.notes = [];
+  if(!found.notesInitialized){
+    if(!found.enabledBubbles.includes('notes')) found.enabledBubbles.push('notes');
+    found.notesInitialized = true;
+    saveSpace(found);
+  }
   return found;
 }
 
@@ -417,6 +425,7 @@ let space = loadSpace();
 let activeSheet = null;       // bubble id or 'idea-detail'
 let activePlatform = 'All';
 let selectedIdeaId = null;
+let selectedNoteId = null;
 let captureMode = 'idea';
 let capturePlatform = 'TikTok';
 let aiBusy = false;
@@ -1073,6 +1082,36 @@ function renderSheet(){
         </div>
       </form>
     `;
+  } else if(activeSheet === 'notes'){
+    ey.textContent = 'FREEFORM SCRATCHPAD';
+    ti.textContent = 'Notes';
+    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="new-note">+ Note</button>`;
+    if(!Array.isArray(space.notes)) space.notes = [];
+    const activeNote = space.notes.find(n=>n.id===selectedNoteId);
+    if(activeNote){
+      body.innerHTML = `
+        <div class="row-between">
+          <button type="button" class="pill-btn" data-act="back-notes">← All Notes</button>
+          <button type="button" class="pill-btn is-active" data-act="note-to-idea" data-nid="${esc(activeNote.id)}">→ Turn into Idea</button>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <input type="text" data-note-field="title" value="${esc(activeNote.title)}" placeholder="Note title (optional)…" style="font-weight:750">
+          <textarea data-note-field="body" rows="11" placeholder="Brainstorm freely — rough thoughts, hooks, links, meeting notes, anything…">${esc(activeNote.body)}</textarea>
+        </div>
+        <button type="button" class="text-btn" style="color:var(--danger);align-self:flex-end" data-act="del-note" data-nid="${esc(activeNote.id)}">Delete note</button>
+      `;
+    } else {
+      body.innerHTML = space.notes.length ? space.notes.map(n=>`
+        <div class="idea-card" data-act="open-note" data-nid="${esc(n.id)}">
+          <div class="row-between">
+            <span class="eyebrow" style="color:var(--muted)">NOTE</span>
+            <span class="sub" style="font-size:11px">${esc(n.updatedLabel||'')}</span>
+          </div>
+          <div class="idea-title">${esc(n.title || (n.body||'').split('\n')[0] || 'Untitled note')}</div>
+          ${n.body?`<p class="sub" style="margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n.body)}</p>`:''}
+        </div>
+      `).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">Your freeform scratchpad for brainstorming, messy thoughts, or links. Tap <strong>+ Note</strong> to start writing.</p></div>`;
+    }
   } else if(activeSheet === 'radar'){
     ey.textContent = 'AI IDEA RADAR';
     ti.textContent = 'Radar';
@@ -1205,6 +1244,26 @@ document.addEventListener('click', async e=>{
   if(act==='back-ideas'){ activeSheet='ideas'; renderSheet(); return; }
   if(act==='open-read'){ openReadMode(); return; }
   if(act==='open-idea'){ selectedIdeaId = el.dataset.id; activeSheet = 'idea-detail'; renderSheet(); return; }
+  if(act==='new-note'){
+    if(!Array.isArray(space.notes)) space.notes = [];
+    const n = {id:uid(), title:'', body:'', updatedLabel:new Date().toLocaleDateString()};
+    space.notes.unshift(n); selectedNoteId = n.id; saveSpace(space); renderSheet(); return;
+  }
+  if(act==='open-note'){ selectedNoteId = el.dataset.nid; renderSheet(); return; }
+  if(act==='back-notes'){ selectedNoteId = null; renderSheet(); return; }
+  if(act==='del-note'){
+    space.notes = (space.notes||[]).filter(n=>n.id!==el.dataset.nid);
+    selectedNoteId = null; saveSpace(space); renderSheet(); toast('Note deleted.'); return;
+  }
+  if(act==='note-to-idea'){
+    const n = (space.notes||[]).find(x=>x.id===el.dataset.nid);
+    if(!n) return;
+    const rawText = [n.title, n.body].filter(Boolean).join(' — ').trim();
+    if(!rawText){ toast('Write something in your note first.'); return; }
+    const it = createItem({raw:rawText.slice(0,260), mode:'idea', platform:'TikTok'});
+    space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
+    activeSheet = 'idea-detail'; renderSheet(); toast('Promoted note to Ideas!'); return;
+  }
 
   if(act==='save-capture'){
     const raw = $('#cap-raw')?.value.trim();
@@ -1337,6 +1396,10 @@ document.addEventListener('input', e=>{
   if(e.target.dataset.itemField){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(it){ it[e.target.dataset.itemField] = e.target.value; saveSpace(space); }
+  }
+  if(e.target.dataset.noteField){
+    const n = (space.notes||[]).find(x=>x.id===selectedNoteId);
+    if(n){ n[e.target.dataset.noteField] = e.target.value; n.updatedLabel = new Date().toLocaleDateString(); saveSpace(space); }
   }
 });
 
