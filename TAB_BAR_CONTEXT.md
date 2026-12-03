@@ -44,7 +44,7 @@ Dokumen ini dicipta khas sebagai **jambatan memori (Context Bridge)** untuk meny
 
 ### Fail Service Worker: `sw.js` & `tambah/sw.js`
 - Cache terkini `2List`: `2list-pwa-v20261127-09` (`/sw.js`).
-- Cache terkini `+humba`: `thumba-pwa-v20261204-02` (`/tambah/sw.js`) — Whole Pill **Type A** Liquid Glass WebGL1 GLSL diterapkan pada semua **Honeycomb Bubbles (`.s-bubble`)**, **Logo `+humba` pada header (`#brand-glass-pill`)**, dan **Floating Round Bubbles Button (`#bubbles-fab`)** dengan fizik regangan cecair (*liquid squash-and-stretch*) serta tarikan magnetik menyatu ke tepi skrin (`smin` border meniscus).
+- Cache terkini `+humba`: `thumba-pwa-v20261203-03` (`/tambah/sw.js`) — enjin penuh Liquid Glass Tab Bar telah di-*port* dengan aksen Electric Violet `#a78bfa`.
 
 ### Artifak Berkaitan
 - **Atomization Deck**: `tabbar_atomization_deck.html` (Simulator 3D interaktif 6 atom & tuning sandbox).

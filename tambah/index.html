@@ -53,34 +53,6 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
   radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
   radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
-#lg-stage-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
-#lg-fab-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:65}
-
-/* Floating Round Bubbles Launcher Button (Type A Liquid Glass + Magnetic Border Stretch) */
-#bubbles-fab{
-  position:fixed;left:0;top:0;
-  width:58px;height:58px;min-width:58px!important;min-height:58px!important;
-  padding:0!important;border-radius:9999px!important;
-  border:none!important;
-  background:rgba(22,24,30,0.35);
-  color:var(--ink);
-  backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
-  -webkit-backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
-  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
-  display:flex;align-items:center;justify-content:center;
-  z-index:66;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  will-change:transform;
-  transition:opacity .2s ease;
-}
-#bubbles-fab:active{cursor:grabbing;transform:none}
-#bubbles-fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 1px 4px rgba(0,0,0,0.35))}
-#app.has-lg-fab-webgl #bubbles-fab{
-  background:transparent!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  box-shadow:none!important;
-}
-#bubbles-fab.is-hidden-read{opacity:0;pointer-events:none}
 
 /* Minimal Floating Brand Pill (Zero Heavy Header, Zero Tab Bar) */
 .floating-top{
@@ -102,78 +74,66 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   box-shadow:0 8px 24px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
   color:var(--ink);font-size:12.5px;font-weight:750;
 }
-/* Type A Liquid Glass applied to +humba Header Logo Pill (borderless, WebGL GPU refracted) */
-#brand-glass-pill{
-  border:none!important;
-  background:rgba(22,24,30,0.35)!important;
-  backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02)!important;
-  -webkit-backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02)!important;
-  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013)!important;
-}
-#app.has-lg-webgl #brand-glass-pill{
-  background:transparent!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013)!important;
-}
 .brand-dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;line-height:1}
 .glass-pill-btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;color:var(--muted)}
 .glass-pill-btn:hover{color:var(--ink)}
 
 /* Apple Watch Exact Hexagonal Honeycomb Stage on 3:1 Spherical Dome */
-#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2}
+#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sphere-stage:active{cursor:grabbing}
-.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.72) 88%);z-index:22}
+.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.84) 86%);z-index:22}
 #sphere-layer{position:absolute;inset:0}
 
-/* Equal Base-Size Liquid Glass Bubbles (2List Whole Pill Type A Optics — Borderless) */
+/* Equal Base-Size Liquid Glass Bubbles */
 .s-bubble{
   position:absolute;left:50%;top:50%;
   width:84px;height:84px;border-radius:9999px;
   padding:0!important;min-height:0!important;
-  border:none!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   text-align:center;will-change:transform,opacity,filter;cursor:pointer;
-  transition:color .2s ease;
+  transition:background .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 .s-bubble svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .s-bubble.is-accent svg{width:32px;height:32px;stroke-width:2.7}
 
-/* CATEGORY 1: VISIBLE BUBBLES (Type A Liquid Glass — fallback when WebGL off, transparent over WebGL canvas when on) */
+/* CATEGORY 1: VISIBLE BUBBLES (Liquid Glass Crystal Look) */
 .s-bubble.is-visible-cat{
-  background:rgba(22,24,30,0.35);
+  background:linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(20,24,34,0.62) 100%);
   color:var(--ink);
-  backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
-  -webkit-backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
-  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
+  border:1px solid rgba(255,255,255,0.24);
+  backdrop-filter:blur(22px) saturate(190%);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);
+  box-shadow:
+    0 14px 32px rgba(0,0,0,0.44),
+    0 2px 8px rgba(0,0,0,0.22),
+    inset 0 1.5px 1px rgba(255,255,255,0.34),
+    inset 0 -1px 2px rgba(0,0,0,0.35);
 }
 .s-bubble.is-visible-cat.is-accent{
-  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.88), rgba(56,189,248,0.72) 60%, rgba(2,132,199,0.78) 100%);
+  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.88) 58%, rgba(2,132,199,0.92) 100%);
   color:var(--accent-ink);
-  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.52);
+  box-shadow:
+    0 18px 42px rgba(56,189,248,0.42),
+    inset 0 2px 2px rgba(255,255,255,0.68),
+    inset 0 -2px 6px rgba(2,80,130,0.4);
 }
 .s-bubble.is-visible-cat.is-center-king:not(.is-accent){
-  color:var(--accent);
+  border-color:rgba(186,230,253,0.55);
+  box-shadow:
+    0 18px 38px rgba(56,189,248,0.22),
+    0 4px 12px rgba(0,0,0,0.36),
+    inset 0 1.5px 1.5px rgba(255,255,255,0.45);
 }
 
-/* CATEGORY 2: EDGE BUBBLES (Soft Horizon Glass — Borderless) */
+/* CATEGORY 2: EDGE BUBBLES (Soft Translucent Horizon Glass) */
 .s-bubble.is-edge-cat{
-  background:rgba(22,24,30,0.22);
+  background:rgba(255,255,255,0.04);
   color:rgba(220,230,245,0.55);
-  backdrop-filter:blur(0.8px);
-  -webkit-backdrop-filter:blur(0.8px);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,0.025);
-}
-#app.has-lg-webgl .s-bubble.is-visible-cat,
-#app.has-lg-webgl .s-bubble.is-visible-cat.is-accent,
-#app.has-lg-webgl .s-bubble.is-edge-cat{
-  background:transparent!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  box-shadow:none!important;
-}
-#app.has-lg-webgl .s-bubble.is-visible-cat.is-accent{
-  color:var(--ink)!important;
+  border:1px solid rgba(255,255,255,0.09);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .s-bubble.is-edge-cat .b-label{opacity:0;transform:scale(0.8)}
 .b-label{font-size:10px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .18s ease,transform .18s ease}
@@ -250,12 +210,9 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 </head>
 <body>
 <div id="app">
-  <!-- Unified 60fps WebGL Type A Liquid Glass Canvas (Bubbles + +humba Header Logo Pill) -->
-  <canvas id="lg-stage-canvas" aria-hidden="true"></canvas>
-
   <!-- Floating Minimal Top Brand Bar -->
   <div class="floating-top">
-    <div id="brand-glass-pill" class="glass-pill">
+    <div class="glass-pill">
       <span class="brand-dot">+</span>
       <span>+humba</span>
       <span id="space-label" style="color:var(--muted);font-weight:600;font-size:11px;margin-left:2px"></span>
@@ -288,16 +245,6 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
     </div>
     <div id="sheet-body" class="sheet-body"></div>
   </div>
-
-  <!-- Floating Round Bubbles Launcher Button (Type A Liquid Glass + Magnetic Border Stretch) -->
-  <canvas id="lg-fab-canvas" aria-hidden="true"></canvas>
-  <button type="button" id="bubbles-fab" aria-label="Bubbles" title="Bubbles">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="7.5" r="3.2"/>
-      <circle cx="7.4" cy="15.5" r="3.2"/>
-      <circle cx="16.6" cy="15.5" r="3.2"/>
-    </svg>
-  </button>
 
   <!-- Fullscreen Read Mode (Locks out everything, X close only) -->
   <div id="read-overlay" class="hidden">
@@ -495,22 +442,11 @@ function buildHoneycomb(){
   $('#space-label').textContent = `· ${space.name}`;
 }
 
-/* Spring-damped Honeycomb Liquid Stretch state */
-let hcStretchX = 0, hcStretchY = 0, hcStretchVx = 0, hcStretchVy = 0;
-
 function animateHoneycomb(){
   if(!dragging){
     panX += velX; panY += velY;
     velX *= 0.91; velY *= 0.91;
   }
-  /* Elastic liquid squash-and-stretch driven by glide velocity */
-  const tgtSx = Math.max(-0.36, Math.min(0.36, velX * 0.022));
-  const tgtSy = Math.max(-0.36, Math.min(0.36, velY * 0.022));
-  hcStretchVx = (hcStretchVx + (tgtSx - hcStretchX) * 0.22) * 0.72;
-  hcStretchVy = (hcStretchVy + (tgtSy - hcStretchY) * 0.22) * 0.72;
-  hcStretchX += hcStretchVx;
-  hcStretchY += hcStretchVy;
-
   const els = document.querySelectorAll('#sphere-layer .s-bubble');
   let king = null, minR = Infinity;
   const maxVisibleRadius = Math.min(window.innerWidth, window.innerHeight) * 0.40;
@@ -546,9 +482,6 @@ function animateHoneycomb(){
   });
 
   const visibleCutoff = Math.max(145, Math.min(205, maxVisibleRadius));
-  const glBubbles = [];
-  const W = window.innerWidth, H = window.innerHeight;
-  const halfW = W * 0.5, halfH = H * 0.5;
   cells.forEach((c, i)=>{
     const el = els[i];
     if(!el) return;
@@ -571,678 +504,17 @@ function animateHoneycomb(){
     c.scale += (targetScale - c.scale) * 0.24;
     c.sx = fx; c.sy = fy;
 
-    const rad = (BASE_SIZE * 0.5) * c.scale;
-    const screenX = halfW + fx, screenY = halfH + fy;
-    /* Subtle magnetic pull on icon/center when a honeycomb bubble nears screen border */
-    const bReach = rad * 2.0;
-    let magX = 0, magY = 0;
-    const gL = screenX - rad, gR = (W - screenX) - rad;
-    const gT = screenY - rad, gB = (H - screenY) - rad;
-    if(gL < bReach) magX -= Math.pow(Math.max(0, 1 - Math.max(0, gL) / bReach), 2) * 5.5;
-    if(gR < bReach) magX += Math.pow(Math.max(0, 1 - Math.max(0, gR) / bReach), 2) * 5.5;
-    if(gT < bReach) magY -= Math.pow(Math.max(0, 1 - Math.max(0, gT) / bReach), 2) * 5.5;
-    if(gB < bReach) magY += Math.pow(Math.max(0, 1 - Math.max(0, gB) / bReach), 2) * 5.5;
-
     const opacity = isVisibleCat ? 1 : Math.max(0.16, 0.60 - ((r - visibleCutoff) / 145) * 0.44);
     const blurPx = isVisibleCat ? 0 : Math.min(2.2, ((r - visibleCutoff) / 145) * 2.2);
 
-    el.style.transform = `translate3d(calc(-50% + ${(fx + magX).toFixed(1)}px), calc(-50% + ${(fy + magY).toFixed(1)}px), 0) scale(${c.scale.toFixed(3)})`;
+    el.style.transform = `translate3d(calc(-50% + ${fx.toFixed(1)}px), calc(-50% + ${fy.toFixed(1)}px), 0) scale(${c.scale.toFixed(3)})`;
     el.style.opacity = opacity.toFixed(3);
     el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
     el.style.zIndex = isKing ? '20' : String(Math.round(c.z * 18));
-
-    glBubbles.push({
-      x: screenX + magX * 0.65,
-      y: screenY + magY * 0.65,
-      rad,
-      alpha: opacity,
-      isAccent: c.item.accent ? 1 : 0,
-      isKing: isKing ? 1 : 0,
-      z: isKing ? 99 : c.z
-    });
   });
-
-  const now = performance.now();
-  renderTypeALiquidGlass(glBubbles, now);
-  updateAndRenderBubblesFab(now);
 
   if(king) $('#center-readout').textContent = `Glide bubbles · Center: ${king.item.label}`;
   requestAnimationFrame(animateHoneycomb);
-}
-
-/* === Unified 60fps WebGL1 GLSL Type A Liquid Glass Renderer ===
-   Applies exact 2List Whole Pill Type A (K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON)
-   to BOTH all Honeycomb Bubbles (.s-bubble) AND the +humba Header Logo Pill (#brand-glass-pill)! */
-const LG_MAX_BUBBLES = 24;
-let lgGL = null;
-const lgPosBuf = new Float32Array(LG_MAX_BUBBLES * 4);
-const lgMetaBuf = new Float32Array(LG_MAX_BUBBLES * 4);
-
-function parseAccentRgb(){
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  const m = raw.match(/^#([0-9a-f]{6})$/i);
-  if(m){
-    const n = parseInt(m[1], 16);
-    return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
-  }
-  return [56/255, 189/255, 248/255];
-}
-
-function initTypeALiquidGlass(){
-  const canvas = document.getElementById('lg-stage-canvas');
-  if(!canvas) return null;
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
-  if(!gl) return null;
-  document.getElementById('app')?.classList.add('has-lg-webgl');
-
-  const vsSrc = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = vec2(a_pos.x*0.5+0.5, 0.5-a_pos.y*0.5); gl_Position = vec4(a_pos,0.0,1.0); }`;
-  const fsSrc = `precision highp float;
-    uniform vec2 u_res;
-    uniform float u_time;
-    uniform vec3 u_accent;
-    uniform vec4 u_brandRect; // x, y, w, h (CSS px) of +humba header logo pill
-    uniform vec2 u_hcStretch; // honeycomb liquid stretch vector
-    uniform int u_count;
-    uniform vec4 u_bPos[${LG_MAX_BUBBLES}];   // cx, cy, rad, alpha
-    uniform vec4 u_bMeta[${LG_MAX_BUBBLES}];  // isAccent, isKing, 0, 0
-    varying vec2 v_uv;
-
-    // Type A Constants (Exact 2List Whole Pill Type A)
-    const float TYPE_A_K = 2.00;
-    const float TYPE_A_RGB = 2.5;
-    const float TYPE_A_BEVEL = 0.42;
-    const float TYPE_A_BLUR = 0.8;
-    const float TYPE_A_TINT = 0.35;
-    const float TYPE_A_RIM = 0.07;
-
-    float smin(float a, float b, float k){
-      if(k <= 0.001) return min(a, b);
-      float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-      return mix(b, a, h) - k * h * (1.0 - h);
-    }
-
-    float sdSeg(vec2 p, vec2 a, vec2 b){
-      vec2 pa = p - a, ba = b - a;
-      float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
-      return length(pa - ba * h);
-    }
-
-    float bubbleMagneticSDF(vec2 px, vec2 center, float R, vec2 stretch, float magStrength){
-      vec2 p = px - center;
-      float sp = length(stretch);
-      vec2 q = p;
-      if(sp > 0.001){
-        vec2 dir = stretch / sp;
-        vec2 perp = vec2(-dir.y, dir.x);
-        float elong = 1.0 + clamp(sp, 0.0, 0.42);
-        float squash = 1.0 / sqrt(elong);
-        q = vec2(dot(p, dir) / elong, dot(p, perp) / squash);
-      }
-      float d = length(q) - R;
-      float reach = R * 2.25;
-      float span  = R * 0.56;
-      float off   = R * 0.66;
-      float aRad  = R * 0.60;
-      float gL = center.x - R;
-      if(gL < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gL));
-        float dA = sdSeg(px, vec2(-off, center.y - span), vec2(-off, center.y + span)) - aRad;
-        d = smin(d, dA, prox * prox * R * magStrength);
-      }
-      float gR = (u_res.x - center.x) - R;
-      if(gR < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gR));
-        float dA = sdSeg(px, vec2(u_res.x + off, center.y - span), vec2(u_res.x + off, center.y + span)) - aRad;
-        d = smin(d, dA, prox * prox * R * magStrength);
-      }
-      float gT = center.y - R;
-      if(gT < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gT));
-        float dA = sdSeg(px, vec2(center.x - span, -off), vec2(center.x + span, -off)) - aRad;
-        d = smin(d, dA, prox * prox * R * magStrength);
-      }
-      float gB = (u_res.y - center.y) - R;
-      if(gB < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gB));
-        float dA = sdSeg(px, vec2(center.x - span, u_res.y + off), vec2(center.x + span, u_res.y + off)) - aRad;
-        d = smin(d, dA, prox * prox * R * magStrength);
-      }
-      return d;
-    }
-
-    vec3 sampleBackdrop(vec2 px){
-      vec2 uv = px / max(u_res, vec2(1.0));
-      vec2 c1 = vec2(0.22 + 0.05*sin(u_time*0.26), 0.18 + 0.04*cos(u_time*0.22));
-      vec2 c2 = vec2(0.80 + 0.05*cos(u_time*0.24), 0.82 + 0.04*sin(u_time*0.20));
-      vec2 c3 = vec2(0.50 + 0.10*sin(u_time*0.18), 0.48 + 0.08*cos(u_time*0.21));
-      float d1 = exp(-length((uv - c1) * vec2(1.05, 1.0)) * 3.0);
-      float d2 = exp(-length((uv - c2) * vec2(1.05, 1.0)) * 2.9);
-      float d3 = exp(-length((uv - c3) * vec2(1.15, 1.0)) * 3.6);
-      vec3 base = mix(vec3(0.082, 0.098, 0.137), vec3(0.043, 0.051, 0.067), clamp(length(uv - 0.5) * 1.45, 0.0, 1.0));
-      base += u_accent * d1 * 0.36;
-      base += vec3(0.388, 0.400, 0.945) * d2 * 0.30;
-      base += mix(u_accent, vec3(0.655, 0.545, 0.980), 0.5) * d3 * 0.16;
-      float rib = exp(-pow(sin(uv.y * 8.0 + sin(uv.x * 3.2 + u_time * 0.22) * 1.25), 2.0) * 14.0);
-      base += mix(u_accent, vec3(0.75, 0.82, 0.98), 0.4) * rib * 0.11;
-      return base;
-    }
-
-    vec3 sampleBlurBg(vec2 px){
-      vec2 d = vec2(TYPE_A_BLUR);
-      return sampleBackdrop(px) * 0.40
-        + sampleBackdrop(px + vec2( d.x, 0.0)) * 0.15
-        + sampleBackdrop(px + vec2(-d.x, 0.0)) * 0.15
-        + sampleBackdrop(px + vec2(0.0,  d.y)) * 0.15
-        + sampleBackdrop(px + vec2(0.0, -d.y)) * 0.15;
-    }
-
-    vec3 applyTypeAOpticsNT(vec2 px, vec2 n, float t, float R, float isAccent, float isKing){
-      float start = 1.0 - TYPE_A_BEVEL;
-      float L = TYPE_A_BEVEL * R;
-      float baseDisp = 0.0;
-      float prismDisp = 0.0;
-      if(t > start){
-        float u = (t - start) / TYPE_A_BEVEL;
-        baseDisp = TYPE_A_K * L * (u * u);
-        float uFold = clamp(1.0 / (2.0 * TYPE_A_K), 0.0, 1.0);
-        if(u > uFold){
-          float v = (u - uFold) / (1.0 - uFold);
-          prismDisp = TYPE_A_RGB * (v * v);
-        }
-      }
-      float rC = sampleBlurBg(px - n * (baseDisp + prismDisp)).r;
-      float gC = sampleBlurBg(px - n * baseDisp).g;
-      float bC = sampleBlurBg(px - n * max(0.0, baseDisp - prismDisp)).b;
-      vec3 g = vec3(rC, gC, bC);
-      float lum = dot(g, vec3(0.299, 0.587, 0.114));
-      g = mix(vec3(lum), g, 1.35);
-      g = (g - 0.5) * 1.02 + 0.5;
-      if(isAccent > 0.5){
-        g = mix(g, u_accent, 0.36);
-      } else {
-        g = mix(g, vec3(22.0/255.0, 24.0/255.0, 30.0/255.0), TYPE_A_TINT);
-        if(isKing > 0.5){
-          g = mix(g, u_accent, 0.08);
-        }
-      }
-      float rimTop = smoothstep(0.84, 1.0, t) * max(0.0, -n.y) * (0.50 * TYPE_A_RIM);
-      float rimBot = smoothstep(0.84, 1.0, t) * max(0.0,  n.y) * (0.18 * TYPE_A_RIM);
-      g += vec3(rimTop + rimBot);
-      return clamp(g, 0.0, 1.0);
-    }
-
-    void main(){
-      vec2 px = v_uv * u_res;
-      vec3 col = sampleBackdrop(px);
-
-      // 1) Render Honeycomb Bubbles with Type A optics + Liquid Stretch + Magnetic Border Attraction
-      for(int i = 0; i < ${LG_MAX_BUBBLES}; i++){
-        if(i >= u_count) break;
-        vec4 bp = u_bPos[i];
-        vec4 bm = u_bMeta[i];
-        float R = bp.z;
-        float alpha = bp.w;
-        if(R <= 1.0 || alpha <= 0.01) continue;
-        // Fast bounding-box reject before SDF evaluation
-        vec2 approx = abs(px - bp.xy);
-        float maxBound = R * 2.8 + 26.0;
-        if(approx.x > maxBound || approx.y > maxBound) continue;
-        float d = bubbleMagneticSDF(px, bp.xy, R, u_hcStretch, 0.85);
-        if(d >= 0.0){
-          if(d < 24.0){
-            float sh = exp(-(d + 1.5) * 0.12) * 0.36 * alpha * smoothstep(24.0, 0.0, d);
-            col *= (1.0 - sh);
-          }
-          continue;
-        }
-        float dx = bubbleMagneticSDF(px + vec2(1.2, 0.0), bp.xy, R, u_hcStretch, 0.85)
-                 - bubbleMagneticSDF(px - vec2(1.2, 0.0), bp.xy, R, u_hcStretch, 0.85);
-        float dy = bubbleMagneticSDF(px + vec2(0.0, 1.2), bp.xy, R, u_hcStretch, 0.85)
-                 - bubbleMagneticSDF(px - vec2(0.0, 1.2), bp.xy, R, u_hcStretch, 0.85);
-        vec2 n = normalize(vec2(dx, dy) + vec2(1e-5));
-        float t = clamp(1.0 + d / R, 0.0, 1.0);
-        vec3 glass = applyTypeAOpticsNT(px, n, t, R, bm.x, bm.y);
-        float aa = 1.0 - smoothstep(-1.2, 0.0, d);
-        col = mix(col, glass, aa * alpha);
-      }
-
-      // 2) Render +humba Header Logo Pill (#brand-glass-pill) with exact Type A Capsule SDF
-      if(u_brandRect.z > 8.0 && u_brandRect.w > 8.0){
-        float R = u_brandRect.w * 0.5;
-        float leftX = u_brandRect.x + R;
-        float rightX = max(leftX, u_brandRect.x + u_brandRect.z - R);
-        float cy = u_brandRect.y + R;
-        vec2 cPt = vec2(clamp(px.x, leftX, rightX), cy);
-        vec2 delta = px - cPt;
-        float dist = length(delta);
-        if(dist >= R){
-          if(dist < R + 22.0){
-            float sh = exp(-max(0.0, dist - R + 1.5) * 0.13) * 0.34 * smoothstep(R + 22.0, R, dist);
-            col *= (1.0 - sh);
-          }
-        } else {
-          vec2 n = dist > 0.0001 ? (delta / dist) : vec2(0.0);
-          float t = clamp(dist / R, 0.0, 1.0);
-          vec3 glass = applyTypeAOpticsNT(px, n, t, R, 0.0, 0.0);
-          float aa = 1.0 - smoothstep(R - 1.1, R, dist);
-          col = mix(col, glass, aa);
-        }
-      }
-
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }`;
-
-  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, 'a_pos');
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  return {
-    canvas, gl, prog,
-    uRes: gl.getUniformLocation(prog, 'u_res'),
-    uTime: gl.getUniformLocation(prog, 'u_time'),
-    uAccent: gl.getUniformLocation(prog, 'u_accent'),
-    uBrandRect: gl.getUniformLocation(prog, 'u_brandRect'),
-    uHcStretch: gl.getUniformLocation(prog, 'u_hcStretch'),
-    uCount: gl.getUniformLocation(prog, 'u_count'),
-    uBPos: gl.getUniformLocation(prog, 'u_bPos'),
-    uBMeta: gl.getUniformLocation(prog, 'u_bMeta')
-  };
-}
-
-function renderTypeALiquidGlass(list, now){
-  if(!lgGL) lgGL = initTypeALiquidGlass();
-  if(!lgGL || lgGL.gl.isContextLost()) return;
-  const W = Math.max(1, window.innerWidth);
-  const H = Math.max(1, window.innerHeight);
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-  if(lgGL.canvas.width !== cw || lgGL.canvas.height !== ch){
-    lgGL.canvas.width = cw; lgGL.canvas.height = ch;
-    lgGL.gl.viewport(0, 0, cw, ch);
-  }
-  list.sort((a, b) => a.z - b.z);
-  const count = Math.min(LG_MAX_BUBBLES, list.length);
-  for(let i = 0; i < count; i++){
-    const b = list[i];
-    lgPosBuf[i*4] = b.x;
-    lgPosBuf[i*4+1] = b.y;
-    lgPosBuf[i*4+2] = b.rad;
-    lgPosBuf[i*4+3] = b.alpha;
-    lgMetaBuf[i*4] = b.isAccent;
-    lgMetaBuf[i*4+1] = b.isKing;
-    lgMetaBuf[i*4+2] = 0;
-    lgMetaBuf[i*4+3] = 0;
-  }
-  const brandEl = document.getElementById('brand-glass-pill');
-  const br = brandEl ? brandEl.getBoundingClientRect() : { left:0, top:0, width:0, height:0 };
-  const acc = parseAccentRgb();
-  const { gl } = lgGL;
-  gl.useProgram(lgGL.prog);
-  gl.uniform2f(lgGL.uRes, W, H);
-  gl.uniform1f(lgGL.uTime, now * 0.001);
-  gl.uniform3f(lgGL.uAccent, acc[0], acc[1], acc[2]);
-  gl.uniform4f(lgGL.uBrandRect, br.left, br.top, br.width, br.height);
-  gl.uniform2f(lgGL.uHcStretch, hcStretchX, hcStretchY);
-  gl.uniform1i(lgGL.uCount, count);
-  gl.uniform4fv(lgGL.uBPos, lgPosBuf);
-  gl.uniform4fv(lgGL.uBMeta, lgMetaBuf);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-}
-
-/* === Floating Round Bubbles Button (#bubbles-fab): Type A Liquid Glass + Magnetic Border Fusion === */
-const FAB_RAD = 29;
-const FAB_DOCK_GAP = 10; // gap from screen border so liquid meniscus visibly reaches & adheres to edge
-let fabGL = null;
-const fab = {
-  x: 0, y: 0, vx: 0, vy: 0,
-  tx: 0, ty: 0,
-  sx: 0, sy: 0, svx: 0, svy: 0, // spring-damped liquid stretch vector
-  scale: 1, scaleV: 0,
-  dragging: false, moved: 0,
-  lastPx: 0, lastPy: 0,
-  initDone: false
-};
-
-function initFabWebGL(){
-  const canvas = document.getElementById('lg-fab-canvas');
-  if(!canvas) return null;
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: false });
-  if(!gl) return null;
-  document.getElementById('app')?.classList.add('has-lg-fab-webgl');
-
-  const vsSrc = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = vec2(a_pos.x*0.5+0.5, 0.5-a_pos.y*0.5); gl_Position = vec4(a_pos,0.0,1.0); }`;
-  const fsSrc = `precision highp float;
-    uniform vec2 u_res;
-    uniform float u_time;
-    uniform vec3 u_accent;
-    uniform vec4 u_fab;      // cx, cy, rad, visibleAlpha
-    uniform vec2 u_stretch;  // liquid squash-and-stretch vector
-    varying vec2 v_uv;
-
-    const float TYPE_A_K = 2.00;
-    const float TYPE_A_RGB = 2.5;
-    const float TYPE_A_BEVEL = 0.42;
-    const float TYPE_A_BLUR = 0.8;
-    const float TYPE_A_TINT = 0.35;
-    const float TYPE_A_RIM = 0.07;
-
-    float smin(float a, float b, float k){
-      if(k <= 0.001) return min(a, b);
-      float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-      return mix(b, a, h) - k * h * (1.0 - h);
-    }
-
-    float sdSeg(vec2 p, vec2 a, vec2 b){
-      vec2 pa = p - a, ba = b - a;
-      float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
-      return length(pa - ba * h);
-    }
-
-    float fabSDF(vec2 px, vec2 center, float R, vec2 stretch){
-      vec2 p = px - center;
-      float sp = length(stretch);
-      vec2 q = p;
-      if(sp > 0.001){
-        vec2 dir = stretch / sp;
-        vec2 perp = vec2(-dir.y, dir.x);
-        float elong = 1.0 + clamp(sp, 0.0, 0.44);
-        float squash = 1.0 / sqrt(elong);
-        q = vec2(dot(p, dir) / elong, dot(p, perp) / squash);
-      }
-      float d = length(q) - R;
-      // Strong magnetic liquid attraction to all 4 screen borders (seolah-olah ingin menyatu)
-      float reach = R * 2.8;
-      float span  = R * 0.62;
-      float off   = R * 0.64;
-      float aRad  = R * 0.60;
-      float magK  = 1.25;
-      float gL = center.x - R;
-      if(gL < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gL));
-        float dA = sdSeg(px, vec2(-off, center.y - span), vec2(-off, center.y + span)) - aRad;
-        d = smin(d, dA, prox * prox * R * magK);
-      }
-      float gR = (u_res.x - center.x) - R;
-      if(gR < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gR));
-        float dA = sdSeg(px, vec2(u_res.x + off, center.y - span), vec2(u_res.x + off, center.y + span)) - aRad;
-        d = smin(d, dA, prox * prox * R * magK);
-      }
-      float gT = center.y - R;
-      if(gT < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gT));
-        float dA = sdSeg(px, vec2(center.x - span, -off), vec2(center.x + span, -off)) - aRad;
-        d = smin(d, dA, prox * prox * R * magK);
-      }
-      float gB = (u_res.y - center.y) - R;
-      if(gB < reach){
-        float prox = smoothstep(reach, 0.0, max(0.0, gB));
-        float dA = sdSeg(px, vec2(center.x - span, u_res.y + off), vec2(center.x + span, u_res.y + off)) - aRad;
-        d = smin(d, dA, prox * prox * R * magK);
-      }
-      return d;
-    }
-
-    vec3 sampleBackdrop(vec2 px){
-      vec2 uv = px / max(u_res, vec2(1.0));
-      vec2 c1 = vec2(0.22 + 0.05*sin(u_time*0.26), 0.18 + 0.04*cos(u_time*0.22));
-      vec2 c2 = vec2(0.80 + 0.05*cos(u_time*0.24), 0.82 + 0.04*sin(u_time*0.20));
-      vec2 c3 = vec2(0.50 + 0.10*sin(u_time*0.18), 0.48 + 0.08*cos(u_time*0.21));
-      float d1 = exp(-length((uv - c1) * vec2(1.05, 1.0)) * 3.0);
-      float d2 = exp(-length((uv - c2) * vec2(1.05, 1.0)) * 2.9);
-      float d3 = exp(-length((uv - c3) * vec2(1.15, 1.0)) * 3.6);
-      vec3 base = mix(vec3(0.082, 0.098, 0.137), vec3(0.043, 0.051, 0.067), clamp(length(uv - 0.5) * 1.45, 0.0, 1.0));
-      base += u_accent * d1 * 0.40;
-      base += vec3(0.388, 0.400, 0.945) * d2 * 0.34;
-      base += mix(u_accent, vec3(0.655, 0.545, 0.980), 0.5) * d3 * 0.18;
-      float rib = exp(-pow(sin(uv.y * 8.0 + sin(uv.x * 3.2 + u_time * 0.22) * 1.25), 2.0) * 14.0);
-      base += mix(u_accent, vec3(0.75, 0.82, 0.98), 0.4) * rib * 0.14;
-      return base;
-    }
-
-    vec3 sampleBlurBg(vec2 px){
-      vec2 d = vec2(TYPE_A_BLUR);
-      return sampleBackdrop(px) * 0.40
-        + sampleBackdrop(px + vec2( d.x, 0.0)) * 0.15
-        + sampleBackdrop(px + vec2(-d.x, 0.0)) * 0.15
-        + sampleBackdrop(px + vec2(0.0,  d.y)) * 0.15
-        + sampleBackdrop(px + vec2(0.0, -d.y)) * 0.15;
-    }
-
-    void main(){
-      float vis = u_fab.w;
-      if(vis <= 0.01) discard;
-      vec2 px = v_uv * u_res;
-      vec2 center = u_fab.xy;
-      float R = u_fab.z;
-      vec2 approx = abs(px - center);
-      if(approx.x > R * 4.2 + 26.0 || approx.y > R * 4.2 + 26.0) discard;
-
-      float d = fabSDF(px, center, R, u_stretch);
-      if(d >= 0.0){
-        if(d >= 26.0) discard;
-        float sh = exp(-(d + 1.4) * 0.12) * 0.42 * vis * smoothstep(26.0, 0.0, d);
-        gl_FragColor = vec4(0.0, 0.0, 0.0, sh);
-        return;
-      }
-
-      float dx = fabSDF(px + vec2(1.2, 0.0), center, R, u_stretch)
-               - fabSDF(px - vec2(1.2, 0.0), center, R, u_stretch);
-      float dy = fabSDF(px + vec2(0.0, 1.2), center, R, u_stretch)
-               - fabSDF(px - vec2(0.0, 1.2), center, R, u_stretch);
-      vec2 n = normalize(vec2(dx, dy) + vec2(1e-5));
-      float t = clamp(1.0 + d / R, 0.0, 1.0);
-
-      float start = 1.0 - TYPE_A_BEVEL;
-      float L = TYPE_A_BEVEL * R;
-      float baseDisp = 0.0;
-      float prismDisp = 0.0;
-      if(t > start){
-        float u = (t - start) / TYPE_A_BEVEL;
-        baseDisp = TYPE_A_K * L * (u * u);
-        float uFold = clamp(1.0 / (2.0 * TYPE_A_K), 0.0, 1.0);
-        if(u > uFold){
-          float v = (u - uFold) / (1.0 - uFold);
-          prismDisp = TYPE_A_RGB * (v * v);
-        }
-      }
-      float rC = sampleBlurBg(px - n * (baseDisp + prismDisp)).r;
-      float gC = sampleBlurBg(px - n * baseDisp).g;
-      float bC = sampleBlurBg(px - n * max(0.0, baseDisp - prismDisp)).b;
-      vec3 g = vec3(rC, gC, bC);
-      float lum = dot(g, vec3(0.299, 0.587, 0.114));
-      g = mix(vec3(lum), g, 1.35);
-      g = (g - 0.5) * 1.02 + 0.5;
-      g = mix(g, vec3(22.0/255.0, 24.0/255.0, 30.0/255.0), TYPE_A_TINT);
-      float rimTop = smoothstep(0.84, 1.0, t) * max(0.0, -n.y) * (0.50 * TYPE_A_RIM);
-      float rimBot = smoothstep(0.84, 1.0, t) * max(0.0,  n.y) * (0.18 * TYPE_A_RIM);
-      g += vec3(rimTop + rimBot);
-
-      float aa = 1.0 - smoothstep(-1.2, 0.0, d);
-      gl_FragColor = vec4(clamp(g, 0.0, 1.0), aa * vis);
-    }`;
-
-  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, 'a_pos');
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  return {
-    canvas, gl, prog,
-    uRes: gl.getUniformLocation(prog, 'u_res'),
-    uTime: gl.getUniformLocation(prog, 'u_time'),
-    uAccent: gl.getUniformLocation(prog, 'u_accent'),
-    uFab: gl.getUniformLocation(prog, 'u_fab'),
-    uStretch: gl.getUniformLocation(prog, 'u_stretch')
-  };
-}
-
-function clampFabTarget(x, y){
-  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
-  const minX = FAB_RAD + FAB_DOCK_GAP, maxX = W - FAB_RAD - FAB_DOCK_GAP;
-  const minY = FAB_RAD + 68, maxY = H - FAB_RAD - 24;
-  return { x: Math.max(minX, Math.min(maxX, x)), y: Math.max(minY, Math.min(maxY, y)) };
-}
-
-function snapFabToBorder(px, py){
-  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
-  const c = clampFabTarget(px, py);
-  const distLeft = c.x;
-  const distRight = W - c.x;
-  const dockX = distLeft < distRight ? (FAB_RAD + FAB_DOCK_GAP) : (W - FAB_RAD - FAB_DOCK_GAP);
-  return { x: dockX, y: c.y };
-}
-
-(function bindBubblesFab(){
-  const btn = document.getElementById('bubbles-fab');
-  if(!btn) return;
-  btn.addEventListener('pointerdown', e=>{
-    e.stopPropagation();
-    btn.setPointerCapture?.(e.pointerId);
-    fab.dragging = true;
-    fab.moved = 0;
-    fab.lastPx = e.clientX;
-    fab.lastPy = e.clientY;
-    fab.vx = 0; fab.vy = 0;
-    fab.scaleV += 0.06; // subtle liquid press swell
-  });
-  window.addEventListener('pointermove', e=>{
-    if(!fab.dragging) return;
-    const dx = e.clientX - fab.lastPx;
-    const dy = e.clientY - fab.lastPy;
-    fab.moved += Math.hypot(dx, dy);
-    fab.lastPx = e.clientX;
-    fab.lastPy = e.clientY;
-    const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
-    fab.x = Math.max(FAB_RAD + 4, Math.min(W - FAB_RAD - 4, fab.x + dx));
-    fab.y = Math.max(FAB_RAD + 12, Math.min(H - FAB_RAD - 12, fab.y + dy));
-    fab.tx = fab.x; fab.ty = fab.y;
-    fab.vx = dx; fab.vy = dy;
-  });
-  const endDrag = ()=>{
-    if(!fab.dragging) return;
-    fab.dragging = false;
-    if(fab.moved <= 8){
-      // Juicy liquid tap rebound + toggle/recenter Bubbles
-      fab.scaleV -= 0.14;
-      if(activeSheet){
-        closeSheet();
-      } else {
-        panX = wrapCoord(panX, PERIOD_X); panY = wrapCoord(panY, PERIOD_Y);
-        velX = -panX * 0.15; velY = -panY * 0.15;
-        toast('Bubbles centered');
-      }
-      const docked = snapFabToBorder(fab.x, fab.y);
-      fab.tx = docked.x; fab.ty = docked.y;
-    } else {
-      // Project fling velocity & magnetically dock to nearest screen border
-      const projX = fab.x + fab.vx * 7;
-      const projY = fab.y + fab.vy * 7;
-      const docked = snapFabToBorder(projX, projY);
-      fab.tx = docked.x; fab.ty = docked.y;
-      fab.scaleV += 0.08;
-    }
-  };
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
-})();
-
-function updateAndRenderBubblesFab(now){
-  const btn = document.getElementById('bubbles-fab');
-  if(!btn) return;
-  const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
-  if(!fab.initDone){
-    fab.initDone = true;
-    fab.x = W - FAB_RAD - FAB_DOCK_GAP;
-    fab.y = Math.max(FAB_RAD + 80, H - FAB_RAD - 94);
-    fab.tx = fab.x; fab.ty = fab.y;
-  } else if(!fab.dragging){
-    // Keep cleanly docked on resize/orientation change
-    const clamped = snapFabToBorder(fab.tx, fab.ty);
-    fab.tx = clamped.x; fab.ty = clamped.y;
-  }
-
-  const readOpen = !$('#read-overlay').classList.contains('hidden');
-  btn.classList.toggle('is-hidden-read', readOpen);
-
-  if(!fab.dragging){
-    // Magnetic spring attraction to docked border target
-    const fx = (fab.tx - fab.x) * 0.17;
-    const fy = (fab.ty - fab.y) * 0.17;
-    fab.vx = (fab.vx + fx) * 0.72;
-    fab.vy = (fab.vy + fy) * 0.72;
-    fab.x += fab.vx;
-    fab.y += fab.vy;
-  } else {
-    // Subtle magnetic border pull while dragging close to left/right edge
-    const gL = fab.x - FAB_RAD, gR = (W - fab.x) - FAB_RAD;
-    if(gL < 48) fab.x -= (1 - Math.max(0, gL)/48) * 0.9;
-    if(gR < 48) fab.x += (1 - Math.max(0, gR)/48) * 0.9;
-  }
-
-  // Spring scale pulse
-  const tgtScale = fab.dragging ? 1.07 : 1.0;
-  fab.scaleV = (fab.scaleV + (tgtScale - fab.scale) * 0.24) * 0.68;
-  fab.scale += fab.scaleV;
-
-  // Liquid squash-and-stretch driven by velocity + subtle magnetic pull toward nearest border
-  let magBiasX = 0, magBiasY = 0;
-  const reach = FAB_RAD * 2.5;
-  const gL = fab.x - FAB_RAD, gR = (W - fab.x) - FAB_RAD;
-  const gT = fab.y - FAB_RAD, gB = (H - fab.y) - FAB_RAD;
-  if(gL < reach) magBiasX -= Math.pow(Math.max(0, 1 - Math.max(0, gL)/reach), 2) * 0.16;
-  if(gR < reach) magBiasX += Math.pow(Math.max(0, 1 - Math.max(0, gR)/reach), 2) * 0.16;
-  if(gT < reach) magBiasY -= Math.pow(Math.max(0, 1 - Math.max(0, gT)/reach), 2) * 0.14;
-  if(gB < reach) magBiasY += Math.pow(Math.max(0, 1 - Math.max(0, gB)/reach), 2) * 0.14;
-
-  const tgtSx = Math.max(-0.42, Math.min(0.42, fab.vx * 0.026 + magBiasX));
-  const tgtSy = Math.max(-0.42, Math.min(0.42, fab.vy * 0.026 + magBiasY));
-  fab.svx = (fab.svx + (tgtSx - fab.sx) * 0.24) * 0.70;
-  fab.svy = (fab.svy + (tgtSy - fab.sy) * 0.24) * 0.70;
-  fab.sx += fab.svx;
-  fab.sy += fab.svy;
-
-  btn.style.transform = `translate3d(${(fab.x - FAB_RAD).toFixed(1)}px, ${(fab.y - FAB_RAD).toFixed(1)}px, 0) scale(${fab.scale.toFixed(3)})`;
-
-  if(!fabGL) fabGL = initFabWebGL();
-  if(!fabGL || fabGL.gl.isContextLost()) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-  if(fabGL.canvas.width !== cw || fabGL.canvas.height !== ch){
-    fabGL.canvas.width = cw; fabGL.canvas.height = ch;
-    fabGL.gl.viewport(0, 0, cw, ch);
-  }
-  const { gl } = fabGL;
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  if(readOpen) return;
-  const acc = parseAccentRgb();
-  gl.useProgram(fabGL.prog);
-  gl.uniform2f(fabGL.uRes, W, H);
-  gl.uniform1f(fabGL.uTime, now * 0.001);
-  gl.uniform3f(fabGL.uAccent, acc[0], acc[1], acc[2]);
-  gl.uniform4f(fabGL.uFab, fab.x, fab.y, FAB_RAD * fab.scale, 1.0);
-  gl.uniform2f(fabGL.uStretch, fab.sx, fab.sy);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 const stage = $('#sphere-stage');
