@@ -53,6 +53,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
   radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
   radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
+#lg-stage-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
 
 /* Minimal Floating Brand Pill (Zero Heavy Header, Zero Tab Bar) */
 .floating-top{
@@ -74,66 +75,78 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   box-shadow:0 8px 24px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
   color:var(--ink);font-size:12.5px;font-weight:750;
 }
+/* Type A Liquid Glass applied to +humba Header Logo Pill (borderless, WebGL GPU refracted) */
+#brand-glass-pill{
+  border:none!important;
+  background:rgba(22,24,30,0.35)!important;
+  backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02)!important;
+  -webkit-backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013)!important;
+}
+#app.has-lg-webgl #brand-glass-pill{
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013)!important;
+}
 .brand-dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;line-height:1}
 .glass-pill-btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;color:var(--muted)}
 .glass-pill-btn:hover{color:var(--ink)}
 
 /* Apple Watch Exact Hexagonal Honeycomb Stage on 3:1 Spherical Dome */
-#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2}
 #sphere-stage:active{cursor:grabbing}
-.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.84) 86%);z-index:22}
+.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.72) 88%);z-index:22}
 #sphere-layer{position:absolute;inset:0}
 
-/* Equal Base-Size Liquid Glass Bubbles */
+/* Equal Base-Size Liquid Glass Bubbles (2List Whole Pill Type A Optics — Borderless) */
 .s-bubble{
   position:absolute;left:50%;top:50%;
   width:84px;height:84px;border-radius:9999px;
   padding:0!important;min-height:0!important;
+  border:none!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   text-align:center;will-change:transform,opacity,filter;cursor:pointer;
-  transition:background .22s ease, border-color .22s ease, box-shadow .22s ease;
+  transition:color .2s ease;
 }
 .s-bubble svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .s-bubble.is-accent svg{width:32px;height:32px;stroke-width:2.7}
 
-/* CATEGORY 1: VISIBLE BUBBLES (Liquid Glass Crystal Look) */
+/* CATEGORY 1: VISIBLE BUBBLES (Type A Liquid Glass — fallback when WebGL off, transparent over WebGL canvas when on) */
 .s-bubble.is-visible-cat{
-  background:linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(20,24,34,0.62) 100%);
+  background:rgba(22,24,30,0.35);
   color:var(--ink);
-  border:1px solid rgba(255,255,255,0.24);
-  backdrop-filter:blur(22px) saturate(190%);
-  -webkit-backdrop-filter:blur(22px) saturate(190%);
-  box-shadow:
-    0 14px 32px rgba(0,0,0,0.44),
-    0 2px 8px rgba(0,0,0,0.22),
-    inset 0 1.5px 1px rgba(255,255,255,0.34),
-    inset 0 -1px 2px rgba(0,0,0,0.35);
+  backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
+  -webkit-backdrop-filter:blur(0.8px) saturate(135%) contrast(1.02);
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
 }
 .s-bubble.is-visible-cat.is-accent{
-  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.88) 58%, rgba(2,132,199,0.92) 100%);
+  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.88), rgba(56,189,248,0.72) 60%, rgba(2,132,199,0.78) 100%);
   color:var(--accent-ink);
-  border:1px solid rgba(255,255,255,0.52);
-  box-shadow:
-    0 18px 42px rgba(56,189,248,0.42),
-    inset 0 2px 2px rgba(255,255,255,0.68),
-    inset 0 -2px 6px rgba(2,80,130,0.4);
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22), inset 0 1.2px 1.5px rgba(255,255,255,0.08);
 }
 .s-bubble.is-visible-cat.is-center-king:not(.is-accent){
-  border-color:rgba(186,230,253,0.55);
-  box-shadow:
-    0 18px 38px rgba(56,189,248,0.22),
-    0 4px 12px rgba(0,0,0,0.36),
-    inset 0 1.5px 1.5px rgba(255,255,255,0.45);
+  color:var(--accent);
 }
 
-/* CATEGORY 2: EDGE BUBBLES (Soft Translucent Horizon Glass) */
+/* CATEGORY 2: EDGE BUBBLES (Soft Horizon Glass — Borderless) */
 .s-bubble.is-edge-cat{
-  background:rgba(255,255,255,0.04);
+  background:rgba(22,24,30,0.22);
   color:rgba(220,230,245,0.55);
-  border:1px solid rgba(255,255,255,0.09);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter:blur(0.8px);
+  -webkit-backdrop-filter:blur(0.8px);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.025);
+}
+#app.has-lg-webgl .s-bubble.is-visible-cat,
+#app.has-lg-webgl .s-bubble.is-visible-cat.is-accent,
+#app.has-lg-webgl .s-bubble.is-edge-cat{
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+#app.has-lg-webgl .s-bubble.is-visible-cat.is-accent{
+  color:var(--ink)!important;
 }
 .s-bubble.is-edge-cat .b-label{opacity:0;transform:scale(0.8)}
 .b-label{font-size:10px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .18s ease,transform .18s ease}
@@ -210,9 +223,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 </head>
 <body>
 <div id="app">
+  <!-- Unified 60fps WebGL Type A Liquid Glass Canvas (Bubbles + +humba Header Logo Pill) -->
+  <canvas id="lg-stage-canvas" aria-hidden="true"></canvas>
+
   <!-- Floating Minimal Top Brand Bar -->
   <div class="floating-top">
-    <div class="glass-pill">
+    <div id="brand-glass-pill" class="glass-pill">
       <span class="brand-dot">+</span>
       <span>+humba</span>
       <span id="space-label" style="color:var(--muted);font-weight:600;font-size:11px;margin-left:2px"></span>
@@ -482,6 +498,9 @@ function animateHoneycomb(){
   });
 
   const visibleCutoff = Math.max(145, Math.min(205, maxVisibleRadius));
+  const glBubbles = [];
+  const halfW = window.innerWidth * 0.5;
+  const halfH = window.innerHeight * 0.5;
   cells.forEach((c, i)=>{
     const el = els[i];
     if(!el) return;
@@ -511,10 +530,244 @@ function animateHoneycomb(){
     el.style.opacity = opacity.toFixed(3);
     el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
     el.style.zIndex = isKing ? '20' : String(Math.round(c.z * 18));
+
+    glBubbles.push({
+      x: halfW + fx,
+      y: halfH + fy,
+      rad: (BASE_SIZE * 0.5) * c.scale,
+      alpha: opacity,
+      isAccent: c.item.accent ? 1 : 0,
+      isKing: isKing ? 1 : 0,
+      z: isKing ? 99 : c.z
+    });
   });
+
+  renderTypeALiquidGlass(glBubbles, performance.now());
 
   if(king) $('#center-readout').textContent = `Glide bubbles · Center: ${king.item.label}`;
   requestAnimationFrame(animateHoneycomb);
+}
+
+/* === Unified 60fps WebGL1 GLSL Type A Liquid Glass Renderer ===
+   Applies exact 2List Whole Pill Type A (K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON)
+   to BOTH all Honeycomb Bubbles (.s-bubble) AND the +humba Header Logo Pill (#brand-glass-pill)! */
+const LG_MAX_BUBBLES = 24;
+let lgGL = null;
+const lgPosBuf = new Float32Array(LG_MAX_BUBBLES * 4);
+const lgMetaBuf = new Float32Array(LG_MAX_BUBBLES * 4);
+
+function parseAccentRgb(){
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const m = raw.match(/^#([0-9a-f]{6})$/i);
+  if(m){
+    const n = parseInt(m[1], 16);
+    return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
+  }
+  return [56/255, 189/255, 248/255];
+}
+
+function initTypeALiquidGlass(){
+  const canvas = document.getElementById('lg-stage-canvas');
+  if(!canvas) return null;
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+  if(!gl) return null;
+  document.getElementById('app')?.classList.add('has-lg-webgl');
+
+  const vsSrc = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = vec2(a_pos.x*0.5+0.5, 0.5-a_pos.y*0.5); gl_Position = vec4(a_pos,0.0,1.0); }`;
+  const fsSrc = `precision highp float;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform vec3 u_accent;
+    uniform vec4 u_brandRect; // x, y, w, h (CSS px) of +humba header logo pill
+    uniform int u_count;
+    uniform vec4 u_bPos[${LG_MAX_BUBBLES}];   // cx, cy, rad, alpha
+    uniform vec4 u_bMeta[${LG_MAX_BUBBLES}];  // isAccent, isKing, 0, 0
+    varying vec2 v_uv;
+
+    // Type A Constants (Exact 2List Whole Pill Type A)
+    const float TYPE_A_K = 2.00;
+    const float TYPE_A_RGB = 2.5;
+    const float TYPE_A_BEVEL = 0.42;
+    const float TYPE_A_BLUR = 0.8;
+    const float TYPE_A_TINT = 0.35;
+    const float TYPE_A_RIM = 0.07;
+
+    vec3 sampleBackdrop(vec2 px){
+      vec2 uv = px / max(u_res, vec2(1.0));
+      vec2 c1 = vec2(0.22 + 0.05*sin(u_time*0.26), 0.18 + 0.04*cos(u_time*0.22));
+      vec2 c2 = vec2(0.80 + 0.05*cos(u_time*0.24), 0.82 + 0.04*sin(u_time*0.20));
+      vec2 c3 = vec2(0.50 + 0.10*sin(u_time*0.18), 0.48 + 0.08*cos(u_time*0.21));
+      float d1 = exp(-length((uv - c1) * vec2(1.05, 1.0)) * 3.0);
+      float d2 = exp(-length((uv - c2) * vec2(1.05, 1.0)) * 2.9);
+      float d3 = exp(-length((uv - c3) * vec2(1.15, 1.0)) * 3.6);
+      vec3 base = mix(vec3(0.082, 0.098, 0.137), vec3(0.043, 0.051, 0.067), clamp(length(uv - 0.5) * 1.45, 0.0, 1.0));
+      base += u_accent * d1 * 0.36;
+      base += vec3(0.388, 0.400, 0.945) * d2 * 0.30;
+      base += mix(u_accent, vec3(0.655, 0.545, 0.980), 0.5) * d3 * 0.16;
+      // Subtle ambient light ribbons so Type A bevel refraction & inverted RGB are visibly alive
+      float rib = exp(-pow(sin(uv.y * 8.0 + sin(uv.x * 3.2 + u_time * 0.22) * 1.25), 2.0) * 14.0);
+      base += mix(u_accent, vec3(0.75, 0.82, 0.98), 0.4) * rib * 0.11;
+      return base;
+    }
+
+    vec3 sampleBlurBg(vec2 px){
+      vec2 d = vec2(TYPE_A_BLUR);
+      return sampleBackdrop(px) * 0.40
+        + sampleBackdrop(px + vec2( d.x, 0.0)) * 0.15
+        + sampleBackdrop(px + vec2(-d.x, 0.0)) * 0.15
+        + sampleBackdrop(px + vec2(0.0,  d.y)) * 0.15
+        + sampleBackdrop(px + vec2(0.0, -d.y)) * 0.15;
+    }
+
+    vec3 applyTypeAOptics(vec2 px, vec2 delta, float dist, float R, float isAccent, float isKing){
+      float t = clamp(dist / R, 0.0, 1.0);
+      vec2 n = dist > 0.0001 ? (delta / dist) : vec2(0.0);
+      float start = 1.0 - TYPE_A_BEVEL;
+      float L = TYPE_A_BEVEL * R;
+      float baseDisp = 0.0;
+      float prismDisp = 0.0;
+      if(t > start){
+        float u = (t - start) / TYPE_A_BEVEL;
+        baseDisp = TYPE_A_K * L * (u * u);
+        float uFold = clamp(1.0 / (2.0 * TYPE_A_K), 0.0, 1.0);
+        if(u > uFold){
+          float v = (u - uFold) / (1.0 - uFold);
+          prismDisp = TYPE_A_RGB * (v * v);
+        }
+      }
+      float rC = sampleBlurBg(px - n * (baseDisp + prismDisp)).r;
+      float gC = sampleBlurBg(px - n * baseDisp).g;
+      float bC = sampleBlurBg(px - n * max(0.0, baseDisp - prismDisp)).b;
+      vec3 g = vec3(rC, gC, bC);
+      float lum = dot(g, vec3(0.299, 0.587, 0.114));
+      g = mix(vec3(lum), g, 1.35);
+      g = (g - 0.5) * 1.02 + 0.5;
+      // Type A Tint (35%) — Accent bubble carries subtle accent crystal hue while staying Type A glass
+      if(isAccent > 0.5){
+        g = mix(g, u_accent, 0.36);
+      } else {
+        g = mix(g, vec3(22.0/255.0, 24.0/255.0, 30.0/255.0), TYPE_A_TINT);
+        if(isKing > 0.5){
+          g = mix(g, u_accent, 0.08);
+        }
+      }
+      // Subtle Type A Rim (7%) — seamless, borderless
+      float rimTop = smoothstep(0.84, 1.0, t) * max(0.0, -n.y) * (0.50 * TYPE_A_RIM);
+      float rimBot = smoothstep(0.84, 1.0, t) * max(0.0,  n.y) * (0.18 * TYPE_A_RIM);
+      g += vec3(rimTop + rimBot);
+      return clamp(g, 0.0, 1.0);
+    }
+
+    void main(){
+      vec2 px = v_uv * u_res;
+      vec3 col = sampleBackdrop(px);
+
+      // 1) Render Honeycomb Bubbles with exact Type A spherical refraction
+      for(int i = 0; i < ${LG_MAX_BUBBLES}; i++){
+        if(i >= u_count) break;
+        vec4 bp = u_bPos[i];
+        vec4 bm = u_bMeta[i];
+        float R = bp.z;
+        float alpha = bp.w;
+        if(R <= 1.0 || alpha <= 0.01) continue;
+        vec2 delta = px - bp.xy;
+        float dist = length(delta);
+        if(dist >= R){
+          // Soft Type A ambient shadow (Shadow=ON)
+          float sh = exp(-max(0.0, dist - R + 1.5) * 0.12) * 0.36 * alpha * smoothstep(R + 24.0, R, dist);
+          col *= (1.0 - sh);
+          continue;
+        }
+        vec3 glass = applyTypeAOptics(px, delta, dist, R, bm.x, bm.y);
+        float aa = 1.0 - smoothstep(R - 1.1, R, dist);
+        col = mix(col, glass, aa * alpha);
+      }
+
+      // 2) Render +humba Header Logo Pill (#brand-glass-pill) with exact Type A Capsule SDF
+      if(u_brandRect.z > 8.0 && u_brandRect.w > 8.0){
+        float R = u_brandRect.w * 0.5;
+        float leftX = u_brandRect.x + R;
+        float rightX = max(leftX, u_brandRect.x + u_brandRect.z - R);
+        float cy = u_brandRect.y + R;
+        vec2 cPt = vec2(clamp(px.x, leftX, rightX), cy);
+        vec2 delta = px - cPt;
+        float dist = length(delta);
+        if(dist >= R){
+          float sh = exp(-max(0.0, dist - R + 1.5) * 0.13) * 0.34 * smoothstep(R + 22.0, R, dist);
+          col *= (1.0 - sh);
+        } else {
+          vec3 glass = applyTypeAOptics(px, delta, dist, R, 0.0, 0.0);
+          float aa = 1.0 - smoothstep(R - 1.1, R, dist);
+          col = mix(col, glass, aa);
+        }
+      }
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }`;
+
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  return {
+    canvas, gl, prog,
+    uRes: gl.getUniformLocation(prog, 'u_res'),
+    uTime: gl.getUniformLocation(prog, 'u_time'),
+    uAccent: gl.getUniformLocation(prog, 'u_accent'),
+    uBrandRect: gl.getUniformLocation(prog, 'u_brandRect'),
+    uCount: gl.getUniformLocation(prog, 'u_count'),
+    uBPos: gl.getUniformLocation(prog, 'u_bPos'),
+    uBMeta: gl.getUniformLocation(prog, 'u_bMeta')
+  };
+}
+
+function renderTypeALiquidGlass(list, now){
+  if(!lgGL) lgGL = initTypeALiquidGlass();
+  if(!lgGL || lgGL.gl.isContextLost()) return;
+  const W = Math.max(1, window.innerWidth);
+  const H = Math.max(1, window.innerHeight);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if(lgGL.canvas.width !== cw || lgGL.canvas.height !== ch){
+    lgGL.canvas.width = cw; lgGL.canvas.height = ch;
+    lgGL.gl.viewport(0, 0, cw, ch);
+  }
+  list.sort((a, b) => a.z - b.z);
+  const count = Math.min(LG_MAX_BUBBLES, list.length);
+  for(let i = 0; i < count; i++){
+    const b = list[i];
+    lgPosBuf[i*4] = b.x;
+    lgPosBuf[i*4+1] = b.y;
+    lgPosBuf[i*4+2] = b.rad;
+    lgPosBuf[i*4+3] = b.alpha;
+    lgMetaBuf[i*4] = b.isAccent;
+    lgMetaBuf[i*4+1] = b.isKing;
+    lgMetaBuf[i*4+2] = 0;
+    lgMetaBuf[i*4+3] = 0;
+  }
+  const brandEl = document.getElementById('brand-glass-pill');
+  const br = brandEl ? brandEl.getBoundingClientRect() : { left:0, top:0, width:0, height:0 };
+  const acc = parseAccentRgb();
+  const { gl } = lgGL;
+  gl.useProgram(lgGL.prog);
+  gl.uniform2f(lgGL.uRes, W, H);
+  gl.uniform1f(lgGL.uTime, now * 0.001);
+  gl.uniform3f(lgGL.uAccent, acc[0], acc[1], acc[2]);
+  gl.uniform4f(lgGL.uBrandRect, br.left, br.top, br.width, br.height);
+  gl.uniform1i(lgGL.uCount, count);
+  gl.uniform4fv(lgGL.uBPos, lgPosBuf);
+  gl.uniform4fv(lgGL.uBMeta, lgMetaBuf);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 const stage = $('#sphere-stage');
