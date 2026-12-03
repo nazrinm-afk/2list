@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thumba-pwa-v20261204-03';
+const CACHE_NAME = 'thumba-pwa-v20261204-04';
 const PRECACHE_ASSETS = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', event => {
@@ -19,8 +19,11 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const req = event.request.mode === 'navigate'
+    ? new Request(event.request.url, { cache: 'no-cache' })
+    : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then(res => {
         if (res && res.status === 200) {
           const clone = res.clone();
