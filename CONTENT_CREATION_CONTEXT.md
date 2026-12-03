@@ -26,11 +26,30 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
      - **`Instagram`, `Facebook`, `YouTube`, `TikTok`, `Threads`** *(Direct App Launchers — quick pop straight into external social media app, NOT internal pages)*
      - **`Reset`** *(Smooth sphere rotation back to **Titik Nol `0, 0`**, anchored on the ONE designated **Main `+` Bubble**)*
    - **Testing (Under one-by-one review before moving to Confirmed):**
-     - **`Ideas`**, **`Quick VO`**, **`Shoot`** *(no Conti Sheet)*, **`Plan`**, **`Radar`**, **`Notes`** *(freeform brainstorm scratchpad with 1-tap `→ Turn into Idea`)*.
+     - **`Ideas`**, **`Quick VO`**, **`Shoot`** *(no Conti Sheet)*, **`Plan`**, **`Radar`**, **`Notes`** *(freeform brainstorm scratchpad with 1-tap `→ Turn into Idea`)*, **`Copywriting`** *(for finished or client-supplied videos — brief or 0%-storage clip study → ready-to-post copy & hashtags)*.
 
 ---
 
-## 2. Language, AI & Non-Linear Workflow Spec
+## 2. Brainstorm Blueprint (Locked for Next Build — NOT Yet Coded into `/tambah/index.html`)
+
+The following architecture decisions were brainstormed after commit `3152dac` and are saved here so nothing is lost:
+
+1. **`+humbaprint` Two-Layer Powerhouse Architecture:**
+   - **Layer 1 — `DNA` (Always Active, even in `Custom` mode):** The creator's permanent identity & voice fingerprint — *Identity & Niche, Products/Core Topics, Target Audience, Language & Tone, Personal Life Angles (hobbies/travel/daily habits), and Voice Samples (0%-storage past video/audio + public/inspo handles)*.
+   - **Layer 2 — `Default Setting` (Used automatically on `+humbaprint` default; overridden cleanly when user picks `Custom` in T2):** *Default content type/nature, target duration (`15s / 30s / 60s / 90s+`), delivery style (`Visual + Text / Faceless + VO / On Camera`), posting rhythm (1x/3x/Daily), and default CTA*.
+2. **Refined `Ideas` Flow (Keep Scripts Inside `Ideas` — NO Separate `Scripts` Bubble):**
+   - Add **1-tap `👁️ Read Mode` button** directly on ready cards in the `Ideas` list (plus `All | Sparks | Ready` filter) so creators can jump straight to teleprompter reading on set.
+   - **Invisible Tier Evolution (`T1 → T2a → T2b → T3`):**
+     - **T1 (Keyword / Spark):** Quick capture from `+` (`Voice / Photo / Text`).
+     - **T2a (Title & Story Dump):** Rename keyword to Title + freeform Story/Details box (with 🎤 Gemini Audio mic option for long natural storytelling like the Langkawi/Public Gold example; optional for research-only topics).
+     - **T2b (AI Direction):** Choose **`+humbaprint` (Default — skips repetitive fields!)** OR **`Custom`** (overrides `Default Setting` while keeping `DNA` intact!) + Duration + Style + Soft-Sell (`Start / Middle / End`).
+     - **T3 (Ready Output):** Full script/VO, Read Mode, Shotlist (synced to `Shoot`), Caption & Hashtags.
+3. **30-Day AI Content Calendar (Boards-Inspired, Powered by `+humbaprint`):**
+   - Upgrade **`Plan`** into a monthly calendar view with a 1-tap **`✨ Fill Calendar`** button that populates target posting dates (based on the user's weekly rhythm in `+humbaprint`) with concise 1-sentence niche-specific idea angles (each day is a T1 seed that opens straight into T2a→T2b→T3, with a per-day `↻` swap button).
+
+---
+
+## 3. Language, AI & Non-Linear Workflow Spec
 
 - **Global English UI + Adaptive-Language AI Output:** All UI labels are clean English for worldwide users; Gemini AI automatically detects and writes scripts in the user's own language/dialect (Malay, Manglish, English, Indonesian, etc.) from their **`+humbaprint`**.
 - **Non-Linear Capture (`+` Bubble):** Supports 3 entry paths — **New Idea** (text or real **Gemini Audio** mic capture), **Raw Clips** (already filmed, needs story flow before editing), and **VO Only** (already edited video, generates timed voiceover by duration).
