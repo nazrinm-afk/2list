@@ -18,9 +18,15 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
    - Intentionally distinct look & feel: softer, translucent frosted glass silhouettes (`opacity: 0.16–0.60`, subtle depth blur, labels hidden) so the eye stays calm on the center while signaling 360° spatial depth.
 3. **Tap Anywhere & Expand-to-Dominate Transition:**
    - Every bubble (center or edge) is immediately tappable. Tapping a bubble launches a smooth radial expansion from that bubble's live coordinates until it dominates the screen and reveals its workspace (collapsing back into the bubble on `✕`).
-4. **Ever-Changing Bubbles:**
-   - Users can show or hide tool & platform bubbles live inside the **`Settings`** bubble.
-   - Current catalog: **`+` (Add)** *(pinned)*, **`Ideas`**, **`Shoot`** *(solo shot checklist + drag-drop + Read Mode — NO Conti Sheet)*, **`Quick VO`**, **`Plan`**, **`+humbaprint`** *(Voice DNA)*, **`Radar`** *(AI topic trends)*, **`TikTok`**, **`Instagram`**, **`YouTube`**, **`Threads`**, **`Facebook`**, and **`Settings`** *(pinned)*.
+4. **Ever-Changing Bubbles & Official Status Board (Confirmed vs Testing):**
+   - **Confirmed:**
+     - **`+` (Add)** *(pinned — opens as a **Floating Center Liquid Glass Popup**, NOT a full page; never auto-summons keyboard until user taps text field; keyboard-safe via `visualViewport`)*
+     - **`Settings`** *(pinned — Spaces switcher, Bubble Manager, API key, JSON backup)*
+     - **`+humbaprint`** *(Voice DNA — zero-storage past video/audio study + public/inspo handles)*
+     - **`Instagram`, `Facebook`, `YouTube`, `TikTok`, `Threads`** *(Direct App Launchers — quick pop straight into external social media app, NOT internal pages)*
+     - **`Reset`** *(Smooth sphere rotation back to **Titik Nol `0, 0`**, anchored on the ONE designated **Main `+` Bubble**)*
+   - **Testing (Under one-by-one review before moving to Confirmed):**
+     - **`Ideas`**, **`Quick VO`**, **`Shoot`** *(no Conti Sheet)*, **`Plan`**, **`Radar`**.
 
 ---
 
