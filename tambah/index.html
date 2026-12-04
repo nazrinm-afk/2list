@@ -619,8 +619,9 @@ let activeSheet = null;
 let activePlatform = 'All';
 let selectedIdeaId = null;
 let selectedNoteId = null;
-let ideaListFilter = 'all'; // 'all' | 'sparks' | 'ready'
+let ideaListFilter = 'all'; // 'all' | 'ready'
 let ideaStageTab = 'story'; // 'story' (T2a) | 'direction' (T2b) | 'script' (T3)
+let hpTab = 'dna'; // 'dna' | 'content'
 let selectedCalDate = null;
 let captureMode = 'idea';
 let capturePlatform = 'TikTok';
@@ -1372,6 +1373,24 @@ function initSlidingToggles(){
 }
 
 function applySegAction(act, val){
+  if(act==='set-hp-tab'){
+    hpTab = val === 'content' ? 'content' : 'dna';
+    const seg = document.querySelector('.lg-seg[data-seg-act="set-hp-tab"]');
+    if(seg){
+      const idx = hpTab === 'content' ? 1 : 0;
+      const pill = seg.querySelector('.lg-seg-pill');
+      if(pill) pill.style.transform = `translate3d(${idx * 100}%,0,0)`;
+      seg.querySelectorAll('.lg-seg-btn').forEach((b,i)=>b.classList.toggle('is-active', i===idx));
+    }
+    const dnaEl = $('#hp-panel-dna'), conEl = $('#hp-panel-content');
+    if(dnaEl && conEl){
+      dnaEl.style.display = hpTab === 'dna' ? 'flex' : 'none';
+      conEl.style.display = hpTab === 'content' ? 'flex' : 'none';
+    } else {
+      renderSheet();
+    }
+    return;
+  }
   const it = space.items.find(x=>x.id===selectedIdeaId);
   if(!it) return;
   if(act==='set-preset-mode'){ it.presetMode = val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); }
@@ -1710,13 +1729,14 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
-    ey.textContent = 'DNA + DEFAULT SETTINGS';
+    ey.textContent = '';
     ti.textContent = '+humbaprint';
     body.innerHTML = `
+      ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
       <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:14px">
-        <div class="card" style="display:flex;flex-direction:column;gap:11px">
+        <div id="hp-panel-dna" class="card" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:11px">
           <div class="card-head" style="margin-bottom:0">
-            <span class="eyebrow">1. DNA (ALWAYS ACTIVE, EVEN IN CUSTOM)</span>
+            <span class="eyebrow">DNA</span>
             <span class="sub">${hp.videosStudied||0} clips</span>
           </div>
           <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Full-time Public Gold agent helping young earners save gold"></label>
@@ -1738,8 +1758,8 @@ function renderSheet(){
           </div>
         </div>
 
-        <div class="card" style="display:flex;flex-direction:column;gap:11px">
-          <span class="eyebrow">2. DEFAULT SETTINGS (OVERRIDDEN IN CUSTOM MODE)</span>
+        <div id="hp-panel-content" class="card" style="display:${hpTab==='content'?'flex':'none'};flex-direction:column;gap:11px">
+          <span class="eyebrow">Content Setting</span>
           <label>Default Content Nature<input type="text" name="defaultNature" value="${esc(hp.defaultNature||'')}" placeholder="e.g. Practical tips + soft-sell gold education"></label>
           <div class="row">
             <label style="flex:1">Default Duration
@@ -1764,6 +1784,7 @@ function renderSheet(){
         <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
       </form>
     `;
+    initSlidingToggles();
   } else if(activeSheet === 'notes'){
     ey.textContent = 'FREEFORM SCRATCHPAD';
     ti.textContent = 'Notes';
@@ -1974,6 +1995,7 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
+  if(act==='set-hp-tab'){ applySegAction('set-hp-tab', el.dataset.val); return; }
   if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
   if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
   if(act==='set-vstyle'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.videoStyle = el.dataset.val; saveSpace(space); renderSheet(); } return; }
@@ -2259,7 +2281,7 @@ document.addEventListener('submit', e=>{
     hp.reviewPlacement = String(d.reviewPlacement || hp.reviewPlacement || 'middle');
     hp.weeklyRhythm = Math.max(1, Math.min(7, Number(d.weeklyRhythm)||3));
     hp.defaultCta = String(d.defaultCta||'').trim();
-    saveSpace(space); toast('+humbaprint DNA & Defaults saved!');
+    saveSpace(space); toast('+humbaprint saved!');
   }
   if(f.id==='new-space-form'){
     const nm = String(d.spaceName||'').trim();
