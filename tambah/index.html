@@ -1459,17 +1459,18 @@ function initSlidingToggles(){
 
 function applySegAction(act, val){
   if(act==='set-hp-tab'){
-    hpTab = val === 'content' ? 'content' : 'dna';
+    hpTab = ['dna','pool','content'].includes(val) ? val : 'dna';
     const seg = document.querySelector('.lg-seg[data-seg-act="set-hp-tab"]');
     if(seg){
-      const idx = hpTab === 'content' ? 1 : 0;
+      const idx = hpTab === 'pool' ? 1 : (hpTab === 'content' ? 2 : 0);
       const pill = seg.querySelector('.lg-seg-pill');
       if(pill) pill.style.transform = `translate3d(${idx * 100}%,0,0)`;
       seg.querySelectorAll('.lg-seg-btn').forEach((b,i)=>b.classList.toggle('is-active', i===idx));
     }
-    const dnaEl = $('#hp-panel-dna'), conEl = $('#hp-panel-content');
-    if(dnaEl && conEl){
+    const dnaEl = $('#hp-panel-dna'), poolEl = $('#hp-panel-pool'), conEl = $('#hp-panel-content');
+    if(dnaEl && poolEl && conEl){
       dnaEl.style.display = hpTab === 'dna' ? 'flex' : 'none';
+      poolEl.style.display = hpTab === 'pool' ? 'flex' : 'none';
       conEl.style.display = hpTab === 'content' ? 'flex' : 'none';
     } else {
       renderSheet();
@@ -1824,12 +1825,7 @@ function renderSheet(){
     ey.textContent = '';
     ti.textContent = '+humbaprint';
     body.innerHTML = `
-      <div class="hp-topbar">
-        ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
-        <button type="submit" form="humbaprint-form" class="hp-save-circle" aria-label="Save +humbaprint" title="Save +humbaprint">
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
+      ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'pool',label:'Pool'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
       <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:14px">
         <div id="hp-panel-dna" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:14px">
           <div class="card" style="display:flex;flex-direction:column;gap:12px">
@@ -1849,27 +1845,6 @@ function renderSheet(){
                 <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
               </div>
               <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
-            </div>
-          </div>
-
-          <div class="card" style="display:flex;flex-direction:column;gap:12px">
-            <div class="card-head" style="margin-bottom:0">
-              <span class="eyebrow">Pool</span>
-              <span class="sub" id="pool-count">${activePool.size} active</span>
-            </div>
-            <div class="pool-cloud" id="pool-cloud">
-              ${allPoolTags.map(tag=>{
-                const isOn = activePool.has(tag);
-                const isCustom = !POOL_PRESETS.includes(tag);
-                return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
-                  <span>${esc(tag)}</span>
-                  ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
-                </button>`;
-              }).join('')}
-            </div>
-            <div class="row">
-              <input type="text" id="pool-add-input" placeholder="Add flavor… (e.g. emas, affiliate, gen z)" style="flex:1">
-              <button type="button" class="primary" data-act="add-pool" style="flex-shrink:0;padding:8px 14px">+ Add</button>
             </div>
           </div>
 
@@ -1895,6 +1870,27 @@ function renderSheet(){
           </details>
         </div>
 
+        <div id="hp-panel-pool" class="card" style="display:${hpTab==='pool'?'flex':'none'};flex-direction:column;gap:12px">
+          <div class="card-head" style="margin-bottom:0">
+            <span class="eyebrow">Pool</span>
+            <span class="sub" id="pool-count">${activePool.size} active</span>
+          </div>
+          <div class="pool-cloud" id="pool-cloud">
+            ${allPoolTags.map(tag=>{
+              const isOn = activePool.has(tag);
+              const isCustom = !POOL_PRESETS.includes(tag);
+              return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
+                <span>${esc(tag)}</span>
+                ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="row">
+            <input type="text" id="pool-add-input" placeholder="Add flavor… (e.g. emas, affiliate, gen z)" style="flex:1">
+            <button type="button" class="primary" data-act="add-pool" style="flex-shrink:0;padding:8px 14px">+ Add</button>
+          </div>
+        </div>
+
         <div id="hp-panel-content" class="card" style="display:${hpTab==='content'?'flex':'none'};flex-direction:column;gap:11px">
           <span class="eyebrow">Content Setting</span>
           <label>Default Content Nature<input type="text" name="defaultNature" value="${esc(hp.defaultNature||'')}" placeholder="e.g. Practical tips + soft-sell gold education"></label>
@@ -1917,6 +1913,8 @@ function renderSheet(){
           </label>
           <label>Default CTA<input type="text" name="defaultCta" value="${esc(hp.defaultCta||'')}" placeholder="e.g. Click link in bio or comment GOLD"></label>
         </div>
+
+        <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
       </form>
     `;
     initSlidingToggles();
