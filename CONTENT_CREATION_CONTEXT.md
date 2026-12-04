@@ -34,8 +34,11 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
 
 The following architecture decisions are now implemented live in `/tambah/index.html`:
 
-1. **`+humbaprint` Two-Layer Powerhouse Architecture (Top Liquid Glass Toggle: `DNA` | `Content Setting`):**
-   - **Layer 1 — `DNA` (Always Active, even in `Custom` mode):** The creator's permanent identity & voice fingerprint — *Identity & Niche, Products/Core Topics, Target Audience, Language & Tone, Personal Life Angles (hobbies/travel/daily habits), and Voice Samples (0%-storage past video/audio + public/inspo handles)*.
+1. **`+humbaprint` Two-Layer Powerhouse Architecture (Top Liquid Glass Toggle: `DNA` | `Content Setting` + Inline Circular Save Button):**
+   - **Layer 1 — `DNA` (Always Active, even in `Custom` mode):**
+     - *Identity & Niche*, *Product / Services*, and *Age Target* (dual-handle `18–80` IN/OUT range slider).
+     - **`Pool`** (separate bubble box inside `DNA`): interactive Liquid Glass flavor bubbles (presets like *Warm, Casual, Storytelling, Gen Z, Affiliate* + custom user-added words like *emas*, *langkawi*, etc.) that AI uses for tone & flavor.
+     - **`Advance`** (collapsible drawer inside `DNA`): hides *Inspo* (Social Media platform dropdown + handle) and *Upload* (0 KB clip study). User's own account (`ownPlatform` + `ownHandle`) is relocated to **`Settings`**, and `+humbaprint` AI continues to study it automatically.
    - **Layer 2 — `Content Setting` (Used automatically on `+humbaprint` default; overridden cleanly when user picks `Custom` in T2):** *Default content type/nature, target duration (`15s / 30s / 60s / 90s+`), delivery style (`Visual + Text / Voiceovers / On Camera`), **`Review Placement`** (4 visual `IN`/`OUT` Y-axis graph radio cards: `Direct`, `Beginning`, `Middle`, `End`), posting rhythm (1x/3x/Daily), and default CTA*.
 2. **Refined `Vault` Flow (Keep Scripts Inside `Vault` — NO Separate `Scripts` Bubble):**
    - **Minimal `Vault` List:** Clean `Vault` title only (no eyebrow/count/Add button), `All | Ready` filter (no `Sparks`), and **swipeable idea cards** (swipe right → icon-only Read/Teleprompter button active only once T3 script exists; swipe left → icon-only Delete button).

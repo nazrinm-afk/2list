@@ -369,6 +369,84 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .rp-svg{width:100%;height:48px;display:block}
 .btn-danger-soft{background:rgba(248,113,113,0.14)!important;border-color:rgba(248,113,113,0.35)!important;color:#fca5a5!important}
 
+/* +humbaprint Topbar with Circular Save Button */
+.hp-topbar{display:flex;align-items:center;gap:10px}
+.hp-topbar .lg-seg{flex:1}
+.hp-save-circle{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;border-radius:9999px!important;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(155deg, rgba(186,230,253,0.95), rgba(56,189,248,0.92))!important;
+  color:var(--accent-ink)!important;border:1px solid rgba(255,255,255,0.45)!important;
+  box-shadow:0 6px 18px rgba(56,189,248,0.36), inset 0 1px 1px rgba(255,255,255,0.75);
+}
+.hp-save-circle svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Dual-Handle Age Target Slider (18–80 IN/OUT) */
+.age-slider-wrap{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.age-pill{
+  font-size:11.5px;font-weight:800;color:var(--accent-hi);
+  background:var(--accent-soft);border:1px solid var(--accent-border);
+  padding:3px 10px;border-radius:9999px;letter-spacing:.02em;
+}
+.age-track-box{position:relative;height:30px;display:flex;align-items:center}
+.age-track{position:relative;width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.12)}
+.age-fill{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-hi));box-shadow:0 0 10px rgba(56,189,248,0.45)}
+.age-range-input{
+  position:absolute;left:0;top:0;width:100%!important;height:30px!important;min-height:0!important;
+  margin:0;padding:0!important;background:transparent!important;border:0!important;
+  -webkit-appearance:none;appearance:none;pointer-events:none;
+}
+.age-range-input::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;pointer-events:auto;
+  width:22px;height:22px;border-radius:999px;cursor:grab;
+  background:radial-gradient(circle at 35% 30%, #ffffff, #bae6fd 70%, #38bdf8 100%);
+  border:2px solid rgba(7,25,38,0.55);
+  box-shadow:0 3px 10px rgba(0,0,0,0.45), 0 0 0 2px rgba(56,189,248,0.28);
+}
+.age-range-input::-moz-range-thumb{
+  pointer-events:auto;width:22px;height:22px;border-radius:999px;cursor:grab;
+  background:#bae6fd;border:2px solid rgba(7,25,38,0.55);
+  box-shadow:0 3px 10px rgba(0,0,0,0.45);
+}
+.age-scale-marks{display:flex;justify-content:space-between;font-size:10.5px;font-weight:650;color:var(--muted);margin-top:-2px}
+
+/* Pool Flavor Bubbles Box inside DNA */
+.pool-cloud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pool-bubble{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:36px!important;padding:7px 14px!important;border-radius:9999px!important;
+  font-size:12.5px!important;font-weight:700!important;
+  background:radial-gradient(circle at 32% 24%, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 68%);
+  border:1px solid rgba(255,255,255,0.16)!important;color:var(--muted)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.22), 0 4px 12px rgba(0,0,0,0.22);
+  transition:transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.pool-bubble:active{transform:scale(0.95)}
+.pool-bubble.is-on{
+  background:radial-gradient(circle at 30% 22%, rgba(224,242,254,0.95), rgba(56,189,248,0.88) 72%)!important;
+  border-color:rgba(255,255,255,0.65)!important;color:var(--accent-ink)!important;
+  box-shadow:0 6px 16px rgba(56,189,248,0.34), inset 0 1.5px 2px rgba(255,255,255,0.75);
+}
+.pool-del{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:999px;font-size:10px;line-height:1;
+  background:rgba(0,0,0,0.22);color:inherit;margin-right:-4px;
+}
+
+/* Advance Collapsible Drawer inside DNA */
+.adv-details{padding:0!important;overflow:hidden}
+.adv-summary{
+  list-style:none;cursor:pointer;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:12.5px;font-weight:750;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;
+}
+.adv-summary::-webkit-details-marker{display:none}
+.adv-summary .adv-chev{transition:transform .2s ease;font-size:11px;color:var(--muted)}
+.adv-details[open] .adv-summary{color:var(--accent-hi);border-bottom:1px solid var(--line)}
+.adv-details[open] .adv-summary .adv-chev{transform:rotate(180deg);color:var(--accent-hi)}
+.adv-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -500,6 +578,9 @@ function toast(msg){
   toast._t = setTimeout(()=>el.classList.remove('show'), 3200);
 }
 
+const POOL_PRESETS = ['Warm','Casual','Funny','Storytelling','Educational','Soft-Sell','Gen Z','Bold','Travel','Lifestyle','Affiliate'];
+const SOCIAL_PLATFORMS = ['TikTok','Instagram','YouTube','Facebook','Threads'];
+
 /* === Isolated Per-Space Storage === */
 function createSpace(name='Personal Space'){
   return {
@@ -508,17 +589,20 @@ function createSpace(name='Personal Space'){
     enabledBubbles: BUBBLE_CATALOG.map(b=>b.id),
     humbaprint: {
       // Layer 1: DNA (Permanent Voice & Identity — stays active even in Custom mode)
+      ownPlatform: 'TikTok',
       ownHandle: '',
+      inspoPlatform: 'TikTok',
       inspoHandles: '',
       niche: '',
       coreTopics: '',
-      audience: '',
-      languageTone: '',
-      lifeAngles: '',
+      ageMin: 18,
+      ageMax: 45,
+      pool: ['Warm','Casual'],
+      customPool: [],
       voiceDNA: '',
       videosStudied: 0,
       lastStudiedAt: '',
-      // Layer 2: Default Setting (Skipped on +humbaprint default; overridden in Custom mode)
+      // Layer 2: Content Setting (Skipped on +humbaprint default; overridden in Custom mode)
       defaultNature: '',
       defaultDuration: '60s',
       defaultStyle: 'Visual + Text',
@@ -561,6 +645,8 @@ function loadSpace(){
   if(!Array.isArray(found.enabledBubbles)) found.enabledBubbles = BUBBLE_CATALOG.map(b=>b.id);
   if(!found.humbaprint) found.humbaprint = createSpace().humbaprint;
   else found.humbaprint = {...createSpace().humbaprint, ...found.humbaprint};
+  if(!Array.isArray(found.humbaprint.pool)) found.humbaprint.pool = ['Warm','Casual'];
+  if(!Array.isArray(found.humbaprint.customPool)) found.humbaprint.customPool = [];
   if(!found.calendarPlan || typeof found.calendarPlan !== 'object') found.calendarPlan = {};
   if(!Array.isArray(found.items)) found.items = [];
   if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
@@ -1127,12 +1213,11 @@ LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their 
 
 LAYER 1 — PERMANENT CREATOR DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
 - Identity & Niche: ${hp.niche || space.name}
-- Products / Core Topics: ${hp.coreTopics || 'N/A'}
-- Target Audience: ${hp.audience || 'General social media viewers'}
-- Language & Tone: ${hp.languageTone || hp.voiceDNA || 'Natural, conversational, non-robotic'}
-- Personal Life Angles (hobbies/habits): ${hp.lifeAngles || 'N/A'}
+- Product / Services: ${hp.coreTopics || 'N/A'}
+- Age Target: ${hp.ageMin || 18}–${hp.ageMax || 45} years old
+- Flavor Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
 - Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
-- Handles / Inspo: ${hp.ownHandle || 'N/A'} | ${hp.inspoHandles || 'N/A'}
+- Creator Account: ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'N/A'} | Inspo: ${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'}
 
 LAYER 2 — VIDEO SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
 - Content Nature / Angle: ${effectiveNature}
@@ -1200,10 +1285,9 @@ async function fillMonthCalendarAI(){
   const prompt = `You are +humba's 30-Day AI Content Calendar planner.
 Based strictly on this creator's +humbaprint DNA:
 - Identity & Niche: ${hp.niche || space.name}
-- Products / Core Topics: ${hp.coreTopics || space.name}
-- Target Audience: ${hp.audience || 'General audience'}
-- Language & Tone: ${hp.languageTone || hp.voiceDNA || 'Natural creator language'}
-- Personal Life Angles: ${hp.lifeAngles || 'Daily lifestyle'}
+- Product / Services: ${hp.coreTopics || space.name}
+- Age Target: ${hp.ageMin || 18}–${hp.ageMax || 45} years old
+- Flavor Pool (tone, vibes, topics, angles): ${(hp.pool||[]).length ? hp.pool.join(', ') : (hp.voiceDNA || 'Natural creator language')}
 
 Generate exactly ${dates.length} distinct, fresh, non-repetitive 1-sentence content ideas (each 8–18 words, concrete angle — e.g. "Angle selling gold for financial freedom", "How to automate monthly Public Gold savings via auto-debit", etc.) in the creator's natural language!
 Return ONLY a JSON array of ${dates.length} strings: ["idea 1", "idea 2", ...]`;
@@ -1224,7 +1308,7 @@ async function swapCalendarDayAI(dateKey){
   const hp = space.humbaprint;
   const cur = space.calendarPlan[dateKey]?.idea || '';
   const prompt = `Suggest ONE fresh, different 1-sentence content idea (8–18 words) for ${dateKey} that is different from "${cur}".
-Creator +humbaprint: Niche: ${hp.niche||space.name}, Topics: ${hp.coreTopics||space.name}, Language: ${hp.languageTone||hp.voiceDNA||'Natural'}.
+Creator +humbaprint: Niche: ${hp.niche||space.name}, Product/Services: ${hp.coreTopics||space.name}, Age Target: ${hp.ageMin||18}-${hp.ageMax||45}, Flavor Pool: ${(hp.pool||[]).join(', ')||hp.voiceDNA||'Natural'}.
 Return ONLY the 1-sentence idea text (no quotes).`;
   const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:200});
   space.calendarPlan[dateKey] = {idea: text.trim().replace(/^["']|["']$/g,''), linkedItemId: null};
@@ -1254,9 +1338,10 @@ Respond in 3 concise sentences summarizing their Voice DNA so future AI scripts 
 async function studyPublicProfiles(){
   const hp = space.humbaprint;
   const prompt = `Using Google Search, study the public creator style/niche for:
-- Creator handle: ${hp.ownHandle || 'N/A'}
+- Creator's own account: ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'N/A'}
 - Niche: ${hp.niche || space.name}
-- Inspiration creators: ${hp.inspoHandles || 'N/A'}
+- Inspiration creator: ${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'}
+- Flavor Pool: ${(hp.pool||[]).join(', ') || 'N/A'}
 Summarize in 3 concise sentences the tone, content themes, hook patterns, and audience language to guide future scripts.`;
   const {text} = await geminiGenerate([{text:prompt}], {useSearch:true, maxTokens:700});
   space.humbaprint.voiceDNA = text.trim();
@@ -1729,33 +1814,85 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
+    const ageMin = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
+    const ageMax = Math.max(ageMin, Math.min(80, Number(hp.ageMax) || 45));
+    const fillLeft = ((ageMin - 18) / (80 - 18)) * 100;
+    const fillRight = 100 - ((ageMax - 18) / (80 - 18)) * 100;
+    const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
+    const activePool = new Set(hp.pool || []);
+
     ey.textContent = '';
     ti.textContent = '+humbaprint';
     body.innerHTML = `
-      ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
+      <div class="hp-topbar">
+        ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
+        <button type="submit" form="humbaprint-form" class="hp-save-circle" aria-label="Save +humbaprint" title="Save +humbaprint">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
       <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:14px">
-        <div id="hp-panel-dna" class="card" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:11px">
-          <div class="card-head" style="margin-bottom:0">
+        <div id="hp-panel-dna" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:14px">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
             <span class="eyebrow">DNA</span>
-            <span class="sub">${hp.videosStudied||0} clips</span>
-          </div>
-          <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Full-time Public Gold agent helping young earners save gold"></label>
-          <label>Products / Core Topics<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold basics, location-free work"></label>
-          <label>Target Audience<input type="text" name="audience" value="${esc(hp.audience||'')}" placeholder="e.g. Salaried workers age 25-40 who struggle to save"></label>
-          <label>Language &amp; Speaking Tone<input type="text" name="languageTone" value="${esc(hp.languageTone||'')}" placeholder="e.g. Casual Malay (Saya/Anda), warm, zero hard-sell"></label>
-          <label>Personal Life Angles (Hobbies / Daily Flavor)<input type="text" name="lifeAngles" value="${esc(hp.lifeAngles||'')}" placeholder="e.g. Travel (Langkawi), Sunday cycling, coffee mornings"></label>
-          <label>Your Handle &amp; Inspo Accounts
-            <div class="row">
-              <input type="text" name="ownHandle" value="${esc(hp.ownHandle)}" placeholder="@yourhandle" style="flex:1">
-              <input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@inspo1, @inspo2" style="flex:1">
+            <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Full-time Public Gold agent helping young earners save gold"></label>
+            <label>Product / Services<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold savings, skincare"></label>
+            <div class="age-slider-wrap">
+              <div class="row-between">
+                <span class="sub" style="font-weight:650">Age Target</span>
+                <span class="age-pill" id="age-range-label">IN ${ageMin} – OUT ${ageMax}</span>
+              </div>
+              <div class="age-track-box">
+                <div class="age-track">
+                  <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%"></div>
+                </div>
+                <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
+                <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
+              </div>
+              <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
             </div>
-          </label>
-          ${hp.voiceDNA?`<p class="sub" style="color:var(--ink);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04)"><strong>Studied Voice DNA:</strong> ${esc(hp.voiceDNA)}</p>`:''}
-          <div class="row">
-            <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
-            <button type="button" style="flex:1" data-act="pick-dna-file" ${aiBusy?'disabled':''}>🎥 Study Clip (0 KB)</button>
-            <button type="button" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>🔍 Study Handles</button>
           </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div class="card-head" style="margin-bottom:0">
+              <span class="eyebrow">Pool</span>
+              <span class="sub" id="pool-count">${activePool.size} active</span>
+            </div>
+            <div class="pool-cloud" id="pool-cloud">
+              ${allPoolTags.map(tag=>{
+                const isOn = activePool.has(tag);
+                const isCustom = !POOL_PRESETS.includes(tag);
+                return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
+                  <span>${esc(tag)}</span>
+                  ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="row">
+              <input type="text" id="pool-add-input" placeholder="Add flavor… (e.g. emas, affiliate, gen z)" style="flex:1">
+              <button type="button" class="primary" data-act="add-pool" style="flex-shrink:0;padding:8px 14px">+ Add</button>
+            </div>
+          </div>
+
+          <details class="card adv-details">
+            <summary class="adv-summary">
+              <span>Advance</span>
+              <span class="adv-chev">▼</span>
+            </summary>
+            <div class="adv-body">
+              <label>Inspo
+                <div class="row">
+                  <select name="inspoPlatform" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.inspoPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
+                  <input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@inspo_handle" style="flex:1">
+                </div>
+              </label>
+              ${hp.voiceDNA?`<p class="sub" style="color:var(--ink);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04)"><strong>Studied Voice DNA:</strong> ${esc(hp.voiceDNA)}</p>`:''}
+              <div class="row">
+                <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
+                <button type="button" style="flex:1" data-act="pick-dna-file" ${aiBusy?'disabled':''}>Upload${hp.videosStudied?` (${hp.videosStudied})`:''}</button>
+                <button type="button" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>Study Inspo</button>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div id="hp-panel-content" class="card" style="display:${hpTab==='content'?'flex':'none'};flex-direction:column;gap:11px">
@@ -1780,8 +1917,6 @@ function renderSheet(){
           </label>
           <label>Default CTA<input type="text" name="defaultCta" value="${esc(hp.defaultCta||'')}" placeholder="e.g. Click link in bio or comment GOLD"></label>
         </div>
-
-        <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
       </form>
     `;
     initSlidingToggles();
@@ -1858,9 +1993,19 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'settings'){
     const allSpaces = listSpaces();
+    const hp = space.humbaprint;
     ey.textContent = 'SPACES & BUBBLES';
     ti.textContent = 'Settings';
     body.innerHTML = `
+      <form id="own-account-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+        <span class="card-title">Your Account</span>
+        <p class="sub">Used automatically by <strong>+humbaprint</strong> AI to study your style.</p>
+        <div class="row">
+          <select name="ownPlatform" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.ownPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
+          <input type="text" name="ownHandle" value="${esc(hp.ownHandle||'')}" placeholder="@yourhandle" style="flex:1">
+        </div>
+        <button type="submit" class="primary" style="width:100%">Save Account</button>
+      </form>
       <div class="card">
         <div class="card-head"><span class="card-title">Ever-Changing Bubbles</span><span class="sub">${space.enabledBubbles.length}/${BUBBLE_CATALOG.length}</span></div>
         <p class="sub" style="margin-bottom:12px">Show or hide any platform or tool bubble on your honeycomb.</p>
@@ -2116,12 +2261,48 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='pick-dna-file'){ $('#dna-file-input')?.click(); return; }
+  if(act==='del-pool'){
+    e.stopPropagation();
+    const tag = el.dataset.tag;
+    const hp = space.humbaprint;
+    hp.customPool = (hp.customPool||[]).filter(x=>x!==tag);
+    hp.pool = (hp.pool||[]).filter(x=>x!==tag);
+    saveSpace(space); refreshPoolUI();
+    return;
+  }
+  if(act==='toggle-pool'){
+    const tag = el.dataset.tag;
+    const hp = space.humbaprint;
+    if(!Array.isArray(hp.pool)) hp.pool = [];
+    if(hp.pool.includes(tag)) hp.pool = hp.pool.filter(x=>x!==tag);
+    else hp.pool.push(tag);
+    saveSpace(space); refreshPoolUI();
+    return;
+  }
+  if(act==='add-pool'){
+    const inp = $('#pool-add-input');
+    const val = inp?.value.trim();
+    if(!val){ toast('Type a word or vibe to add to your Pool.'); return; }
+    const hp = space.humbaprint;
+    if(!Array.isArray(hp.pool)) hp.pool = [];
+    if(!Array.isArray(hp.customPool)) hp.customPool = [];
+    if(!POOL_PRESETS.includes(val) && !hp.customPool.includes(val)) hp.customPool.push(val);
+    if(!hp.pool.includes(val)) hp.pool.push(val);
+    if(inp) inp.value = '';
+    saveSpace(space); refreshPoolUI();
+    return;
+  }
   if(act==='study-profiles'){
     if(aiBusy) return;
     const f = $('#humbaprint-form');
-    if(f){ const d=Object.fromEntries(new FormData(f)); space.humbaprint.niche=d.niche||''; space.humbaprint.ownHandle=d.ownHandle||''; space.humbaprint.inspoHandles=d.inspoHandles||''; }
+    if(f){
+      const d = Object.fromEntries(new FormData(f));
+      space.humbaprint.niche = String(d.niche||'').trim();
+      space.humbaprint.inspoPlatform = String(d.inspoPlatform || space.humbaprint.inspoPlatform || 'TikTok');
+      space.humbaprint.inspoHandles = String(d.inspoHandles||'').trim();
+    }
     aiBusy = true; renderSheet();
-    try{ await studyPublicProfiles(); toast('🔍 Public profile & inspo studied!'); }
+    try{ await studyPublicProfiles(); toast('🔍 Inspo & account studied!'); }
     catch(err){ toast(`Study failed: ${err.message}`); }
     finally{ aiBusy = false; renderSheet(); }
     return;
@@ -2244,7 +2425,45 @@ document.addEventListener('change', async e=>{
   }
 });
 
+function refreshPoolUI(){
+  const hp = space.humbaprint;
+  const cloud = $('#pool-cloud'), cnt = $('#pool-count');
+  if(!cloud) return;
+  const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
+  const activePool = new Set(hp.pool || []);
+  cloud.innerHTML = allPoolTags.map(tag=>{
+    const isOn = activePool.has(tag);
+    const isCustom = !POOL_PRESETS.includes(tag);
+    return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
+      <span>${esc(tag)}</span>
+      ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
+    </button>`;
+  }).join('');
+  if(cnt) cnt.textContent = `${activePool.size} active`;
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.target.id==='pool-add-input' && e.key==='Enter'){
+    e.preventDefault();
+    document.querySelector('[data-act="add-pool"]')?.click();
+  }
+});
+
 document.addEventListener('input', e=>{
+  if(e.target.id==='age-min' || e.target.id==='age-max'){
+    const minEl = $('#age-min'), maxEl = $('#age-max');
+    if(minEl && maxEl){
+      let lo = Number(minEl.value), hi = Number(maxEl.value);
+      if(e.target.id==='age-min' && lo > hi){ lo = hi; minEl.value = lo; }
+      if(e.target.id==='age-max' && hi < lo){ hi = lo; maxEl.value = hi; }
+      const fill = $('#age-range-fill'), lbl = $('#age-range-label');
+      if(fill){
+        fill.style.left = `${((lo - 18) / (80 - 18)) * 100}%`;
+        fill.style.right = `${100 - ((hi - 18) / (80 - 18)) * 100}%`;
+      }
+      if(lbl) lbl.textContent = `IN ${lo} – OUT ${hi}`;
+    }
+  }
   if(e.target.dataset.itemField){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(it){ it[e.target.dataset.itemField] = e.target.value; saveSpace(space); }
@@ -2270,10 +2489,11 @@ document.addEventListener('submit', e=>{
     const hp = space.humbaprint;
     hp.niche = String(d.niche||'').trim();
     hp.coreTopics = String(d.coreTopics||'').trim();
-    hp.audience = String(d.audience||'').trim();
-    hp.languageTone = String(d.languageTone||'').trim();
-    hp.lifeAngles = String(d.lifeAngles||'').trim();
-    hp.ownHandle = String(d.ownHandle||'').trim();
+    const lo = Math.max(18, Math.min(80, Number(d.ageMin)||18));
+    const hi = Math.max(lo, Math.min(80, Number(d.ageMax)||45));
+    hp.ageMin = lo;
+    hp.ageMax = hi;
+    hp.inspoPlatform = String(d.inspoPlatform || hp.inspoPlatform || 'TikTok');
     hp.inspoHandles = String(d.inspoHandles||'').trim();
     hp.defaultNature = String(d.defaultNature||'').trim();
     hp.defaultDuration = String(d.defaultDuration||'60s');
@@ -2282,6 +2502,11 @@ document.addEventListener('submit', e=>{
     hp.weeklyRhythm = Math.max(1, Math.min(7, Number(d.weeklyRhythm)||3));
     hp.defaultCta = String(d.defaultCta||'').trim();
     saveSpace(space); toast('+humbaprint saved!');
+  }
+  if(f.id==='own-account-form'){
+    space.humbaprint.ownPlatform = String(d.ownPlatform || 'TikTok');
+    space.humbaprint.ownHandle = String(d.ownHandle||'').trim();
+    saveSpace(space); toast('Your Account saved for +humbaprint!');
   }
   if(f.id==='new-space-form'){
     const nm = String(d.spaceName||'').trim();
