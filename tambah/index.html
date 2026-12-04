@@ -2034,14 +2034,6 @@ function renderSheet(){
             ${renderSlidingToggle([{val:'15s',label:'15s'},{val:'30s',label:'30s'},{val:'60s',label:'60s'},{val:'90s+',label:'90s+'}], hp.defaultDuration||'60s', 'set-hp-dur')}
           </div>
           <div>
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Default Style</span>
-            ${renderSlidingToggle([{val:'Visual + Text',label:'Visual + Text'},{val:'Voiceovers',label:'Voiceovers'},{val:'On Camera',label:'On Camera'}], curStyle, 'set-hp-style')}
-          </div>
-          <div id="hp-oncam-wrap" style="display:${curStyle==='On Camera'?'block':'none'}">
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">On Camera Script Format</span>
-            ${renderSlidingToggle([{val:'full',label:'Full Script'},{val:'bullets',label:'Bullet Points'}], hp.onCameraFormat||'full', 'set-hp-oncam')}
-          </div>
-          <div>
             <span class="sub" style="display:block;font-weight:650;margin-bottom:4px">Review Placement</span>
             ${renderReviewPlacementGraphs('reviewPlacement', hp.reviewPlacement || 'middle', false)}
           </div>
