@@ -299,6 +299,76 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .t2-step-btn{flex:1;min-height:34px!important;padding:6px 8px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--line)}
 .t2-step-btn.is-active{background:var(--accent-soft)!important;color:var(--accent-hi)!important;border-color:var(--accent-border)!important}
 
+/* Sliding Liquid Glass Segmented Toggle (2List Tab Bar Feel — Tap or Slide Left/Right) */
+.lg-seg{
+  position:relative;display:grid;align-items:stretch;
+  padding:4px;border-radius:9999px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.12);
+  backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.lg-seg-pill{
+  position:absolute;top:4px;bottom:4px;left:4px;
+  border-radius:9999px;pointer-events:none;
+  background:linear-gradient(155deg, rgba(186,230,253,0.92), rgba(56,189,248,0.88));
+  box-shadow:0 4px 14px rgba(56,189,248,0.34), inset 0 1px 1px rgba(255,255,255,0.65);
+  transition:transform .32s cubic-bezier(0.22,1,0.36,1);
+}
+.lg-seg-btn{
+  position:relative;z-index:2;border:0!important;background:transparent!important;
+  min-height:36px!important;padding:6px 6px!important;border-radius:9999px!important;
+  font-size:12px!important;font-weight:700!important;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .2s ease;
+}
+.lg-seg-btn.is-active{color:var(--accent-ink)!important;font-weight:800!important}
+
+/* Vault Swipeable Idea Cards (Swipe Right = Read Icon, Swipe Left = Delete Icon) */
+.vault-swipe-row{position:relative;border-radius:16px;overflow:hidden}
+.vault-action-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.vault-act-btn{
+  pointer-events:auto;width:68px;height:100%;min-height:0!important;border:0!important;border-radius:0!important;
+  display:inline-flex;align-items:center;justify-content:center;padding:0!important;
+}
+.vault-act-btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vault-act-read{background:rgba(56,189,248,0.22);color:var(--accent-hi)}
+.vault-act-read:disabled{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.24);cursor:not-allowed;opacity:1}
+.vault-act-del{background:rgba(248,113,113,0.22);color:#fca5a5}
+.vault-swipe-card{
+  position:relative;z-index:2;background:#161922;border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;cursor:pointer;
+  transition:transform .24s cubic-bezier(0.22,1,0.36,1), border-color .15s;
+  touch-action:pan-y;
+}
+.vault-swipe-card:hover{border-color:var(--accent)}
+
+/* Review Checkbox Pill in Plus (+) Popup */
+.review-check-pill{
+  display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,0.04);color:var(--ink);font-size:13px;font-weight:650;cursor:pointer;width:max-content;
+}
+.review-check-pill input{width:17px!important;height:17px!important;min-width:17px;margin:0;accent-color:var(--accent)}
+
+/* Review Placement 4 Visual Graph Radio Cards inside +humbaprint */
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.rp-card{
+  position:relative;display:flex!important;flex-direction:column!important;gap:8px!important;
+  padding:12px;border-radius:14px;border:1.5px solid var(--line);
+  background:rgba(10,12,16,0.55);cursor:pointer;transition:border-color .15s,background .15s;margin:0!important;
+}
+.rp-card input{position:absolute;opacity:0;width:1px;height:1px}
+.rp-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.rp-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rp-card-name{font-size:12.5px;font-weight:750;color:var(--ink)}
+.rp-card:has(input:checked) .rp-card-name{color:var(--accent-hi)}
+.rp-radio-dot{width:14px;height:14px;border-radius:999px;border:1.5px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.rp-card:has(input:checked) .rp-radio-dot{border-color:var(--accent);background:var(--accent)}
+.rp-svg{width:100%;height:48px;display:block}
+.btn-danger-soft{background:rgba(248,113,113,0.14)!important;border-color:rgba(248,113,113,0.35)!important;color:#fca5a5!important}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -400,7 +470,7 @@ const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
 
 const BUBBLE_CATALOG = [
   { id:'add',        label:'Add',         group:'core',     pinned:true,  accent:true,  icon:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>` },
-  { id:'ideas',      label:'Ideas',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
+  { id:'ideas',      label:'Vault',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
   { id:'shoot',      label:'Shoot',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>` },
   { id:'vo',         label:'Quick VO',    group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>` },
   { id:'plan',       label:'Plan',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
@@ -452,6 +522,7 @@ function createSpace(name='Personal Space'){
       defaultNature: '',
       defaultDuration: '60s',
       defaultStyle: 'Visual + Text',
+      reviewPlacement: 'middle', // 'direct' | 'beginning' | 'middle' | 'end'
       weeklyRhythm: 3,
       defaultCta: ''
     },
@@ -508,8 +579,9 @@ function loadSpace(){
   return found;
 }
 
-function createItem({raw='', title='', story='', mode='idea', platform='TikTok', duration=null}){
+function createItem({raw='', title='', story='', mode='idea', platform='TikTok', duration=null, isReview=false}){
   const hp = space?.humbaprint || {};
+  const styleVal = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
   return {
     id: uid(),
     raw: String(raw||'').trim(),
@@ -519,15 +591,17 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     platform: PLATFORMS.includes(platform) ? platform : 'TikTok',
     duration: mode==='vo' ? (Number(duration)||35) : null,
     targetDuration: hp.defaultDuration || '60s',
-    videoStyle: hp.defaultStyle || 'Visual + Text',
-    presetMode: 'humbaprint', // 'humbaprint' (default) | 'custom' (overrides Default Setting, keeps DNA)
+    videoStyle: styleVal,
+    presetMode: 'humbaprint', // 'humbaprint' (default) | 'custom'
     customNature: '',
     customCta: '',
+    customReviewPlacement: '',
     tier: 1, // Invisible internal maturity (1=Seed, 2=Shaped, 3=Ready)
     depth: 'detailed',
-    hasProduct: false,
+    isReview: Boolean(isReview),
+    hasProduct: Boolean(isReview),
     productName: '',
-    productPos: 'middle',
+    productPos: hp.reviewPlacement || 'middle',
     notes: '',
     week: 'This Week',
     hook: '',
@@ -771,6 +845,7 @@ function renderPlusPopup(initialText=''){
       </button>
     </div>
     ${captureMode==='vo'?`<label>Edited video duration (seconds)<input id="cap-dur" type="number" value="35" min="5" max="600"></label>`:''}
+    <label class="review-check-pill"><input type="checkbox" id="cap-review"><span>Review</span></label>
     <div class="row">
       <select id="cap-platform" style="flex:1;min-height:40px;padding:8px 10px;font-size:13px">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
       <button type="button" class="primary" style="flex:1" data-act="save-popup-capture">+ Save Idea</button>
@@ -800,6 +875,7 @@ function openVoiceQuickPopup(){
       <svg style="width:34px;height:34px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
     </button>
     <textarea id="cap-raw" rows="3" placeholder="Your spoken idea will appear here…"></textarea>
+    <label class="review-check-pill"><input type="checkbox" id="cap-review"><span>Review</span></label>
     <div class="row">
       <select id="cap-platform" style="flex:1;min-height:40px;padding:8px 10px;font-size:13px">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
       <button type="button" class="primary" style="flex:1" data-act="save-popup-capture">+ Save Idea</button>
@@ -1026,12 +1102,19 @@ async function expandIdeaWithAI(item){
   const isCustom = item.presetMode === 'custom';
   const effectiveNature = isCustom ? (item.customNature || 'General video') : (hp.defaultNature || hp.niche || 'Creator video');
   const effectiveDuration = item.targetDuration || hp.defaultDuration || '60s';
-  const effectiveStyle = item.videoStyle || hp.defaultStyle || 'Visual + Text';
+  const effectiveStyle = item.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (item.videoStyle || hp.defaultStyle || 'Visual + Text');
   const effectiveCta = isCustom ? (item.customCta || '') : (hp.defaultCta || '');
-
-  const prodRule = item.hasProduct && item.productName.trim()
-    ? `SOFT-SELL PRODUCT PLACEMENT: Integrate "${item.productName.trim()}" naturally at the ${item.productPos.toUpperCase()} of the video (never hard-sell).`
-    : 'No extra sponsored product placement unless mentioned in the story.';
+  const isRev = Boolean(item.isReview || item.hasProduct);
+  const revPlace = isCustom && item.customReviewPlacement ? item.customReviewPlacement : (hp.reviewPlacement || 'middle');
+  const revMap = {
+    direct: 'DIRECT REVIEW: Showcase/review the product directly from start to finish with honest demos & benefits.',
+    beginning: 'BEGINNING PLACEMENT: Introduce the product right at the opening, then flow naturally into the rest of the story.',
+    middle: 'MIDDLE SEAMLESS PLACEMENT: Start with an unrelated engaging story/activity, seamlessly weave the product review in the middle, then return smoothly to the main story (very soft-sell).',
+    end: 'END REVEAL PLACEMENT: Deliver full story/value first, then naturally reveal/mention the product at the end.'
+  };
+  const prodRule = isRev
+    ? `REVIEW / PROMO CONTENT (${revPlace.toUpperCase()}): ${revMap[revPlace] || revMap.middle}${item.productName?.trim() ? ` Product: "${item.productName.trim()}".` : ''}`
+    : 'Normal non-promotional content (do NOT force a product pitch).';
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
@@ -1239,6 +1322,158 @@ async function toggleMicCapture(targetSelector='#cap-raw', btnSelector='#mic-cap
   }
 }
 
+/* === Reusable UI Components: Liquid Glass Sliding Toggle & 4 Review Placement Graphs === */
+function renderSlidingToggle(opts, activeVal, actName){
+  const idx = Math.max(0, opts.findIndex(o=>o.val===activeVal));
+  const pct = (100 / opts.length).toFixed(4);
+  return `<div class="lg-seg" data-seg-act="${esc(actName)}" style="grid-template-columns:repeat(${opts.length},1fr)">
+    <div class="lg-seg-pill" style="width:calc((100% - 8px) / ${opts.length});transform:translate3d(${idx * 100}%,0,0)"></div>
+    ${opts.map((o,i)=>`<button type="button" class="lg-seg-btn ${i===idx?'is-active':''}" data-act="${esc(actName)}" data-val="${esc(o.val)}" data-seg-idx="${i}">${esc(o.label)}</button>`).join('')}
+  </div>`;
+}
+
+function initSlidingToggles(){
+  document.querySelectorAll('.lg-seg').forEach(seg=>{
+    const btns = [...seg.querySelectorAll('.lg-seg-btn')];
+    const pill = seg.querySelector('.lg-seg-pill');
+    const act = seg.dataset.segAct;
+    let sliding = false, lastIdx = -1;
+    const pickAt = clientX => {
+      const rect = seg.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
+      const idx = Math.min(btns.length - 1, Math.floor((rel / rect.width) * btns.length));
+      if(idx !== lastIdx){
+        lastIdx = idx;
+        if(pill) pill.style.transform = `translate3d(${idx * 100}%,0,0)`;
+        btns.forEach((b,i)=>b.classList.toggle('is-active', i===idx));
+      }
+      return idx;
+    };
+    seg.addEventListener('pointerdown', e=>{
+      sliding = true;
+      lastIdx = -1;
+      pickAt(e.clientX);
+      try{ seg.setPointerCapture(e.pointerId); }catch{}
+    });
+    seg.addEventListener('pointermove', e=>{
+      if(!sliding) return;
+      pickAt(e.clientX);
+    });
+    const finish = e => {
+      if(!sliding) return;
+      sliding = false;
+      const idx = pickAt(e.clientX);
+      const val = btns[idx]?.dataset?.val;
+      if(val !== undefined) applySegAction(act, val);
+    };
+    seg.addEventListener('pointerup', finish);
+    seg.addEventListener('pointercancel', ()=>{ sliding = false; });
+  });
+}
+
+function applySegAction(act, val){
+  const it = space.items.find(x=>x.id===selectedIdeaId);
+  if(!it) return;
+  if(act==='set-preset-mode'){ it.presetMode = val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); }
+  else if(act==='set-duration'){ it.targetDuration = val; saveSpace(space); renderSheet(); }
+  else if(act==='set-vstyle'){ it.videoStyle = val; saveSpace(space); renderSheet(); }
+}
+
+function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
+  const cur = ['direct','beginning','middle','end'].includes(selectedVal) ? selectedVal : 'middle';
+  // Clean minimal Y-axis (IN / OUT) SVG curves showing where the review sits
+  const items = [
+    { val:'direct',    label:'Direct',    path:'M 24 12 L 132 12', fill:'M 24 12 L 132 12 L 132 42 L 24 42 Z' },
+    { val:'beginning', label:'Beginning', path:'M 24 12 L 54 12 C 66 12, 70 40, 84 40 L 132 40', fill:'M 24 12 L 54 12 C 66 12, 70 40, 84 40 L 132 40 L 132 42 L 24 42 Z' },
+    { val:'middle',    label:'Middle',    path:'M 24 40 L 52 40 C 62 40, 66 12, 78 12 C 90 12, 94 40, 104 40 L 132 40', fill:'M 24 40 L 52 40 C 62 40, 66 12, 78 12 C 90 12, 94 40, 104 40 L 132 40 L 132 42 L 24 42 Z' },
+    { val:'end',       label:'End',       path:'M 24 40 L 76 40 C 90 40, 94 12, 106 12 L 132 12', fill:'M 24 40 L 76 40 C 90 40, 94 12, 106 12 L 132 12 L 132 42 L 24 42 Z' }
+  ];
+  return `<div class="rp-grid">
+    ${items.map(g=>`<label class="rp-card">
+      <input type="radio" name="${esc(inputName)}" value="${g.val}" ${cur===g.val?'checked':''} ${isCustomOverride?'data-custom-rp="1"':''}>
+      <div class="rp-card-head">
+        <span class="rp-card-name">${g.label}</span>
+        <span class="rp-radio-dot"></span>
+      </div>
+      <svg class="rp-svg" viewBox="0 0 140 48" aria-hidden="true">
+        <line x1="22" y1="6" x2="22" y2="43" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+        <text x="18" y="13" text-anchor="end" fill="rgba(255,255,255,0.45)" font-size="7" font-weight="700">IN</text>
+        <text x="18" y="42" text-anchor="end" fill="rgba(255,255,255,0.35)" font-size="7" font-weight="700">OUT</text>
+        <path d="${g.fill}" fill="rgba(56,189,248,0.16)"/>
+        <path d="${g.path}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </label>`).join('')}
+  </div>`;
+}
+
+let suppressVaultClick = false;
+function initVaultSwipe(){
+  const rows = document.querySelectorAll('.vault-swipe-row');
+  const MAX_SWIPE = 68;
+  const closeOthers = except => {
+    rows.forEach(r=>{
+      if(r !== except){
+        r.dataset.openSide = '';
+        const card = r.querySelector('.vault-swipe-card');
+        if(card) card.style.transform = '';
+      }
+    });
+  };
+  rows.forEach(row=>{
+    const card = row.querySelector('.vault-swipe-card');
+    if(!card) return;
+    let startX = 0, startY = 0, curX = 0, active = false, isHoriz = null, baseOffset = 0;
+    const onStart = (x, y) => {
+      active = true; isHoriz = null; startX = x; startY = y; curX = x;
+      baseOffset = row.dataset.openSide === 'right' ? MAX_SWIPE : (row.dataset.openSide === 'left' ? -MAX_SWIPE : 0);
+      card.style.transition = 'none';
+    };
+    const onMove = (x, y, ev) => {
+      if(!active) return;
+      const dx = x - startX, dy = y - startY;
+      if(isHoriz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+        isHoriz = Math.abs(dx) > Math.abs(dy) * 1.1;
+      }
+      if(!isHoriz) return;
+      if(ev?.cancelable) ev.preventDefault();
+      curX = x;
+      let next = baseOffset + dx;
+      if(next > MAX_SWIPE) next = MAX_SWIPE + (next - MAX_SWIPE) * 0.2;
+      if(next < -MAX_SWIPE) next = -MAX_SWIPE + (next + MAX_SWIPE) * 0.2;
+      card.style.transform = `translate3d(${next.toFixed(1)}px,0,0)`;
+    };
+    const onEnd = () => {
+      if(!active) return;
+      active = false;
+      card.style.transition = '';
+      if(isHoriz){
+        suppressVaultClick = true;
+        setTimeout(()=>{ suppressVaultClick = false; }, 220);
+        const total = baseOffset + (curX - startX);
+        if(total > 32){
+          closeOthers(row);
+          row.dataset.openSide = 'right';
+          card.style.transform = `translate3d(${MAX_SWIPE}px,0,0)`;
+        } else if(total < -32){
+          closeOthers(row);
+          row.dataset.openSide = 'left';
+          card.style.transform = `translate3d(-${MAX_SWIPE}px,0,0)`;
+        } else {
+          row.dataset.openSide = '';
+          card.style.transform = '';
+        }
+      }
+    };
+    card.addEventListener('touchstart', e=>{ if(e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+    card.addEventListener('touchmove', e=>{ if(e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY, e); }, {passive:false});
+    card.addEventListener('touchend', onEnd, {passive:true});
+    card.addEventListener('touchcancel', onEnd, {passive:true});
+    card.addEventListener('mousedown', e=>{ if(e.button===0) onStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e=>{ if(active) onMove(e.clientX, e.clientY, e); });
+    window.addEventListener('mouseup', onEnd);
+  });
+}
+
 /* === Sheet Rendering === */
 function renderSheet(){
   const ey = $('#sheet-eyebrow'), ti = $('#sheet-title'), right = $('#sheet-head-right'), body = $('#sheet-body');
@@ -1274,44 +1509,52 @@ function renderSheet(){
   } else if(activeSheet === 'ideas' || activeSheet === 'platform'){
     const isPlat = activeSheet === 'platform';
     let list = isPlat ? space.items.filter(x=>x.platform===activePlatform) : space.items;
-    if(ideaListFilter==='sparks') list = list.filter(x=>!(x.hook||x.body));
-    else if(ideaListFilter==='ready') list = list.filter(x=>Boolean(x.hook||x.body));
-    ey.textContent = isPlat ? 'PLATFORM CHANNEL' : 'YOUR VAULT';
-    ti.textContent = isPlat ? `${activePlatform} (${list.length})` : `Ideas (${list.length})`;
-    right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-add">+ Add</button>`;
+    if(ideaListFilter==='ready') list = list.filter(x=>Boolean(x.hook||x.body));
+    ey.textContent = '';
+    ti.textContent = isPlat ? activePlatform : 'Vault';
     body.innerHTML = `
       <div class="row" style="gap:6px">
-        ${[['all','All'],['sparks','Sparks'],['ready','Ready to Shoot']].map(([k,lbl])=>`
+        ${[['all','All'],['ready','Ready']].map(([k,lbl])=>`
           <button type="button" class="pill-btn ${ideaListFilter===k?'is-active':''}" data-act="filter-ideas" data-val="${k}">${lbl}</button>
         `).join('')}
       </div>
       ${list.length ? list.map(it=>{
         const hasScript = Boolean(it.hook || it.body);
         const dots = hasScript ? '●●●' : (it.story ? '●●○' : '●○○');
-        return `<div class="idea-card" data-act="open-idea" data-id="${esc(it.id)}">
-          <div class="row-between">
-            <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}</span>
-            <div class="row" style="gap:8px">
-              <span class="maturity-dots">${dots}</span>
-              ${hasScript ? `<button type="button" class="pill-btn is-active" style="min-height:28px!important;padding:3px 9px!important;font-size:11px!important" data-act="quick-read-idea" data-id="${esc(it.id)}" title="Open Read Mode">👁️ Read</button>` : ''}
-            </div>
+        return `<div class="vault-swipe-row" data-id="${esc(it.id)}">
+          <div class="vault-action-bg">
+            <button type="button" class="vault-act-btn vault-act-read" data-act="quick-read-idea" data-id="${esc(it.id)}" ${hasScript?'':'disabled'} aria-label="Read Mode" title="${hasScript?'Read Mode':'Generate script first'}">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="vault-act-btn vault-act-del" data-act="swipe-delete-idea" data-id="${esc(it.id)}" aria-label="Delete idea" title="Delete">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
           </div>
-          <div class="idea-title">${esc(it.title || it.raw)}</div>
-          ${it.title && it.title !== it.raw ? `<p class="sub" style="margin-top:3px;font-size:11.5px">Keyword: ${esc(it.raw)}</p>` : ''}
-          ${it.hasProduct?`<p class="sub" style="margin-top:5px">🏷️ Soft-sell (${esc(it.productPos)}) · ${esc(it.productName||'Product')}</p>`:''}
+          <div class="vault-swipe-card" data-act="open-idea" data-id="${esc(it.id)}">
+            <div class="row-between">
+              <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}${(it.isReview||it.hasProduct)?' · REVIEW':''}</span>
+              <span class="maturity-dots">${dots}</span>
+            </div>
+            <div class="idea-title">${esc(it.title || it.raw)}</div>
+            ${it.title && it.title !== it.raw ? `<p class="sub" style="margin-top:3px;font-size:11.5px">${esc(it.raw)}</p>` : ''}
+          </div>
         </div>`;
-      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in this view yet. Tap <strong>+ Add</strong> to capture your first spark.</p></div>`}
+      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Vault yet. Tap <strong>+</strong> to add one.</p></div>`}
     `;
+    initVaultSwipe();
   } else if(activeSheet === 'idea-detail'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it){ activeSheet='ideas'; renderSheet(); return; }
     const hasScript = Boolean(it.hook || it.body);
+    const curStyle = it.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (it.videoStyle || 'Visual + Text');
+    const isRev = Boolean(it.isReview || it.hasProduct);
+    const activeRp = (it.presetMode==='custom' && it.customReviewPlacement) ? it.customReviewPlacement : (space.humbaprint?.reviewPlacement || 'middle');
     ey.textContent = `${it.platform} · ${it.presetMode==='custom'?'CUSTOM':'+HUMBAPRINT'}`;
     ti.textContent = it.title || it.raw;
-    if(hasScript) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+    if(hasScript) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">Read</button>`;
     body.innerHTML = `
       <div class="row-between">
-        <button type="button" class="pill-btn" data-act="back-ideas">← Ideas</button>
+        <button type="button" class="pill-btn" data-act="back-ideas">← Vault</button>
         <div class="t2-steps" style="flex:1;max-width:260px;margin:0">
           <button type="button" class="t2-step-btn ${ideaStageTab==='story'?'is-active':''}" data-act="idea-stage" data-val="story">1. Story</button>
           <button type="button" class="t2-step-btn ${ideaStageTab==='direction'?'is-active':''}" data-act="idea-stage" data-val="direction">2. Setup</button>
@@ -1321,35 +1564,34 @@ function renderSheet(){
 
       ${ideaStageTab==='story' ? `
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
-          <span class="sub">Keyword captured: <strong style="color:var(--ink)">${esc(it.raw)}</strong></span>
-          <label>Idea Title
+          <span class="sub">Keyword: <strong style="color:var(--ink)">${esc(it.raw)}</strong></span>
+          <label>Title
             <input type="text" data-item-field="title" value="${esc(it.title || it.raw)}" placeholder="e.g. Day 1 in Langkawi">
           </label>
-          <label>Story / Context Dump (optional — type or tap 🎤 to speak freely)
+          <label>Story Dump
             <div class="capture-box-wrap">
-              <textarea id="story-dump-box" data-item-field="story" rows="6" placeholder="Tell the real story, experience, or details you want in this video… (leave blank for pure AI web research)">${esc(it.story||'')}</textarea>
-              <button type="button" id="story-mic-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-story-mic" title="Speak story with Gemini Audio">
+              <textarea id="story-dump-box" data-item-field="story" rows="6" placeholder="Write or speak your story here…">${esc(it.story||'')}</textarea>
+              <button type="button" id="story-mic-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-story-mic" title="Speak story">
                 <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               </button>
             </div>
           </label>
-          <button type="button" class="primary" data-act="idea-stage" data-val="direction">Next: AI Direction →</button>
+          <div class="row" style="margin-top:4px">
+            <button type="button" class="btn-danger-soft" style="flex:1" data-act="delete-item">Delete</button>
+            <button type="button" class="primary" style="flex:1" data-act="idea-stage" data-val="direction">Next</button>
+          </div>
         </div>
       ` : ideaStageTab==='direction' ? `
-        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:flex;flex-direction:column;gap:16px">
           <div>
-            <span class="eyebrow" style="display:block;margin-bottom:8px">AI PRESET (YOUR DNA ALWAYS STAYS ACTIVE)</span>
-            <div class="row">
-              <button type="button" class="pill-btn ${it.presetMode!=='custom'?'is-active':''}" style="flex:1" data-act="set-preset-mode" data-val="humbaprint">🧬 +humbaprint (Default)</button>
-              <button type="button" class="pill-btn ${it.presetMode==='custom'?'is-active':''}" style="flex:1" data-act="set-preset-mode" data-val="custom">🎛️ Custom</button>
-            </div>
-            <p class="sub" style="margin-top:6px">${it.presetMode==='custom' ? 'Your DNA stays intact, while you override content nature/CTA just for this video.' : 'Instant shortcut — uses your saved +humbaprint DNA & Default Settings.'}</p>
+            <span class="eyebrow" style="display:block;margin-bottom:8px">Content DNA</span>
+            ${renderSlidingToggle([{val:'humbaprint',label:'+humbaprint'},{val:'custom',label:'Custom'}], it.presetMode==='custom'?'custom':'humbaprint', 'set-preset-mode')}
           </div>
 
           ${it.presetMode==='custom' ? `
             <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
-              <label>Custom Content Nature / Angle
-                <input type="text" data-item-field="customNature" value="${esc(it.customNature||'')}" placeholder="e.g. Travel vlog, funny rant, unboxing, educational">
+              <label>Custom Content Nature
+                <input type="text" data-item-field="customNature" value="${esc(it.customNature||'')}" placeholder="e.g. Travel vlog, unboxing, educational">
               </label>
               <label>Custom CTA (optional)
                 <input type="text" data-item-field="customCta" value="${esc(it.customCta||'')}" placeholder="e.g. Comment 'GUIDE' below">
@@ -1358,35 +1600,29 @@ function renderSheet(){
           ` : ''}
 
           <div>
-            <span class="sub" style="display:block;margin-bottom:6px">Target Duration</span>
-            <div class="row" style="flex-wrap:wrap">
-              ${['15s','30s','60s','90s+'].map(dur=>`<button type="button" class="pill-btn ${(it.targetDuration||'60s')===dur?'is-active':''}" data-act="set-duration" data-val="${dur}">${dur}</button>`).join('')}
-            </div>
+            <span class="sub" style="display:block;margin-bottom:7px">Target Duration</span>
+            ${renderSlidingToggle([{val:'15s',label:'15s'},{val:'30s',label:'30s'},{val:'60s',label:'60s'},{val:'90s+',label:'90s+'}], it.targetDuration||'60s', 'set-duration')}
           </div>
 
           <div>
-            <span class="sub" style="display:block;margin-bottom:6px">Delivery Style</span>
-            <div class="grid-3">
-              ${['Visual + Text','Faceless + VO','On Camera'].map(st=>`<button type="button" class="pill-btn ${(it.videoStyle||'Visual + Text')===st?'is-active':''}" data-act="set-vstyle" data-val="${st}">${st}</button>`).join('')}
-            </div>
+            <span class="sub" style="display:block;margin-bottom:7px">Style</span>
+            ${renderSlidingToggle([{val:'Visual + Text',label:'Visual + Text'},{val:'Voiceovers',label:'Voiceovers'},{val:'On Camera',label:'On Camera'}], curStyle, 'set-vstyle')}
           </div>
 
-          <div style="padding-top:10px;border-top:1px solid var(--line)">
-            <div class="row-between" style="margin-bottom:8px">
-              <span class="card-title">🏷️ Paid Review / Soft-Sell Product?</span>
-              <input type="checkbox" id="prod-toggle" ${it.hasProduct?'checked':''} style="width:20px;height:20px;accent-color:var(--accent)">
-            </div>
-            ${it.hasProduct?`
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <input type="text" data-item-field="productName" value="${esc(it.productName)}" placeholder="Product name (e.g. Retinol 0.3% Serum)">
-                <div class="grid-3">
-                  ${['start','middle','end'].map(pos=>`<button type="button" class="pill-btn ${it.productPos===pos?'is-active':''}" data-act="set-pos" data-val="${pos}" style="text-transform:capitalize">${pos}</button>`).join('')}
-                </div>
+          ${isRev ? `
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+              <div class="row-between">
+                <span class="eyebrow">REVIEW PLACEMENT</span>
+                <span class="sub" style="text-transform:capitalize;color:var(--ink)">${esc(activeRp)} ${it.presetMode==='custom'?'(Custom)':'(+humbaprint)'}</span>
               </div>
-            `:''}
-          </div>
+              <label>Product / Brand Name
+                <input type="text" data-item-field="productName" value="${esc(it.productName||'')}" placeholder="e.g. Glad2Glow Retinol, Kapal Api Coffee">
+              </label>
+              ${it.presetMode==='custom' ? renderReviewPlacementGraphs('customRp', activeRp, true) : ''}
+            </div>
+          ` : ''}
 
-          <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting…':'✨ Craft Script with AI'}</button>
+          <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting…':'✨ Craft Script'}</button>
         </div>
       ` : `
         ${hasScript ? `
@@ -1404,10 +1640,10 @@ function renderSheet(){
             <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
           </div>
           ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
-        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">No script crafted yet. Set your direction or hit Craft below.</p><button type="button" class="primary" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Crafting…':'✨ Craft Script Now'}</button></div>`}
+        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">No script crafted yet.</p><button type="button" class="primary" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Crafting…':'✨ Craft Script'}</button></div>`}
       `}
-      <button type="button" class="text-btn" style="color:var(--danger);align-self:flex-end" data-act="delete-item">Delete idea</button>
     `;
+    if(ideaStageTab==='direction') initSlidingToggles();
   } else if(activeSheet === 'shoot'){
     ey.textContent = 'ON-SET CHECKLIST';
     ti.textContent = 'Shoot';
@@ -1468,7 +1704,7 @@ function renderSheet(){
         </div>
         ${selEntry ? `
           <div class="idea-title" style="margin:0">${esc(selEntry.idea)}</div>
-          <button type="button" class="primary" data-act="open-cal-idea" data-date="${esc(selectedCalDate)}">Develop in Ideas (T2 → Script) →</button>
+          <button type="button" class="primary" data-act="open-cal-idea" data-date="${esc(selectedCalDate)}">Develop in Vault →</button>
         ` : `<p class="sub">No content scheduled on this day. Tap <strong>✨ Fill Month</strong> above to generate your month automatically.</p>`}
       </div>` : `<div class="card"><p class="sub">Tap <strong>✨ Fill Month</strong> to populate your calendar using your <strong>+humbaprint</strong> DNA, then tap any highlighted date to develop it into a script.</p></div>`}
     `;
@@ -1510,8 +1746,12 @@ function renderSheet(){
               <select name="defaultDuration">${['15s','30s','60s','90s+'].map(d=>`<option value="${d}" ${(hp.defaultDuration||'60s')===d?'selected':''}>${d}</option>`).join('')}</select>
             </label>
             <label style="flex:1">Default Style
-              <select name="defaultStyle">${['Visual + Text','Faceless + VO','On Camera'].map(st=>`<option value="${st}" ${(hp.defaultStyle||'Visual + Text')===st?'selected':''}>${st}</option>`).join('')}</select>
+              <select name="defaultStyle">${['Visual + Text','Voiceovers','On Camera'].map(st=>`<option value="${st}" ${(hp.defaultStyle==='Faceless + VO'?'Voiceovers':(hp.defaultStyle||'Visual + Text'))===st?'selected':''}>${st}</option>`).join('')}</select>
             </label>
+          </div>
+          <div>
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:4px">Review Placement</span>
+            ${renderReviewPlacementGraphs('reviewPlacement', hp.reviewPlacement || 'middle', false)}
           </div>
           <label>Weekly Posting Rhythm (Used by 30-Day Calendar)
             <select name="weeklyRhythm">
@@ -1592,7 +1832,7 @@ function renderSheet(){
       ${space.radarTopics.map((t,i)=>`<div class="card">
         <div class="card-title">${esc(t.title)}</div>
         <p class="sub" style="margin:6px 0 12px">${esc(t.angle)}</p>
-        <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Ideas</button>
+        <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Vault</button>
       </div>`).join('')}
     `;
   } else if(activeSheet === 'settings'){
@@ -1699,19 +1939,40 @@ document.addEventListener('click', async e=>{
   if(act==='save-popup-capture'){
     const raw = $('#cap-raw')?.value.trim();
     if(!raw){ toast('Type or speak an idea first.'); return; }
-    const item = createItem({raw, mode:captureMode, platform:$('#cap-platform')?.value||'TikTok', duration:$('#cap-dur')?.value||35});
+    const item = createItem({
+      raw,
+      mode:captureMode,
+      platform:$('#cap-platform')?.value||'TikTok',
+      duration:$('#cap-dur')?.value||35,
+      isReview: Boolean($('#cap-review')?.checked)
+    });
     space.items.unshift(item);
     selectedIdeaId = item.id;
     saveSpace(space);
     closePlusPopup();
     buildHoneycomb();
-    toast('Saved to Ideas!');
+    toast('Saved to Vault!');
     return;
   }
   if(act==='toggle-mic'){ toggleMicCapture('#cap-raw','#mic-capture-btn'); return; }
   if(act==='toggle-story-mic'){ toggleMicCapture('#story-dump-box','#story-mic-btn'); return; }
   if(act==='filter-ideas'){ ideaListFilter = el.dataset.val || 'all'; renderSheet(); return; }
-  if(act==='quick-read-idea'){ e.stopPropagation(); selectedIdeaId = el.dataset.id; openReadMode(); return; }
+  if(act==='quick-read-idea'){
+    e.stopPropagation();
+    if(el.disabled) return;
+    selectedIdeaId = el.dataset.id;
+    openReadMode();
+    return;
+  }
+  if(act==='swipe-delete-idea'){
+    e.stopPropagation();
+    space.items = space.items.filter(x=>x.id!==el.dataset.id);
+    if(selectedIdeaId === el.dataset.id) selectedIdeaId = space.items[0]?.id || null;
+    saveSpace(space);
+    renderSheet();
+    toast('Idea deleted.');
+    return;
+  }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
   if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
   if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
@@ -1753,7 +2014,7 @@ document.addEventListener('click', async e=>{
   if(act==='open-add'){ openPlusPopup('idea'); return; }
   if(act==='back-ideas'){ activeSheet='ideas'; renderSheet(); return; }
   if(act==='open-read'){ openReadMode(); return; }
-  if(act==='open-idea'){ selectedIdeaId = el.dataset.id; const foundIt = space.items.find(x=>x.id===selectedIdeaId); ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : 'story'; activeSheet = 'idea-detail'; renderSheet(); return; }
+  if(act==='open-idea'){ if(suppressVaultClick) return; selectedIdeaId = el.dataset.id; const foundIt = space.items.find(x=>x.id===selectedIdeaId); ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : 'story'; activeSheet = 'idea-detail'; renderSheet(); return; }
   if(act==='new-note'){
     if(!Array.isArray(space.notes)) space.notes = [];
     const n = {id:uid(), title:'', body:'', updatedLabel:new Date().toLocaleDateString()};
@@ -1772,7 +2033,7 @@ document.addEventListener('click', async e=>{
     if(!rawText){ toast('Write something in your note first.'); return; }
     const it = createItem({raw:rawText.slice(0,260), mode:'idea', platform:'TikTok'});
     space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
-    activeSheet = 'idea-detail'; renderSheet(); toast('Promoted note to Ideas!'); return;
+    activeSheet = 'idea-detail'; renderSheet(); toast('Promoted note to Vault!'); return;
   }
 
   if(act==='save-capture'){
@@ -1889,7 +2150,7 @@ Return ONLY the ready-to-paste copy.`;
     if(!t) return;
     const it = createItem({raw:`${t.title} — ${t.angle}`, mode:'idea', platform:'TikTok'});
     space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
-    activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Ideas!');
+    activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Vault!');
     return;
   }
   if(act==='toggle-bubble'){
@@ -1911,6 +2172,10 @@ Return ONLY the ready-to-paste copy.`;
 });
 
 document.addEventListener('change', async e=>{
+  if(e.target.dataset.customRp){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(it){ it.customReviewPlacement = e.target.value; saveSpace(space); renderSheet(); }
+  }
   if(e.target.id==='prod-toggle'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(it){ it.hasProduct = e.target.checked; saveSpace(space); renderSheet(); }
@@ -1991,6 +2256,7 @@ document.addEventListener('submit', e=>{
     hp.defaultNature = String(d.defaultNature||'').trim();
     hp.defaultDuration = String(d.defaultDuration||'60s');
     hp.defaultStyle = String(d.defaultStyle||'Visual + Text');
+    hp.reviewPlacement = String(d.reviewPlacement || hp.reviewPlacement || 'middle');
     hp.weeklyRhythm = Math.max(1, Math.min(7, Number(d.weeklyRhythm)||3));
     hp.defaultCta = String(d.defaultCta||'').trim();
     saveSpace(space); toast('+humbaprint DNA & Defaults saved!');

@@ -26,7 +26,7 @@ In **`+humba`**, every menu item and tool is a circular Liquid Glass button call
      - **`Instagram`, `Facebook`, `YouTube`, `TikTok`, `Threads`** *(Direct App Launchers — quick pop straight into external social media app, NOT internal pages)*
      - **`Reset`** *(Smooth sphere rotation back to **Titik Nol `0, 0`**, anchored on the ONE designated **Main `+` Bubble**)*
    - **Testing (Under one-by-one review before moving to Confirmed):**
-     - **`Ideas`**, **`Quick VO`**, **`Shoot`** *(no Conti Sheet)*, **`Plan`**, **`Radar`**, **`Notes`** *(freeform brainstorm scratchpad with 1-tap `→ Turn into Idea`)*, **`Copywriting`** *(for finished or client-supplied videos — brief or 0%-storage clip study → ready-to-post copy & hashtags)*.
+     - **`Vault`** *(renamed from `Ideas`; items inside remain `ideas`; minimal `Vault` header, `All | Ready` filter, swipe-right Read icon when T3 script exists, swipe-left Delete icon)*, **`Quick VO`**, **`Shoot`** *(no Conti Sheet)*, **`Plan`**, **`Radar`**, **`Notes`** *(freeform brainstorm scratchpad with 1-tap `→ Turn into Idea`)*, **`Copywriting`** *(for finished or client-supplied videos — brief or 0%-storage clip study → ready-to-post copy & hashtags)*.
 
 ---
 
@@ -36,14 +36,14 @@ The following architecture decisions are now implemented live in `/tambah/index.
 
 1. **`+humbaprint` Two-Layer Powerhouse Architecture:**
    - **Layer 1 — `DNA` (Always Active, even in `Custom` mode):** The creator's permanent identity & voice fingerprint — *Identity & Niche, Products/Core Topics, Target Audience, Language & Tone, Personal Life Angles (hobbies/travel/daily habits), and Voice Samples (0%-storage past video/audio + public/inspo handles)*.
-   - **Layer 2 — `Default Setting` (Used automatically on `+humbaprint` default; overridden cleanly when user picks `Custom` in T2):** *Default content type/nature, target duration (`15s / 30s / 60s / 90s+`), delivery style (`Visual + Text / Faceless + VO / On Camera`), posting rhythm (1x/3x/Daily), and default CTA*.
-2. **Refined `Ideas` Flow (Keep Scripts Inside `Ideas` — NO Separate `Scripts` Bubble):**
-   - Add **1-tap `👁️ Read Mode` button** directly on ready cards in the `Ideas` list (plus `All | Sparks | Ready` filter) so creators can jump straight to teleprompter reading on set.
+   - **Layer 2 — `Default Settings` (Used automatically on `+humbaprint` default; overridden cleanly when user picks `Custom` in T2):** *Default content type/nature, target duration (`15s / 30s / 60s / 90s+`), delivery style (`Visual + Text / Voiceovers / On Camera`), **`Review Placement`** (4 visual `IN`/`OUT` Y-axis graph radio cards: `Direct`, `Beginning`, `Middle`, `End`), posting rhythm (1x/3x/Daily), and default CTA*.
+2. **Refined `Vault` Flow (Keep Scripts Inside `Vault` — NO Separate `Scripts` Bubble):**
+   - **Minimal `Vault` List:** Clean `Vault` title only (no eyebrow/count/Add button), `All | Ready` filter (no `Sparks`), and **swipeable idea cards** (swipe right → icon-only Read/Teleprompter button active only once T3 script exists; swipe left → icon-only Delete button).
    - **Invisible Tier Evolution (`T1 → T2a → T2b → T3`):**
-     - **T1 (Keyword / Spark):** Quick capture from `+` (`Voice / Photo / Text`).
-     - **T2a (Title & Story Dump):** Rename keyword to Title + freeform Story/Details box (with 🎤 Gemini Audio mic option for long natural storytelling like the Langkawi/Public Gold example; optional for research-only topics).
-     - **T2b (AI Direction):** Choose **`+humbaprint` (Default — skips repetitive fields!)** OR **`Custom`** (overrides `Default Setting` while keeping `DNA` intact!) + Duration + Style + Soft-Sell (`Start / Middle / End`).
-     - **T3 (Ready Output):** Full script/VO, Read Mode, Shotlist (synced to `Shoot`), Caption & Hashtags.
+     - **T1 (Keyword):** Quick capture from `+` (`Voice / Photo / Text`) with an optional **`Review`** checkbox for paid-review / product-placement content.
+     - **T2a (`1. Story`):** `Keyword`, `Title`, `Story Dump` (with 🎤 Gemini Audio mic), and two bottom buttons (`Delete` | `Next`).
+     - **T2b (`2. Setup`):** Liquid Glass **sliding segmented toggles** (tap or slide left/right, zero emojis) for `Content DNA` (`+humbaprint | Custom`), `Target Duration` (`15s | 30s | 60s | 90s+`), and `Style` (`Visual + Text | Voiceovers | On Camera`). If marked `Review` in `+`, automatically applies `+humbaprint`'s `Review Placement` (or lets user override with the 4-graph selector in `Custom` mode).
+     - **T3 (`3. Script`):** Full script/VO, Read Mode, Shotlist (synced to `Shoot`), Caption & Hashtags.
 3. **30-Day AI Content Calendar (Boards-Inspired, Powered by `+humbaprint`):**
    - Upgrade **`Plan`** into a monthly calendar view with a 1-tap **`✨ Fill Calendar`** button that populates target posting dates (based on the user's weekly rhythm in `+humbaprint`) with concise 1-sentence niche-specific idea angles (each day is a T1 seed that opens straight into T2a→T2b→T3, with a per-day `↻` swap button).
 
