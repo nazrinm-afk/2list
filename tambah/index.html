@@ -589,23 +589,36 @@ function createSpace(name='Personal Space'){
     enabledBubbles: BUBBLE_CATALOG.map(b=>b.id),
     humbaprint: {
       // Layer 1: DNA (Permanent Voice & Identity — stays active even in Custom mode)
+      accountType: 'personal', // 'personal' | 'company' (auto POV: I vs We)
+      brandName: '',
+      position: 'owner', // 'owner' | 'staff' (when company)
+      usp: '',
       ownPlatform: 'TikTok',
       ownHandle: '',
       inspoPlatform: 'TikTok',
       inspoHandles: '',
       niche: '',
       coreTopics: '',
+      // Advance DNA
       ageMin: 18,
       ageMax: 45,
+      location: '',
+      gender: 'all', // 'all' | 'women' | 'men'
+      guardrails: '',
+      // Standalone Pool
       pool: ['Warm','Casual'],
       customPool: [],
       voiceDNA: '',
       videosStudied: 0,
       lastStudiedAt: '',
       // Layer 2: Content Setting (Skipped on +humbaprint default; overridden in Custom mode)
+      outputLanguage: '', // optional global language/dialect (blank = auto)
+      sellingStyle: 'soft', // 'value' | 'soft' | 'direct'
+      hookVibe: 'auto', // 'auto' | 'problem' | 'curiosity' | 'story'
       defaultNature: '',
       defaultDuration: '60s',
       defaultStyle: 'Visual + Text',
+      onCameraFormat: 'full', // 'full' | 'bullets' (auto-used when Style === 'On Camera')
       reviewPlacement: 'middle', // 'direct' | 'beginning' | 'middle' | 'end'
       weeklyRhythm: 3,
       defaultCta: ''
@@ -678,6 +691,7 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     duration: mode==='vo' ? (Number(duration)||35) : null,
     targetDuration: hp.defaultDuration || '60s',
     videoStyle: styleVal,
+    onCameraFormat: hp.onCameraFormat || 'full',
     presetMode: 'humbaprint', // 'humbaprint' (default) | 'custom'
     customNature: '',
     customCta: '',
@@ -1187,9 +1201,26 @@ function buildIsolatedMemory(excludeId){
 async function expandIdeaWithAI(item){
   const hp = space.humbaprint;
   const isCustom = item.presetMode === 'custom';
-  const effectiveNature = isCustom ? (item.customNature || 'General video') : (hp.defaultNature || hp.niche || 'Creator video');
+  const isCompany = hp.accountType === 'company';
+  const povRule = isCompany
+    ? `COMPANY ACCOUNT (${hp.brandName || space.name}, Role: ${hp.position === 'staff' ? 'Staff / Team' : 'Owner / Founder'}): Automatically speak in collective brand POV ("We / Kami")${hp.position === 'owner' ? ' or natural founder-led authority' : ' or friendly team/staff voice representing the brand'}.`
+    : 'PERSONAL ACCOUNT: Automatically speak in first-person solo creator POV ("I / Saya").';
+  const sellMap = {
+    value: 'Value / Story Only (educate, entertain, or connect with zero hard-selling)',
+    soft: 'Soft-Sell (lead with genuine story/value, weave in product/service naturally)',
+    direct: 'Direct Sell (clear, confident promo focused on benefits & conversion)'
+  };
+  const hookMap = {
+    auto: 'Auto Mix (choose the strongest scroll-stopping hook for this topic)',
+    problem: 'Problem / Pain Point (call out a relatable frustration in the first 3 seconds)',
+    curiosity: 'Curiosity / Question (open a loop or intriguing question immediately)',
+    story: 'Story / POV (drop viewers straight into a real moment or scene)'
+  };
   const effectiveDuration = item.targetDuration || hp.defaultDuration || '60s';
   const effectiveStyle = item.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (item.videoStyle || hp.defaultStyle || 'Visual + Text');
+  const effectiveOnCamFmt = item.onCameraFormat || hp.onCameraFormat || 'full';
+  const effectiveNature = isCustom ? (item.customNature || 'General video') : (sellMap[hp.sellingStyle] || sellMap.soft);
+  const effectiveHook = hookMap[hp.hookVibe] || hookMap.auto;
   const effectiveCta = isCustom ? (item.customCta || '') : (hp.defaultCta || '');
   const isRev = Boolean(item.isReview || item.hasProduct);
   const revPlace = isCustom && item.customReviewPlacement ? item.customReviewPlacement : (hp.reviewPlacement || 'middle');
@@ -1201,28 +1232,44 @@ async function expandIdeaWithAI(item){
   };
   const prodRule = isRev
     ? `REVIEW / PROMO CONTENT (${revPlace.toUpperCase()}): ${revMap[revPlace] || revMap.middle}${item.productName?.trim() ? ` Product: "${item.productName.trim()}".` : ''}`
-    : 'Normal non-promotional content (do NOT force a product pitch).';
+    : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
+  const styleFormatRule = effectiveStyle === 'Visual + Text'
+    ? 'FORMAT (AUTO FOR VISUAL + TEXT): Write concise Visual Beats paired with punchy On-Screen Text Overlays (do NOT write a long spoken monologue).'
+    : effectiveStyle === 'Voiceovers'
+      ? 'FORMAT (AUTO FOR VOICEOVERS): Write a full word-for-word timed voiceover script ready to read aloud.'
+      : (effectiveOnCamFmt === 'bullets'
+          ? 'FORMAT (ON CAMERA — BULLET POINTS): Write structured, punchy bullet-point talking beats so the speaker sounds natural and spontaneous on camera.'
+          : 'FORMAT (ON CAMERA — FULL SCRIPT): Write a full word-for-word teleprompter script ready to speak naturally on camera.');
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
       ? 'NON-LINEAR MODE (RAW CLIPS ALREADY FILMED): Organize the creator’s filmed clips into a gripping story sequence + script.'
       : `IDEA EVOLUTION: Target duration ${effectiveDuration}, delivery style "${effectiveStyle}". Use Google Search for real facts/products/news (no surface-level fluff) and weave in the creator's personal story if provided.`;
+  const langRule = hp.outputLanguage?.trim()
+    ? `LANGUAGE RULE (CRITICAL): Write ALL outputs strictly in "${hp.outputLanguage.trim()}" with authentic local phrasing and natural speaking rhythm.`
+    : `LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their DNA and input below and write ALL outputs strictly in THAT language & natural speaking voice.`;
 
   const prompt = `You are +humba's creative research & scripting partner.
-LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their DNA and input below (e.g. Malay, Manglish, English, Indonesian, etc.) and write ALL outputs strictly in THAT language & natural speaking voice.
+${langRule}
 
-LAYER 1 — PERMANENT CREATOR DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
+LAYER 1 — PERMANENT CREATOR / BRAND DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
+- ${povRule}
+${isCompany && hp.brandName ? `- Brand Name: ${hp.brandName}` : ''}
+${isCompany && hp.usp ? `- Brand USP / Edge: ${hp.usp}` : ''}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || 'N/A'}
-- Age Target: ${hp.ageMin || 18}–${hp.ageMax || 45} years old
+- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}${hp.location ? `, Location/Market: ${hp.location}` : ''}
 - Flavor Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
+${hp.guardrails ? `- GUARDRAILS (STRICTLY DO NOT SAY / AVOID): ${hp.guardrails}` : ''}
 - Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
-- Creator Account: ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'N/A'} | Inspo: ${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'}
+- Account: ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'N/A'} | Inspo: ${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'}
 
-LAYER 2 — VIDEO SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
-- Content Nature / Angle: ${effectiveNature}
+LAYER 2 — CONTENT SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
+- Selling Style / Angle: ${effectiveNature}
+- Hook Vibe: ${effectiveHook}
 - Target Duration: ${effectiveDuration}
 - Delivery Style: ${effectiveStyle}
+- ${styleFormatRule}
 ${effectiveCta ? `- Preferred CTA style: ${effectiveCta}` : ''}
 
 PAST CONTENT IN THIS SPACE ONLY:
@@ -1236,12 +1283,11 @@ ${item.story ? `- Creator's Story / Context Dump (T2a):\n"""\n${item.story}\n"""
 ${item.notes ? `- Extra Direction: "${item.notes}"` : ''}
 - ${modeRule}
 - ${prodRule}
-- Depth: ${item.depth==='bullets' ? 'Structured deep bullet beats with real facts/examples' : 'Full natural script ready to read aloud matching the target duration'}
 
 Return ONLY valid JSON (no extra text outside JSON):
 {
   "hook": "Strong 0-3s opening hook",
-  "body": "Main script or voiceover (use \\n\\n between beats)",
+  "body": "Main script / beats / voiceover (use \\n\\n between beats)",
   "cta": "Natural closing call-to-action",
   "caption": "Ready-to-post caption + 5 relevant hashtags",
   "shots": ["Clip 1...", "Clip 2...", "Clip 3...", "Clip 4..."]
@@ -1283,11 +1329,14 @@ async function fillMonthCalendarAI(){
   const hp = space.humbaprint;
   const {dates} = getMonthTargetDates();
   const prompt = `You are +humba's 30-Day AI Content Calendar planner.
-Based strictly on this creator's +humbaprint DNA:
+Based strictly on this +humbaprint DNA:
+- Account Type: ${hp.accountType==='company' ? `Company (${hp.brandName||space.name}, ${hp.position==='staff'?'Staff':'Owner'})${hp.usp?` | USP: ${hp.usp}`:''}` : 'Personal Creator'}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || space.name}
-- Age Target: ${hp.ageMin || 18}–${hp.ageMax || 45} years old
+- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender||'all'}${hp.location?`, Location: ${hp.location}`:''}
 - Flavor Pool (tone, vibes, topics, angles): ${(hp.pool||[]).length ? hp.pool.join(', ') : (hp.voiceDNA || 'Natural creator language')}
+${hp.outputLanguage ? `- Output Language: ${hp.outputLanguage}` : ''}
+${hp.guardrails ? `- Avoid / Guardrails: ${hp.guardrails}` : ''}
 
 Generate exactly ${dates.length} distinct, fresh, non-repetitive 1-sentence content ideas (each 8–18 words, concrete angle — e.g. "Angle selling gold for financial freedom", "How to automate monthly Public Gold savings via auto-debit", etc.) in the creator's natural language!
 Return ONLY a JSON array of ${dates.length} strings: ["idea 1", "idea 2", ...]`;
@@ -1457,24 +1506,77 @@ function initSlidingToggles(){
   });
 }
 
+function syncSegUI(act, idx){
+  const seg = document.querySelector(`.lg-seg[data-seg-act="${act}"]`);
+  if(!seg) return;
+  const pill = seg.querySelector('.lg-seg-pill');
+  if(pill) pill.style.transform = `translate3d(${idx * 100}%,0,0)`;
+  seg.querySelectorAll('.lg-seg-btn').forEach((b,i)=>b.classList.toggle('is-active', i===idx));
+}
+
 function applySegAction(act, val){
+  const hp = space.humbaprint;
   if(act==='set-hp-tab'){
     hpTab = ['dna','pool','content'].includes(val) ? val : 'dna';
-    const seg = document.querySelector('.lg-seg[data-seg-act="set-hp-tab"]');
-    if(seg){
-      const idx = hpTab === 'pool' ? 1 : (hpTab === 'content' ? 2 : 0);
-      const pill = seg.querySelector('.lg-seg-pill');
-      if(pill) pill.style.transform = `translate3d(${idx * 100}%,0,0)`;
-      seg.querySelectorAll('.lg-seg-btn').forEach((b,i)=>b.classList.toggle('is-active', i===idx));
-    }
+    syncSegUI(act, hpTab === 'pool' ? 1 : (hpTab === 'content' ? 2 : 0));
     const dnaEl = $('#hp-panel-dna'), poolEl = $('#hp-panel-pool'), conEl = $('#hp-panel-content');
     if(dnaEl && poolEl && conEl){
       dnaEl.style.display = hpTab === 'dna' ? 'flex' : 'none';
       poolEl.style.display = hpTab === 'pool' ? 'flex' : 'none';
       conEl.style.display = hpTab === 'content' ? 'flex' : 'none';
-    } else {
-      renderSheet();
-    }
+    } else renderSheet();
+    return;
+  }
+  if(act==='set-hp-acct'){
+    hp.accountType = val === 'company' ? 'company' : 'personal';
+    syncSegUI(act, hp.accountType === 'company' ? 1 : 0);
+    const co = $('#hp-company-fields');
+    if(co) co.style.display = hp.accountType === 'company' ? 'flex' : 'none';
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-pos'){
+    hp.position = val === 'staff' ? 'staff' : 'owner';
+    syncSegUI(act, hp.position === 'staff' ? 1 : 0);
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-gender'){
+    hp.gender = ['all','women','men'].includes(val) ? val : 'all';
+    syncSegUI(act, ['all','women','men'].indexOf(hp.gender));
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-sell'){
+    hp.sellingStyle = ['value','soft','direct'].includes(val) ? val : 'soft';
+    syncSegUI(act, ['value','soft','direct'].indexOf(hp.sellingStyle));
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-hook'){
+    hp.hookVibe = ['auto','problem','curiosity','story'].includes(val) ? val : 'auto';
+    syncSegUI(act, ['auto','problem','curiosity','story'].indexOf(hp.hookVibe));
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-dur'){
+    hp.defaultDuration = val || '60s';
+    syncSegUI(act, Math.max(0, ['15s','30s','60s','90s+'].indexOf(hp.defaultDuration)));
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-style'){
+    hp.defaultStyle = val || 'Visual + Text';
+    syncSegUI(act, Math.max(0, ['Visual + Text','Voiceovers','On Camera'].indexOf(hp.defaultStyle)));
+    const oc = $('#hp-oncam-wrap');
+    if(oc) oc.style.display = hp.defaultStyle === 'On Camera' ? 'block' : 'none';
+    saveSpace(space);
+    return;
+  }
+  if(act==='set-hp-oncam'){
+    hp.onCameraFormat = val === 'bullets' ? 'bullets' : 'full';
+    syncSegUI(act, hp.onCameraFormat === 'bullets' ? 1 : 0);
+    saveSpace(space);
     return;
   }
   const it = space.items.find(x=>x.id===selectedIdeaId);
@@ -1482,6 +1584,7 @@ function applySegAction(act, val){
   if(act==='set-preset-mode'){ it.presetMode = val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); }
   else if(act==='set-duration'){ it.targetDuration = val; saveSpace(space); renderSheet(); }
   else if(act==='set-vstyle'){ it.videoStyle = val; saveSpace(space); renderSheet(); }
+  else if(act==='set-oncam-format'){ it.onCameraFormat = val==='bullets'?'bullets':'full'; saveSpace(space); renderSheet(); }
 }
 
 function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
@@ -1714,6 +1817,13 @@ function renderSheet(){
             ${renderSlidingToggle([{val:'Visual + Text',label:'Visual + Text'},{val:'Voiceovers',label:'Voiceovers'},{val:'On Camera',label:'On Camera'}], curStyle, 'set-vstyle')}
           </div>
 
+          ${curStyle === 'On Camera' ? `
+            <div>
+              <span class="sub" style="display:block;margin-bottom:7px">Script Format</span>
+              ${renderSlidingToggle([{val:'full',label:'Full Script'},{val:'bullets',label:'Bullet Points'}], it.onCameraFormat || space.humbaprint?.onCameraFormat || 'full', 'set-oncam-format')}
+            </div>
+          ` : ''}
+
           ${isRev ? `
             <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
               <div class="row-between">
@@ -1815,6 +1925,8 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
+    const isCo = hp.accountType === 'company';
+    const curStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
     const ageMin = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
     const ageMax = Math.max(ageMin, Math.min(80, Number(hp.ageMax) || 45));
     const fillLeft = ((ageMin - 18) / (80 - 18)) * 100;
@@ -1830,22 +1942,17 @@ function renderSheet(){
         <div id="hp-panel-dna" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:14px">
           <div class="card" style="display:flex;flex-direction:column;gap:12px">
             <span class="eyebrow">DNA</span>
-            <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Full-time Public Gold agent helping young earners save gold"></label>
-            <label>Product / Services<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold savings, skincare"></label>
-            <div class="age-slider-wrap">
-              <div class="row-between">
-                <span class="sub" style="font-weight:650">Age Target</span>
-                <span class="age-pill" id="age-range-label">IN ${ageMin} – OUT ${ageMax}</span>
+            ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
+            <div id="hp-company-fields" style="display:${isCo?'flex':'none'};flex-direction:column;gap:12px">
+              <label>Brand Name<input type="text" name="brandName" value="${esc(hp.brandName||'')}" placeholder="e.g. Kopi Rumah, Klinik Mesra"></label>
+              <div>
+                <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Position</span>
+                ${renderSlidingToggle([{val:'owner',label:'Owner'},{val:'staff',label:'Staff'}], hp.position==='staff'?'staff':'owner', 'set-hp-pos')}
               </div>
-              <div class="age-track-box">
-                <div class="age-track">
-                  <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%"></div>
-                </div>
-                <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
-                <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
-              </div>
-              <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
+              <label>USP / Edge<input type="text" name="usp" value="${esc(hp.usp||'')}" placeholder="e.g. Local Halal, under RM50, 24-hour service"></label>
             </div>
+            <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Public Gold agent helping young earners save gold"></label>
+            <label>Product / Services<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold savings, skincare"></label>
           </div>
 
           <details class="card adv-details">
@@ -1854,6 +1961,26 @@ function renderSheet(){
               <span class="adv-chev">▼</span>
             </summary>
             <div class="adv-body">
+              <div class="age-slider-wrap">
+                <div class="row-between">
+                  <span class="sub" style="font-weight:650">Age Target</span>
+                  <span class="age-pill" id="age-range-label">IN ${ageMin} – OUT ${ageMax}</span>
+                </div>
+                <div class="age-track-box">
+                  <div class="age-track">
+                    <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%"></div>
+                  </div>
+                  <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
+                  <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
+                </div>
+                <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
+              </div>
+              <label>Location / Market<input type="text" name="location" value="${esc(hp.location||'')}" placeholder="e.g. Malaysia, Kuala Lumpur, Global"></label>
+              <div>
+                <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Gender</span>
+                ${renderSlidingToggle([{val:'all',label:'All'},{val:'women',label:'Women'},{val:'men',label:'Men'}], hp.gender||'all', 'set-hp-gender')}
+              </div>
+              <label>Guardrails (Do Not Say)<input type="text" name="guardrails" value="${esc(hp.guardrails||'')}" placeholder="e.g. No medical claims, never mention competitors"></label>
               <label>Inspo
                 <div class="row">
                   <select name="inspoPlatform" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.inspoPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
@@ -1891,16 +2018,28 @@ function renderSheet(){
           </div>
         </div>
 
-        <div id="hp-panel-content" class="card" style="display:${hpTab==='content'?'flex':'none'};flex-direction:column;gap:11px">
+        <div id="hp-panel-content" class="card" style="display:${hpTab==='content'?'flex':'none'};flex-direction:column;gap:14px">
           <span class="eyebrow">Content Setting</span>
-          <label>Default Content Nature<input type="text" name="defaultNature" value="${esc(hp.defaultNature||'')}" placeholder="e.g. Practical tips + soft-sell gold education"></label>
-          <div class="row">
-            <label style="flex:1">Default Duration
-              <select name="defaultDuration">${['15s','30s','60s','90s+'].map(d=>`<option value="${d}" ${(hp.defaultDuration||'60s')===d?'selected':''}>${d}</option>`).join('')}</select>
-            </label>
-            <label style="flex:1">Default Style
-              <select name="defaultStyle">${['Visual + Text','Voiceovers','On Camera'].map(st=>`<option value="${st}" ${(hp.defaultStyle==='Faceless + VO'?'Voiceovers':(hp.defaultStyle||'Visual + Text'))===st?'selected':''}>${st}</option>`).join('')}</select>
-            </label>
+          <label>Language (optional)<input type="text" name="outputLanguage" value="${esc(hp.outputLanguage||'')}" placeholder="e.g. English, Sarawak Malay, Swahili… (blank = auto)"></label>
+          <div>
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Selling Style</span>
+            ${renderSlidingToggle([{val:'value',label:'Value / Story'},{val:'soft',label:'Soft-Sell'},{val:'direct',label:'Direct Sell'}], hp.sellingStyle||'soft', 'set-hp-sell')}
+          </div>
+          <div>
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Hook Vibe</span>
+            ${renderSlidingToggle([{val:'auto',label:'Auto'},{val:'problem',label:'Problem'},{val:'curiosity',label:'Curiosity'},{val:'story',label:'Story'}], hp.hookVibe||'auto', 'set-hp-hook')}
+          </div>
+          <div>
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Default Duration</span>
+            ${renderSlidingToggle([{val:'15s',label:'15s'},{val:'30s',label:'30s'},{val:'60s',label:'60s'},{val:'90s+',label:'90s+'}], hp.defaultDuration||'60s', 'set-hp-dur')}
+          </div>
+          <div>
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Default Style</span>
+            ${renderSlidingToggle([{val:'Visual + Text',label:'Visual + Text'},{val:'Voiceovers',label:'Voiceovers'},{val:'On Camera',label:'On Camera'}], curStyle, 'set-hp-style')}
+          </div>
+          <div id="hp-oncam-wrap" style="display:${curStyle==='On Camera'?'block':'none'}">
+            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">On Camera Script Format</span>
+            ${renderSlidingToggle([{val:'full',label:'Full Script'},{val:'bullets',label:'Bullet Points'}], hp.onCameraFormat||'full', 'set-hp-oncam')}
           </div>
           <div>
             <span class="sub" style="display:block;font-weight:650;margin-bottom:4px">Review Placement</span>
@@ -2138,7 +2277,7 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
-  if(act==='set-hp-tab'){ applySegAction('set-hp-tab', el.dataset.val); return; }
+  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format'].includes(act)){ applySegAction(act, el.dataset.val); return; }
   if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
   if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
   if(act==='set-vstyle'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.videoStyle = el.dataset.val; saveSpace(space); renderSheet(); } return; }
@@ -2485,17 +2624,19 @@ document.addEventListener('submit', e=>{
   }
   if(f.id==='humbaprint-form'){
     const hp = space.humbaprint;
+    hp.brandName = String(d.brandName||'').trim();
+    hp.usp = String(d.usp||'').trim();
     hp.niche = String(d.niche||'').trim();
     hp.coreTopics = String(d.coreTopics||'').trim();
     const lo = Math.max(18, Math.min(80, Number(d.ageMin)||18));
     const hi = Math.max(lo, Math.min(80, Number(d.ageMax)||45));
     hp.ageMin = lo;
     hp.ageMax = hi;
+    hp.location = String(d.location||'').trim();
+    hp.guardrails = String(d.guardrails||'').trim();
     hp.inspoPlatform = String(d.inspoPlatform || hp.inspoPlatform || 'TikTok');
     hp.inspoHandles = String(d.inspoHandles||'').trim();
-    hp.defaultNature = String(d.defaultNature||'').trim();
-    hp.defaultDuration = String(d.defaultDuration||'60s');
-    hp.defaultStyle = String(d.defaultStyle||'Visual + Text');
+    hp.outputLanguage = String(d.outputLanguage||'').trim();
     hp.reviewPlacement = String(d.reviewPlacement || hp.reviewPlacement || 'middle');
     hp.weeklyRhythm = Math.max(1, Math.min(7, Number(d.weeklyRhythm)||3));
     hp.defaultCta = String(d.defaultCta||'').trim();
