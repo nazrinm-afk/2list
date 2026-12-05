@@ -1668,41 +1668,40 @@ function buildRegionalHexLOD(parentDots, reg){
 
   const focusLon = reg.name === 'Malaysia' ? 109.2 : reg.lon;
   const focusLat = reg.name === 'Malaysia' ? 3.8 : reg.lat;
-  const children = [];
-
-  // 1:7 Hexagonal Subdivision (1 parent center + 6 hex ring children, plus 2nd micro-hex ring for crisp coastlines)
-  const hexAngles = [0, 60, 120, 180, 240, 300].map(a => a * Math.PI / 180);
-  const rings = [
-    { rad: 1.15, phase: 0 },
-    { rad: 0.58, phase: Math.PI / 6 }
-  ];
 
   for(let i=0; i<parentDots.length; i++){
     const p = parentDots[i];
     p.isLocal = isTarget(p.lon, p.lat);
-    // Only subdivide parent dots in the regional camera window (~26 deg) so performance stays 60fps
-    if(Math.hypot(p.lat - focusLat, p.lon - focusLon) > 26) continue;
-    const cosP = Math.max(0.35, Math.cos(p.phi));
-    for(let rIdx = 0; rIdx < rings.length; rIdx++){
-      const { rad, phase } = rings[rIdx];
-      for(let k = 0; k < 6; k++){
-        const ang = hexAngles[k] + phase;
-        const cLat = p.lat + Math.sin(ang) * rad;
-        const cLon = p.lon + (Math.cos(ang) * rad) / cosP;
-        if(CONTINENT_POLYS.some(poly => ptInPoly(cLon, cLat, poly))){
-          const seed = ((Math.sin((i * 19 + rIdx * 7 + k + 1) * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
-          children.push({
-            pPhi: p.phi, pLam0: p.lam0,
-            phi: cLat * Math.PI / 180, lam0: cLon * Math.PI / 180,
-            seed,
-            isLocal: isTarget(cLon, cLat),
-            ring: rIdx
-          });
-        }
+    p.inRegionalWindow = Math.hypot(p.lat - focusLat, p.lon - focusLon) <= 25;
+  }
+
+  // Uniform high-density hexagonal dot grid across the regional window (no star clumps!)
+  // Hidden in Global, fades in seamlessly on the exact same 3D sphere when zooming into Local
+  const stepLon = 0.68;
+  const stepLat = stepLon * 0.866; // exact equilateral hex row spacing
+  const minLat = Math.max(-75, focusLat - 22), maxLat = Math.min(75, focusLat + 22);
+  const minLon = focusLon - 26, maxLon = focusLon + 26;
+  const fineDots = [];
+  let row = 0, idx = 0;
+
+  for(let lat = minLat; lat <= maxLat; lat += stepLat, row++){
+    const rowShift = (row % 2 === 1) ? stepLon * 0.5 : 0;
+    for(let lon = minLon; lon <= maxLon; lon += stepLon){
+      const cLon = lon + rowShift;
+      if(Math.hypot(lat - focusLat, cLon - focusLon) > 25) continue;
+      if(CONTINENT_POLYS.some(poly => ptInPoly(cLon, lat, poly))){
+        const seed = ((Math.sin((idx + 11) * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
+        fineDots.push({
+          phi: lat * Math.PI / 180,
+          lam0: cLon * Math.PI / 180,
+          seed,
+          isLocal: isTarget(cLon, lat)
+        });
+        idx++;
       }
     }
   }
-  globeState.hexChildren = children;
+  globeState.hexChildren = fineDots;
 }
 
 function getLocalClusterDots(lat0, lon0){
@@ -1869,20 +1868,19 @@ function initTargetGlobe(){
       }
     };
 
-    // 1. Draw coarse Global parent dots
+    // 1. Draw coarse Global parent dots (fade out inside regional window as fine uniform grid fades in)
     for(let i=0; i<baseDots.length; i++){
       const d = baseDots[i];
-      drawSpherePoint(d.phi, d.lam0, d.seed, d.isLocal, 1);
+      const a = d.inRegionalWindow ? (1 - lodEase) : 1;
+      if(a > 0.015) drawSpherePoint(d.phi, d.lam0, d.seed, d.isLocal, a);
     }
 
-    // 2. Draw 1:7 Hexagonal LOD child dots blooming out from their exact parent dots as zoom increases!
+    // 2. Draw uniform high-res hex grid dots on the EXACT same 3D sphere as zoom increases!
     if(lodEase > 0.015){
       const kids = globeState.hexChildren;
       for(let i=0; i<kids.length; i++){
         const c = kids[i];
-        const curPhi = c.pPhi + (c.phi - c.pPhi) * lodEase;
-        const curLam = c.pLam0 + (c.lam0 - c.pLam0) * lodEase;
-        drawSpherePoint(curPhi, curLam, c.seed, c.isLocal, lodEase);
+        drawSpherePoint(c.phi, c.lam0, c.seed, c.isLocal, lodEase);
       }
     }
 
