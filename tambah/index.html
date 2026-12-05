@@ -1601,6 +1601,81 @@ function getGlobeDots(){
   return dots;
 }
 
+// Detailed real country polygons [lon, lat] for crisp Local dotted map view
+const COUNTRY_POLYS = {
+  Malaysia: [
+    // Peninsular Malaysia (Semenanjung)
+    [[100.1,6.5],[100.7,6.7],[101.2,5.9],[102.2,6.2],[103.1,5.3],[103.4,4.2],[103.5,3.2],[104.2,2.2],[104.2,1.4],[103.5,1.3],[102.6,2.0],[102.0,2.4],[101.3,3.0],[100.8,4.0],[100.3,5.3],[100.0,6.1]],
+    // Sarawak & Sabah (East Malaysia)
+    [[109.6,1.9],[110.5,1.6],[111.4,2.6],[113.1,3.3],[114.0,4.5],[115.2,4.9],[115.6,5.7],[116.8,7.0],[117.6,6.8],[118.4,5.9],[119.2,5.2],[118.6,4.3],[117.7,4.2],[116.3,4.3],[115.5,3.6],[114.6,2.2],[113.2,1.4],[111.6,1.0],[110.2,1.1]]
+  ],
+  Singapore: [
+    [[103.62,1.26],[103.72,1.44],[103.84,1.47],[104.01,1.39],[104.03,1.34],[103.90,1.28],[103.78,1.25]]
+  ],
+  Indonesia: [
+    [[95.3,5.5],[98.8,3.6],[104.8,-1.5],[105.8,-5.9],[104.2,-5.8],[99.5,0.5],[95.2,4.8]],
+    [[105.5,-6.1],[114.4,-7.8],[114.3,-8.7],[106.2,-7.3]],
+    [[109.0,1.2],[117.5,4.2],[118.8,1.0],[116.2,-3.8],[111.2,-3.2],[109.0,-1.0]],
+    [[118.8,-5.2],[120.5,-1.5],[125.2,1.5],[122.6,-4.5],[119.4,-5.5]],
+    [[130.8,-1.2],[141.0,-2.6],[141.0,-8.5],[136.5,-5.0],[132.5,-3.2]]
+  ],
+  'United Kingdom': [
+    [[-5.5,50.1],[1.7,51.3],[1.7,52.8],[-0.2,54.5],[-1.8,55.8],[-2.1,57.7],[-3.2,58.6],[-5.2,58.5],[-5.7,56.5],[-4.8,54.8],[-3.1,53.4],[-4.6,51.7],[-5.5,50.1]],
+    [[-8.1,54.3],[-6.0,55.2],[-5.5,54.3],[-7.5,54.0]]
+  ],
+  'United States': [
+    [[-124.7,48.4],[-95.0,49.0],[-83.0,46.0],[-67.0,47.0],[-70.0,41.5],[-75.5,35.5],[-80.5,25.2],[-82.5,29.5],[-97.2,26.0],[-106.5,31.8],[-117.1,32.5],[-122.4,37.8],[-124.5,42.0]]
+  ],
+  Japan: [
+    [[130.2,31.4],[131.5,33.5],[136.0,34.4],[140.8,35.7],[141.5,41.2],[139.8,41.2],[137.0,37.0],[131.0,34.2],[129.6,32.7]],
+    [[140.0,41.5],[141.8,45.4],[145.6,43.4],[143.2,42.0],[140.5,41.5]]
+  ],
+  Australia: [
+    [[114.0,-22.0],[129.0,-14.5],[136.8,-12.2],[142.5,-10.8],[145.5,-16.0],[153.5,-28.0],[150.0,-37.5],[141.0,-38.0],[135.5,-34.8],[129.0,-31.8],[115.0,-34.2],[113.5,-26.0]]
+  ]
+};
+
+let LOCAL_MAP_CACHE = { key: '', dots: [], bounds: null };
+function getLocalCountryDots(reg){
+  if(LOCAL_MAP_CACHE.key === reg.name) return LOCAL_MAP_CACHE;
+  const polys = COUNTRY_POLYS[reg.name] || CONTINENT_POLYS;
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  if(COUNTRY_POLYS[reg.name]){
+    polys.forEach(poly => poly.forEach(([lo, la])=>{
+      if(lo < minLon) minLon = lo; if(lo > maxLon) maxLon = lo;
+      if(la < minLat) minLat = la; if(la > maxLat) maxLat = la;
+    }));
+  } else {
+    minLon = reg.lon - 12; maxLon = reg.lon + 12;
+    minLat = reg.lat - 9;  maxLat = reg.lat + 9;
+  }
+  const spanLon = Math.max(0.4, maxLon - minLon);
+  const spanLat = Math.max(0.4, maxLat - minLat);
+  const cols = 42, rows = 26;
+  const stepLon = spanLon / cols;
+  const stepLat = spanLat / rows;
+  const dots = [];
+  let idx = 0;
+  for(let r = 0; r <= rows; r++){
+    const lat = minLat + r * stepLat;
+    const shift = (r % 2 === 1) ? stepLon * 0.5 : 0;
+    for(let c = 0; c <= cols; c++){
+      const lon = minLon + c * stepLon + shift;
+      if(polys.some(poly => ptInPoly(lon, lat, poly))){
+        const seed = ((Math.sin((idx + 3) * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
+        dots.push({lat, lon, seed});
+        idx++;
+      }
+    }
+  }
+  LOCAL_MAP_CACHE = {
+    key: reg.name,
+    dots,
+    bounds: { minLon, maxLon, minLat, maxLat, midLon: (minLon + maxLon)/2, midLat: (minLat + maxLat)/2, spanLon, spanLat }
+  };
+  return LOCAL_MAP_CACHE;
+}
+
 const GENDER_COLORS = {
   all:   {rgb:[168, 85, 247], hex:'#a855f7', label:'All'},
   women: {rgb:[251, 113, 133], hex:'#fb7185', label:'Women'},
@@ -1609,9 +1684,9 @@ const GENDER_COLORS = {
 
 let globeAnimId = null;
 const globeState = {
-  rotLon: 102.3 * Math.PI / 180,
-  rotLat: 3.8 * Math.PI / 180,
-  zoom: 4.6,
+  rotLon: 109.5 * Math.PI / 180,
+  rotLat: 4.0 * Math.PI / 180,
+  localMix: 1, // 1 = crisp Local Country Map, 0 = full Global 3D Dotted Earth
   rgb: [168, 85, 247],
   ageRatio: 0.45,
   dragOffsetLon: 0,
@@ -1693,10 +1768,13 @@ function initTargetGlobe(){
     const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
     const targetRgb = (GENDER_COLORS[hp.gender] || GENDER_COLORS.all).rgb;
 
-    // Smooth interpolation (Local zooms deep past corners = 4.6; Global = 1.0 full Earth)
-    globeState.zoom += ((isGlobal ? 1.0 : 4.6) - globeState.zoom) * 0.085;
+    // Smooth morph: localMix 1 = Local Country Map (e.g. Malaysia), 0 = Global 3D Dotted Earth
+    globeState.localMix += ((isGlobal ? 0 : 1) - globeState.localMix) * 0.095;
     globeState.ageRatio += (targetAgeRatio - globeState.ageRatio) * 0.14;
     for(let i=0;i<3;i++) globeState.rgb[i] += (targetRgb[i] - globeState.rgb[i]) * 0.12;
+
+    const localData = getLocalCountryDots(targetReg);
+    const b = localData.bounds;
 
     if(!draggingGlobe){
       globeState.dragOffsetLon *= 0.92;
@@ -1706,71 +1784,32 @@ function initTargetGlobe(){
       globeState.rotLon += draggingGlobe ? 0 : 0.0045;
       globeState.rotLat += (0.18 - globeState.rotLat) * 0.06;
     } else {
-      const tLon = targetReg.lon * Math.PI / 180;
-      const tLat = targetReg.lat * Math.PI / 180;
+      const tLon = b.midLon * Math.PI / 180;
+      const tLat = b.midLat * Math.PI / 180;
       let diff = ((tLon - globeState.rotLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      globeState.rotLon += diff * 0.09;
-      globeState.rotLat += (tLat - globeState.rotLat) * 0.09;
+      globeState.rotLon += diff * 0.11;
+      globeState.rotLat += (tLat - globeState.rotLat) * 0.11;
     }
 
+    const m = globeState.localMix;
+    const globeAlpha = Math.max(0, Math.min(1, 1 - m * 1.15));
     const rLon = globeState.rotLon + globeState.dragOffsetLon;
     const rLat = globeState.rotLat + globeState.dragOffsetLat;
     const cx = w / 2, cy = h / 2;
-    const R = Math.min(w, h) * 0.41 * globeState.zoom;
+    const R = Math.min(w, h) * 0.41 * (1 + m * 0.55);
     const [cr, cg, cb] = globeState.rgb.map(Math.round);
-    const localMix = Math.max(0, Math.min(1, (globeState.zoom - 1.55) / 2.2));
-    const globeAlpha = 1 - localMix;
+    const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
 
-    // 1. Full-Box Local Dotted Map Field (fills edge-to-edge with zero sphere edges at corners)
-    if(localMix > 0.01){
-      const bgGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(w, h) * 0.65);
-      bgGlow.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.16 * localMix).toFixed(3)})`);
+    // Subtle background glow
+    if(m > 0.02){
+      const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.58);
+      bgGlow.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.13 * m).toFixed(3)})`);
       bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = bgGlow;
       ctx.fillRect(0, 0, w, h);
-
-      const stepX = 12, stepY = 10.4;
-      const panX = (globeState.dragOffsetLon * 48) % stepX;
-      const panY = (-globeState.dragOffsetLat * 48) % (stepY * 2);
-      const cols = Math.ceil(w / stepX) + 3;
-      const rows = Math.ceil(h / stepY) + 3;
-      const maxDist = Math.hypot(w * 0.52, h * 0.52);
-
-      for(let r = -1; r < rows; r++){
-        const py = r * stepY + panY;
-        const rowShift = (Math.abs(r) % 2 === 1) ? stepX * 0.5 : 0;
-        for(let c = -1; c < cols; c++){
-          const px = c * stepX + rowShift + panX;
-          if(px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
-          const idx = r * 97 + c * 31;
-          const hash = ((Math.sin(idx * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
-          const distN = Math.hypot(px - cx, py - cy) / maxDist;
-          // Organic density: spreads smoothly from center to edges as Age range widens
-          const threshold = hash * 0.78 + distN * 0.22;
-          const lit = threshold <= globeState.ageRatio;
-          const edgeFade = Math.max(0.25, 1 - distN * 0.35);
-
-          if(lit){
-            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 * localMix * edgeFade).toFixed(3)})`;
-            ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.94 * localMix * edgeFade).toFixed(3)})`;
-            ctx.beginPath(); ctx.arc(px, py, 2.05, 0, Math.PI * 2); ctx.fill();
-          } else {
-            ctx.fillStyle = `rgba(226,232,240,${(0.15 * localMix * edgeFade).toFixed(3)})`;
-            ctx.beginPath(); ctx.arc(px, py, 1.35, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-      }
-
-      // Gentle center pulse beacon in Local mode
-      const pulse = ((ts * 0.0009) % 1);
-      const bAlpha = localMix * (1 - pulse) * 0.55;
-      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${bAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 46, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // 2. Global 3D Dotted Earth Sphere (fades out cleanly as it zooms into Local)
+    // 1. Global 3D Dotted Earth Sphere (fades in smoothly as m -> 0)
     if(globeAlpha > 0.01){
       const grad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
       grad.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.06 * globeAlpha).toFixed(3)})`);
@@ -1783,7 +1822,6 @@ function initTargetGlobe(){
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
 
-      const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
       for(let i=0; i<baseDots.length; i++){
         const d = baseDots[i];
         const phi = d.lat * Math.PI / 180;
@@ -1809,6 +1847,53 @@ function initTargetGlobe(){
           ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * globeAlpha).toFixed(3)})`;
         } else {
           ctx.fillStyle = `rgba(226,232,240,${(0.17 * depth * globeAlpha).toFixed(3)})`;
+        }
+        ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 2. Real Country Dotted Map (e.g. Malaysia: Semenanjung + Sabah & Sarawak)
+    // Morphs seamlessly between full flat map (m=1) and its exact spot on the 3D Earth (m=0)!
+    if(m > 0.015){
+      const padX = 28, padY = 34;
+      const cosMid = Math.cos(b.midLat * Math.PI / 180);
+      const scaleX = (w - padX * 2) / (b.spanLon * cosMid);
+      const scaleY = (h - padY * 2) / b.spanLat;
+      const flatScale = Math.min(scaleX, scaleY);
+      const localFade = Math.min(1, m * 1.35);
+
+      for(let i=0; i<localData.dots.length; i++){
+        const d = localData.dots[i];
+        // Flat country map position (fills viewport cleanly, no sphere rim!)
+        const flatX = cx + (d.lon - b.midLon) * cosMid * flatScale + globeState.dragOffsetLon * 24 * m;
+        const flatY = cy - (d.lat - b.midLat) * flatScale - globeState.dragOffsetLat * 24 * m;
+
+        // Exact 3D Earth position of this same point
+        const phi = d.lat * Math.PI / 180;
+        const lam = d.lon * Math.PI / 180 - rLon;
+        const cosPhi = Math.cos(phi);
+        const x0 = cosPhi * Math.sin(lam);
+        const y0 = Math.sin(phi);
+        const z0 = cosPhi * Math.cos(lam);
+        const y1 = y0 * cosLat - z0 * sinLat;
+        const z1 = y0 * sinLat + z0 * cosLat;
+        const sphX = cx + x0 * R;
+        const sphY = cy - y1 * R;
+
+        // Smooth morph from Earth coordinate <-> Full Country Map
+        const ease = m * m * (3 - 2 * m);
+        const sx = sphX + (flatX - sphX) * ease;
+        const sy = sphY + (flatY - sphY) * ease;
+        if(z1 < -0.2 && m < 0.35) continue;
+
+        const lit = d.seed <= globeState.ageRatio;
+        const dotR = (lit ? 2.45 : 1.6) * (0.55 + 0.45 * ease);
+        if(lit){
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.24 * localFade).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.25, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.96 * localFade).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(226,232,240,${(0.22 * localFade).toFixed(3)})`;
         }
         ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
       }
