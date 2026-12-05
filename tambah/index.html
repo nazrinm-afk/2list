@@ -447,6 +447,34 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .adv-details[open] .adv-summary .adv-chev{transform:rotate(180deg);color:var(--accent-hi)}
 .adv-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 
+/* Interactive Dotted Globe Target Widget inside Advance */
+.target-box{
+  display:flex;flex-direction:column;gap:11px;padding:12px;border-radius:16px;
+  background:rgba(8,10,16,0.58);border:1px solid rgba(255,255,255,0.09);
+}
+.target-globe-stage{
+  position:relative;width:100%;height:196px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 48%, rgba(20,28,48,0.92), rgba(7,9,14,0.98));
+  border:1px solid rgba(255,255,255,0.08);
+  touch-action:none;cursor:grab;
+}
+.target-globe-stage:active{cursor:grabbing}
+#target-globe-canvas{width:100%;height:100%;display:block}
+.target-hud{
+  position:absolute;top:10px;left:10px;pointer-events:none;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:750;
+  color:var(--ink);background:rgba(10,13,22,0.72);
+  border:1px solid rgba(255,255,255,0.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.target-hud-dot{width:7px;height:7px;border-radius:999px;background:#a855f7;box-shadow:0 0 8px currentColor}
+.target-sub-pill{
+  position:absolute;bottom:9px;right:10px;pointer-events:none;
+  font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:rgba(255,255,255,0.48);
+}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -600,6 +628,7 @@ function createSpace(name='Personal Space'){
       niche: '',
       coreTopics: '',
       // Advance DNA
+      targetScope: 'local', // 'local' | 'global'
       ageMin: 18,
       ageMax: 45,
       location: '',
@@ -1258,7 +1287,7 @@ ${isCompany && hp.brandName ? `- Brand Name: ${hp.brandName}` : ''}
 ${isCompany && hp.usp ? `- Brand USP / Edge: ${hp.usp}` : ''}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || 'N/A'}
-- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}${hp.location ? `, Location/Market: ${hp.location}` : ''}
+- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}, Market: ${hp.targetScope === 'global' ? 'Global' : (hp.location || detectDefaultLocation())}
 - Flavor Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
 ${hp.guardrails ? `- GUARDRAILS (STRICTLY DO NOT SAY / AVOID): ${hp.guardrails}` : ''}
 - Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
@@ -1457,6 +1486,311 @@ async function toggleMicCapture(targetSelector='#cap-raw', btnSelector='#mic-cap
   }
 }
 
+/* === Interactive Dotted Globe Engine for DNA -> Advance -> Target === */
+const REGION_DB = [
+  {name:'Malaysia', lat:3.8, lon:102.3, tz:['Asia/Kuala_Lumpur','Asia/Kuching']},
+  {name:'Singapore', lat:1.35, lon:103.8, tz:['Asia/Singapore']},
+  {name:'Indonesia', lat:-2.5, lon:118.0, tz:['Asia/Jakarta','Asia/Makassar','Asia/Jayapura']},
+  {name:'Brunei', lat:4.5, lon:114.7, tz:['Asia/Brunei']},
+  {name:'Thailand', lat:15.8, lon:100.9, tz:['Asia/Bangkok']},
+  {name:'Philippines', lat:12.8, lon:121.7, tz:['Asia/Manila']},
+  {name:'Vietnam', lat:14.0, lon:108.2, tz:['Asia/Ho_Chi_Minh','Asia/Saigon']},
+  {name:'India', lat:20.6, lon:78.9, tz:['Asia/Kolkata','Asia/Calcutta']},
+  {name:'Japan', lat:36.2, lon:138.2, tz:['Asia/Tokyo']},
+  {name:'South Korea', lat:35.9, lon:127.7, tz:['Asia/Seoul']},
+  {name:'China', lat:35.8, lon:104.1, tz:['Asia/Shanghai']},
+  {name:'Australia', lat:-25.2, lon:133.7, tz:['Australia/']},
+  {name:'New Zealand', lat:-40.9, lon:174.8, tz:['Pacific/Auckland']},
+  {name:'United Kingdom', lat:54.0, lon:-2.5, tz:['Europe/London']},
+  {name:'United States', lat:39.8, lon:-98.5, tz:['America/New_York','America/Chicago','America/Denver','America/Los_Angeles']},
+  {name:'Canada', lat:56.1, lon:-106.3, tz:['America/Toronto','America/Vancouver']},
+  {name:'UAE', lat:23.4, lon:53.8, tz:['Asia/Dubai']},
+  {name:'Saudi Arabia', lat:23.8, lon:45.0, tz:['Asia/Riyadh']},
+  {name:'Germany', lat:51.1, lon:10.4, tz:['Europe/Berlin']},
+  {name:'France', lat:46.2, lon:2.2, tz:['Europe/Paris']},
+  {name:'Brazil', lat:-14.2, lon:-51.9, tz:['America/Sao_Paulo']},
+  {name:'Nigeria', lat:9.0, lon:8.6, tz:['Africa/Lagos']},
+  {name:'South Africa', lat:-30.5, lon:22.9, tz:['Africa/Johannesburg']},
+  {name:'Kenya', lat:-0.02, lon:37.9, tz:['Africa/Nairobi']}
+];
+
+function detectDefaultLocation(){
+  try{
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const hit = REGION_DB.find(r => r.tz.some(p => tz === p || tz.startsWith(p)));
+    if(hit) return hit.name;
+  }catch{}
+  return 'Malaysia';
+}
+
+function resolveLocationCoords(locStr){
+  const q = String(locStr||'').trim().toLowerCase();
+  if(!q) return REGION_DB[0];
+  const exact = REGION_DB.find(r => r.name.toLowerCase() === q || q.includes(r.name.toLowerCase()));
+  if(exact) return exact;
+  if(q.includes('kl') || q.includes('kuala lumpur') || q.includes('selangor') || q.includes('penang') || q.includes('sabah') || q.includes('sarawak') || q.includes('johor') || q.includes('langkawi')) return REGION_DB[0];
+  if(q.includes('uk') || q.includes('london')) return REGION_DB.find(r=>r.name==='United Kingdom');
+  if(q.includes('us') || q.includes('usa') || q.includes('new york') || q.includes('california')) return REGION_DB.find(r=>r.name==='United States');
+  if(q.includes('dubai')) return REGION_DB.find(r=>r.name==='UAE');
+  if(q.includes('jakarta') || q.includes('bali')) return REGION_DB.find(r=>r.name==='Indonesia');
+  if(q.includes('africa')) return REGION_DB.find(r=>r.name==='Nigeria');
+  if(q.includes('europe')) return REGION_DB.find(r=>r.name==='Germany');
+  return REGION_DB[0];
+}
+
+const CONTINENT_POLYS = [
+  // North America
+  [[-168,66],[-140,70],[-95,70],[-60,52],[-75,35],[-82,25],[-97,26],[-105,20],[-85,10],[-78,9],[-92,15],[-115,32],[-125,49],[-150,60]],
+  // South America
+  [[-78,10],[-60,8],[-35,-6],[-40,-22],[-56,-36],[-68,-54],[-74,-46],[-71,-18],[-80,-4]],
+  // Europe + Scandinavia
+  [[-10,36],[0,38],[15,38],[28,41],[40,47],[42,66],[20,70],[5,62],[-2,50]],
+  // UK
+  [[-6,50],[2,51],[1,58],[-6,58]],
+  // Africa
+  [[-17,15],[-6,35],[11,37],[33,31],[43,12],[51,11],[40,-12],[32,-34],[18,-35],[12,-16],[9,4],[-8,5]],
+  // Asia + Middle East + India
+  [[28,41],[40,42],[44,13],[58,22],[68,24],[77,8],[88,22],[97,18],[105,21],[121,25],[122,40],[140,45],[165,62],[175,66],[130,72],[70,72],[42,66]],
+  // Malay Peninsula + Thailand
+  [[98,16],[104,13],[104,1],[100,2],[98,8]],
+  // Borneo
+  [[109,1],[115,6],[119,5],[117,-4],[110,-3]],
+  // Sumatra + Java
+  [[95,5],[105,-5],[115,-8],[114,-9],[104,-7],[95,2]],
+  // Philippines
+  [[119,18],[124,18],[126,7],[121,6]],
+  // Japan
+  [[130,31],[136,34],[145,44],[141,45],[135,37],[129,33]],
+  // Australia
+  [[114,-22],[130,-12],[143,-11],[153,-27],[148,-38],[136,-35],[115,-34]],
+  // New Zealand
+  [[167,-46],[174,-41],[178,-37],[173,-35],[166,-45]]
+];
+
+function ptInPoly(lon, lat, poly){
+  let inside = false;
+  for(let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if(((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+let GLOBE_DOTS_CACHE = null;
+function getGlobeDots(){
+  if(GLOBE_DOTS_CACHE) return GLOBE_DOTS_CACHE;
+  const dots = [];
+  const N = 2200;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for(let i=0; i<N; i++){
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = golden * i;
+    const x = Math.cos(theta) * r;
+    const z = Math.sin(theta) * r;
+    const lat = Math.asin(y) * 180 / Math.PI;
+    const lon = Math.atan2(z, x) * 180 / Math.PI;
+    if(CONTINENT_POLYS.some(poly => ptInPoly(lon, lat, poly))){
+      const seed = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+      dots.push({lat, lon, seed});
+    }
+  }
+  GLOBE_DOTS_CACHE = dots;
+  return dots;
+}
+
+const GENDER_COLORS = {
+  all:   {rgb:[168, 85, 247], hex:'#a855f7', label:'All'},
+  women: {rgb:[251, 113, 133], hex:'#fb7185', label:'Women'},
+  men:   {rgb:[56, 189, 248],  hex:'#38bdf8', label:'Men'}
+};
+
+let globeAnimId = null;
+const globeState = {
+  rotLon: 102.3 * Math.PI / 180,
+  rotLat: 3.8 * Math.PI / 180,
+  zoom: 2.2,
+  rgb: [168, 85, 247],
+  ageRatio: 0.45,
+  dragOffsetLon: 0,
+  dragOffsetLat: 0,
+  localClusterKey: '',
+  localDots: []
+};
+
+function getLocalClusterDots(lat0, lon0){
+  const key = `${lat0.toFixed(1)},${lon0.toFixed(1)}`;
+  if(globeState.localClusterKey === key) return globeState.localDots;
+  globeState.localClusterKey = key;
+  const pts = [];
+  const count = 135;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for(let i=0; i<count; i++){
+    const rad = Math.sqrt((i + 0.5) / count) * 11.5;
+    const ang = i * golden * 2.4;
+    const dLat = Math.sin(ang) * rad * 0.72;
+    const dLon = Math.cos(ang) * rad;
+    const seed = ((Math.sin((i + 7) * 78.233) * 43758.5453) % 1 + 1) % 1;
+    pts.push({lat: lat0 + dLat, lon: lon0 + dLon, seed});
+  }
+  globeState.localDots = pts;
+  return pts;
+}
+
+function syncTargetHUD(){
+  const hp = space.humbaprint;
+  const isGlobal = hp.targetScope === 'global';
+  const locName = isGlobal ? 'Global' : (hp.location?.trim() || detectDefaultLocation());
+  const lo = Number($('#age-min')?.value || hp.ageMin || 18);
+  const hi = Number($('#age-max')?.value || hp.ageMax || 45);
+  const gInfo = GENDER_COLORS[hp.gender] || GENDER_COLORS.all;
+  const hudTxt = $('#target-hud-text'), hudDot = $('#target-hud-dot'), subPill = $('#target-sub-pill');
+  if(hudTxt) hudTxt.textContent = `${locName} · ${lo}–${hi} · ${gInfo.label}`;
+  if(hudDot) hudDot.style.background = gInfo.hex;
+  if(subPill) subPill.textContent = isGlobal ? 'GLOBAL EARTH' : 'LOCAL FOCUS';
+  const fill = $('#age-range-fill'), lbl = $('#age-range-label');
+  if(fill) fill.style.background = `linear-gradient(90deg, ${gInfo.hex}, #e2e8f0)`;
+  if(lbl){ lbl.style.color = gInfo.hex; lbl.style.borderColor = `${gInfo.hex}66`; }
+}
+
+function initTargetGlobe(){
+  if(globeAnimId){ cancelAnimationFrame(globeAnimId); globeAnimId = null; }
+  const canvas = $('#target-globe-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const stageEl = canvas.parentElement;
+  let draggingGlobe = false, lastGX = 0, lastGY = 0;
+
+  stageEl.onpointerdown = e => { draggingGlobe = true; lastGX = e.clientX; lastGY = e.clientY; try{ stageEl.setPointerCapture(e.pointerId); }catch{} };
+  stageEl.onpointermove = e => {
+    if(!draggingGlobe) return;
+    globeState.dragOffsetLon -= (e.clientX - lastGX) * 0.008;
+    globeState.dragOffsetLat = Math.max(-1.0, Math.min(1.0, globeState.dragOffsetLat + (e.clientY - lastGY) * 0.006));
+    lastGX = e.clientX; lastGY = e.clientY;
+  };
+  stageEl.onpointerup = () => { draggingGlobe = false; };
+  stageEl.onpointercancel = () => { draggingGlobe = false; };
+
+  const baseDots = getGlobeDots();
+  syncTargetHUD();
+
+  function frame(ts){
+    if(!document.body.contains(canvas) || activeSheet !== 'humbaprint'){ globeAnimId = null; return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = canvas.clientWidth || 320, h = canvas.clientHeight || 196;
+    if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)){
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const hp = space.humbaprint;
+    const isGlobal = hp.targetScope === 'global';
+    const locInput = $('#hp-location-input')?.value || hp.location || detectDefaultLocation();
+    const targetReg = resolveLocationCoords(locInput);
+    const lo = Number($('#age-min')?.value || hp.ageMin || 18);
+    const hi = Number($('#age-max')?.value || hp.ageMax || 45);
+    const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
+    const targetRgb = (GENDER_COLORS[hp.gender] || GENDER_COLORS.all).rgb;
+
+    // Smooth interpolation
+    globeState.zoom += ((isGlobal ? 1.0 : 2.15) - globeState.zoom) * 0.08;
+    globeState.ageRatio += (targetAgeRatio - globeState.ageRatio) * 0.14;
+    for(let i=0;i<3;i++) globeState.rgb[i] += (targetRgb[i] - globeState.rgb[i]) * 0.12;
+
+    if(!draggingGlobe){
+      globeState.dragOffsetLon *= 0.92;
+      globeState.dragOffsetLat *= 0.92;
+    }
+    if(isGlobal){
+      globeState.rotLon += draggingGlobe ? 0 : 0.0045;
+      globeState.rotLat += (0.18 - globeState.rotLat) * 0.06;
+    } else {
+      const tLon = targetReg.lon * Math.PI / 180;
+      const tLat = targetReg.lat * Math.PI / 180;
+      // Shortest angle wrap for longitude
+      let diff = ((tLon - globeState.rotLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      globeState.rotLon += diff * 0.09;
+      globeState.rotLat += (tLat - globeState.rotLat) * 0.09;
+    }
+
+    const rLon = globeState.rotLon + globeState.dragOffsetLon;
+    const rLat = globeState.rotLat + globeState.dragOffsetLat;
+    const cx = w / 2, cy = h / 2;
+    const R = Math.min(w, h) * 0.41 * globeState.zoom;
+    const [cr, cg, cb] = globeState.rgb.map(Math.round);
+
+    // Subtle atmospheric sphere halo
+    const grad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
+    grad.addColorStop(0, `rgba(${cr},${cg},${cb},0.06)`);
+    grad.addColorStop(0.82, `rgba(${cr},${cg},${cb},0.16)`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
+
+    // Sphere silhouette rim
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.22)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
+    const drawDot = (latDeg, lonDeg, seed, isLocalBoost) => {
+      const phi = latDeg * Math.PI / 180;
+      const lam = lonDeg * Math.PI / 180 - rLon;
+      const cosPhi = Math.cos(phi);
+      const x0 = cosPhi * Math.sin(lam);
+      const y0 = Math.sin(phi);
+      const z0 = cosPhi * Math.cos(lam);
+      // Pitch by rLat so target lat faces dead center
+      const y1 = y0 * cosLat - z0 * sinLat;
+      const z1 = y0 * sinLat + z0 * cosLat;
+      if(z1 < -0.05) return; // Back hemisphere culled
+
+      const sx = cx + x0 * R;
+      const sy = cy - y1 * R;
+      if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) return;
+
+      const depth = Math.max(0.15, Math.min(1, (z1 + 0.1) / 1.1));
+      const inRegion = isGlobal || isLocalBoost || (Math.hypot(latDeg - targetReg.lat, lonDeg - targetReg.lon) < 16);
+      const lit = inRegion && (seed <= globeState.ageRatio);
+      const localAlpha = isLocalBoost ? Math.max(0, Math.min(1, (globeState.zoom - 1.25) / 0.85)) : 1;
+      if(localAlpha <= 0.02) return;
+
+      const dotR = (lit ? 2.15 : 1.35) * (0.75 + 0.45 * depth) * (isLocalBoost ? 0.95 : 1);
+      if(lit){
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.24 * depth * localAlpha).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * localAlpha).toFixed(3)})`;
+      } else {
+        ctx.fillStyle = `rgba(226,232,240,${(0.17 * depth * localAlpha).toFixed(3)})`;
+      }
+      ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+    };
+
+    for(let i=0; i<baseDots.length; i++){
+      const d = baseDots[i];
+      drawDot(d.lat, d.lon, d.seed, false);
+    }
+    if(globeState.zoom > 1.25){
+      const lDots = getLocalClusterDots(targetReg.lat, targetReg.lon);
+      for(let i=0; i<lDots.length; i++){
+        const d = lDots[i];
+        drawDot(d.lat, d.lon, d.seed, true);
+      }
+      // Subtle pulse beacon on target center in Local mode
+      const pulse = ((ts * 0.0012) % 1);
+      const bAlpha = Math.max(0, Math.min(1, (globeState.zoom - 1.45) / 0.6)) * (1 - pulse) * 0.65;
+      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${bAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 6 + pulse * 26, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    globeAnimId = requestAnimationFrame(frame);
+  }
+  globeAnimId = requestAnimationFrame(frame);
+}
+
 /* === Reusable UI Components: Liquid Glass Sliding Toggle & 4 Review Placement Graphs === */
 function renderSlidingToggle(opts, activeVal, actName){
   const idx = Math.max(0, opts.findIndex(o=>o.val===activeVal));
@@ -1545,6 +1879,16 @@ function applySegAction(act, val){
     hp.gender = ['all','women','men'].includes(val) ? val : 'all';
     syncSegUI(act, ['all','women','men'].indexOf(hp.gender));
     saveSpace(space);
+    syncTargetHUD();
+    return;
+  }
+  if(act==='set-hp-scope'){
+    hp.targetScope = val === 'global' ? 'global' : 'local';
+    syncSegUI(act, hp.targetScope === 'global' ? 1 : 0);
+    const locWrap = $('#hp-local-loc-wrap');
+    if(locWrap) locWrap.style.display = hp.targetScope === 'local' ? 'block' : 'none';
+    saveSpace(space);
+    syncTargetHUD();
     return;
   }
   if(act==='set-hp-sell'){
@@ -1925,12 +2269,15 @@ function renderSheet(){
     `;
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
+    if(!hp.location) hp.location = detectDefaultLocation();
     const isCo = hp.accountType === 'company';
+    const isGlobal = hp.targetScope === 'global';
     const curStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
     const ageMin = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
     const ageMax = Math.max(ageMin, Math.min(80, Number(hp.ageMax) || 45));
     const fillLeft = ((ageMin - 18) / (80 - 18)) * 100;
     const fillRight = 100 - ((ageMax - 18) / (80 - 18)) * 100;
+    const gInfo = GENDER_COLORS[hp.gender] || GENDER_COLORS.all;
     const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
     const activePool = new Set(hp.pool || []);
 
@@ -1961,25 +2308,44 @@ function renderSheet(){
               <span class="adv-chev">▼</span>
             </summary>
             <div class="adv-body">
-              <div class="age-slider-wrap">
+              <div class="target-box">
                 <div class="row-between">
-                  <span class="sub" style="font-weight:650">Age Target</span>
-                  <span class="age-pill" id="age-range-label">IN ${ageMin} – OUT ${ageMax}</span>
+                  <span class="eyebrow">Target</span>
+                  <span class="sub" style="font-size:11px">Map · Age · Gender</span>
                 </div>
-                <div class="age-track-box">
-                  <div class="age-track">
-                    <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%"></div>
+                <div class="target-globe-stage">
+                  <canvas id="target-globe-canvas"></canvas>
+                  <div class="target-hud">
+                    <span class="target-hud-dot" id="target-hud-dot" style="background:${gInfo.hex}"></span>
+                    <span id="target-hud-text">${esc(isGlobal?'Global':hp.location)} · ${ageMin}–${ageMax} · ${gInfo.label}</span>
                   </div>
-                  <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
-                  <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
+                  <span class="target-sub-pill" id="target-sub-pill">${isGlobal?'GLOBAL EARTH':'LOCAL FOCUS'}</span>
                 </div>
-                <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
+                ${renderSlidingToggle([{val:'local',label:'Local'},{val:'global',label:'Global'}], isGlobal?'global':'local', 'set-hp-scope')}
+                <div id="hp-local-loc-wrap" style="display:${isGlobal?'none':'block'}">
+                  <input type="text" id="hp-location-input" name="location" list="region-datalist" value="${esc(hp.location||'')}" placeholder="Country or city (e.g. Malaysia, UK, Japan)">
+                  <datalist id="region-datalist">${REGION_DB.map(r=>`<option value="${esc(r.name)}"></option>`).join('')}</datalist>
+                </div>
+                <div class="age-slider-wrap">
+                  <div class="row-between">
+                    <span class="sub" style="font-weight:650">Age</span>
+                    <span class="age-pill" id="age-range-label" style="color:${gInfo.hex};border-color:${gInfo.hex}66">IN ${ageMin} – OUT ${ageMax}</span>
+                  </div>
+                  <div class="age-track-box">
+                    <div class="age-track">
+                      <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%;background:linear-gradient(90deg,${gInfo.hex},#e2e8f0)"></div>
+                    </div>
+                    <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
+                    <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
+                  </div>
+                  <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
+                </div>
+                <div>
+                  <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Gender</span>
+                  ${renderSlidingToggle([{val:'all',label:'All'},{val:'women',label:'Women'},{val:'men',label:'Men'}], hp.gender||'all', 'set-hp-gender')}
+                </div>
               </div>
-              <label>Location / Market<input type="text" name="location" value="${esc(hp.location||'')}" placeholder="e.g. Malaysia, Kuala Lumpur, Global"></label>
-              <div>
-                <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Gender</span>
-                ${renderSlidingToggle([{val:'all',label:'All'},{val:'women',label:'Women'},{val:'men',label:'Men'}], hp.gender||'all', 'set-hp-gender')}
-              </div>
+
               <label>Guardrails (Do Not Say)<input type="text" name="guardrails" value="${esc(hp.guardrails||'')}" placeholder="e.g. No medical claims, never mention competitors"></label>
               <label>Inspo
                 <div class="row">
@@ -2049,6 +2415,7 @@ function renderSheet(){
       </form>
     `;
     initSlidingToggles();
+    initTargetGlobe();
   } else if(activeSheet === 'notes'){
     ey.textContent = 'FREEFORM SCRATCHPAD';
     ti.textContent = 'Notes';
@@ -2269,7 +2636,7 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
-  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format'].includes(act)){ applySegAction(act, el.dataset.val); return; }
+  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-scope','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format'].includes(act)){ applySegAction(act, el.dataset.val); return; }
   if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
   if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
   if(act==='set-vstyle'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.videoStyle = el.dataset.val; saveSpace(space); renderSheet(); } return; }
@@ -2591,7 +2958,12 @@ document.addEventListener('input', e=>{
         fill.style.right = `${100 - ((hi - 18) / (80 - 18)) * 100}%`;
       }
       if(lbl) lbl.textContent = `IN ${lo} – OUT ${hi}`;
+      syncTargetHUD();
     }
+  }
+  if(e.target.id==='hp-location-input'){
+    space.humbaprint.location = e.target.value;
+    syncTargetHUD();
   }
   if(e.target.dataset.itemField){
     const it = space.items.find(x=>x.id===selectedIdeaId);
