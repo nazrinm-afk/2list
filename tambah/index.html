@@ -621,6 +621,7 @@ function createSpace(name='Personal Space'){
       brandName: '',
       position: 'owner', // 'owner' | 'staff' (when company)
       usp: '',
+      businessLocation: '', // optional physical/store location when company (e.g. Damansara)
       ownPlatform: 'TikTok',
       ownHandle: '',
       inspoPlatform: 'TikTok',
@@ -1284,10 +1285,11 @@ ${langRule}
 LAYER 1 — PERMANENT CREATOR / BRAND DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
 - ${povRule}
 ${isCompany && hp.brandName ? `- Brand Name: ${hp.brandName}` : ''}
+${isCompany && hp.businessLocation ? `- Physical Business Location: ${hp.businessLocation} (store-based / local business — weave in natural local area references or visit/booking calls when relevant)` : ''}
 ${isCompany && hp.usp ? `- Brand USP / Edge: ${hp.usp}` : ''}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || 'N/A'}
-- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}, Market: ${hp.targetScope === 'global' ? 'Global' : (hp.location || detectDefaultLocation())}
+- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}, Reach: ${hp.targetScope === 'global' ? 'Global' : `Local (${detectDefaultLocation()})`}
 - Flavor Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
 ${hp.guardrails ? `- GUARDRAILS (STRICTLY DO NOT SAY / AVOID): ${hp.guardrails}` : ''}
 - Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
@@ -1359,10 +1361,10 @@ async function fillMonthCalendarAI(){
   const {dates} = getMonthTargetDates();
   const prompt = `You are +humba's 30-Day AI Content Calendar planner.
 Based strictly on this +humbaprint DNA:
-- Account Type: ${hp.accountType==='company' ? `Company (${hp.brandName||space.name}, ${hp.position==='staff'?'Staff':'Owner'})${hp.usp?` | USP: ${hp.usp}`:''}` : 'Personal Creator'}
+- Account Type: ${hp.accountType==='company' ? `Company (${hp.brandName||space.name}, ${hp.position==='staff'?'Staff':'Owner'})${hp.businessLocation?` | Location: ${hp.businessLocation}`:''}${hp.usp?` | USP: ${hp.usp}`:''}` : 'Personal Creator'}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || space.name}
-- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender||'all'}${hp.location?`, Location: ${hp.location}`:''}
+- Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender||'all'}, Reach: ${hp.targetScope==='global'?'Global':`Local (${detectDefaultLocation()})`}
 - Flavor Pool (tone, vibes, topics, angles): ${(hp.pool||[]).length ? hp.pool.join(', ') : (hp.voiceDNA || 'Natural creator language')}
 ${hp.outputLanguage ? `- Output Language: ${hp.outputLanguage}` : ''}
 ${hp.guardrails ? `- Avoid / Guardrails: ${hp.guardrails}` : ''}
@@ -1640,7 +1642,7 @@ function getLocalClusterDots(lat0, lon0){
 function syncTargetHUD(){
   const hp = space.humbaprint;
   const isGlobal = hp.targetScope === 'global';
-  const locName = isGlobal ? 'Global' : (hp.location?.trim() || detectDefaultLocation());
+  const locName = isGlobal ? 'Global' : detectDefaultLocation();
   const lo = Number($('#age-min')?.value || hp.ageMin || 18);
   const hi = Number($('#age-max')?.value || hp.ageMax || 45);
   const gInfo = GENDER_COLORS[hp.gender] || GENDER_COLORS.all;
@@ -1687,8 +1689,7 @@ function initTargetGlobe(){
 
     const hp = space.humbaprint;
     const isGlobal = hp.targetScope === 'global';
-    const locInput = $('#hp-location-input')?.value || hp.location || detectDefaultLocation();
-    const targetReg = resolveLocationCoords(locInput);
+    const targetReg = resolveLocationCoords(detectDefaultLocation());
     const lo = Number($('#age-min')?.value || hp.ageMin || 18);
     const hi = Number($('#age-max')?.value || hp.ageMax || 45);
     const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
@@ -2291,11 +2292,12 @@ function renderSheet(){
             <span class="eyebrow">DNA</span>
             ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
             <div id="hp-company-fields" style="display:${isCo?'flex':'none'};flex-direction:column;gap:12px">
-              <label>Brand Name<input type="text" name="brandName" value="${esc(hp.brandName||'')}" placeholder="e.g. Kopi Rumah, Klinik Mesra"></label>
+              <label>Brand Name<input type="text" name="brandName" value="${esc(hp.brandName||'')}" placeholder="e.g. Mahligai Creative, Kopi Rumah"></label>
               <div>
                 <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Position</span>
                 ${renderSlidingToggle([{val:'owner',label:'Owner'},{val:'staff',label:'Staff'}], hp.position==='staff'?'staff':'owner', 'set-hp-pos')}
               </div>
+              <label>Business Location (optional — if physical)<input type="text" name="businessLocation" value="${esc(hp.businessLocation||'')}" placeholder="e.g. Damansara, Selangor (blank if online)"></label>
               <label>USP / Edge<input type="text" name="usp" value="${esc(hp.usp||'')}" placeholder="e.g. Local Halal, under RM50, 24-hour service"></label>
             </div>
             <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Public Gold agent helping young earners save gold"></label>
@@ -2317,15 +2319,11 @@ function renderSheet(){
                   <canvas id="target-globe-canvas"></canvas>
                   <div class="target-hud">
                     <span class="target-hud-dot" id="target-hud-dot" style="background:${gInfo.hex}"></span>
-                    <span id="target-hud-text">${esc(isGlobal?'Global':hp.location)} · ${ageMin}–${ageMax} · ${gInfo.label}</span>
+                    <span id="target-hud-text">${esc(isGlobal?'Global':detectDefaultLocation())} · ${ageMin}–${ageMax} · ${gInfo.label}</span>
                   </div>
                   <span class="target-sub-pill" id="target-sub-pill">${isGlobal?'GLOBAL EARTH':'LOCAL FOCUS'}</span>
                 </div>
                 ${renderSlidingToggle([{val:'local',label:'Local'},{val:'global',label:'Global'}], isGlobal?'global':'local', 'set-hp-scope')}
-                <div id="hp-local-loc-wrap" style="display:${isGlobal?'none':'block'}">
-                  <input type="text" id="hp-location-input" name="location" list="region-datalist" value="${esc(hp.location||'')}" placeholder="Country or city (e.g. Malaysia, UK, Japan)">
-                  <datalist id="region-datalist">${REGION_DB.map(r=>`<option value="${esc(r.name)}"></option>`).join('')}</datalist>
-                </div>
                 <div class="age-slider-wrap">
                   <div class="row-between">
                     <span class="sub" style="font-weight:650">Age</span>
@@ -2989,6 +2987,7 @@ document.addEventListener('submit', e=>{
   if(f.id==='humbaprint-form'){
     const hp = space.humbaprint;
     hp.brandName = String(d.brandName||'').trim();
+    hp.businessLocation = String(d.businessLocation||'').trim();
     hp.usp = String(d.usp||'').trim();
     hp.niche = String(d.niche||'').trim();
     hp.coreTopics = String(d.coreTopics||'').trim();
@@ -2996,7 +2995,6 @@ document.addEventListener('submit', e=>{
     const hi = Math.max(lo, Math.min(80, Number(d.ageMax)||45));
     hp.ageMin = lo;
     hp.ageMax = hi;
-    hp.location = String(d.location||'').trim();
     hp.guardrails = String(d.guardrails||'').trim();
     hp.inspoPlatform = String(d.inspoPlatform || hp.inspoPlatform || 'TikTok');
     hp.inspoHandles = String(d.inspoHandles||'').trim();
