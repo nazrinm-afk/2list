@@ -1611,13 +1611,11 @@ let globeAnimId = null;
 const globeState = {
   rotLon: 102.3 * Math.PI / 180,
   rotLat: 3.8 * Math.PI / 180,
-  zoom: 2.2,
+  zoom: 4.6,
   rgb: [168, 85, 247],
   ageRatio: 0.45,
   dragOffsetLon: 0,
-  dragOffsetLat: 0,
-  localClusterKey: '',
-  localDots: []
+  dragOffsetLat: 0
 };
 
 function getLocalClusterDots(lat0, lon0){
@@ -1695,8 +1693,8 @@ function initTargetGlobe(){
     const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
     const targetRgb = (GENDER_COLORS[hp.gender] || GENDER_COLORS.all).rgb;
 
-    // Smooth interpolation
-    globeState.zoom += ((isGlobal ? 1.0 : 2.15) - globeState.zoom) * 0.08;
+    // Smooth interpolation (Local zooms deep past corners = 4.6; Global = 1.0 full Earth)
+    globeState.zoom += ((isGlobal ? 1.0 : 4.6) - globeState.zoom) * 0.085;
     globeState.ageRatio += (targetAgeRatio - globeState.ageRatio) * 0.14;
     for(let i=0;i<3;i++) globeState.rgb[i] += (targetRgb[i] - globeState.rgb[i]) * 0.12;
 
@@ -1710,7 +1708,6 @@ function initTargetGlobe(){
     } else {
       const tLon = targetReg.lon * Math.PI / 180;
       const tLat = targetReg.lat * Math.PI / 180;
-      // Shortest angle wrap for longitude
       let diff = ((tLon - globeState.rotLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       globeState.rotLon += diff * 0.09;
       globeState.rotLat += (tLat - globeState.rotLat) * 0.09;
@@ -1721,70 +1718,100 @@ function initTargetGlobe(){
     const cx = w / 2, cy = h / 2;
     const R = Math.min(w, h) * 0.41 * globeState.zoom;
     const [cr, cg, cb] = globeState.rgb.map(Math.round);
+    const localMix = Math.max(0, Math.min(1, (globeState.zoom - 1.55) / 2.2));
+    const globeAlpha = 1 - localMix;
 
-    // Subtle atmospheric sphere halo
-    const grad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
-    grad.addColorStop(0, `rgba(${cr},${cg},${cb},0.06)`);
-    grad.addColorStop(0.82, `rgba(${cr},${cg},${cb},0.16)`);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
+    // 1. Full-Box Local Dotted Map Field (fills edge-to-edge with zero sphere edges at corners)
+    if(localMix > 0.01){
+      const bgGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(w, h) * 0.65);
+      bgGlow.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.16 * localMix).toFixed(3)})`);
+      bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, w, h);
 
-    // Sphere silhouette rim
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.22)`;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const stepX = 12, stepY = 10.4;
+      const panX = (globeState.dragOffsetLon * 48) % stepX;
+      const panY = (-globeState.dragOffsetLat * 48) % (stepY * 2);
+      const cols = Math.ceil(w / stepX) + 3;
+      const rows = Math.ceil(h / stepY) + 3;
+      const maxDist = Math.hypot(w * 0.52, h * 0.52);
 
-    const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
-    const drawDot = (latDeg, lonDeg, seed, isLocalBoost) => {
-      const phi = latDeg * Math.PI / 180;
-      const lam = lonDeg * Math.PI / 180 - rLon;
-      const cosPhi = Math.cos(phi);
-      const x0 = cosPhi * Math.sin(lam);
-      const y0 = Math.sin(phi);
-      const z0 = cosPhi * Math.cos(lam);
-      // Pitch by rLat so target lat faces dead center
-      const y1 = y0 * cosLat - z0 * sinLat;
-      const z1 = y0 * sinLat + z0 * cosLat;
-      if(z1 < -0.05) return; // Back hemisphere culled
+      for(let r = -1; r < rows; r++){
+        const py = r * stepY + panY;
+        const rowShift = (Math.abs(r) % 2 === 1) ? stepX * 0.5 : 0;
+        for(let c = -1; c < cols; c++){
+          const px = c * stepX + rowShift + panX;
+          if(px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
+          const idx = r * 97 + c * 31;
+          const hash = ((Math.sin(idx * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
+          const distN = Math.hypot(px - cx, py - cy) / maxDist;
+          // Organic density: spreads smoothly from center to edges as Age range widens
+          const threshold = hash * 0.78 + distN * 0.22;
+          const lit = threshold <= globeState.ageRatio;
+          const edgeFade = Math.max(0.25, 1 - distN * 0.35);
 
-      const sx = cx + x0 * R;
-      const sy = cy - y1 * R;
-      if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) return;
-
-      const depth = Math.max(0.15, Math.min(1, (z1 + 0.1) / 1.1));
-      const inRegion = isGlobal || isLocalBoost || (Math.hypot(latDeg - targetReg.lat, lonDeg - targetReg.lon) < 16);
-      const lit = inRegion && (seed <= globeState.ageRatio);
-      const localAlpha = isLocalBoost ? Math.max(0, Math.min(1, (globeState.zoom - 1.25) / 0.85)) : 1;
-      if(localAlpha <= 0.02) return;
-
-      const dotR = (lit ? 2.15 : 1.35) * (0.75 + 0.45 * depth) * (isLocalBoost ? 0.95 : 1);
-      if(lit){
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.24 * depth * localAlpha).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * localAlpha).toFixed(3)})`;
-      } else {
-        ctx.fillStyle = `rgba(226,232,240,${(0.17 * depth * localAlpha).toFixed(3)})`;
+          if(lit){
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 * localMix * edgeFade).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.94 * localMix * edgeFade).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(px, py, 2.05, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(226,232,240,${(0.15 * localMix * edgeFade).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(px, py, 1.35, 0, Math.PI * 2); ctx.fill();
+          }
+        }
       }
-      ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
-    };
 
-    for(let i=0; i<baseDots.length; i++){
-      const d = baseDots[i];
-      drawDot(d.lat, d.lon, d.seed, false);
-    }
-    if(globeState.zoom > 1.25){
-      const lDots = getLocalClusterDots(targetReg.lat, targetReg.lon);
-      for(let i=0; i<lDots.length; i++){
-        const d = lDots[i];
-        drawDot(d.lat, d.lon, d.seed, true);
-      }
-      // Subtle pulse beacon on target center in Local mode
-      const pulse = ((ts * 0.0012) % 1);
-      const bAlpha = Math.max(0, Math.min(1, (globeState.zoom - 1.45) / 0.6)) * (1 - pulse) * 0.65;
+      // Gentle center pulse beacon in Local mode
+      const pulse = ((ts * 0.0009) % 1);
+      const bAlpha = localMix * (1 - pulse) * 0.55;
       ctx.strokeStyle = `rgba(${cr},${cg},${cb},${bAlpha.toFixed(3)})`;
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(cx, cy, 6 + pulse * 26, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 46, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 2. Global 3D Dotted Earth Sphere (fades out cleanly as it zooms into Local)
+    if(globeAlpha > 0.01){
+      const grad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
+      grad.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.06 * globeAlpha).toFixed(3)})`);
+      grad.addColorStop(0.82, `rgba(${cr},${cg},${cb},${(0.16 * globeAlpha).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${(0.22 * globeAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
+      for(let i=0; i<baseDots.length; i++){
+        const d = baseDots[i];
+        const phi = d.lat * Math.PI / 180;
+        const lam = d.lon * Math.PI / 180 - rLon;
+        const cosPhi = Math.cos(phi);
+        const x0 = cosPhi * Math.sin(lam);
+        const y0 = Math.sin(phi);
+        const z0 = cosPhi * Math.cos(lam);
+        const y1 = y0 * cosLat - z0 * sinLat;
+        const z1 = y0 * sinLat + z0 * cosLat;
+        if(z1 < -0.05) continue;
+
+        const sx = cx + x0 * R;
+        const sy = cy - y1 * R;
+        if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+
+        const depth = Math.max(0.15, Math.min(1, (z1 + 0.1) / 1.1));
+        const lit = d.seed <= globeState.ageRatio;
+        const dotR = (lit ? 2.15 : 1.35) * (0.75 + 0.45 * depth);
+        if(lit){
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.24 * depth * globeAlpha).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * globeAlpha).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = `rgba(226,232,240,${(0.17 * depth * globeAlpha).toFixed(3)})`;
+        }
+        ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     globeAnimId = requestAnimationFrame(frame);
