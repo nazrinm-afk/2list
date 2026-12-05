@@ -1615,29 +1615,13 @@ const COUNTRY_POLYS = {
   ]
 };
 
-let GLOBE_DOTS_CACHE = null;
-function getGlobeDots(){
-  if(GLOBE_DOTS_CACHE) return GLOBE_DOTS_CACHE;
-  const dots = [];
-  // Coarse Global parent layer (~3,000 Fibonacci points -> ~920 crisp land dots on full Earth)
-  const N = 3000;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for(let i=0; i<N; i++){
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    const x = Math.cos(theta) * r;
-    const z = Math.sin(theta) * r;
-    const lat = Math.asin(y) * 180 / Math.PI;
-    const lon = Math.atan2(z, x) * 180 / Math.PI;
-    if(CONTINENT_POLYS.some(poly => ptInPoly(lon, lat, poly))){
-      const seed = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
-      dots.push({lat, lon, phi: lat * Math.PI / 180, lam0: lon * Math.PI / 180, seed, isLocal: false});
-    }
-  }
-  GLOBE_DOTS_CACHE = dots;
-  return dots;
-}
+const GLOBE_D2R = Math.PI / 180;
+const GLOBE_TAU = Math.PI * 2;
+const wrapPi = a => { a = ((a % GLOBE_TAU) + GLOBE_TAU) % GLOBE_TAU; return a > Math.PI ? a - GLOBE_TAU : a; };
+const angLerp = (a, b, w) => a + wrapPi(b - a) * w;
+const easeCubic = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const sstep = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const globeHash = i => ((Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
 
 const GENDER_COLORS = {
   all:   {rgb:[168, 85, 247], hex:'#a855f7', label:'All'},
@@ -1647,80 +1631,65 @@ const GENDER_COLORS = {
 
 let globeAnimId = null;
 const globeState = {
-  rotLon: 109.2 * Math.PI / 180,
-  rotLat: 3.8 * Math.PI / 180,
-  zoom: 4.5, // 4.5 = Local zoomed-in (1:7 Hex LOD), 1.0 = Global zoomed-out
+  t: 1, // 1 = Local, 0 = Global
+  lastScope: 'local',
+  spinLon: 109.2 * GLOBE_D2R,
+  spinLat: 0.18,
+  curRotLon: 109.2 * GLOBE_D2R,
+  curRotLat: 3.8 * GLOBE_D2R,
   rgb: [168, 85, 247],
   ageRatio: 0.45,
   dragOffsetLon: 0,
   dragOffsetLat: 0,
-  taggedCountry: '',
-  hexChildren: [] // 1:7 Hexagonal LOD sub-dots that bloom from parent dots on zoom-in
+  builtCountry: '',
+  parents: []
 };
 
-function buildRegionalHexLOD(parentDots, reg){
-  if(globeState.taggedCountry === reg.name) return;
-  globeState.taggedCountry = reg.name;
+// Aperture-7 hexagonal LOD hierarchy: each Global parent dot splits into 7 dots
+// (itself + 6 hex neighbours on spacing S/sqrt(7), rotated -19.1066deg) so children tile with zero gaps or stars!
+function buildAperture7Globe(reg){
+  if(globeState.builtCountry === reg.name && globeState.parents.length) return globeState.parents;
+  globeState.builtCountry = reg.name;
   const polys = COUNTRY_POLYS[reg.name];
-  const isTarget = (lon, lat) => polys
-    ? polys.some(poly => ptInPoly(lon, lat, poly))
-    : (Math.hypot(lat - reg.lat, lon - reg.lon) < 9);
+  const isLand = (lo, la) => CONTINENT_POLYS.some(p => ptInPoly(lo, la, p));
+  const isTarget = (lo, la) => polys
+    ? polys.some(p => ptInPoly(lo, la, p))
+    : (Math.hypot(la - reg.lat, lo - reg.lon) < 9);
 
   const focusLon = reg.name === 'Malaysia' ? 109.2 : reg.lon;
   const focusLat = reg.name === 'Malaysia' ? 3.8 : reg.lat;
+  const S = 2.0, s = S / Math.sqrt(7), TH = -Math.atan(Math.sqrt(3) / 5), WIN = 34;
+  const cosFoc = Math.cos(focusLat * GLOBE_D2R);
+  const parents = [];
+  let pid = 0, row = 0;
 
-  for(let i=0; i<parentDots.length; i++){
-    const p = parentDots[i];
-    p.isLocal = isTarget(p.lon, p.lat);
-    p.inRegionalWindow = Math.hypot(p.lat - focusLat, p.lon - focusLon) <= 25;
-  }
-
-  // Uniform high-density hexagonal dot grid across the regional window (no star clumps!)
-  // Hidden in Global, fades in seamlessly on the exact same 3D sphere when zooming into Local
-  const stepLon = 0.68;
-  const stepLat = stepLon * 0.866; // exact equilateral hex row spacing
-  const minLat = Math.max(-75, focusLat - 22), maxLat = Math.min(75, focusLat + 22);
-  const minLon = focusLon - 26, maxLon = focusLon + 26;
-  const fineDots = [];
-  let row = 0, idx = 0;
-
-  for(let lat = minLat; lat <= maxLat; lat += stepLat, row++){
-    const rowShift = (row % 2 === 1) ? stepLon * 0.5 : 0;
-    for(let lon = minLon; lon <= maxLon; lon += stepLon){
-      const cLon = lon + rowShift;
-      if(Math.hypot(lat - focusLat, cLon - focusLon) > 25) continue;
-      if(CONTINENT_POLYS.some(poly => ptInPoly(cLon, lat, poly))){
-        const seed = ((Math.sin((idx + 11) * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
-        fineDots.push({
-          phi: lat * Math.PI / 180,
-          lam0: cLon * Math.PI / 180,
-          seed,
-          isLocal: isTarget(cLon, lat)
-        });
-        idx++;
-      }
+  for(let lat = -78; lat <= 80; lat += S * 0.8660254, row++){
+    const c = Math.cos(lat * GLOBE_D2R);
+    const n = Math.max(6, Math.round(360 * c / S));
+    const step = 360 / n;
+    const off = (row % 2) * step / 2;
+    for(let i = 0; i < n; i++){
+      const lon = -180 + off + i * step;
+      const land = isLand(lon, lat);
+      const dist = Math.hypot((((lon - focusLon + 540) % 360) - 180) * cosFoc, lat - focusLat);
+      const near = dist < WIN;
+      if(!land && !near) continue;
+      parents.push({ lat, lon, land, near, dist, seed: globeHash(pid++), local: land && isTarget(lon, lat), kids: [] });
     }
   }
-  globeState.hexChildren = fineDots;
-}
-
-function getLocalClusterDots(lat0, lon0){
-  const key = `${lat0.toFixed(1)},${lon0.toFixed(1)}`;
-  if(globeState.localClusterKey === key) return globeState.localDots;
-  globeState.localClusterKey = key;
-  const pts = [];
-  const count = 135;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for(let i=0; i<count; i++){
-    const rad = Math.sqrt((i + 0.5) / count) * 11.5;
-    const ang = i * golden * 2.4;
-    const dLat = Math.sin(ang) * rad * 0.72;
-    const dLon = Math.cos(ang) * rad;
-    const seed = ((Math.sin((i + 7) * 78.233) * 43758.5453) % 1 + 1) % 1;
-    pts.push({lat: lat0 + dLat, lon: lon0 + dLon, seed});
+  for(let i = 0; i < parents.length; i++){
+    const p = parents[i];
+    if(!p.near) continue;
+    const c = Math.cos(p.lat * GLOBE_D2R);
+    for(let k = 0; k < 6; k++){
+      const a = TH + k * Math.PI / 3;
+      const la = p.lat + s * Math.sin(a);
+      const lo = p.lon + s * Math.cos(a) / c;
+      if(isLand(lo, la)) p.kids.push({ lat: la, lon: lo, seed: globeHash(pid++), local: isTarget(lo, la) });
+    }
   }
-  globeState.localDots = pts;
-  return pts;
+  globeState.parents = parents;
+  return parents;
 }
 
 function syncTargetHUD(){
@@ -1757,11 +1726,15 @@ function initTargetGlobe(){
   stageEl.onpointerup = () => { draggingGlobe = false; };
   stageEl.onpointercancel = () => { draggingGlobe = false; };
 
-  const baseDots = getGlobeDots();
+  const initScope = space.humbaprint?.targetScope === 'global' ? 'global' : 'local';
+  globeState.t = initScope === 'local' ? 1 : 0;
+  globeState.lastScope = initScope;
+  let lastTs = performance.now();
   syncTargetHUD();
 
-  function frame(ts){
+  function frame(now){
     if(!document.body.contains(canvas) || activeSheet !== 'humbaprint'){ globeAnimId = null; return; }
+    const dt = Math.min(50, Math.max(0, now - lastTs)); lastTs = now;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = canvas.clientWidth || 320, h = canvas.clientHeight || 196;
     if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)){
@@ -1772,115 +1745,104 @@ function initTargetGlobe(){
     ctx.clearRect(0, 0, w, h);
 
     const hp = space.humbaprint;
-    const isGlobal = hp.targetScope === 'global';
+    const scope = hp.targetScope === 'global' ? 'global' : 'local';
+    const isGlobal = scope === 'global';
+    if(scope === 'global' && globeState.lastScope === 'local'){
+      globeState.spinLon = wrapPi(globeState.curRotLon);
+      globeState.spinLat = globeState.curRotLat;
+    }
+    globeState.lastScope = scope;
+
     const targetReg = resolveLocationCoords(detectDefaultLocation());
+    const parents = buildAperture7Globe(targetReg);
+    const focusLon = targetReg.name === 'Malaysia' ? 109.2 : targetReg.lon;
+    const focusLat = targetReg.name === 'Malaysia' ? 3.8 : targetReg.lat;
     const lo = Number($('#age-min')?.value || hp.ageMin || 18);
     const hi = Number($('#age-max')?.value || hp.ageMax || 45);
     const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
     const targetRgb = (GENDER_COLORS[hp.gender] || GENDER_COLORS.all).rgb;
 
-    // ONE unified 3D dotted world map with 1:7 Hexagonal LOD Subdivision!
-    // Zooming in blooms each coarse dot into its hexagonal sub-dots; zooming out collapses them back into 1 dot!
-    buildRegionalHexLOD(baseDots, targetReg);
-    const focusLon = targetReg.name === 'Malaysia' ? 109.2 : targetReg.lon;
-    const focusLat = targetReg.name === 'Malaysia' ? 3.8 : targetReg.lat;
+    // Smooth timeline tween (Global t=0 <-> Local t=1)
+    const targetT = isGlobal ? 0 : 1;
+    if(globeState.t !== targetT){
+      const step = dt / 1450;
+      globeState.t = targetT > globeState.t ? Math.min(targetT, globeState.t + step) : Math.max(targetT, globeState.t - step);
+    }
+    const e = easeCubic(globeState.t);
 
-    globeState.zoom += ((isGlobal ? 1.0 : 4.5) - globeState.zoom) * 0.085;
-    globeState.ageRatio += (targetAgeRatio - globeState.ageRatio) * 0.14;
-    for(let i=0;i<3;i++) globeState.rgb[i] += (targetRgb[i] - globeState.rgb[i]) * 0.12;
+    const baseR = Math.min(w, h) * 0.41;
+    const ZL = Math.max(3.2, (0.92 * w * 180 / (21 * Math.PI)) / baseR);
+    const zoom = Math.exp(Math.log(ZL) * e);
+    const R = baseR * zoom;
 
+    // Physical 1 -> 7 hex dot split tied strictly to zoom level
+    const split = sstep((Math.log(zoom) - Math.log(2.2)) / (Math.log(ZL * 0.8) - Math.log(2.2)));
+
+    // Shortest-path rotation: always turns left or right (<= 180 deg) back to Local!
+    if(isGlobal && !draggingGlobe) globeState.spinLon = wrapPi(globeState.spinLon + 0.0035 * dt / 16);
+    globeState.spinLat += (0.18 - globeState.spinLat) * 0.04;
     if(!draggingGlobe){
       globeState.dragOffsetLon *= 0.92;
       globeState.dragOffsetLat *= 0.92;
     }
-    if(isGlobal){
-      globeState.rotLon += draggingGlobe ? 0 : 0.0042;
-      globeState.rotLat += (0.16 - globeState.rotLat) * 0.06;
-    } else {
-      const tLon = focusLon * Math.PI / 180;
-      const tLat = focusLat * Math.PI / 180;
-      let diff = ((tLon - globeState.rotLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      globeState.rotLon += diff * 0.1;
-      globeState.rotLat += (tLat - globeState.rotLat) * 0.1;
-    }
+    const wf = sstep(e * 1.6);
+    globeState.curRotLon = angLerp(globeState.spinLon, focusLon * GLOBE_D2R, wf);
+    globeState.curRotLat = globeState.spinLat + (focusLat * GLOBE_D2R - globeState.spinLat) * wf;
+    const rLon = globeState.curRotLon + globeState.dragOffsetLon / Math.pow(zoom, 0.7);
+    const rLat = globeState.curRotLat + globeState.dragOffsetLat / Math.pow(zoom, 0.7);
+    const cosL = Math.cos(rLat), sinL = Math.sin(rLat);
 
-    const zFrac = Math.max(0, Math.min(1, (globeState.zoom - 1.0) / 3.5)); // 0 = Global, 1 = Local
-    const lodRaw = Math.max(0, Math.min(1, (globeState.zoom - 1.25) / 2.5));
-    const lodEase = lodRaw * lodRaw * (3 - 2 * lodRaw); // smoothstep 0 -> 1 hex bloom
-    const rLon = globeState.rotLon + globeState.dragOffsetLon / (1 + zFrac * 2.5);
-    const rLat = globeState.rotLat + globeState.dragOffsetLat / (1 + zFrac * 2.5);
-    const cx = w / 2, cy = h / 2;
-    const R = Math.min(w, h) * 0.41 * globeState.zoom;
+    globeState.ageRatio += (targetAgeRatio - globeState.ageRatio) * 0.14;
+    for(let i = 0; i < 3; i++) globeState.rgb[i] += (targetRgb[i] - globeState.rgb[i]) * 0.12;
     const [cr, cg, cb] = globeState.rgb.map(Math.round);
-    const cosLat = Math.cos(rLat), sinLat = Math.sin(rLat);
+    const cx = w / 2, cy = h / 2;
 
-    // Atmospheric sphere rim & glow (naturally fades out as camera zooms past the horizon)
-    const rimAlpha = Math.max(0, 1 - zFrac * 1.45);
-    if(rimAlpha > 0.01){
-      const grad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
-      grad.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.06 * rimAlpha).toFixed(3)})`);
-      grad.addColorStop(0.82, `rgba(${cr},${cg},${cb},${(0.16 * rimAlpha).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${(0.22 * rimAlpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-    } else {
-      const bgGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(w, h) * 0.6);
-      bgGlow.addColorStop(0, `rgba(${cr},${cg},${cb},0.11)`);
-      bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = bgGlow;
-      ctx.fillRect(0, 0, w, h);
+    // Atmospheric rim (fades out naturally past horizon)
+    const rim = Math.max(0, 1 - (zoom - 1) / 2.2);
+    if(rim > 0.01){
+      const g = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.12);
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.05 * rim).toFixed(3)})`);
+      g.addColorStop(0.82, `rgba(${cr},${cg},${cb},${(0.16 * rim).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, GLOBE_TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${(0.22 * rim).toFixed(3)})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, GLOBE_TAU); ctx.stroke();
     }
 
-    const globalHighlightMix = 1 - zFrac; // 1 in Global, 0 in Local
-    const drawSpherePoint = (phi, lam0, seed, isLocal, alphaScale) => {
-      const lam = lam0 - rLon;
-      const cosPhi = Math.cos(phi);
-      const x0 = cosPhi * Math.sin(lam);
-      const y0 = Math.sin(phi);
-      const z0 = cosPhi * Math.cos(lam);
-      const y1 = y0 * cosLat - z0 * sinLat;
-      const z1 = y0 * sinLat + z0 * cosLat;
-      if(z1 < -0.04) return;
+    const S = 2.0, s = S / Math.sqrt(7), WIN = 34;
+    const spacingDeg = S * (1 - split) + s * split;
+    const dotR = Math.max(0.9, Math.min(3.5, spacingDeg * R * GLOBE_D2R * 0.28));
+    const globalLit = 1 - split;
 
-      const sx = cx + x0 * R;
-      const sy = cy - y1 * R;
-      if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) return;
-
-      const depth = Math.max(0.18, Math.min(1, (z1 + 0.1) / 1.1));
-      const passesAge = seed <= globeState.ageRatio;
-      const litStrength = passesAge ? (isLocal ? 1 : globalHighlightMix) : 0;
-
-      if(litStrength > 0.04){
-        const dotR = (1.65 + zFrac * 0.45) * (0.78 + 0.32 * depth);
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 * depth * litStrength * alphaScale).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.15, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * litStrength * alphaScale).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+    const drawDot = (lat, lon, seed, local, alpha) => {
+      const phi = lat * GLOBE_D2R, lam = lon * GLOBE_D2R - rLon, cp = Math.cos(phi);
+      const x0 = cp * Math.sin(lam), y0 = Math.sin(phi), z0 = cp * Math.cos(lam);
+      const y1 = y0 * cosL - z0 * sinL, z1 = y0 * sinL + z0 * cosL;
+      if(z1 < -0.02) return;
+      const sx = cx + x0 * R, sy = cy - y1 * R;
+      if(sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) return;
+      const depth = Math.max(0.2, Math.min(1, (z1 + 0.1) / 1.1));
+      const lit = seed <= globeState.ageRatio ? (local ? 1 : globalLit) : 0;
+      if(lit > 0.04){
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.2 * depth * lit * alpha).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.1, 0, GLOBE_TAU); ctx.fill();
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * lit * alpha).toFixed(3)})`;
       } else {
-        const dotR = (1.15 + zFrac * 0.35) * (0.78 + 0.25 * depth);
-        const alpha = (isLocal ? 0.25 : 0.14) * depth * alphaScale;
-        ctx.fillStyle = `rgba(226,232,240,${alpha.toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(226,232,240,${((local ? 0.3 : 0.16) * depth * alpha).toFixed(3)})`;
       }
+      ctx.beginPath(); ctx.arc(sx, sy, dotR * (lit > 0.04 ? 1 : 0.78), 0, GLOBE_TAU); ctx.fill();
     };
 
-    // 1. Draw coarse Global parent dots (fade out inside regional window as fine uniform grid fades in)
-    for(let i=0; i<baseDots.length; i++){
-      const d = baseDots[i];
-      const a = d.inRegionalWindow ? (1 - lodEase) : 1;
-      if(a > 0.015) drawSpherePoint(d.phi, d.lam0, d.seed, d.isLocal, a);
-    }
-
-    // 2. Draw uniform high-res hex grid dots on the EXACT same 3D sphere as zoom increases!
-    if(lodEase > 0.015){
-      const kids = globeState.hexChildren;
-      for(let i=0; i<kids.length; i++){
-        const c = kids[i];
-        drawSpherePoint(c.phi, c.lam0, c.seed, c.isLocal, lodEase);
+    for(let i = 0; i < parents.length; i++){
+      const p = parents[i];
+      if(p.land) drawDot(p.lat, p.lon, p.seed, p.local, 1);
+      if(!p.near || split <= 0.001) continue;
+      const ps = split * sstep((WIN - p.dist) / 8);
+      if(ps <= 0.001) continue;
+      const kAlpha = p.land ? sstep(ps * 5) : ps;
+      for(let k = 0; k < p.kids.length; k++){
+        const c = p.kids[k];
+        drawDot(p.lat + (c.lat - p.lat) * ps, p.lon + (c.lon - p.lon) * ps, c.seed, c.local, kAlpha);
       }
     }
 
