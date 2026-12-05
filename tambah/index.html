@@ -1619,8 +1619,8 @@ let GLOBE_DOTS_CACHE = null;
 function getGlobeDots(){
   if(GLOBE_DOTS_CACHE) return GLOBE_DOTS_CACHE;
   const dots = [];
-  // High-density Fibonacci sphere so ONE unified map stays crisp both zoomed out (Global) & zoomed in (Local)
-  const N = 6200;
+  // Coarse Global parent layer (~3,000 Fibonacci points -> ~920 crisp land dots on full Earth)
+  const N = 3000;
   const golden = Math.PI * (3 - Math.sqrt(5));
   for(let i=0; i<N; i++){
     const y = 1 - (i / (N - 1)) * 2;
@@ -1632,7 +1632,7 @@ function getGlobeDots(){
     const lon = Math.atan2(z, x) * 180 / Math.PI;
     if(CONTINENT_POLYS.some(poly => ptInPoly(lon, lat, poly))){
       const seed = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
-      dots.push({lat, lon, phi: lat * Math.PI / 180, lam0: lon * Math.PI / 180, seed});
+      dots.push({lat, lon, phi: lat * Math.PI / 180, lam0: lon * Math.PI / 180, seed, isLocal: false});
     }
   }
   GLOBE_DOTS_CACHE = dots;
@@ -1647,26 +1647,62 @@ const GENDER_COLORS = {
 
 let globeAnimId = null;
 const globeState = {
-  rotLon: 109.0 * Math.PI / 180,
+  rotLon: 109.2 * Math.PI / 180,
   rotLat: 3.8 * Math.PI / 180,
-  zoom: 4.5, // 4.5 = Local zoomed-in, 1.0 = Global zoomed-out (ONE unified map!)
+  zoom: 4.5, // 4.5 = Local zoomed-in (1:7 Hex LOD), 1.0 = Global zoomed-out
   rgb: [168, 85, 247],
   ageRatio: 0.45,
   dragOffsetLon: 0,
   dragOffsetLat: 0,
-  taggedCountry: ''
+  taggedCountry: '',
+  hexChildren: [] // 1:7 Hexagonal LOD sub-dots that bloom from parent dots on zoom-in
 };
 
-function tagTargetCountryDots(dots, reg){
+function buildRegionalHexLOD(parentDots, reg){
   if(globeState.taggedCountry === reg.name) return;
   globeState.taggedCountry = reg.name;
   const polys = COUNTRY_POLYS[reg.name];
-  for(let i=0; i<dots.length; i++){
-    const d = dots[i];
-    d.isLocal = polys
-      ? polys.some(poly => ptInPoly(d.lon, d.lat, poly))
-      : (Math.hypot(d.lat - reg.lat, d.lon - reg.lon) < 9);
+  const isTarget = (lon, lat) => polys
+    ? polys.some(poly => ptInPoly(lon, lat, poly))
+    : (Math.hypot(lat - reg.lat, lon - reg.lon) < 9);
+
+  const focusLon = reg.name === 'Malaysia' ? 109.2 : reg.lon;
+  const focusLat = reg.name === 'Malaysia' ? 3.8 : reg.lat;
+  const children = [];
+
+  // 1:7 Hexagonal Subdivision (1 parent center + 6 hex ring children, plus 2nd micro-hex ring for crisp coastlines)
+  const hexAngles = [0, 60, 120, 180, 240, 300].map(a => a * Math.PI / 180);
+  const rings = [
+    { rad: 1.15, phase: 0 },
+    { rad: 0.58, phase: Math.PI / 6 }
+  ];
+
+  for(let i=0; i<parentDots.length; i++){
+    const p = parentDots[i];
+    p.isLocal = isTarget(p.lon, p.lat);
+    // Only subdivide parent dots in the regional camera window (~26 deg) so performance stays 60fps
+    if(Math.hypot(p.lat - focusLat, p.lon - focusLon) > 26) continue;
+    const cosP = Math.max(0.35, Math.cos(p.phi));
+    for(let rIdx = 0; rIdx < rings.length; rIdx++){
+      const { rad, phase } = rings[rIdx];
+      for(let k = 0; k < 6; k++){
+        const ang = hexAngles[k] + phase;
+        const cLat = p.lat + Math.sin(ang) * rad;
+        const cLon = p.lon + (Math.cos(ang) * rad) / cosP;
+        if(CONTINENT_POLYS.some(poly => ptInPoly(cLon, cLat, poly))){
+          const seed = ((Math.sin((i * 19 + rIdx * 7 + k + 1) * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
+          children.push({
+            pPhi: p.phi, pLam0: p.lam0,
+            phi: cLat * Math.PI / 180, lam0: cLon * Math.PI / 180,
+            seed,
+            isLocal: isTarget(cLon, cLat),
+            ring: rIdx
+          });
+        }
+      }
+    }
   }
+  globeState.hexChildren = children;
 }
 
 function getLocalClusterDots(lat0, lon0){
@@ -1744,9 +1780,9 @@ function initTargetGlobe(){
     const targetAgeRatio = Math.max(0.08, Math.min(1, (hi - lo) / (80 - 18)));
     const targetRgb = (GENDER_COLORS[hp.gender] || GENDER_COLORS.all).rgb;
 
-    // ONE unified 3D dotted world map — smooth continuous camera zoom only!
-    // Local = zoomed in (4.5x) centered on user's country; Global = zoomed out (1.0x) full Earth
-    tagTargetCountryDots(baseDots, targetReg);
+    // ONE unified 3D dotted world map with 1:7 Hexagonal LOD Subdivision!
+    // Zooming in blooms each coarse dot into its hexagonal sub-dots; zooming out collapses them back into 1 dot!
+    buildRegionalHexLOD(baseDots, targetReg);
     const focusLon = targetReg.name === 'Malaysia' ? 109.2 : targetReg.lon;
     const focusLat = targetReg.name === 'Malaysia' ? 3.8 : targetReg.lat;
 
@@ -1770,6 +1806,8 @@ function initTargetGlobe(){
     }
 
     const zFrac = Math.max(0, Math.min(1, (globeState.zoom - 1.0) / 3.5)); // 0 = Global, 1 = Local
+    const lodRaw = Math.max(0, Math.min(1, (globeState.zoom - 1.25) / 2.5));
+    const lodEase = lodRaw * lodRaw * (3 - 2 * lodRaw); // smoothstep 0 -> 1 hex bloom
     const rLon = globeState.rotLon + globeState.dragOffsetLon / (1 + zFrac * 2.5);
     const rLat = globeState.rotLat + globeState.dragOffsetLat / (1 + zFrac * 2.5);
     const cx = w / 2, cy = h / 2;
@@ -1798,41 +1836,53 @@ function initTargetGlobe(){
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Draw EVERY dot on the ONE unified world map:
-    // - In Local: target country (e.g. Malaysia) lights up brightly; neighboring countries (Indonesia, Thailand, etc.) remain visible as dimmer dots!
-    // - In Global: all countries light up across the rotating Earth!
     const globalHighlightMix = 1 - zFrac; // 1 in Global, 0 in Local
-    for(let i=0; i<baseDots.length; i++){
-      const d = baseDots[i];
-      const lam = d.lam0 - rLon;
-      const cosPhi = Math.cos(d.phi);
+    const drawSpherePoint = (phi, lam0, seed, isLocal, alphaScale) => {
+      const lam = lam0 - rLon;
+      const cosPhi = Math.cos(phi);
       const x0 = cosPhi * Math.sin(lam);
-      const y0 = Math.sin(d.phi);
+      const y0 = Math.sin(phi);
       const z0 = cosPhi * Math.cos(lam);
       const y1 = y0 * cosLat - z0 * sinLat;
       const z1 = y0 * sinLat + z0 * cosLat;
-      if(z1 < -0.04) continue;
+      if(z1 < -0.04) return;
 
       const sx = cx + x0 * R;
       const sy = cy - y1 * R;
-      if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      if(sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) return;
 
       const depth = Math.max(0.18, Math.min(1, (z1 + 0.1) / 1.1));
-      const passesAge = d.seed <= globeState.ageRatio;
-      const litStrength = passesAge ? (d.isLocal ? 1 : globalHighlightMix) : 0;
+      const passesAge = seed <= globeState.ageRatio;
+      const litStrength = passesAge ? (isLocal ? 1 : globalHighlightMix) : 0;
 
       if(litStrength > 0.04){
-        const dotR = (1.35 + zFrac * 1.15) * (0.75 + 0.35 * depth);
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.24 * depth * litStrength).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.25, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * litStrength).toFixed(3)})`;
+        const dotR = (1.65 + zFrac * 0.45) * (0.78 + 0.32 * depth);
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 * depth * litStrength * alphaScale).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(sx, sy, dotR * 2.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.95 * depth * litStrength * alphaScale).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Unlit target dots or dimmer neighboring countries (Indonesia, Thailand, etc.)
-        const dotR = (0.95 + zFrac * 0.65) * (0.75 + 0.3 * depth);
-        const alpha = (d.isLocal ? 0.24 : 0.14) * depth;
+        const dotR = (1.15 + zFrac * 0.35) * (0.78 + 0.25 * depth);
+        const alpha = (isLocal ? 0.25 : 0.14) * depth * alphaScale;
         ctx.fillStyle = `rgba(226,232,240,${alpha.toFixed(3)})`;
         ctx.beginPath(); ctx.arc(sx, sy, dotR, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+
+    // 1. Draw coarse Global parent dots
+    for(let i=0; i<baseDots.length; i++){
+      const d = baseDots[i];
+      drawSpherePoint(d.phi, d.lam0, d.seed, d.isLocal, 1);
+    }
+
+    // 2. Draw 1:7 Hexagonal LOD child dots blooming out from their exact parent dots as zoom increases!
+    if(lodEase > 0.015){
+      const kids = globeState.hexChildren;
+      for(let i=0; i<kids.length; i++){
+        const c = kids[i];
+        const curPhi = c.pPhi + (c.phi - c.pPhi) * lodEase;
+        const curLam = c.pLam0 + (c.lam0 - c.pLam0) * lodEase;
+        drawSpherePoint(curPhi, curLam, c.seed, c.isLocal, lodEase);
       }
     }
 
