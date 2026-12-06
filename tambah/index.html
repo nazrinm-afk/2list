@@ -475,75 +475,76 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   color:rgba(255,255,255,0.48);
 }
 
-/* 3D Flip Stacked Persona Deck inside +humbaprint -> DNA (Personal) */
+/* Type A Liquid Glass Persona Deck inside +humbaprint -> DNA (Personal)
+   NO transform-style:preserve-3d or isolation:isolate so backdrop-filter:url(#pdeck-type-a-*) stays 100% live! */
 .pdeck-stage{
   position:relative;width:100%;height:230px;
-  perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none;
-  overflow:hidden;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  overflow:hidden;background:transparent;
 }
-/* Never put opacity or filter on .pdeck-wrap so preserve-3d & z-index stay sharp */
 .pdeck-wrap{
   position:absolute;left:50%;top:50%;
   width:152px;height:204px;margin-left:-76px;margin-top:-102px;
+  border-radius:18px;overflow:hidden;
   cursor:pointer;
-  transition:transform .48s cubic-bezier(0.22,1,0.36,1);
-  transform-style:preserve-3d;
+  transition:transform .48s cubic-bezier(0.22,1.56,0.36,1);
   will-change:transform;
+  border:none!important;
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
 }
-.pdeck-wrap.layer-0{z-index:30}
-.pdeck-wrap.layer-1{z-index:20}
-.pdeck-wrap.layer-2{z-index:10}
-.pdeck-inner{
-  position:relative;width:100%;height:100%;
-  transform-style:preserve-3d;
-  transition:transform .52s cubic-bezier(0.22,1,0.36,1);
+.pdeck-wrap.layer-0{z-index:30;--lg-tint:0.20;--lg-color:7%;--lg-spec:0.10;--lg-blur:4.8px}
+.pdeck-wrap.layer-1{z-index:20;--lg-tint:0.00;--lg-color:1%;--lg-spec:0.05;--lg-blur:16.0px}
+.pdeck-wrap.layer-2{z-index:10;--lg-tint:0.40;--lg-color:0%;--lg-spec:0.00;--lg-blur:3.6px}
+.pdeck-lg-backdrop{
+  position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:0;
+  background:rgba(22,24,30,var(--lg-tint,0.20));
+  -webkit-backdrop-filter:blur(var(--lg-blur,4.8px)) saturate(165%) contrast(1.05) brightness(1.03);
+  backdrop-filter:blur(var(--lg-blur,4.8px)) saturate(165%) contrast(1.05) brightness(1.03);
 }
-.pdeck-wrap:not(.layer-0) .pdeck-inner{transform:rotateY(180deg)}
-.pdeck-face{
-  position:absolute;inset:0;border-radius:18px;overflow:hidden;
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border:1.5px solid var(--line);
+.pdeck-lg-tint{
+  position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:1;
+  background:radial-gradient(125% 95% at 15% 10%, color-mix(in srgb, var(--c) var(--lg-color,7%), transparent), transparent 68%);
 }
-.pdeck-front{
-  padding:11px;
-  background:color-mix(in srgb, var(--c) 8%, #111520);
-  border-color:var(--c);
-  box-shadow:0 16px 34px -10px color-mix(in srgb, var(--c) 48%, transparent), 0 6px 18px rgba(0,0,0,0.45), inset 0 1px 0 color-mix(in srgb, var(--c) 42%, transparent);
+.pdeck-lg-spec{
+  position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:4;
+  background:linear-gradient(150deg,
+    rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.42)) 0%,
+    rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.08)) 28%,
+    transparent 52%,
+    rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.14)) 100%);
+  box-shadow:
+    inset 0 1.4px 2px rgba(255,255,255,var(--lg-spec,0.10)),
+    inset 0 -1.2px 1.8px rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.36)),
+    inset 1px 0 1.5px rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.22)),
+    inset -1px 0 1.5px rgba(255,255,255,calc(var(--lg-spec,0.10) * 0.22));
 }
 /* 1st behaviour: Layer 1 grid (A1:B2 icon, D1:E1 name, D2:E2 def, A3:E5 stats, C7 equip) active ONLY when face-front */
 .pdeck-front-grid{
-  width:100%;height:100%;display:grid;
+  position:relative;z-index:2;
+  width:100%;height:100%;padding:11px;display:grid;
   grid-template-columns:repeat(5, 1fr);
   grid-template-rows:auto auto 1fr auto;
   column-gap:4px;row-gap:2px;align-items:center;
   opacity:1;pointer-events:auto;
-  transition:opacity .22s ease;
+  transition:opacity .16s ease;
 }
-.pdeck-wrap:not(.layer-0) .pdeck-front-grid{opacity:0;pointer-events:none}
-.pdeck-back{
-  transform:rotateY(180deg);
+.pdeck-wrap.show-back .pdeck-front-grid{opacity:0;pointer-events:none}
+/* 2nd behaviour: Layer 2 & 3 back icon appears ONLY when faced back (no inner borderline) */
+.pdeck-back-layer{
+  position:absolute;inset:0;z-index:2;
   display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb, var(--c) 10%, #111520);
-  box-shadow:0 10px 24px rgba(0,0,0,0.42);
+  pointer-events:none;
+  opacity:0;transition:opacity .16s ease;
 }
-.pdeck-wrap.layer-2 .pdeck-back{
-  background:color-mix(in srgb, var(--c) 5%, #111520);
-  box-shadow:0 8px 18px rgba(0,0,0,0.38);
-}
-.pdeck-wrap.equipped .pdeck-back{
-  border-color:color-mix(in srgb, var(--c) 72%, transparent);
-  box-shadow:0 10px 26px -6px color-mix(in srgb, var(--c) 45%, transparent);
-}
-/* 2nd behaviour: Layer 2 & 3 back icon appears ONLY when faced back */
+.pdeck-wrap.show-back .pdeck-back-layer{opacity:1}
 .pdeck-back-icon{
   width:62px;height:62px;color:var(--c);
   display:flex;align-items:center;justify-content:center;
-  transition:transform .42s cubic-bezier(0.22,1,0.36,1), opacity .25s ease;
+  transition:transform .42s cubic-bezier(0.22,1,0.36,1), opacity .18s ease;
   filter:drop-shadow(0 0 14px color-mix(in srgb, var(--c) 48%, transparent));
 }
-.pdeck-wrap.layer-0 .pdeck-back-icon{opacity:0!important;pointer-events:none}
 .pdeck-back-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.65;fill:color-mix(in srgb, var(--c) 14%, transparent);stroke-linecap:round;stroke-linejoin:round}
-.pdeck-icon{grid-column:1 / 3;grid-row:1 / 3;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--c) 16%, transparent);color:var(--c);border:1px solid color-mix(in srgb, var(--c) 36%, transparent)}
+.pdeck-icon{grid-column:1 / 3;grid-row:1 / 3;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--c) 18%, rgba(255,255,255,0.04));color:var(--c);box-shadow:inset 0 1px 1px rgba(255,255,255,0.14)}
 .pdeck-icon svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pdeck-name{grid-column:3 / 6;grid-row:1 / 2;text-align:right;align-self:end;font-size:14.5px;font-weight:800;line-height:1.1;color:var(--ink)}
 .pdeck-sub{grid-column:3 / 6;grid-row:2 / 3;text-align:right;align-self:start;font-size:9.5px;line-height:1.2;color:var(--muted)}
@@ -2154,33 +2155,153 @@ function applySegAction(act, val){
   else if(act==='set-item-persona'){ it.persona = val; saveSpace(space); renderSheet(); }
 }
 
-/* === 3D Flip Stacked Persona Deck Controller (User Dialed: L2(68, s0.83, 8deg) L3(58, s0.66, 11deg) Y:7px) === */
+/* === Type A Liquid Glass Persona Deck Controller ===
+   L1(K=3.00, Blur=4.8px, RGB=12.0px, Bevel=42%, Tint=20%, Spec=10%, Wob=100%, Col=7%, Shd=ON)
+   L2(K=3.05, Blur=16.0px, RGB=7.0px, Bevel=40%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON, IconOp=0.26)
+   L3(K=2.75, Blur=3.6px, RGB=4.8px, Bevel=37%, Tint=40%, Spec=0%, Wob=100%, Col=0%, Shd=ON, IconOp=0.08) */
+const PDECK_TYPE_A = {
+  l1: { K: 3.00, blur: 4.8,  rgb: 12.0, bevel: 42 },
+  l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 40, iconOp: 0.26 },
+  l3: { K: 2.75, blur: 3.6,  rgb: 4.8,  bevel: 37, iconOp: 0.08 }
+};
+const pdeckPrevFace = {};
+let pdeckFiltersBuilt = false;
+
+function pdeckCanUseSvgBackdrop(){
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isWebKitOnly = /AppleWebKit/.test(ua) && (isIOS || !/Chrome|Chromium|Edg/.test(ua));
+  return !isWebKitOnly;
+}
+
+function ensurePersonaGlassFilters(){
+  if(pdeckFiltersBuilt || !pdeckCanUseSvgBackdrop()) return;
+  pdeckFiltersBuilt = true;
+  const W = 152, H = 204, r = 18;
+  const ns = 'http://www.w3.org/2000/svg';
+  let svg = document.getElementById('pdeck-lg-svg');
+  if(!svg){
+    svg = document.createElementNS(ns, 'svg');
+    svg.id = 'pdeck-lg-svg';
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:fixed;left:-9999px;top:-9999px;pointer-events:none';
+    svg.innerHTML = '<defs id="pdeck-lg-defs"></defs>';
+    document.body.appendChild(svg);
+  }
+  const defs = document.getElementById('pdeck-lg-defs');
+  defs.innerHTML = ['l1','l2','l3'].map(k => `
+    <filter id="pdeck-type-a-${k}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB">
+      <feImage id="pd-img-r-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapR"/>
+      <feImage id="pd-img-g-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapG"/>
+      <feImage id="pd-img-b-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapB"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${PDECK_TYPE_A[k].blur}" result="blurred"/>
+      <feDisplacementMap id="pd-disp-r-${k}" in="blurred" in2="dispMapR" scale="56" xChannelSelector="R" yChannelSelector="G" result="rDisp"/>
+      <feColorMatrix in="rDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/>
+      <feDisplacementMap id="pd-disp-g-${k}" in="blurred" in2="dispMapG" scale="56" xChannelSelector="R" yChannelSelector="G" result="gDisp"/>
+      <feColorMatrix in="gDisp" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/>
+      <feDisplacementMap id="pd-disp-b-${k}" in="blurred" in2="dispMapB" scale="56" xChannelSelector="R" yChannelSelector="G" result="bDisp"/>
+      <feColorMatrix in="bDisp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/>
+      <feBlend in="redOnly" in2="greenOnly" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="blueOnly" mode="screen" result="rgb"/>
+    </filter>
+  `).join('');
+
+  const hw = W / 2, hh = H / 2, hx = hw - r, hy = hh - r;
+  const setHref = (el, url) => {
+    el.setAttribute('href', url);
+    el.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+  };
+
+  ['l1','l2','l3'].forEach(k => {
+    const s = PDECK_TYPE_A[k];
+    const bevelRatio = Math.max(0.12, Math.min(0.62, s.bevel / 100));
+    const L = bevelRatio * 32;
+    const baseScalePx = Math.max(0.01, 2 * s.K * L);
+    const prismRatio = (s.rgb > 0 && s.K > 0.5) ? (s.rgb / (baseScalePx * 0.5)) : 0;
+    const maxNorm = 1 + prismRatio;
+    const uFold = Math.min(1, 1 / (2 * Math.max(0.01, s.K)));
+    const mk = () => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); return { c, ctx, img: ctx.createImageData(W, H) };
+    };
+    const mR = mk(), mG = mk(), mB = mk();
+    for(let y = 0; y < H; y++){
+      for(let x = 0; x < W; x++){
+        const px = x + 0.5 - hw, py = y + 0.5 - hh;
+        const qx = Math.abs(px) - hx, qy = Math.abs(py) - hy;
+        const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+        const outD = Math.hypot(ox, oy);
+        const inD = Math.min(Math.max(qx, qy), 0);
+        const dEdge = Math.max(0, -(outD + inD - r));
+        let base = 0, prism = 0, nx = 0, ny = 0;
+        if(dEdge < L){
+          const u = Math.max(0, Math.min(1, 1 - (dEdge / L)));
+          base = u * u;
+          if(outD > 0.0001){
+            nx = (px >= 0 ? 1 : -1) * (ox / outD);
+            ny = (py >= 0 ? 1 : -1) * (oy / outD);
+          } else if(qx > qy){ nx = px >= 0 ? 1 : -1; }
+          else { ny = py >= 0 ? 1 : -1; }
+          if(prismRatio > 0 && u > uFold && uFold < 0.999){
+            const v = (u - uFold) / (1 - uFold);
+            prism = v * v;
+          }
+        }
+        const sR = (base + prismRatio * prism) / maxNorm;
+        const sG = base / maxNorm;
+        const sB = Math.max(0, base - prismRatio * prism) / maxNorm;
+        const idx = (y * W + x) * 4;
+        mR.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sR * 127)));
+        mR.img.data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 - ny * sR * 127)));
+        mR.img.data[idx + 2] = 128; mR.img.data[idx + 3] = 255;
+        mG.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sG * 127)));
+        mG.img.data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 - ny * sG * 127)));
+        mG.img.data[idx + 2] = 128; mG.img.data[idx + 3] = 255;
+        mB.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sB * 127)));
+        mB.img.data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 - ny * sB * 127)));
+        mB.img.data[idx + 2] = 128; mB.img.data[idx + 3] = 255;
+      }
+    }
+    mR.ctx.putImageData(mR.img, 0, 0);
+    mG.ctx.putImageData(mG.img, 0, 0);
+    mB.ctx.putImageData(mB.img, 0, 0);
+    const effScale = (baseScalePx * maxNorm).toFixed(1);
+    setHref(document.getElementById(`pd-img-r-${k}`), mR.c.toDataURL('image/png'));
+    setHref(document.getElementById(`pd-img-g-${k}`), mG.c.toDataURL('image/png'));
+    setHref(document.getElementById(`pd-img-b-${k}`), mB.c.toDataURL('image/png'));
+    ['r','g','b'].forEach(ch => document.getElementById(`pd-disp-${ch}-${k}`).setAttribute('scale', effScale));
+  });
+}
+
 function initPersonaDeck(){
   const stage = $('#pdeck-stage');
   if(!stage) return;
+  ensurePersonaGlassFilters();
+  Object.keys(pdeckPrevFace).forEach(k => delete pdeckPrevFace[k]);
   stage.innerHTML = PERSONAL_PERSONAS.map((p, idx) => `
     <div class="pdeck-wrap" style="--c:${p.color}" data-act="focus-persona" data-pidx="${idx}" data-pid="${p.id}">
-      <div class="pdeck-inner">
-        <div class="pdeck-face pdeck-front">
-          <div class="pdeck-front-grid">
-            <div class="pdeck-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
-            <div class="pdeck-name">${esc(p.name)}</div>
-            <div class="pdeck-sub">${esc(p.sub)}</div>
-            <div class="pdeck-stats">
-              ${Object.entries(p.stats).map(([k,v])=>`
-                <div>
-                  <div class="pdeck-stat-row"><span>${esc(k)}</span><span>${v}</span></div>
-                  <div class="pdeck-bar-bg"><div class="pdeck-bar-fg" style="width:${v}%"></div></div>
-                </div>
-              `).join('')}
+      <div class="pdeck-lg-backdrop"></div>
+      <div class="pdeck-lg-tint"></div>
+      <div class="pdeck-front-grid">
+        <div class="pdeck-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
+        <div class="pdeck-name">${esc(p.name)}</div>
+        <div class="pdeck-sub">${esc(p.sub)}</div>
+        <div class="pdeck-stats">
+          ${Object.entries(p.stats).map(([k,v])=>`
+            <div>
+              <div class="pdeck-stat-row"><span>${esc(k)}</span><span>${v}</span></div>
+              <div class="pdeck-bar-bg"><div class="pdeck-bar-fg" style="width:${v}%"></div></div>
             </div>
-            <div class="pdeck-act-slot"></div>
-          </div>
+          `).join('')}
         </div>
-        <div class="pdeck-face pdeck-back">
-          <div class="pdeck-back-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
-        </div>
+        <div class="pdeck-act-slot"></div>
       </div>
+      <div class="pdeck-back-layer">
+        <div class="pdeck-back-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
+      </div>
+      <div class="pdeck-lg-spec"></div>
     </div>
   `).join('');
 
@@ -2195,13 +2316,13 @@ function initPersonaDeck(){
       const cur = typeof hp.activePersonaIdx === 'number' ? hp.activePersonaIdx : 2;
       hp.activePersonaIdx = (cur + (dx < 0 ? 1 : -1) + PERSONAL_PERSONAS.length) % PERSONAL_PERSONAS.length;
       saveSpace(space);
-      renderPersonaDeck();
+      renderPersonaDeck(true);
     }
   };
-  renderPersonaDeck();
+  renderPersonaDeck(false);
 }
 
-function renderPersonaDeck(){
+function renderPersonaDeck(animateFlip = false){
   const stage = $('#pdeck-stage');
   if(!stage) return;
   const hp = space.humbaprint;
@@ -2210,6 +2331,7 @@ function renderPersonaDeck(){
   const n = PERSONAL_PERSONAS.length;
   const stageW = stage.clientWidth || 328;
   const fit = Math.min(1, (stageW - 14) / 316);
+  const useSvg = pdeckCanUseSvgBackdrop();
 
   stage.querySelectorAll('.pdeck-wrap').forEach(el => {
     const idx = Number(el.dataset.pidx);
@@ -2217,24 +2339,45 @@ function renderPersonaDeck(){
     let d = (idx - activeIdx + n) % n;
     if(d > 2) d -= n;
     const absD = Math.abs(d);
+    const lk = absD === 0 ? 'l1' : (absD === 1 ? 'l2' : 'l3');
+    const isBack = absD !== 0;
+    const didFlip = animateFlip && pdeckPrevFace[id] !== undefined && pdeckPrevFace[id] !== isBack;
+    pdeckPrevFace[id] = isBack;
 
     el.classList.remove('layer-0','layer-1','layer-2');
     el.classList.add(`layer-${absD}`);
     el.classList.toggle('equipped', eq.includes(id));
+    el.classList.toggle('show-back', isBack);
+
+    const bd = el.querySelector('.pdeck-lg-backdrop');
+    if(bd){
+      const val = useSvg
+        ? `url(#pdeck-type-a-${lk}) saturate(135%) contrast(1.02)`
+        : `blur(${PDECK_TYPE_A[lk].blur}px) saturate(165%) contrast(1.05) brightness(1.03)`;
+      bd.style.webkitBackdropFilter = val;
+      bd.style.backdropFilter = val;
+    }
 
     // Exact locked specs:
     // Cards: L2(68px, s0.83, 8°) L3(58px, s0.66, 11°) Y:7px
-    // Icons: L2(-60,-7, s2.45, -12°, op0.40) · L3(-22,5, s3.10, -5°, op0.10)
+    // Icons: L2(-60,-7, s2.45, -12°, op0.26) · L3(-22,5, s3.10, -5°, op0.08)
     let tx = 0, ty = 0, rot = 0, sc = 1.0 * fit;
     if(absD === 1){ tx = d * 68 * fit; ty = 7 * fit; rot = d * 8; sc = 0.83 * fit; }
     else if(absD === 2){ tx = d * 58 * fit; ty = 14 * fit; rot = d * 11; sc = 0.66 * fit; }
-    el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot}deg) scale(${sc.toFixed(3)})`;
+    const finalTf = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot}deg) scale(${sc.toFixed(3)})`;
+    if(didFlip && el.animate){
+      el.animate([
+        { transform: `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot}deg) scaleX(0.06) scaleY(${(sc*1.03).toFixed(3)})` },
+        { transform: finalTf }
+      ], { duration: 300, easing: 'cubic-bezier(0.22, 1.45, 0.36, 1)' });
+    }
+    el.style.transform = finalTf;
 
     const backIcon = el.querySelector('.pdeck-back-icon');
     if(backIcon){
       let ix = 0, iy = 0, ir = 0, isc = 1, iop = 0;
-      if(absD === 1){ ix = -d * (-60); iy = -7; ir = -d * (-12); isc = 2.45; iop = 0.40; }
-      else if(absD === 2){ ix = -d * (-22); iy = 5; ir = -d * (-5); isc = 3.10; iop = 0.10; }
+      if(absD === 1){ ix = -d * (-60); iy = -7; ir = -d * (-12); isc = 2.45; iop = PDECK_TYPE_A.l2.iconOp; }
+      else if(absD === 2){ ix = -d * (-22); iy = 5; ir = -d * (-5); isc = 3.10; iop = PDECK_TYPE_A.l3.iconOp; }
       backIcon.style.transform = `translate3d(${ix}px, ${iy}px, 0) rotate(${ir}deg) scale(${isc.toFixed(2)})`;
       backIcon.style.opacity = String(iop);
     }
@@ -2991,7 +3134,7 @@ document.addEventListener('click', async e=>{
     if(pidx !== Number(space.humbaprint.activePersonaIdx ?? 2)){
       space.humbaprint.activePersonaIdx = pidx;
       saveSpace(space);
-      renderPersonaDeck();
+      renderPersonaDeck(true);
     }
     return;
   }
