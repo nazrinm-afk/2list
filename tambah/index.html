@@ -494,7 +494,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 }
 .pdeck-wrap.layer-0{z-index:30;--lg-tint:0.20;--lg-color:7%;--lg-spec:0.10;--lg-blur:4.8px}
 .pdeck-wrap.layer-1{z-index:20;--lg-tint:0.00;--lg-color:1%;--lg-spec:0.05;--lg-blur:16.0px}
-.pdeck-wrap.layer-2{z-index:10;--lg-tint:0.40;--lg-color:0%;--lg-spec:0.00;--lg-blur:3.6px}
+.pdeck-wrap.layer-2{z-index:10;--lg-tint:0.40;--lg-color:0%;--lg-spec:0.00;--lg-blur:3.6px;box-shadow:none}
 .pdeck-lg-backdrop{
   position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:0;
   background:rgba(22,24,30,var(--lg-tint,0.20));
@@ -2158,7 +2158,7 @@ function applySegAction(act, val){
 /* === Type A Liquid Glass Persona Deck Controller ===
    L1(K=3.00, Blur=4.8px, RGB=12.0px, Bevel=42%, Tint=20%, Spec=10%, Wob=100%, Col=7%, Shd=ON)
    L2(K=3.05, Blur=16.0px, RGB=7.0px, Bevel=40%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON, IconOp=0.26)
-   L3(K=2.75, Blur=3.6px, RGB=4.8px, Bevel=37%, Tint=40%, Spec=0%, Wob=100%, Col=0%, Shd=ON, IconOp=0.08) */
+   L3(K=2.75, Blur=3.6px, RGB=4.8px, Bevel=37%, Tint=40%, Spec=0%, Wob=100%, Col=0%, Shd=OFF, IconOp=0.08) */
 const PDECK_TYPE_A = {
   l1: { K: 3.00, blur: 4.8,  rgb: 12.0, bevel: 42 },
   l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 40, iconOp: 0.26 },
