@@ -475,6 +475,83 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   color:rgba(255,255,255,0.48);
 }
 
+/* 3D Flip Stacked Persona Deck inside +humbaprint -> DNA (Personal) */
+.pdeck-stage{
+  position:relative;width:100%;height:230px;
+  perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  overflow:hidden;
+}
+/* Never put opacity or filter on .pdeck-wrap so preserve-3d & z-index stay sharp */
+.pdeck-wrap{
+  position:absolute;left:50%;top:50%;
+  width:152px;height:204px;margin-left:-76px;margin-top:-102px;
+  cursor:pointer;
+  transition:transform .48s cubic-bezier(0.22,1,0.36,1);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.pdeck-wrap.layer-0{z-index:30}
+.pdeck-wrap.layer-1{z-index:20}
+.pdeck-wrap.layer-2{z-index:10}
+.pdeck-inner{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .52s cubic-bezier(0.22,1,0.36,1);
+}
+.pdeck-wrap:not(.layer-0) .pdeck-inner{transform:rotateY(180deg)}
+.pdeck-face{
+  position:absolute;inset:0;border-radius:18px;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:1.5px solid var(--line);
+}
+.pdeck-front{
+  padding:13px;display:flex;flex-direction:column;justify-content:space-between;
+  background:color-mix(in srgb, var(--c) 8%, #111520);
+  border-color:var(--c);
+  box-shadow:0 16px 34px -10px color-mix(in srgb, var(--c) 48%, transparent), 0 6px 18px rgba(0,0,0,0.45), inset 0 1px 0 color-mix(in srgb, var(--c) 42%, transparent);
+}
+.pdeck-back{
+  transform:rotateY(180deg);
+  display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb, var(--c) 10%, #111520);
+  box-shadow:0 10px 24px rgba(0,0,0,0.42);
+}
+.pdeck-wrap.layer-2 .pdeck-back{
+  background:color-mix(in srgb, var(--c) 5%, #111520);
+  box-shadow:0 8px 18px rgba(0,0,0,0.38);
+}
+.pdeck-wrap.equipped .pdeck-back{
+  border-color:color-mix(in srgb, var(--c) 72%, transparent);
+  box-shadow:0 10px 26px -6px color-mix(in srgb, var(--c) 45%, transparent);
+}
+.pdeck-frame{
+  position:absolute;inset:8px;border-radius:12px;
+  border:1px solid color-mix(in srgb, var(--c) 24%, transparent);
+  pointer-events:none;
+}
+.pdeck-back-icon{
+  width:62px;height:62px;color:var(--c);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .38s cubic-bezier(0.22,1,0.36,1), opacity .25s ease;
+  filter:drop-shadow(0 0 14px color-mix(in srgb, var(--c) 48%, transparent));
+}
+.pdeck-wrap.layer-2 .pdeck-back-icon{opacity:0.78}
+.pdeck-back-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.65;fill:color-mix(in srgb, var(--c) 14%, transparent);stroke-linecap:round;stroke-linejoin:round}
+.pdeck-wm{position:absolute;right:-16px;bottom:-14px;width:108px;height:108px;pointer-events:none;color:var(--c);opacity:0.16}
+.pdeck-wm svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.4;fill:color-mix(in srgb, var(--c) 14%, transparent);stroke-linecap:round;stroke-linejoin:round}
+.pdeck-top{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pdeck-icon{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:color-mix(in srgb, var(--c) 16%, transparent);color:var(--c);border:1px solid color-mix(in srgb, var(--c) 36%, transparent)}
+.pdeck-icon svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pdeck-btn{font-size:10.5px!important;font-weight:800!important;letter-spacing:.03em;min-height:0!important;padding:4px 10px!important;border-radius:999px!important;border:1px solid var(--line)!important;color:var(--ink)!important;background:transparent!important}
+.pdeck-btn.on{background:var(--c)!important;color:#06101a!important;border-color:transparent!important}
+.pdeck-meta{position:relative;z-index:2;margin-top:4px}
+.pdeck-name{font-size:15.5px;font-weight:800;line-height:1.15;color:var(--ink)}
+.pdeck-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.pdeck-stats{position:relative;z-index:2;display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.pdeck-stat-row{display:flex;justify-content:space-between;font-size:10px;font-weight:650;color:var(--muted);margin-bottom:2px}
+.pdeck-bar-bg{height:4px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden}
+.pdeck-bar-fg{height:100%;border-radius:999px;background:var(--c)}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -608,6 +685,62 @@ function toast(msg){
 
 const POOL_PRESETS = ['Warm','Casual','Funny','Storytelling','Educational','Soft-Sell','Gen Z','Bold','Travel','Lifestyle','Affiliate'];
 const SOCIAL_PLATFORMS = ['TikTok','Instagram','YouTube','Facebook','Threads'];
+const pAvg = obj => Math.round(Object.values(obj).reduce((a,b)=>a+b,0) / Object.values(obj).length);
+const PERSONAL_PERSONAS = [
+  {
+    id:'affiliate', name:'Affiliate', sub:'Links & Beg Kuning', color:'#fb7185',
+    hidden:{
+      Story:{selfPresence:55, relatability:85, narrativeFlow:35},
+      Value:{authority:35, trust:30, practicality:65},
+      Sell: {urgency:95, brandStructure:60, ctaDirectness:95}
+    },
+    ctaStyle:'Beg Kuning / affiliate link',
+    svg:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'
+  },
+  {
+    id:'ugc', name:'UGC', sub:'Brand-Ready Ads', color:'#a855f7',
+    hidden:{
+      Story:{selfPresence:25, relatability:65, narrativeFlow:60},
+      Value:{authority:60, trust:35, practicality:75},
+      Sell: {urgency:60, brandStructure:95, ctaDirectness:85}
+    },
+    ctaStyle:'Brand website / promo CTA (never say beg kuning saya)',
+    svg:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'
+  },
+  {
+    id:'creator', name:'Creator', sub:'Story & Lifestyle', color:'#38bdf8',
+    hidden:{
+      Story:{selfPresence:95, relatability:95, narrativeFlow:90},
+      Value:{authority:40, trust:80, practicality:50},
+      Sell: {urgency:25, brandStructure:20, ctaDirectness:25}
+    },
+    ctaStyle:'Casual comment / conversation prompt',
+    svg:'<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>'
+  },
+  {
+    id:'agent', name:'Agent', sub:'Trust & Direct Sales', color:'#f59e0b',
+    hidden:{
+      Story:{selfPresence:80, relatability:75, narrativeFlow:75},
+      Value:{authority:75, trust:95, practicality:80},
+      Sell: {urgency:50, brandStructure:55, ctaDirectness:75}
+    },
+    ctaStyle:'DM / WhatsApp / consultation CTA',
+    svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+  },
+  {
+    id:'educator', name:'Educator', sub:'Tips & Knowledge', color:'#34d399',
+    hidden:{
+      Story:{selfPresence:35, relatability:55, narrativeFlow:50},
+      Value:{authority:98, trust:65, practicality:92},
+      Sell: {urgency:20, brandStructure:35, ctaDirectness:40}
+    },
+    ctaStyle:'Save / Share / Follow for more',
+    svg:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
+  }
+];
+PERSONAL_PERSONAS.forEach(p => {
+  p.stats = { Story: pAvg(p.hidden.Story), Value: pAvg(p.hidden.Value), Sell: pAvg(p.hidden.Sell) };
+});
 
 /* === Isolated Per-Space Storage === */
 function createSpace(name='Personal Space'){
@@ -618,6 +751,8 @@ function createSpace(name='Personal Space'){
     humbaprint: {
       // Layer 1: DNA (Permanent Voice & Identity — stays active even in Custom mode)
       accountType: 'personal', // 'personal' | 'company' (auto POV: I vs We)
+      personas: ['creator'], // equipped Personal Personas
+      activePersonaIdx: 2, // default focused card in deck (2 = Creator)
       brandName: '',
       position: 'owner', // 'owner' | 'staff' (when company)
       usp: '',
@@ -690,6 +825,8 @@ function loadSpace(){
   else found.humbaprint = {...createSpace().humbaprint, ...found.humbaprint};
   if(!Array.isArray(found.humbaprint.pool)) found.humbaprint.pool = ['Warm','Casual'];
   if(!Array.isArray(found.humbaprint.customPool)) found.humbaprint.customPool = [];
+  if(!Array.isArray(found.humbaprint.personas) || !found.humbaprint.personas.length) found.humbaprint.personas = ['creator'];
+  if(typeof found.humbaprint.activePersonaIdx !== 'number') found.humbaprint.activePersonaIdx = 2;
   if(!found.calendarPlan || typeof found.calendarPlan !== 'object') found.calendarPlan = {};
   if(!Array.isArray(found.items)) found.items = [];
   if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
@@ -711,6 +848,8 @@ function loadSpace(){
 function createItem({raw='', title='', story='', mode='idea', platform='TikTok', duration=null, isReview=false}){
   const hp = space?.humbaprint || {};
   const styleVal = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
+  const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
+  const defaultPersona = (isReview && eq.includes('affiliate')) ? 'affiliate' : ((isReview && eq.includes('ugc')) ? 'ugc' : eq[0]);
   return {
     id: uid(),
     raw: String(raw||'').trim(),
@@ -722,6 +861,7 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     targetDuration: hp.defaultDuration || '60s',
     videoStyle: styleVal,
     onCameraFormat: hp.onCameraFormat || 'full',
+    persona: defaultPersona,
     presetMode: 'humbaprint', // 'humbaprint' (default) | 'custom'
     customNature: '',
     customCta: '',
@@ -1228,6 +1368,20 @@ function buildIsolatedMemory(excludeId){
   return past.map((x,i)=>`${i+1}. [${x.platform}] ${x.raw}${x.hook?` | Hook: ${x.hook}`:''}`).join('\n');
 }
 
+function buildPersonaPromptBlock(hp, itemPersonaId){
+  if(hp.accountType === 'company') return '';
+  const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
+  const pid = (itemPersonaId && eq.includes(itemPersonaId)) ? itemPersonaId : eq[0];
+  const p = PERSONAL_PERSONAS.find(x=>x.id===pid) || PERSONAL_PERSONAS[2];
+  const h = p.hidden;
+  return `- Active Personal Persona: ${p.name} (${p.sub})
+- Persona Stat Vector (0-100, shape voice, structure & pacing to match EXACTLY):
+  · Story=${p.stats.Story} [Self-Presence:${h.Story.selfPresence}, Relatability:${h.Story.relatability}, NarrativeFlow:${h.Story.narrativeFlow}]
+  · Value=${p.stats.Value} [Authority:${h.Value.authority}, Trust:${h.Value.trust}, Practicality:${h.Value.practicality}]
+  · Sell=${p.stats.Sell} [Urgency:${h.Sell.urgency}, BrandStructure:${h.Sell.brandStructure}, CTADirectness:${h.Sell.ctaDirectness}]
+- Persona CTA Signature: ${p.ctaStyle}`;
+}
+
 async function expandIdeaWithAI(item){
   const hp = space.humbaprint;
   const isCustom = item.presetMode === 'custom';
@@ -1284,6 +1438,7 @@ ${langRule}
 
 LAYER 1 — PERMANENT CREATOR / BRAND DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
 - ${povRule}
+${buildPersonaPromptBlock(hp, item.persona)}
 ${isCompany && hp.brandName ? `- Brand Name: ${hp.brandName}` : ''}
 ${isCompany && hp.businessLocation ? `- Physical Business Location: ${hp.businessLocation} (store-based / local business — weave in natural local area references or visit/booking calls when relevant)` : ''}
 ${isCompany && hp.usp ? `- Brand USP / Edge: ${hp.usp}` : ''}
@@ -1359,9 +1514,11 @@ function getMonthTargetDates(){
 async function fillMonthCalendarAI(){
   const hp = space.humbaprint;
   const {dates} = getMonthTargetDates();
+  const eqNames = (hp.personas||['creator']).map(id=>PERSONAL_PERSONAS.find(x=>x.id===id)?.name).filter(Boolean).join(', ');
   const prompt = `You are +humba's 30-Day AI Content Calendar planner.
 Based strictly on this +humbaprint DNA:
-- Account Type: ${hp.accountType==='company' ? `Company (${hp.brandName||space.name}, ${hp.position==='staff'?'Staff':'Owner'})${hp.businessLocation?` | Location: ${hp.businessLocation}`:''}${hp.usp?` | USP: ${hp.usp}`:''}` : 'Personal Creator'}
+- Account Type: ${hp.accountType==='company' ? `Company (${hp.brandName||space.name}, ${hp.position==='staff'?'Staff':'Owner'})${hp.businessLocation?` | Location: ${hp.businessLocation}`:''}${hp.usp?` | USP: ${hp.usp}`:''}` : `Personal (${eqNames || 'Creator'})`}
+${buildPersonaPromptBlock(hp)}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || space.name}
 - Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender||'all'}, Reach: ${hp.targetScope==='global'?'Global':`Local (${detectDefaultLocation()})`}
@@ -1924,9 +2081,11 @@ function applySegAction(act, val){
   if(act==='set-hp-acct'){
     hp.accountType = val === 'company' ? 'company' : 'personal';
     syncSegUI(act, hp.accountType === 'company' ? 1 : 0);
-    const co = $('#hp-company-fields');
+    const co = $('#hp-company-fields'), pe = $('#hp-personal-fields');
     if(co) co.style.display = hp.accountType === 'company' ? 'flex' : 'none';
+    if(pe) pe.style.display = hp.accountType === 'company' ? 'none' : 'flex';
     saveSpace(space);
+    if(hp.accountType === 'personal') renderPersonaDeck();
     return;
   }
   if(act==='set-hp-pos'){
@@ -1989,6 +2148,100 @@ function applySegAction(act, val){
   else if(act==='set-duration'){ it.targetDuration = val; saveSpace(space); renderSheet(); }
   else if(act==='set-vstyle'){ it.videoStyle = val; saveSpace(space); renderSheet(); }
   else if(act==='set-oncam-format'){ it.onCameraFormat = val==='bullets'?'bullets':'full'; saveSpace(space); renderSheet(); }
+  else if(act==='set-item-persona'){ it.persona = val; saveSpace(space); renderSheet(); }
+}
+
+/* === 3D Flip Stacked Persona Deck Controller (User Dialed: L2(68, s0.83, 8deg) L3(58, s0.66, 11deg) Y:7px) === */
+function initPersonaDeck(){
+  const stage = $('#pdeck-stage');
+  if(!stage) return;
+  stage.innerHTML = PERSONAL_PERSONAS.map((p, idx) => `
+    <div class="pdeck-wrap" style="--c:${p.color}" data-act="focus-persona" data-pidx="${idx}" data-pid="${p.id}">
+      <div class="pdeck-inner">
+        <div class="pdeck-face pdeck-front">
+          <div class="pdeck-wm"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
+          <div class="pdeck-top">
+            <div class="pdeck-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
+            <div class="pdeck-act-slot"></div>
+          </div>
+          <div class="pdeck-meta">
+            <div class="pdeck-name">${esc(p.name)}</div>
+            <div class="pdeck-sub">${esc(p.sub)}</div>
+          </div>
+          <div class="pdeck-stats">
+            ${Object.entries(p.stats).map(([k,v])=>`
+              <div>
+                <div class="pdeck-stat-row"><span>${esc(k)}</span><span>${v}</span></div>
+                <div class="pdeck-bar-bg"><div class="pdeck-bar-fg" style="width:${v}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="pdeck-face pdeck-back">
+          <div class="pdeck-frame"></div>
+          <div class="pdeck-back-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  let sx = 0, swiping = false;
+  stage.onpointerdown = e => { sx = e.clientX; swiping = true; };
+  stage.onpointerup = e => {
+    if(!swiping) return; swiping = false;
+    const dx = e.clientX - sx;
+    if(Math.abs(dx) > 34){
+      stage.dataset.swipedAt = String(Date.now());
+      const hp = space.humbaprint;
+      const cur = typeof hp.activePersonaIdx === 'number' ? hp.activePersonaIdx : 2;
+      hp.activePersonaIdx = (cur + (dx < 0 ? 1 : -1) + PERSONAL_PERSONAS.length) % PERSONAL_PERSONAS.length;
+      saveSpace(space);
+      renderPersonaDeck();
+    }
+  };
+  renderPersonaDeck();
+}
+
+function renderPersonaDeck(){
+  const stage = $('#pdeck-stage');
+  if(!stage) return;
+  const hp = space.humbaprint;
+  const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
+  const activeIdx = Math.max(0, Math.min(PERSONAL_PERSONAS.length - 1, Number(hp.activePersonaIdx ?? 2)));
+  const n = PERSONAL_PERSONAS.length;
+  const stageW = stage.clientWidth || 328;
+  const fit = Math.min(1, (stageW - 14) / 316);
+
+  stage.querySelectorAll('.pdeck-wrap').forEach(el => {
+    const idx = Number(el.dataset.pidx);
+    const id = el.dataset.pid;
+    let d = (idx - activeIdx + n) % n;
+    if(d > 2) d -= n;
+    const absD = Math.abs(d);
+
+    el.classList.remove('layer-0','layer-1','layer-2');
+    el.classList.add(`layer-${absD}`);
+    el.classList.toggle('equipped', eq.includes(id));
+
+    // Exact user-dialed specs: L2(68px, s0.83, 8°) L3(58px, s0.66, 11°) Y:7px | Icons: L2(s1.00) L3(s0.85)
+    let tx = 0, ty = 0, rot = 0, sc = 1.0 * fit;
+    if(absD === 1){ tx = d * 68 * fit; ty = 7 * fit; rot = d * 8; sc = 0.83 * fit; }
+    else if(absD === 2){ tx = d * 58 * fit; ty = 14 * fit; rot = d * 11; sc = 0.66 * fit; }
+    el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot}deg) scale(${sc.toFixed(3)})`;
+
+    const backIcon = el.querySelector('.pdeck-back-icon');
+    if(backIcon){
+      const isc = absD === 2 ? 0.85 : 1.00;
+      backIcon.style.transform = `scale(${isc})`;
+    }
+
+    const isEq = eq.includes(id);
+    const slot = el.querySelector('.pdeck-act-slot');
+    if(slot) slot.innerHTML = `<button type="button" class="pdeck-btn ${isEq?'on':''}" data-act="toggle-persona-equip" data-pid="${id}">${isEq?'Equipped':'+ Equip'}</button>`;
+  });
+
+  const cnt = $('#persona-eq-count');
+  if(cnt) cnt.textContent = `${eq.length} equipped`;
 }
 
 function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
@@ -2200,6 +2453,16 @@ function renderSheet(){
             ${renderSlidingToggle([{val:'humbaprint',label:'+humbaprint'},{val:'custom',label:'Custom'}], it.presetMode==='custom'?'custom':'humbaprint', 'set-preset-mode')}
           </div>
 
+          ${(space.humbaprint?.accountType !== 'company' && (space.humbaprint?.personas || []).length > 1) ? `
+            <div>
+              <span class="sub" style="display:block;margin-bottom:7px">Persona</span>
+              ${renderSlidingToggle((space.humbaprint.personas).map(pid => {
+                const p = PERSONAL_PERSONAS.find(x=>x.id===pid);
+                return p ? {val:p.id, label:p.name} : null;
+              }).filter(Boolean), (it.persona && space.humbaprint.personas.includes(it.persona)) ? it.persona : space.humbaprint.personas[0], 'set-item-persona')}
+            </div>
+          ` : ''}
+
           ${it.presetMode==='custom' ? `
             <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
               <label>Custom Content Nature
@@ -2350,6 +2613,13 @@ function renderSheet(){
           <div class="card" style="display:flex;flex-direction:column;gap:12px">
             <span class="eyebrow">DNA</span>
             ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
+            <div id="hp-personal-fields" style="display:${isCo?'none':'flex'};flex-direction:column;gap:6px">
+              <div class="row-between">
+                <span class="sub" style="font-weight:650">Persona</span>
+                <span class="sub" id="persona-eq-count" style="font-size:11px">${(hp.personas||['creator']).length} equipped</span>
+              </div>
+              <div class="pdeck-stage" id="pdeck-stage"></div>
+            </div>
             <div id="hp-company-fields" style="display:${isCo?'flex':'none'};flex-direction:column;gap:12px">
               <label>Brand Name<input type="text" name="brandName" value="${esc(hp.brandName||'')}" placeholder="e.g. Mahligai Creative, Kopi Rumah"></label>
               <div>
@@ -2473,6 +2743,7 @@ function renderSheet(){
     `;
     initSlidingToggles();
     initTargetGlobe();
+    initPersonaDeck();
   } else if(activeSheet === 'notes'){
     ey.textContent = 'FREEFORM SCRATCHPAD';
     ti.textContent = 'Notes';
@@ -2693,7 +2964,33 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
-  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-scope','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format'].includes(act)){ applySegAction(act, el.dataset.val); return; }
+  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-scope','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format','set-item-persona'].includes(act)){ applySegAction(act, el.dataset.val); return; }
+  if(act==='toggle-persona-equip'){
+    e.stopPropagation();
+    const pid = el.dataset.pid;
+    const hp = space.humbaprint;
+    if(!Array.isArray(hp.personas) || !hp.personas.length) hp.personas = ['creator'];
+    if(hp.personas.includes(pid)){
+      if(hp.personas.length === 1){ toast('Keep at least 1 Persona equipped.'); return; }
+      hp.personas = hp.personas.filter(x=>x!==pid);
+    } else {
+      hp.personas.push(pid);
+    }
+    saveSpace(space);
+    renderPersonaDeck();
+    return;
+  }
+  if(act==='focus-persona'){
+    const stg = $('#pdeck-stage');
+    if(stg && Date.now() - Number(stg.dataset.swipedAt || 0) < 180) return;
+    const pidx = Number(el.dataset.pidx);
+    if(pidx !== Number(space.humbaprint.activePersonaIdx ?? 2)){
+      space.humbaprint.activePersonaIdx = pidx;
+      saveSpace(space);
+      renderPersonaDeck();
+    }
+    return;
+  }
   if(act==='set-preset-mode'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.presetMode = el.dataset.val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); } return; }
   if(act==='set-duration'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.targetDuration = el.dataset.val; saveSpace(space); renderSheet(); } return; }
   if(act==='set-vstyle'){ const it = space.items.find(x=>x.id===selectedIdeaId); if(it){ it.videoStyle = el.dataset.val; saveSpace(space); renderSheet(); } return; }

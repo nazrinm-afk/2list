@@ -36,7 +36,10 @@ The following architecture decisions are now implemented live in `/tambah/index.
 
 1. **`+humbaprint` Three-Tab Powerhouse Architecture (Top Liquid Glass Toggle: `DNA` | `Pool` | `Content Setting` + bottom `Save +humbaprint`):**
    - **Tab 1 — `DNA` (Always Active, even in `Custom` mode):**
-     - **Generic:** Master Toggle (`Personal` | `Company` — auto-POV: Personal = *I/Saya*, Company = *We/Kami* + Position), conditional Company fields (*Brand Name*, *Position* `Owner | Staff`, *Business Location (optional — if physical)*, *USP / Edge*), *Identity & Niche*, *Product / Services*.
+     - **Generic:** Master Toggle (`Personal` | `Company` — auto-POV: Personal = *I/Saya*, Company = *We/Kami* + Position):
+       - *Personal:* 3D Flip Stacked **Persona Deck** (`Affiliate`, `UGC`, `Creator`, `Agent`, `Educator`; dialed specs `L2(68px, s0.83, 8°) L3(58px, s0.66, 11°) Y:7px`, `Icons: L2(0,0, s1.00, 0°) L3(0,0, s0.85, 0°)`). Each card maps **9 hidden sub-stats (`3×3`) → 3 shown bars (`Story`, `Value`, `Sell`)** as the foundation for future Module Learning; supports multi-equip. If >1 Persona is equipped, `Vault → 2. Setup` surfaces a conditional sliding toggle for those equipped Personas only (plus auto-pick `Affiliate`/`UGC` when `Review` is checked).
+       - *Company:* *Brand Name*, *Position* `Owner | Staff`, *Business Location (optional — if physical)*, *USP / Edge*.
+       - Both: *Identity & Niche*, *Product / Services*.
      - **`Advance` (collapsible drawer):**
        - **`Target`** (interactive 60fps HTML5 Canvas **Dotted Globe** uniting Reach, Age & Gender — zero typing): `Local` (auto-detects user's country via timezone, zoomed-in) vs `Global` (full rotating dotted Earth), `Age (18–80)` IN/OUT slider dynamically lighting up more/fewer dots on the map, and `Gender` color visualization (`All` = Purple, `Women` = Rose-Red, `Men` = Electric Blue).
        - *Guardrails (Do Not Say)*, *Inspo* (Social Media platform dropdown + handle) and *Upload* (0 KB clip study). User's own account (`ownPlatform` + `ownHandle`) lives in **`Settings`** and is still studied automatically by `+humbaprint` AI.
