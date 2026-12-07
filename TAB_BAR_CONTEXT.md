@@ -43,28 +43,33 @@ Dokumen ini dicipta khas sebagai **jambatan memori (Context Bridge)** untuk meny
 - **Logik Pertukaran Tab**: `function doAction('nav', b)` di baris ~2524.
 
 ### Fail Service Worker: `sw.js` & `tambah/sw.js`
-- Cache terkini `2List`: `2list-pwa-v20261127-09` (`/sw.js`).
-- Cache terkini `+humba`: `thumba-pwa-v20261203-03` (`/tambah/sw.js`) — enjin penuh Liquid Glass Tab Bar telah di-*port* dengan aksen Electric Violet `#a78bfa`.
+- Cache terkini `2List`: `2list-pwa-v20261207-01` (`/sw.js`) — commit rasmi muktamad **`62bafca`**.
+- Cache terkini `+humba`: rujuk `/tambah/sw.js` (sebarang pemanggilan semula Liquid Glass pada `+humba` WAJIB mengikut format & konsep tepat **TAB BAR MENU TYPE A** di bawah).
 
 ### Artifak Berkaitan
 - **Atomization Deck**: `tabbar_atomization_deck.html` (Simulator 3D interaktif 6 atom & tuning sandbox).
 
 ---
 
-## 4. Fasa 1: Whole Pill (Optical Liquid Glass) — LIVE DALAM `index.html`
-Status: **Telah diimplementasikan ke `index.html` (Type A + kedudukan direndahkan)**
-- **Whole Pill Final (Type A)**:
-  `K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON`
-  *(Pantulan terbalik di pinggir border + RGB khusus zon terbalik sahaja; 0.8px micro-blur untuk elak piksel kasar; tengah kekal jelas & normal; kedudukan bawah direndahkan ke `max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px)`.)*
+## 4. STANDARD RASMI MUKTAMAD: TAB BAR MENU TYPE A (Commit `62bafca`)
+> **PERATURAN EKOSISTEM (WAJIB PATUH)**: Setiap kali pengguna menyebut **"Liquid Glass"** — sama ada dalam `2List`, `+humba`, atau mana-mana semakan semula — **WAJIB guna spesifikasi & konsep tepat di bawah yang telah dilaraskan sendiri bersama pengguna**. **JANGAN** sekali-kali mengguna semula konsep/resepi Liquid Glass luar yang lapuk.
 
-## 5. Fasa 2: Active Pill (Optical Glass Lens Overlay) — LIVE DALAM `index.html`
-Status: **Telah diimplementasikan ke `index.html` (Optical Lens Overlay + Crisp Icon On Land + Spring Wobble)**
-- **Active Pill Final**:
-  `AP_K=1.00 | AP_RGB=1.5px | AP_Bevel=26% | AP_Blur=1.4px | AP_Tint=0% | AP_Rim=11% | Stretch=40% | CrispOnLand=ON` *(ikon & label aktif kekal kuning aksen `#f4cc57`)*
-- **Seni Bina & Fizik Interaksi**:
-  - Active Pill berada di **atas** ikon menu (`z-index: 5`) dengan penapis biasan optik `#active-pill-glass-rgb` (sama sifat optik seperti Whole Pill), jadi ikon & label menu di bawahnya membias dengan kesan kaca & RGB pinggir semasa dilintasi/diseret.
-  - **Crisp Icon On Land (`z-index: 6`)**: Sebaik sahaja Active Pill mendarat & berhenti pada tab pilihan, lapisan ikon aktif yang tajam muncul lembut di atas Active Pill (bebas kabur `1.4px`), dan hilang serta-merta apabila mula meluncur/diseret.
-  - **Spring Wobble & Scrubbing**: `Stretch=40%` (`stiffness: 210 / 340`, `damping: 21 / 26`) dengan sokongan klik terus dan seretan jari melintang (*horizontal scrubbing*).
+### Whole Pill Final (Type A — Borderless)
+- `K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON`
+- Pantulan terbalik di pinggir border + serakan RGB khusus pada zon terbalik sahaja; micro-blur `0.8px`; tengah kekal jelas & normal; saiz keseluruhan Whole Pill **tidak berubah** semasa Active Pill meluncur.
+- Kedudukan bawah: `max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px)`.
+
+### Active Pill Final (Two-State Morphing Droplet + Concave Minifying Lens)
+- `AP_K=1.00 | AP_RGB=1.5px | AP_Bevel=26% | AP_Blur=1.4px | AP_Tint=0% | AP_Rim=11% | Stretch=48% | CrispOnLand=ON`
+- **Fizik Spring & Regangan (Muktamad `62bafca`)**:
+  - `stiffness`: `dragging ? 290 : 240`
+  - `damping`: `dragging ? 20 : 22.5` (mendarat kemas & natural tanpa goyangan meleret)
+  - `velStretch`: `Math.min(0.50, speed * 0.032 * (stretchFactor / 0.20))` (anjal & seimbang menampung damping baharu)
+  - `lensMix` settle: `isMoving ? 18 : 16` (`Math.abs(target - xPos) > 0.05 || Math.abs(vx) > 0.40`)
+- **Interaksi & Warna**:
+  - **Two-State Morph**: Berehat kemas di dalam Whole Pill; melimpah keluar menjadi titisan kanta kaca semasa ditekan/diseret (`z-index: 5`).
+  - **Kanta Pengecil (*Concave Minifying Lens*, 1.22x radial pull)**: Hanya bahagian Whole Pill & ikon yang bertindih di bawah Active Pill kelihatan mengecil/mencubit ke dalam semasa meluncur.
+  - **Crisp Icon On Land (`z-index: 6`)**: Semua ikon kekal **putih bersih** semasa meluncur/memilih; warna aksen (Emas `#f4cc57` untuk `2List`, warna aksen app untuk `+humba`) hanya muncul sebaik sahaja menu dipilih & mendarat.
 
 ---
 
