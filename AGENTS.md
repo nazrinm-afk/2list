@@ -48,3 +48,40 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
   - **L1**: `K=2.25 | Blur=6.4px | RGB=14.0px | Bevel=23% | Tint=42% | Spec=11% | Wob=100% | Col=0% | Shd=ON`
   - **L2**: `K=3.05 | Blur=16.0px | RGB=7.0px | Bevel=33% | Tint=0% | Spec=5% | Wob=100% | Col=1% | Shd=ON`
   - **L3**: `K=2.75 | Blur=2.6px | RGB=4.8px | Bevel=33% | Tint=10% | Spec=0% | Wob=100% | Col=0% | Shd=ON`
+
+
+---
+
+## `+humba` Master Priority List (AI Script Generation & Module Learning — Living Spec v1.0)
+
+Whenever designing or modifying `+humba`'s AI prompts, `+humbaprint` fields, `Vault` / `Plan` workflows, or **Module Learning**, always enforce this **4-Tier Master Priority List** (ordered from highest-impact non-negotiables to fine-tuning; evolves incrementally as new insights are discovered):
+
+### Tier 1 — Hard Constraints & Voice Anchor (Non-Negotiable)
+1. **Language & Guardrails (`Do Not Say`)**: Output language / natural everyday register and strict taboos/exclusions override everything else.
+2. **POV & Role Identity**:
+   - **Personal**: Equipped Persona(s) (`Affiliate · UGC · Creator · Agent · Educator · Storyteller`) driven by the `3×3` **9 Hidden Sub-Stats** (`Self-Presence`, `Relatability`, `Narrative Flow` | `Authority`, `Trust`, `Practicality` | `Urgency`, `Brand Structure`, `CTA Directness`).
+   - **Company**: **No Persona cards** — driven by `Position (Owner | Staff)` POV (`Owner` = founder/solo voice, `Staff` = team voice).
+3. **Studied Voice DNA** *(when present)*: Extracted rhythm, slang, phrasing, and pacing from `Upload` clips, `Study Inspo`, or user's own account acts as the top style anchor.
+
+### Tier 2 — Soul, Flavor & Factual Grounding (Human vs. Generic AI)
+4. **Gene Pool (`Pool` Tab)**: Honeycomb trait/niche/hobby bubbles (~7–8 editable words, e.g. `warm`, `cheerful`, `kampung`, `gold`, `craft`) shaping tone, metaphors, and everyday voice across both Personal & Company.
+5. **Identity, Niche, Product / Services & USP** *(+ Brand Name & Business Location if physical)*: Concrete factual grounding to prevent generic or hallucinated claims.
+6. **Story Dump / Idea Input** (`Vault → 1. Story` + `Review` flag): The specific message or story for that single video.
+
+### Tier 3 — Structure & Production Mechanics
+7. **Content Type / Review Placement**:
+   - **Company Content Types** (in `Vault → 2. Setup` & `Plan`): `Promo · Showcase · Expert · Culture` (where `Culture` uses a lightweight **Shot & Scene Breakdown** mode rather than a long spoken script, while still appearing in `Plan`).
+   - **Review Placement**: `Direct · Beginning · Middle · End`.
+8. **Target Duration & Video Style**: Duration (`15s · 30s · 60s · 90s+`) sets word budget; Style (`Visual + Text · Voiceovers · On Camera: Full Script / Bullet Points`) sets output format.
+9. **Selling Style & Hook Vibe**: `Value / Story · Soft-Sell · Direct Sell` and `Auto · Problem · Curiosity · Story`.
+
+### Tier 4 — Audience Calibration & Finishing Touches
+10. **Target Audience**: `Local vs Global`, `Age (IN–OUT)`, and `Gender`.
+11. **Default CTA**: Explicit closing CTA (falls back to Persona `ctaStyle` if blank).
+12. **Weekly Posting Rhythm**: Governs 30-day `Plan` content-mix scheduling rather than single-script phrasing.
+
+### Module Learning Live Tuning Knobs
+- Future **Module Learning** adjusts only the 3 highest-leverage adaptive levers rather than mutating all 12 items:
+  1. **9 Hidden Sub-Stats** (`#2`),
+  2. **Gene Pool Weights** (`#4`),
+  3. **Hook Vibe & Duration/Pacing** (`#8–#9`).
