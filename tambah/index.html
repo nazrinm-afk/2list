@@ -515,18 +515,81 @@ html.is-standalone-pwa .sheet-head{
    NO transform-style:preserve-3d or isolation:isolate so backdrop-filter:url(#pdeck-type-a-*) stays 100% live! */
 .hp-frameless-sec{display:flex;flex-direction:column;gap:14px;padding:4px 0}
 .hp-frameless-div{border-top:1px solid var(--line);padding-top:14px}
-.hp-bottom-bar{
+/* 2List Type A Liquid Glass Bottom Tab Bar for +humbaprint (DNA | Pool | Content Setting)
+   Whole Pill Type A: K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON
+   Active Pill Lens:  K=1.00 | RGB=1.5px | Bevel=26% | Blur=1.4px | Tint=0%  | Rim=11% | Stretch=40% | CrispOnLand=ON */
+#hp-glass-nav{
   position:fixed;left:16px;right:16px;max-width:440px;margin:0 auto;
   bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px);
-  z-index:65;
-  padding:4px;border-radius:9999px;
-  background:rgba(20,23,31,0.78);
-  border:1px solid rgba(255,255,255,0.12);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  box-shadow:0 14px 34px rgba(0,0,0,0.48), 0 2px 8px rgba(0,0,0,0.24);
+  height:64px;min-height:64px;padding:5px;z-index:65;
+  display:flex;flex-direction:row;align-items:stretch;justify-content:space-between;
+  border-radius:9999px;border:none!important;background:transparent;
+  isolation:isolate;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.hp-bottom-bar .seg-wrap{background:transparent;border:none;padding:0}
+#hp-glass-nav .hp-glass-backdrop{
+  position:absolute;inset:0;border-radius:9999px;pointer-events:none;z-index:0;overflow:hidden;
+  background:rgba(22,24,30,0.35);
+  box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
+  -webkit-backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
+  backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
+}
+#hp-glass-nav.has-svg-lg .hp-glass-backdrop{
+  -webkit-backdrop-filter:url(#hp-wp-type-a) saturate(135%) contrast(1.02)!important;
+  backdrop-filter:url(#hp-wp-type-a) saturate(135%) contrast(1.02)!important;
+}
+#hp-glass-nav .hp-glass-rim{
+  position:absolute;inset:0;border-radius:9999px;pointer-events:none;z-index:1;
+  box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
+}
+#hp-glass-nav .hp-nav-btn{
+  position:relative;z-index:3;flex:1 1 0;min-width:0;min-height:0!important;padding:0!important;
+  border:none!important;background:transparent!important;border-radius:9999px!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:rgba(243,246,251,0.62);cursor:pointer;transform:none!important;
+}
+#hp-glass-nav .hp-nav-btn.is-active{color:var(--accent)}
+#hp-glass-nav .hp-nav-btn svg,#hp-glass-nav .hp-crisp-slot svg{
+  width:20px;height:20px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;
+}
+#hp-glass-nav .hp-nav-btn span,#hp-glass-nav .hp-crisp-slot span{
+  font-size:10px;font-weight:650;letter-spacing:.01em;line-height:1.1;white-space:nowrap;
+}
+#hp-glass-nav .hp-active-pill{
+  position:absolute;top:5px;bottom:5px;left:5px;
+  width:calc((100% - 10px) / 3);
+  border-radius:9999px;pointer-events:none;z-index:5;overflow:hidden;
+  background:rgba(255,255,255,0.06);
+  -webkit-backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
+  backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
+  box-shadow:0 4px 14px rgba(0,0,0,0.06);
+  transform-origin:center center;will-change:transform;
+}
+#hp-glass-nav .hp-active-pill.is-lens-active{
+  background:rgba(255,255,255,0.04);
+  box-shadow:0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.14);
+}
+#hp-glass-nav.has-svg-lg .hp-active-pill.is-lens-active{
+  -webkit-backdrop-filter:url(#hp-ap-glass-rgb) saturate(140%) contrast(1.04)!important;
+  backdrop-filter:url(#hp-ap-glass-rgb) saturate(140%) contrast(1.04)!important;
+}
+#hp-glass-nav .hp-active-pill-rim{
+  position:absolute;inset:0;border-radius:9999px;pointer-events:none;
+  box-shadow:inset 0 1.2px 1.6px rgba(255,255,255,0.11), inset 0 -1px 1.4px rgba(255,255,255,0.03);
+  transition:box-shadow .16s ease;
+}
+#hp-glass-nav .hp-active-pill.is-lens-active .hp-active-pill-rim{
+  box-shadow:inset 0 1.3px 1.8px rgba(255,255,255,0.24), inset 0 -1.1px 1.6px rgba(255,255,255,0.07);
+}
+#hp-glass-nav .hp-crisp-layer{
+  position:absolute;inset:5px;z-index:6;
+  display:flex;flex-direction:row;align-items:stretch;justify-content:space-between;pointer-events:none;
+}
+#hp-glass-nav .hp-crisp-slot{
+  flex:1 1 0;min-width:0;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--accent);opacity:0;pointer-events:none;
+}
+#hp-glass-nav .hp-crisp-slot.is-visible{opacity:1}
 .pdeck-stage{
   position:relative;
   width:calc(100% + 32px);margin:0 -16px;
@@ -2676,6 +2739,202 @@ function renderPersonaDeck(animateFlip = false){
   if(cnt) cnt.textContent = `${eq.length} equipped`;
 }
 
+/* === Exact 2List Type A Liquid Glass Tab Bar Engine for +humbaprint (DNA | Pool | Content) === */
+let hpGlassRaf = 0, hpGlassSizeKey = '';
+function generateHpCapsuleMaps(W, H, K, bevelPct, rgbPx){
+  const R = H / 2;
+  const bevelRatio = Math.max(0.12, Math.min(0.62, bevelPct / 100));
+  const start = 1 - bevelRatio;
+  const L = bevelRatio * R;
+  const baseScalePx = Math.max(0.01, 2 * K * L);
+  const prismRatio = (rgbPx > 0 && K > 0.5) ? (rgbPx / (baseScalePx * 0.5)) : 0;
+  const maxNorm = 1 + prismRatio;
+  const uFold = Math.min(1, 1 / (2 * Math.max(0.01, K)));
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); return { c, ctx, img: ctx.createImageData(w, h) }; };
+  const mR = mk(W, H), mG = mk(W, H), mB = mk(W, H);
+  const cy = H / 2, leftX = R, rightX = Math.max(R, W - R);
+  for(let y = 0; y < H; y++){
+    for(let x = 0; x < W; x++){
+      const cx = Math.max(leftX, Math.min(rightX, x));
+      const dx = x - cx, dy = y - cy;
+      const dist = Math.hypot(dx, dy);
+      const t = Math.min(1, dist / R);
+      let base = 0, prism = 0, nx = 0, ny = 0;
+      if(t > start && dist > 0.0001){
+        const u = (t - start) / bevelRatio;
+        base = u * u; nx = dx / dist; ny = dy / dist;
+        if(prismRatio > 0 && u > uFold && uFold < 0.999){
+          const v = (u - uFold) / (1 - uFold);
+          prism = v * v;
+        }
+      }
+      const sR = (base + prismRatio * prism) / maxNorm;
+      const sG = base / maxNorm;
+      const sB = Math.max(0, base - prismRatio * prism) / maxNorm;
+      const idx = (y * W + x) * 4;
+      mR.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sR * 127)));
+      mR.img.data[idx+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sR * 127)));
+      mR.img.data[idx+2] = 128; mR.img.data[idx+3] = 255;
+      mG.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sG * 127)));
+      mG.img.data[idx+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sG * 127)));
+      mG.img.data[idx+2] = 128; mG.img.data[idx+3] = 255;
+      mB.img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - nx * sB * 127)));
+      mB.img.data[idx+1] = Math.max(0, Math.min(255, Math.round(128 - ny * sB * 127)));
+      mB.img.data[idx+2] = 128; mB.img.data[idx+3] = 255;
+    }
+  }
+  mR.ctx.putImageData(mR.img, 0, 0); mG.ctx.putImageData(mG.img, 0, 0); mB.ctx.putImageData(mB.img, 0, 0);
+  return { rUrl: mR.c.toDataURL('image/png'), gUrl: mG.c.toDataURL('image/png'), bUrl: mB.c.toDataURL('image/png'), effScale: (baseScalePx * maxNorm).toFixed(1) };
+}
+
+function buildHpTabOpticalMaps(nav){
+  if(!pdeckCanUseSvgBackdrop() || !nav) return;
+  const W = Math.round(nav.offsetWidth || 358);
+  const H = Math.round(nav.offsetHeight || 64);
+  if(W < 60 || H < 24) return;
+  const apEl = nav.querySelector('#hp-active-pill');
+  const apW = Math.max(40, Math.round(apEl?.offsetWidth || ((W - 10) / 3)));
+  const apH = Math.max(36, Math.round(apEl?.offsetHeight || (H - 10)));
+  const key = `${W}x${H}:${apW}x${apH}`;
+  if(key === hpGlassSizeKey && document.getElementById('hp-wp-type-a')){
+    nav.classList.add('has-svg-lg');
+    return;
+  }
+  hpGlassSizeKey = key;
+  let svg = document.getElementById('hp-nav-lg-svg');
+  if(!svg){
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'hp-nav-lg-svg';
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:fixed;left:-9999px;top:-9999px;pointer-events:none';
+    document.body.appendChild(svg);
+  }
+  const wp = generateHpCapsuleMaps(W, H, 2.00, 42, 2.5);
+  const ap = generateHpCapsuleMaps(apW, apH, 1.00, 26, 1.5);
+  svg.innerHTML = `<defs>
+    <filter id="hp-wp-type-a" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB">
+      <feImage href="${wp.rUrl}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="mR"/>
+      <feImage href="${wp.gUrl}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="mG"/>
+      <feImage href="${wp.bUrl}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="mB"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="bl"/>
+      <feDisplacementMap in="bl" in2="mR" scale="${wp.effScale}" xChannelSelector="R" yChannelSelector="G" result="rD"/>
+      <feColorMatrix in="rD" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rO"/>
+      <feDisplacementMap in="bl" in2="mG" scale="${wp.effScale}" xChannelSelector="R" yChannelSelector="G" result="gD"/>
+      <feColorMatrix in="gD" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gO"/>
+      <feDisplacementMap in="bl" in2="mB" scale="${wp.effScale}" xChannelSelector="R" yChannelSelector="G" result="bD"/>
+      <feColorMatrix in="bD" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bO"/>
+      <feBlend in="rO" in2="gO" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="bO" mode="screen"/>
+    </filter>
+    <filter id="hp-ap-glass-rgb" filterUnits="userSpaceOnUse" x="0" y="0" width="${apW}" height="${apH}" color-interpolation-filters="sRGB">
+      <feImage href="${ap.rUrl}" x="0" y="0" width="${apW}" height="${apH}" preserveAspectRatio="none" result="mR"/>
+      <feImage href="${ap.gUrl}" x="0" y="0" width="${apW}" height="${apH}" preserveAspectRatio="none" result="mG"/>
+      <feImage href="${ap.bUrl}" x="0" y="0" width="${apW}" height="${apH}" preserveAspectRatio="none" result="mB"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="bl"/>
+      <feDisplacementMap in="bl" in2="mR" scale="${ap.effScale}" xChannelSelector="R" yChannelSelector="G" result="rD"/>
+      <feColorMatrix in="rD" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rO"/>
+      <feDisplacementMap in="bl" in2="mG" scale="${ap.effScale}" xChannelSelector="R" yChannelSelector="G" result="gD"/>
+      <feColorMatrix in="gD" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gO"/>
+      <feDisplacementMap in="bl" in2="mB" scale="${ap.effScale}" xChannelSelector="R" yChannelSelector="G" result="bD"/>
+      <feColorMatrix in="bD" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bO"/>
+      <feBlend in="rO" in2="gO" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="bO" mode="screen"/>
+    </filter>
+  </defs>`;
+  nav.classList.add('has-svg-lg');
+}
+
+function initHpGlassTabBar(){
+  const nav = document.getElementById('hp-glass-nav');
+  if(!nav) return;
+  if(hpGlassRaf){ cancelAnimationFrame(hpGlassRaf); hpGlassRaf = 0; }
+  const pill = nav.querySelector('#hp-active-pill');
+  const btns = Array.from(nav.querySelectorAll('.hp-nav-btn'));
+  const crisps = Array.from(nav.querySelectorAll('.hp-crisp-slot'));
+  const tabs = ['dna','pool','content'];
+  let xPos = Math.max(0, tabs.indexOf(hpTab));
+  let target = xPos, vx = 0, dragging = false, lastT = 0;
+
+  buildHpTabOpticalMaps(nav);
+
+  const setCrisp = (idx, show) => {
+    btns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+    crisps.forEach((c, i) => c.classList.toggle('is-visible', show && i === idx));
+  };
+
+  const applyPillTransform = (pos, vel, activeLens) => {
+    const slotW = (nav.clientWidth - 10) / 3;
+    const tx = pos * slotW;
+    const speed = Math.min(1, Math.abs(vel) / 14);
+    const stretch = 0.40 * speed; // Exact 2List Stretch=40%
+    const sx = (1 + stretch * 0.48 + (activeLens ? 0.04 : 0)).toFixed(3);
+    const sy = (1 - stretch * 0.24 + (activeLens ? 0.03 : 0)).toFixed(3);
+    pill.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sx}, ${sy})`;
+    pill.classList.toggle('is-lens-active', activeLens);
+  };
+
+  const switchTab = idx => {
+    const clamped = Math.max(0, Math.min(2, idx));
+    target = clamped;
+    const val = tabs[clamped];
+    if(val !== hpTab) applySegAction('set-hp-tab', val);
+    startLoop();
+  };
+
+  const step = now => {
+    if(!document.body.contains(nav)){ hpGlassRaf = 0; return; }
+    const dt = lastT ? Math.min(0.035, (now - lastT) / 1000) : 0.016;
+    lastT = now;
+    const k = dragging ? 340 : 210;
+    const d = dragging ? 26 : 21;
+    const ax = (target - xPos) * k - vx * d;
+    vx += ax * dt;
+    xPos += vx * dt;
+    const moving = dragging || Math.abs(target - xPos) > 0.006 || Math.abs(vx) > 0.04;
+    applyPillTransform(xPos, vx, moving);
+    setCrisp(Math.round(target), !moving);
+    if(moving){
+      hpGlassRaf = requestAnimationFrame(step);
+    } else {
+      xPos = target; vx = 0; lastT = 0; hpGlassRaf = 0;
+      applyPillTransform(xPos, 0, false);
+      setCrisp(target, true);
+    }
+  };
+  const startLoop = () => { if(!hpGlassRaf){ lastT = 0; hpGlassRaf = requestAnimationFrame(step); } };
+
+  const clientXToPos = cx => {
+    const r = nav.getBoundingClientRect();
+    const rel = (cx - r.left - 5) / Math.max(1, r.width - 10);
+    return Math.max(0, Math.min(2, rel * 3 - 0.5));
+  };
+
+  nav.onpointerdown = e => {
+    dragging = true;
+    nav.setPointerCapture?.(e.pointerId);
+    target = clientXToPos(e.clientX);
+    setCrisp(Math.round(target), false);
+    startLoop();
+  };
+  nav.onpointermove = e => {
+    if(!dragging) return;
+    target = clientXToPos(e.clientX);
+    const snap = Math.max(0, Math.min(2, Math.round(target)));
+    if(tabs[snap] !== hpTab) applySegAction('set-hp-tab', tabs[snap]);
+    startLoop();
+  };
+  const endDrag = e => {
+    if(!dragging) return;
+    dragging = false;
+    switchTab(Math.round(clientXToPos(e.clientX)));
+  };
+  nav.onpointerup = endDrag;
+  nav.onpointercancel = endDrag;
+
+  applyPillTransform(xPos, 0, false);
+  setCrisp(xPos, true);
+}
+
 function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
   const cur = ['direct','beginning','middle','end'].includes(selectedVal) ? selectedVal : 'middle';
   // Clean minimal Y-axis (IN / OUT) SVG curves showing where the review sits
@@ -3170,13 +3429,42 @@ function renderSheet(){
 
         <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
       </form>
-      <div class="hp-bottom-bar" role="tablist" aria-label="+humbaprint sections">
-        ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'pool',label:'Pool'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
-      </div>
+      <nav id="hp-glass-nav" role="tablist" aria-label="+humbaprint sections">
+        <div class="hp-glass-backdrop"></div>
+        <div class="hp-glass-rim"></div>
+        <button type="button" class="hp-nav-btn ${hpTab==='dna'?'is-active':''}" data-hp-tab="dna" data-hp-idx="0">
+          <svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <span>DNA</span>
+        </button>
+        <button type="button" class="hp-nav-btn ${hpTab==='pool'?'is-active':''}" data-hp-tab="pool" data-hp-idx="1">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><circle cx="16.5" cy="14.5" r="3.5"/><circle cx="7.5" cy="17.5" r="2.2"/></svg>
+          <span>Pool</span>
+        </button>
+        <button type="button" class="hp-nav-btn ${hpTab==='content'?'is-active':''}" data-hp-tab="content" data-hp-idx="2">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>
+          <span>Content</span>
+        </button>
+        <div class="hp-active-pill" id="hp-active-pill"><div class="hp-active-pill-rim"></div></div>
+        <div class="hp-crisp-layer" aria-hidden="true">
+          <div class="hp-crisp-slot ${hpTab==='dna'?'is-visible':''}" data-hp-crisp="0">
+            <svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+            <span>DNA</span>
+          </div>
+          <div class="hp-crisp-slot ${hpTab==='pool'?'is-visible':''}" data-hp-crisp="1">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><circle cx="16.5" cy="14.5" r="3.5"/><circle cx="7.5" cy="17.5" r="2.2"/></svg>
+            <span>Pool</span>
+          </div>
+          <div class="hp-crisp-slot ${hpTab==='content'?'is-visible':''}" data-hp-crisp="2">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>
+            <span>Content</span>
+          </div>
+        </div>
+      </nav>
     `;
     initSlidingToggles();
     initTargetGlobe();
     initPersonaDeck();
+    initHpGlassTabBar();
   } else if(activeSheet === 'notes'){
     ey.textContent = 'FREEFORM SCRATCHPAD';
     ti.textContent = 'Notes';
