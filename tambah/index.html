@@ -246,6 +246,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 
 /* Clean Liquid Glass Cards Inside Sheets */
 .card{background:rgba(255,255,255,0.045);border:1px solid var(--line);border-radius:var(--radius);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card.card-no-blur{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .card-title{font-size:13.5px;font-weight:750;color:var(--ink)}
 .sub{font-size:12.5px;color:var(--muted);margin:0;line-height:1.55}
@@ -501,6 +502,15 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   -webkit-backdrop-filter:blur(var(--lg-blur,4.8px)) saturate(165%) contrast(1.05) brightness(1.03);
   backdrop-filter:blur(var(--lg-blur,4.8px)) saturate(165%) contrast(1.05) brightness(1.03);
 }
+.pdeck-lg-canvas{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:18px;
+  pointer-events:none;display:none;z-index:0;
+}
+.pdeck-stage.is-safari-lg .pdeck-lg-backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background:transparent!important;
+}
+.pdeck-stage.is-safari-lg .pdeck-lg-canvas{display:block}
 .pdeck-lg-tint{
   position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:1;
   background:radial-gradient(125% 95% at 15% 10%, color-mix(in srgb, var(--c) var(--lg-color,7%), transparent), transparent 68%);
@@ -2162,18 +2172,219 @@ function applySegAction(act, val){
    L2(K=3.05, Blur=16.0px, RGB=7.0px, Bevel=33%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON)
    L3(K=2.75, Blur=2.6px, RGB=4.8px, Bevel=33%, Tint=78%, Spec=11%, Wob=100%, Col=0%, Shd=ON) */
 const PDECK_TYPE_A = {
-  l1: { K: 3.60, blur: 6.4,  rgb: 14.0, bevel: 23 },
-  l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 33, iconOp: 0.56 },
-  l3: { K: 2.75, blur: 2.6,  rgb: 4.8,  bevel: 33, iconOp: 0.18 }
+  l1: { K: 3.60, blur: 6.4,  rgb: 14.0, bevel: 23, tint: 0.24, col: 0.00 },
+  l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 33, tint: 0.00, col: 0.01, iconOp: 0.56 },
+  l3: { K: 2.75, blur: 2.6,  rgb: 4.8,  bevel: 33, tint: 0.78, col: 0.00, iconOp: 0.18 }
 };
 const pdeckPrevFace = {};
 let pdeckFiltersBuilt = false;
+const pdeckSdfCache = {};
+const pdeckIconImgs = {};
+let pdeckIconsReady = false;
 
 function pdeckCanUseSvgBackdrop(){
   const ua = navigator.userAgent || '';
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isWebKitOnly = /AppleWebKit/.test(ua) && (isIOS || !/Chrome|Chromium|Edg/.test(ua));
   return !isWebKitOnly;
+}
+
+/* Precompute exact Type A Rounded-Rect SDF displacement tables for Safari/iOS canvas refraction */
+function getPdeckSdfTable(lk){
+  if(pdeckSdfCache[lk]) return pdeckSdfCache[lk];
+  const W = 152, H = 204, r = 18;
+  const s = PDECK_TYPE_A[lk];
+  const bevelRatio = Math.max(0.12, Math.min(1.0, s.bevel / 100));
+  const L = bevelRatio * (W / 2);
+  const baseScalePx = Math.max(0.01, 2 * s.K * Math.min(L, 44));
+  const prismRatio = (s.rgb > 0 && s.K > 0.5) ? (s.rgb / (baseScalePx * 0.5)) : 0;
+  const maxNorm = 1 + prismRatio;
+  const effScale = baseScalePx * maxNorm;
+  const uFold = Math.min(1, 1 / (2 * Math.max(0.01, s.K)));
+  const hw = W / 2, hh = H / 2, hx = hw - r, hy = hh - r;
+  const n = W * H;
+  const dxR = new Float32Array(n), dyR = new Float32Array(n);
+  const dxG = new Float32Array(n), dyG = new Float32Array(n);
+  const dxB = new Float32Array(n), dyB = new Float32Array(n);
+  for(let y = 0; y < H; y++){
+    for(let x = 0; x < W; x++){
+      const px = x + 0.5 - hw, py = y + 0.5 - hh;
+      const qx = Math.abs(px) - hx, qy = Math.abs(py) - hy;
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+      const outD = Math.hypot(ox, oy);
+      const inD = Math.min(Math.max(qx, qy), 0);
+      const dEdge = Math.max(0, -(outD + inD - r));
+      let base = 0, prism = 0, nx = 0, ny = 0;
+      if(dEdge < L){
+        const u = Math.max(0, Math.min(1, 1 - (dEdge / L)));
+        base = u * u;
+        if(outD > 0.0001){ nx = (px >= 0 ? 1 : -1) * (ox / outD); ny = (py >= 0 ? 1 : -1) * (oy / outD); }
+        else if(qx > qy){ nx = px >= 0 ? 1 : -1; }
+        else { ny = py >= 0 ? 1 : -1; }
+        if(prismRatio > 0 && u > uFold && uFold < 0.999){
+          const v = (u - uFold) / (1 - uFold);
+          prism = v * v;
+        }
+      }
+      const sR = ((base + prismRatio * prism) / maxNorm) * (effScale * 0.5);
+      const sG = (base / maxNorm) * (effScale * 0.5);
+      const sB = (Math.max(0, base - prismRatio * prism) / maxNorm) * (effScale * 0.5);
+      const i = y * W + x;
+      dxR[i] = -nx * sR; dyR[i] = -ny * sR;
+      dxG[i] = -nx * sG; dyG[i] = -ny * sG;
+      dxB[i] = -nx * sB; dyB[i] = -ny * sB;
+    }
+  }
+  return (pdeckSdfCache[lk] = { dxR, dyR, dxG, dyG, dxB, dyB });
+}
+
+function preloadPdeckIcons(cb){
+  if(pdeckIconsReady){ cb?.(); return; }
+  let left = PERSONAL_PERSONAS.length;
+  PERSONAL_PERSONAS.forEach(p => {
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24" fill="${p.color}24" stroke="${p.color}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${p.svg}</svg>`;
+    const img = new Image();
+    img.onload = img.onerror = () => {
+      pdeckIconImgs[p.id] = img;
+      if(--left <= 0){ pdeckIconsReady = true; cb?.(); }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  });
+}
+
+/* Fast separable box blur (3 passes ~ Gaussian) that works on ALL iOS Safari versions */
+function blurCanvasData(srcCanvas, radius){
+  const W = srcCanvas.width, H = srcCanvas.height;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+  ctx.drawImage(srcCanvas, 0, 0);
+  const r = Math.max(1, Math.min(24, Math.round(radius * 0.85)));
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data, tmp = new Uint8ClampedArray(d.length);
+  const win = r * 2 + 1;
+  for(let pass = 0; pass < 2; pass++){
+    // Horizontal
+    for(let y = 0; y < H; y++){
+      let sr = 0, sg = 0, sb = 0, sa = 0;
+      const row = y * W;
+      for(let k = -r; k <= r; k++){
+        const x = Math.max(0, Math.min(W - 1, k));
+        const idx = (row + x) * 4;
+        sr += d[idx]; sg += d[idx+1]; sb += d[idx+2]; sa += d[idx+3];
+      }
+      for(let x = 0; x < W; x++){
+        const o = (row + x) * 4;
+        tmp[o] = sr / win; tmp[o+1] = sg / win; tmp[o+2] = sb / win; tmp[o+3] = sa / win;
+        const x0 = Math.max(0, x - r), x1 = Math.min(W - 1, x + r + 1);
+        const i0 = (row + x0) * 4, i1 = (row + x1) * 4;
+        sr += d[i1] - d[i0]; sg += d[i1+1] - d[i0+1]; sb += d[i1+2] - d[i0+2]; sa += d[i1+3] - d[i0+3];
+      }
+    }
+    // Vertical
+    for(let x = 0; x < W; x++){
+      let sr = 0, sg = 0, sb = 0, sa = 0;
+      for(let k = -r; k <= r; k++){
+        const y = Math.max(0, Math.min(H - 1, k));
+        const idx = (y * W + x) * 4;
+        sr += tmp[idx]; sg += tmp[idx+1]; sb += tmp[idx+2]; sa += tmp[idx+3];
+      }
+      for(let y = 0; y < H; y++){
+        const o = (y * W + x) * 4;
+        d[o] = sr / win; d[o+1] = sg / win; d[o+2] = sb / win; d[o+3] = sa / win;
+        const y0 = Math.max(0, y - r), y1 = Math.min(H - 1, y + r + 1);
+        const i0 = (y0 * W + x) * 4, i1 = (y1 * W + x) * 4;
+        sr += tmp[i1] - tmp[i0]; sg += tmp[i1+1] - tmp[i0+1]; sb += tmp[i1+2] - tmp[i0+2]; sa += tmp[i1+3] - tmp[i0+3];
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return img;
+}
+
+/* Safari/iOS exact Type A Optical Glass Renderer (same K, Blur, RGB, Bevel as Chromium SVG!) */
+function renderPersonaDeckSafariGlass(stage, items){
+  const SW = Math.max(280, Math.round(stage.clientWidth || 328));
+  const SH = 268;
+  const scene = document.createElement('canvas'); scene.width = SW; scene.height = SH;
+  const sctx = scene.getContext('2d');
+  // Base DNA card dark tone
+  sctx.fillStyle = '#151822';
+  sctx.fillRect(0, 0, SW, SH);
+
+  const cx0 = SW / 2, cy0 = SH * 0.46;
+  const CW = 152, CH = 204;
+
+  // Draw back-to-front: absD 2 (L3) -> absD 1 (L2) -> absD 0 (L1)
+  [2, 1, 0].forEach(layerD => {
+    const group = items.filter(it => it.absD === layerD);
+    if(!group.length) return;
+    const lk = layerD === 0 ? 'l1' : (layerD === 1 ? 'l2' : 'l3');
+    const spec = PDECK_TYPE_A[lk];
+    const blurredScene = blurCanvasData(scene, spec.blur);
+    const bData = blurredScene.data;
+    const sdf = getPdeckSdfTable(lk);
+
+    group.forEach(it => {
+      const cvs = it.el.querySelector('.pdeck-lg-canvas');
+      if(!cvs) return;
+      const cctx = cvs.getContext('2d');
+      const outImg = cctx.createImageData(CW, CH);
+      const od = outImg.data;
+      const rad = (it.rot * Math.PI) / 180;
+      const cosR = Math.cos(rad), sinR = Math.sin(rad);
+      const sc = it.sc;
+      const cardCx = cx0 + it.tx, cardCy = cy0 + it.ty;
+
+      const sampleCh = (sx, sy, ch) => {
+        const ix = Math.max(0, Math.min(SW - 1, Math.round(sx)));
+        const iy = Math.max(0, Math.min(SH - 1, Math.round(sy)));
+        return bData[(iy * SW + ix) * 4 + ch];
+      };
+
+      const tintA = spec.tint;
+      const invTint = 1 - tintA;
+      for(let y = 0; y < CH; y++){
+        const ly = y - CH / 2;
+        for(let x = 0; x < CW; x++){
+          const lx = x - CW / 2;
+          const i = y * CW + x;
+          // Map card-local displaced point -> stage scene coordinate
+          const mapX = (lx + sdf.dxR[i]) * sc, mapY = (ly + sdf.dyR[i]) * sc;
+          const rVal = sampleCh(cardCx + mapX * cosR - mapY * sinR, cardCy + mapX * sinR + mapY * cosR, 0);
+          const gX = (lx + sdf.dxG[i]) * sc, gY = (ly + sdf.dyG[i]) * sc;
+          const gVal = sampleCh(cardCx + gX * cosR - gY * sinR, cardCy + gX * sinR + gY * cosR, 1);
+          const bX = (lx + sdf.dxB[i]) * sc, bY = (ly + sdf.dyB[i]) * sc;
+          const bVal = sampleCh(cardCx + bX * cosR - bY * sinR, cardCy + bX * sinR + bY * cosR, 2);
+          const o = i * 4;
+          od[o]   = Math.round(rVal * invTint + 22 * tintA);
+          od[o+1] = Math.round(gVal * invTint + 24 * tintA);
+          od[o+2] = Math.round(bVal * invTint + 30 * tintA);
+          od[o+3] = 255;
+        }
+      }
+      cctx.putImageData(outImg, 0, 0);
+
+      // Composite this card + its back icon into scene so front layers refract it!
+      sctx.save();
+      sctx.translate(cardCx, cardCy);
+      sctx.rotate(rad);
+      sctx.scale(sc, sc);
+      sctx.beginPath();
+      sctx.roundRect(-CW/2, -CH/2, CW, CH, 18);
+      sctx.clip();
+      sctx.drawImage(cvs, -CW/2, -CH/2);
+      if(layerD !== 0 && pdeckIconImgs[it.id]){
+        sctx.save();
+        sctx.globalAlpha = it.iop;
+        sctx.translate(it.ix, it.iy);
+        sctx.rotate((it.ir * Math.PI) / 180);
+        sctx.scale(it.isc, it.isc);
+        sctx.drawImage(pdeckIconImgs[it.id], -31, -31, 62, 62);
+        sctx.restore();
+      }
+      sctx.restore();
+    });
+  });
 }
 
 function ensurePersonaGlassFilters(){
@@ -2280,11 +2491,13 @@ function ensurePersonaGlassFilters(){
 function initPersonaDeck(){
   const stage = $('#pdeck-stage');
   if(!stage) return;
+  const useSvg = pdeckCanUseSvgBackdrop();
+  stage.classList.toggle('is-safari-lg', !useSvg);
   ensurePersonaGlassFilters();
   Object.keys(pdeckPrevFace).forEach(k => delete pdeckPrevFace[k]);
   stage.innerHTML = PERSONAL_PERSONAS.map((p, idx) => `
     <div class="pdeck-wrap" style="--c:${p.color}" data-act="focus-persona" data-pidx="${idx}" data-pid="${p.id}">
-      <div class="pdeck-lg-backdrop"></div>
+      <div class="pdeck-lg-backdrop"><canvas class="pdeck-lg-canvas" width="152" height="204" aria-hidden="true"></canvas></div>
       <div class="pdeck-lg-tint"></div>
       <div class="pdeck-front-grid">
         <div class="pdeck-icon"><svg viewBox="0 0 24 24">${p.svg}</svg></div>
@@ -2321,6 +2534,7 @@ function initPersonaDeck(){
       renderPersonaDeck(true);
     }
   };
+  if(!useSvg) preloadPdeckIcons(() => renderPersonaDeck(false));
   renderPersonaDeck(false);
 }
 
@@ -2334,6 +2548,8 @@ function renderPersonaDeck(animateFlip = false){
   const stageW = stage.clientWidth || 328;
   const fit = Math.min(1, (stageW - 14) / 316);
   const useSvg = pdeckCanUseSvgBackdrop();
+  stage.classList.toggle('is-safari-lg', !useSvg);
+  const safariItems = [];
 
   stage.querySelectorAll('.pdeck-wrap').forEach(el => {
     const idx = Number(el.dataset.pidx);
@@ -2352,10 +2568,11 @@ function renderPersonaDeck(animateFlip = false){
     el.classList.toggle('show-back', isBack);
 
     const bd = el.querySelector('.pdeck-lg-backdrop');
-    if(bd){
-      const val = useSvg
-        ? `url(#pdeck-type-a-${lk}) saturate(135%) contrast(1.02)`
-        : `blur(${PDECK_TYPE_A[lk].blur}px) saturate(165%) contrast(1.05) brightness(1.03)`;
+    if(bd && useSvg){
+      const val = `url(#pdeck-type-a-${lk}) saturate(135%) contrast(1.02)`;
+      bd.style.webkitBackdropFilter = 'none';
+      bd.style.backdropFilter = 'none';
+      void bd.offsetWidth;
       bd.style.webkitBackdropFilter = val;
       bd.style.backdropFilter = val;
     }
@@ -2375,19 +2592,23 @@ function renderPersonaDeck(animateFlip = false){
     }
     el.style.transform = finalTf;
 
+    let ix = 0, iy = 0, ir = 0, isc = 1, iop = 0;
+    if(absD === 1){ ix = -d * (-46); iy = -2; ir = -d * (-17); isc = 2.25; iop = PDECK_TYPE_A.l2.iconOp; }
+    else if(absD === 2){ ix = -d * (-21); iy = -65; ir = 0; isc = 2.95; iop = PDECK_TYPE_A.l3.iconOp; }
     const backIcon = el.querySelector('.pdeck-back-icon');
     if(backIcon){
-      let ix = 0, iy = 0, ir = 0, isc = 1, iop = 0;
-      if(absD === 1){ ix = -d * (-46); iy = -2; ir = -d * (-17); isc = 2.25; iop = PDECK_TYPE_A.l2.iconOp; }
-      else if(absD === 2){ ix = -d * (-21); iy = -65; ir = 0; isc = 2.95; iop = PDECK_TYPE_A.l3.iconOp; }
       backIcon.style.transform = `translate3d(${ix}px, ${iy}px, 0) rotate(${ir}deg) scale(${isc.toFixed(2)})`;
       backIcon.style.opacity = String(iop);
     }
+
+    if(!useSvg) safariItems.push({ el, id, absD, tx, ty, rot, sc, ix, iy, ir, isc, iop });
 
     const isEq = eq.includes(id);
     const slot = el.querySelector('.pdeck-act-slot');
     if(slot) slot.innerHTML = `<button type="button" class="pdeck-btn ${isEq?'on':''}" data-act="toggle-persona-equip" data-pid="${id}">${isEq?'Equipped':'+ Equip'}</button>`;
   });
+
+  if(!useSvg) renderPersonaDeckSafariGlass(stage, safariItems);
 
   const cnt = $('#persona-eq-count');
   if(cnt) cnt.textContent = `${eq.length} equipped`;
@@ -2759,7 +2980,7 @@ function renderSheet(){
       ${renderSlidingToggle([{val:'dna',label:'DNA'},{val:'pool',label:'Pool'},{val:'content',label:'Content Setting'}], hpTab, 'set-hp-tab')}
       <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:14px">
         <div id="hp-panel-dna" style="display:${hpTab==='dna'?'flex':'none'};flex-direction:column;gap:14px">
-          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="card card-no-blur" style="display:flex;flex-direction:column;gap:12px">
             <span class="eyebrow">DNA</span>
             ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
             <div id="hp-personal-fields" style="display:${isCo?'none':'flex'};flex-direction:column;gap:6px">
