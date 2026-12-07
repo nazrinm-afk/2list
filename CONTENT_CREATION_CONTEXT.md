@@ -75,3 +75,19 @@ The following architecture decisions are now implemented live in `/tambah/index.
 1. **NEVER** mix `+humba` / Content Creation code back into `/index.html` (`2List`).
 2. Whenever editing `/tambah/index.html`, always bump `CACHE_NAME` in `/tambah/sw.js`.
 3. Whenever editing `/index.html` (`2List`), always bump `CACHE_NAME` in `/sw.js`.
+
+
+---
+
+## Official Visual Preset: `TYPE A (+humba)` (Persona Deck & Frameless `+humbaprint`)
+- **Master Atomizer Artifact (Keep)**: `persona_master_atomizer_v3.html`
+- **Card Base Size**: `182×244px` (`border-radius: 21px`, `+20%` larger, adaptive `fit = Math.min(1.12, Math.max(0.88, stageW / 365))`)
+- **Cards Geometry**: `L2(58px, s0.90, 13°)` · `L3(55px, s0.66, 18°)` · `Y: 7px` (scaled proportionally by `182/152 * fit`)
+- **Back Icons (Solid `opacity: 1`, Brightness & Vibrance tuned — no opacity fade)**:
+  - `L2`: `(-46, -2, s2.25, -17°, bri98%, vib76%)`
+  - `L3`: `(-21, -65, s2.95, 0°, bri31%, vib34%)`
+- **Optical Liquid Glass (`edgeMode="duplicate"` single-pass out-of-focus magnifying lens + Safari/iOS Canvas parity)**:
+  - `L1`: `K=2.25, Blur=6.4px, RGB=14.0px, Bevel=23%, Tint=42%, Spec=11%, Wob=100%, Col=0%, Shd=ON`
+  - `L2`: `K=3.05, Blur=16.0px, RGB=7.0px, Bevel=33%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON`
+  - `L3`: `K=2.75, Blur=2.6px, RGB=4.8px, Bevel=33%, Tint=10%, Spec=0%, Wob=100%, Col=0%, Shd=ON`
+- **Layout Direction**: Frameless `+humbaprint` (no boxed `.card` wrappers), bottom floating tab bar (`DNA | Pool | Content Setting`), full screen-width deck (`overflow-x: clip; overflow-y: visible; height: 316px`), description removed on front card (title vertically centered beside icon).
