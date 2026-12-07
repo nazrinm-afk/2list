@@ -34,7 +34,7 @@
   --radius:16px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased}
+html,body{margin:0;width:100%;min-height:100%;min-height:100dvh;height:var(--visual-height,100dvh);overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}
 button{min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:rgba(255,255,255,0.06);color:var(--ink);cursor:pointer;font-weight:650;transition:border-color .15s,background .15s,transform .12s}
 button:hover{border-color:rgba(255,255,255,0.25)}
@@ -48,13 +48,13 @@ textarea{resize:vertical;line-height:1.6}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:var(--muted)}
 .eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent);text-transform:uppercase;margin:0}
 
-/* Ambient Liquid Backdrop (subtle depth behind Liquid Glass Bubbles) */
-#app{position:relative;width:100%;height:100dvh;overflow:hidden;background:
+/* Ambient Liquid Backdrop (matches 2List full-screen phone dimensions) */
+#app{position:relative;width:100%;min-height:100%;min-height:100dvh;height:var(--visual-height,100dvh);overflow:hidden;background:
   radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
   radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
   radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
 
-/* Minimal Floating Brand Pill (Zero Heavy Header, Zero Tab Bar) */
+/* Minimal Floating Brand Pill (matches 2List standalone PWA top safe-area) */
 .floating-top{
   position:fixed;
   top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
@@ -62,6 +62,9 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   z-index:25;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   pointer-events:none;
+}
+html.is-standalone-pwa .floating-top{
+  top:calc(max(env(safe-area-inset-top,0px),52px) + 12px);
 }
 .glass-pill{
   pointer-events:auto;
@@ -231,21 +234,52 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 }
 .voice-ring.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
 
-/* Fullscreen Sheet Overlay (When any Bubble opens) */
+/* Fullscreen Sheet Overlay — exact 2List full-screen phone dimensions (edge-to-edge height) */
 #sheet-backdrop{
-  position:fixed;inset:0;z-index:50;background:var(--bg);
+  position:fixed;inset:0;width:100%;height:100dvh;height:var(--visual-height,100dvh);
+  z-index:50;background:var(--bg);
   display:flex;flex-direction:column;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  padding:0;
   transition:opacity .22s ease;
 }
 #sheet-backdrop.hidden{display:none!important}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(23,26,33,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);flex-shrink:0}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px;
+  border-bottom:1px solid var(--line);
+  background:rgba(14,16,20,0.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  flex-shrink:0;
+}
+html.is-standalone-pwa .sheet-head{
+  padding-top:calc(max(env(safe-area-inset-top,0px),52px) + 12px);
+}
 .sheet-head h2{margin:3px 0 0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .close-circle{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:17px!important;flex-shrink:0}
-.sheet-body{flex:1;overflow-y:auto;padding:18px 16px 36px;max-width:680px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.sheet-body{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px);
+  max-width:680px;width:100%;margin:0 auto;
+  display:flex;flex-direction:column;gap:14px;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:760px){
+  .sheet-body{max-width:100%;padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px)}
+}
 
-/* Clean Liquid Glass Cards Inside Sheets */
-.card{background:rgba(255,255,255,0.045);border:1px solid var(--line);border-radius:var(--radius);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* Frameless Global Theme (No bulky 'kotak' boxes across the entire +humba app) */
+.card{
+  background:transparent!important;
+  border:none!important;
+  border-radius:0!important;
+  padding:10px 0!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.card + .card{
+  border-top:1px solid var(--line)!important;
+  padding-top:16px!important;
+}
 .card.card-no-blur{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .card-title{font-size:13.5px;font-weight:750;color:var(--ink)}
@@ -482,7 +516,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .hp-frameless-div{border-top:1px solid var(--line);padding-top:14px}
 .hp-bottom-bar{
   position:fixed;left:16px;right:16px;max-width:440px;margin:0 auto;
-  bottom:max(calc(env(safe-area-inset-bottom,0px) + 10px), 14px);
+  bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px);
   z-index:65;
   padding:4px;border-radius:9999px;
   background:rgba(20,23,31,0.78);
@@ -674,6 +708,16 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 
 <script type="module">
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+if(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches){document.documentElement.classList.add('is-standalone-pwa');}
+(()=>{
+  const syncVH = () => {
+    const vh = Math.round(window.visualViewport?.height || window.innerHeight || document.documentElement.clientHeight);
+    if(vh > 200) document.documentElement.style.setProperty('--visual-height', `${vh}px`);
+  };
+  syncVH();
+  window.addEventListener('resize', syncVH, {passive:true});
+  window.visualViewport?.addEventListener('resize', syncVH, {passive:true});
+})();
 
 const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHVjN0w1NmNQcS0xbnhEb2NQZmc=');
 const STORE_PREFIX = 'thumba:space:';
