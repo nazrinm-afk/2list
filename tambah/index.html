@@ -686,6 +686,32 @@ html.is-standalone-pwa .sheet-head{
 .pdeck-btn{font-size:11.5px!important;font-weight:800!important;letter-spacing:.03em;min-height:0!important;padding:5px 15px!important;border-radius:999px!important;border:1px solid var(--line)!important;color:var(--ink)!important;background:rgba(255,255,255,0.06)!important}
 .pdeck-btn.on{background:var(--c)!important;color:#06101a!important;border-color:transparent!important}
 
+/* Temporary Testing Onboarding Sandbox (AI-Powered 4-Slide Progressive Flow) */
+.ob-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.ob-bar{height:3.5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden}
+.ob-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-hi),var(--accent));transition:width .3s ease}
+.ob-bar.done i,.ob-bar.now i{width:100%}
+.ob-q{display:none;flex-direction:column;gap:8px;animation:obIn .28s cubic-bezier(0.22,1,0.36,1)}
+.ob-q.show{display:flex}
+@keyframes obIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ob-chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.ob-chip{min-height:0!important;padding:7px 13px!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important;border:1px solid var(--line)!important;background:rgba(255,255,255,0.045)!important;color:rgba(243,246,251,0.78)!important}
+.ob-chip.on{background:rgba(56,189,248,0.20)!important;border-color:rgba(56,189,248,0.6)!important;color:#fff!important;box-shadow:0 0 14px rgba(56,189,248,0.22)}
+.ob-seg{display:grid;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:999px;padding:3px}
+.ob-seg.c2{grid-template-columns:repeat(2,1fr)}.ob-seg.c3{grid-template-columns:repeat(3,1fr)}.ob-seg.c4{grid-template-columns:repeat(4,1fr)}
+.ob-seg button{min-height:0!important;padding:8px 4px!important;border:none!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;font-size:12px!important;font-weight:750!important}
+.ob-seg button.on{background:rgba(255,255,255,0.14)!important;color:#fff!important}
+.ob-hex-grid{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0}
+.ob-hex-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.ob-hex-row.shift{margin-top:-4px}
+.ob-hex-b{width:68px;height:68px;min-height:0!important;padding:4px!important;border-radius:9999px!important;font-size:11px!important;font-weight:750!important;color:rgba(226,232,240,0.74)!important;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,0.08),rgba(20,23,31,0.72))!important;border:1px solid rgba(255,255,255,0.12)!important}
+.ob-hex-b.on{color:#fff!important;transform:scale(1.06);border-color:rgba(56,189,248,0.65)!important;background:radial-gradient(circle at 30% 24%,rgba(186,230,253,0.42),rgba(56,189,248,0.22) 55%,rgba(15,23,42,0.78))!important}
+.ob-ab-card{text-align:left;width:100%;padding:14px!important;border-radius:18px!important;background:rgba(255,255,255,0.045)!important;border:1.5px solid var(--line)!important;color:#f8fafc!important;line-height:1.45}
+.ob-ab-card.picked{border-color:var(--accent)!important;background:radial-gradient(circle at 15% 15%,rgba(56,189,248,0.2),rgba(20,24,34,0.75))!important;box-shadow:0 10px 26px rgba(56,189,248,0.2)}
+.ob-globe{position:relative;width:100%;height:150px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(56,189,248,0.09),rgba(10,12,18,0.85));border:1px solid var(--line)}
+.ob-globe canvas{width:100%;height:100%;display:block}
+.ob-globe-hud{position:absolute;bottom:8px;left:10px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(14,16,23,0.78);border:1px solid var(--line);color:#f1f5f9}
+
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -805,6 +831,7 @@ const BUBBLE_CATALOG = [
   { id:'radar',      label:'Radar',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>` },
   { id:'notes',      label:'Notes',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>` },
   { id:'copywriting',label:'Copywriting', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>` },
+  { id:'testing',    label:'Testing',     group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A3 3 0 0 0 8.1 21h7.8a3 3 0 0 0 2.6-4.5L14 9V3"/><path d="M7.5 15h9"/></svg>` },
   { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
   { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>` },
   { id:'youtube',    label:'YouTube',     group:'platform', url:'https://www.youtube.com/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>` },
@@ -995,6 +1022,11 @@ function loadSpace(){
   if(!found.copyInitialized){
     if(!found.enabledBubbles.includes('copywriting')) found.enabledBubbles.push('copywriting');
     found.copyInitialized = true;
+    saveSpace(found);
+  }
+  if(!found.testingInitialized){
+    if(!found.enabledBubbles.includes('testing')) found.enabledBubbles.push('testing');
+    found.testingInitialized = true;
     saveSpace(found);
   }
   return found;
@@ -3284,6 +3316,410 @@ function initHpGlassTabBar(){
   applyPill();
 }
 
+/* === Temporary AI-Powered 4-Slide Progressive Onboarding Sandbox (Testing Bubble) === */
+let obTest = null, obGlobeRaf = 0;
+function resetObTest(){
+  const loc = detectDefaultLocation();
+  obTest = {
+    slide: 0, platform: '', handle: '', handleDone: false, acct: '', pos: 'owner', brand: '',
+    activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
+    aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false,
+    traits: ['Warm','Casual','Story','Funny','Bold','Direct','Kampung','Craft'],
+    pickedTraits: new Set(), sell: '', dur: '',
+    loc, scope: '', gender: '', lang: '',
+    abHooks: null, busyHooks: false, abPick: ''
+  };
+}
+function getLocalLangSuggestions(loc){
+  const s = String(loc||'').toLowerCase();
+  if(s.includes('malaysia')) return ['Manglish','Bahasa Melayu','English','Mandarin','Tamil'];
+  if(s.includes('singapore')) return ['Singlish','English','Malay','Mandarin'];
+  if(s.includes('indonesia')) return ['Bahasa Gaul','Bahasa Indonesia','English'];
+  if(s.includes('saudi')) return ['Saudi Arabic (Ammiya)','Modern Standard Arabic','English'];
+  return ['English (Casual)','English (Pro)','Bahasa Melayu','Manglish'];
+}
+
+function renderTestingOnboarding(body){
+  if(!obTest) resetObTest();
+  if(obGlobeRaf){ cancelAnimationFrame(obGlobeRaf); obGlobeRaf = 0; }
+  const s = obTest;
+  const langs = getLocalLangSuggestions(s.loc);
+  const wordCnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
+
+  let slideHtml = '';
+  if(s.slide === 0){
+    slideHtml = `
+      <div>
+        <h3 style="margin:0;font-size:20px;font-weight:850">Let’s meet you 👋</h3>
+        <p class="sub" style="margin-top:3px">One step at a time — powered by live Gemini AI.</p>
+      </div>
+
+      <div class="ob-q show">
+        <span class="eyebrow">Where do you post most?</span>
+        <div class="ob-chip-row">
+          ${['TikTok','Instagram','YouTube','Threads','Facebook'].map(p=>`<button type="button" class="ob-chip ${s.platform===p?'on':''}" data-ob-plat="${p}">${p}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="ob-q ${s.platform?'show':''}">
+        <div class="row-between">
+          <span class="eyebrow">Your ${esc(s.platform||'Social')} ID (optional)</span>
+          <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11.5px;padding:0">Skip →</button>
+        </div>
+        <div class="row">
+          <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${(s.platform||'tiktok').toLowerCase()}_id" style="flex:1">
+          <button type="button" class="ob-chip on" id="ob-ok-handle">OK</button>
+        </div>
+      </div>
+
+      <div class="ob-q ${s.handleDone?'show':''}">
+        <span class="eyebrow">Are you creating as…</span>
+        <div class="ob-seg c2">
+          <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
+          <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
+        </div>
+      </div>
+
+      ${s.acct==='personal' ? `
+        <div class="ob-q show">
+          <div class="row-between">
+            <span class="eyebrow">Pick Your Persona</span>
+            <span class="sub" style="font-size:11px">${s.equipped.length} equipped · tap card</span>
+          </div>
+          <div class="ob-chip-row">
+            ${PERSONAL_PERSONAS.map(p=>`<button type="button" class="ob-chip ${s.equipped.includes(p.id)?'on':''}" style="${s.equipped.includes(p.id)?`border-color:${p.color}!important;color:#fff!important`:''}" data-ob-eq="${p.id}">${esc(p.name)}</button>`).join('')}
+          </div>
+        </div>
+      ` : s.acct==='company' ? `
+        <div class="ob-q show">
+          <span class="eyebrow">Position &amp; Brand Name</span>
+          <div class="ob-seg c2">
+            <button type="button" class="${s.pos==='owner'?'on':''}" data-ob-pos="owner">Owner / Founder</button>
+            <button type="button" class="${s.pos==='staff'?'on':''}" data-ob-pos="staff">Content Team / Staff</button>
+          </div>
+          <input id="ob-in-brand" type="text" value="${esc(s.brand)}" placeholder="Brand name (e.g. Public Gold, Mahligai Events)">
+        </div>
+      ` : ''}
+
+      <div class="ob-q ${s.acct?'show':''}">
+        <div class="row-between">
+          <span class="eyebrow">I create content about…</span>
+          <span id="ob-wcnt" class="sub" style="font-size:11px;color:var(--accent)">${wordCnt} / 5 words</span>
+        </div>
+        <input id="ob-in-topic" type="text" value="${esc(s.topic)}" placeholder="Max 5 words (e.g. Public Gold, Ghost stories)">
+        <span class="sub" style="font-size:11px;margin-top:2px">What is this? (Helps AI search accurately)</span>
+        <div class="ob-chip-row">
+          ${[['brand','Brand / Product'],['topic','Topic / Niche'],['story','Story / Lifestyle']].map(([k,lbl])=>`<button type="button" class="ob-chip ${s.topicKind===k?'on':''}" data-ob-kind="${k}">${lbl}</button>`).join('')}
+        </div>
+        <button type="button" class="primary" id="ob-go-btn" ${(s.busyAngles || !s.topic.trim() || !s.topicKind)?'disabled':''} style="width:100%;margin-top:2px">
+          ${s.busyAngles ? '🔍 AI researching your topic…' : 'Go · Research with AI →'}
+        </button>
+      </div>
+
+      ${s.aiAngles.length ? `
+        <div class="ob-q show" style="border-top:1px solid var(--line);padding-top:12px">
+          <div class="row-between">
+            <span style="font-size:13px;font-weight:750;color:#fff">Are these your kind of content?</span>
+            <button type="button" class="text-btn" id="ob-not-really" ${s.busyAngles?'disabled':''} style="color:var(--warning);font-size:11.5px;padding:0">${s.busyAngles?'…':'Not really ↻'}</button>
+          </div>
+          <div class="ob-chip-row">
+            ${s.aiAngles.map(a=>`<button type="button" class="ob-chip ${s.pickedAngles.has(a)?'on':''}" data-ob-ang="${esc(a)}">${esc(a)}</button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+  } else if(s.slide === 1){
+    const rows = [s.traits.slice(0,4), s.traits.slice(4,8), s.traits.slice(8)].filter(r=>r.length);
+    slideHtml = `
+      <div>
+        <h3 style="margin:0;font-size:20px;font-weight:850">Your Gene Pool 🧬</h3>
+        <p class="sub" style="margin-top:3px">Pick 2–8 words that shape your everyday tone.</p>
+      </div>
+      <div class="ob-q show">
+        <div class="row-between">
+          <span class="eyebrow">Honeycomb Traits</span>
+          <span class="sub" style="font-size:11px;color:var(--accent)">${s.pickedTraits.size} / 8</span>
+        </div>
+        <div class="ob-hex-grid">
+          ${rows.map((r,ri)=>`<div class="ob-hex-row ${ri%2===1?'shift':''}">${r.map(t=>`<button type="button" class="ob-hex-b ${s.pickedTraits.has(t)?'on':''}" data-ob-tr="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('')}
+        </div>
+        <div class="row">
+          <input id="ob-in-trait" type="text" placeholder="Add custom word (e.g. emas, kelakar)…" style="flex:1">
+          <button type="button" class="ob-chip on" id="ob-add-trait">+ Add</button>
+        </div>
+      </div>
+      <div class="ob-q ${s.pickedTraits.size>=2?'show':''}">
+        <span class="eyebrow">Selling Style</span>
+        <div class="ob-seg c3">
+          ${[['value','Value / Story'],['soft','Soft-Sell'],['direct','Direct Sell']].map(([v,l])=>`<button type="button" class="${s.sell===v?'on':''}" data-ob-sell="${v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="ob-q ${s.sell?'show':''}">
+        <span class="eyebrow">Usual Video Length</span>
+        <div class="ob-seg c4">
+          ${['15s','30s','60s','90s+'].map(d=>`<button type="button" class="${s.dur===d?'on':''}" data-ob-dur="${d}">${d}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  } else if(s.slide === 2){
+    slideHtml = `
+      <div>
+        <h3 style="margin:0;font-size:20px;font-weight:850">Who are you speaking to?</h3>
+        <p class="sub" style="margin-top:3px">Auto-detected region — tap one by one.</p>
+      </div>
+      <div class="ob-globe">
+        <canvas id="ob-globe-cvs"></canvas>
+        <div class="ob-globe-hud">${s.scope==='global'?'🌍 Global':`📍 ${esc(s.loc)}`} · ${s.gender?s.gender.toUpperCase():'Audience'}</div>
+      </div>
+      <div class="ob-q show">
+        <span class="eyebrow">Reach</span>
+        <div class="ob-seg c2">
+          <button type="button" class="${s.scope==='local'?'on':''}" data-ob-scope="local">Local (${esc(s.loc)})</button>
+          <button type="button" class="${s.scope==='global'?'on':''}" data-ob-scope="global">Global</button>
+        </div>
+      </div>
+      <div class="ob-q ${s.scope?'show':''}">
+        <span class="eyebrow">Audience Gender</span>
+        <div class="ob-seg c3">
+          ${[['all','All'],['women','Women'],['men','Men']].map(([v,l])=>`<button type="button" class="${s.gender===v?'on':''}" data-ob-gen="${v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="ob-q ${s.gender?'show':''}">
+        <span class="eyebrow">Your Everyday Language</span>
+        <div class="ob-chip-row">
+          ${langs.map(l=>`<button type="button" class="ob-chip ${s.lang===l?'on':''}" data-ob-lang="${esc(l)}">${esc(l)}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  } else {
+    const who = s.acct==='company' ? (s.brand || s.topic || 'Your Brand') : (s.handle || s.topic || 'You');
+    slideHtml = `
+      <div>
+        <h3 style="margin:0;font-size:20px;font-weight:850">Sound Check ✨</h3>
+        <p class="sub" style="margin-top:3px">Live Gemini AI hooks written for <strong style="color:#fff">${esc(who)}</strong> in <strong style="color:var(--accent)">${esc(s.lang||'your language')}</strong>.</p>
+      </div>
+      ${s.busyHooks ? `<div style="padding:26px 0;text-align:center"><p class="sub">✨ Generating live A vs B hooks with Gemini AI…</p></div>` : s.abHooks ? `
+        <button type="button" class="ob-ab-card ${s.abPick==='A'?'picked':''}" data-ob-ab="A">
+          <div class="row-between" style="margin-bottom:6px">
+            <span class="eyebrow">Option A · Warm Story</span>
+            <span class="sub" style="font-size:10.5px">${esc(s.lang)}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:650">${esc(s.abHooks.a)}</div>
+        </button>
+        <button type="button" class="ob-ab-card ${s.abPick==='B'?'picked':''}" data-ob-ab="B">
+          <div class="row-between" style="margin-bottom:6px">
+            <span class="eyebrow" style="color:var(--warning)">Option B · Punchy Direct</span>
+            <span class="sub" style="font-size:10.5px">${esc(s.lang)}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:650">${esc(s.abHooks.b)}</div>
+        </button>
+        ${s.abPick ? `
+          <div style="padding:12px 14px;border-radius:14px;border:1px solid var(--accent-border);background:var(--accent-soft)">
+            <div style="font-size:12px;font-weight:800;color:var(--accent-hi)">✓ Day-0 Module Learning Calibrated!</div>
+            <p class="sub" style="margin-top:4px;color:#e2e8f0;font-size:11.5px">
+              ${esc(who)} · ${esc(s.topic)} (${esc(s.topicKind)}) · ${esc(s.lang)} · Hook bias → <strong>${s.abPick==='A'?'Story / Warm':'Direct / Punchy'}</strong>
+            </p>
+          </div>
+        ` : ''}
+        <button type="button" class="pill-btn" id="ob-regen-ab" style="align-self:center">↻ Regenerate A vs B</button>
+      ` : `<button type="button" class="primary" id="ob-regen-ab" style="width:100%">✨ Generate Live Sound Check</button>`}
+    `;
+  }
+
+  const canNext = (s.slide===0 && s.acct && s.topic.trim() && s.aiAngles.length)
+    || (s.slide===1 && s.pickedTraits.size>=2 && s.sell && s.dur)
+    || (s.slide===2 && s.scope && s.gender && s.lang)
+    || (s.slide===3 && s.abPick);
+
+  body.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:24px">
+      <div class="ob-bars">
+        ${[0,1,2,3].map(i=>`<div class="ob-bar ${i<s.slide?'done':(i===s.slide?'now':'')}"><i></i></div>`).join('')}
+      </div>
+      ${slideHtml}
+      <div class="row" style="margin-top:8px">
+        ${s.slide>0?`<button type="button" id="ob-prev" style="width:86px">← Back</button>`:''}
+        <button type="button" class="primary" id="ob-next" style="flex:1" ${canNext?'':'disabled'}>
+          ${s.slide===3 ? 'Done Testing ✨' : (canNext ? 'Continue →' : 'Answer above to continue →')}
+        </button>
+      </div>
+    </div>
+  `;
+
+  // Wire Reset
+  const rBtn = document.getElementById('ob-reset-btn');
+  if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
+
+  // Wire Slide 1
+  body.querySelectorAll('[data-ob-plat]').forEach(b=>b.onclick=()=>{ s.platform = b.dataset.obPlat; renderTestingOnboarding(body); });
+  const skipH = document.getElementById('ob-skip-handle');
+  if(skipH) skipH.onclick = () => { s.handleDone = true; renderTestingOnboarding(body); };
+  const okH = document.getElementById('ob-ok-handle');
+  if(okH) okH.onclick = () => { s.handle = (document.getElementById('ob-in-handle')?.value||'').trim(); s.handleDone = true; renderTestingOnboarding(body); };
+  body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{ s.acct = b.dataset.obAcct; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-pos]').forEach(b=>b.onclick=()=>{ s.pos = b.dataset.obPos; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-eq]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.obEq;
+    if(s.equipped.includes(id)){ if(s.equipped.length>1) s.equipped = s.equipped.filter(x=>x!==id); }
+    else s.equipped.push(id);
+    renderTestingOnboarding(body);
+  });
+  const inBrand = document.getElementById('ob-in-brand');
+  if(inBrand) inBrand.oninput = () => { s.brand = inBrand.value.trim(); };
+
+  const inTopic = document.getElementById('ob-in-topic');
+  if(inTopic){
+    inTopic.oninput = () => {
+      const words = inTopic.value.trim().split(/\s+/).filter(Boolean);
+      if(words.length > 5) inTopic.value = words.slice(0,5).join(' ');
+      s.topic = inTopic.value;
+      const cnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
+      const wc = document.getElementById('ob-wcnt');
+      if(wc) wc.textContent = `${cnt} / 5 words`;
+      const go = document.getElementById('ob-go-btn');
+      if(go) go.disabled = s.busyAngles || !s.topic.trim() || !s.topicKind;
+    };
+  }
+  body.querySelectorAll('[data-ob-kind]').forEach(b=>b.onclick=()=>{ s.topicKind = b.dataset.obKind; renderTestingOnboarding(body); });
+
+  const runAiAngles = async (avoidPrev=false) => {
+    if(!s.topic.trim() || !s.topicKind || s.busyAngles) return;
+    s.busyAngles = true;
+    renderTestingOnboarding(body);
+    try{
+      const roleCtx = s.acct==='company'
+        ? `Company (${s.pos}, Brand: ${s.brand || s.topic})`
+        : `Personal Creator (${s.equipped.join(', ')})`;
+      const avoidLine = avoidPrev && s.aiAngleHistory.length ? `Do NOT repeat any of these: ${s.aiAngleHistory.join(', ')}.` : '';
+      const prompt = `You are +humba AI onboarding assistant.
+User Role: ${roleCtx}
+Platform: ${s.platform || 'TikTok'}
+Region: ${s.loc}
+User's 5-word topic: "${s.topic.trim()}"
+Category selected by user: ${s.topicKind === 'brand' ? 'Brand / Product (research what this brand/product offers & what creators/agents actually post about it on social media!)' : (s.topicKind === 'topic' ? 'Topic / Niche (education, tips, pain points)' : 'Story / Lifestyle (narrative, POV, series, storytelling)')}
+${avoidLine}
+Return ONLY a JSON array of 4 short, super-relatable, specific social media content angles (each 3 to 6 words) that real creators in this exact niche/brand actually make. Example for Public Gold (Brand/Product, Agent): ["Why save gold vs cash","GAP account step-by-step tutorial","Gold savings myths debunked","Client gold milestone stories"]. No markdown, no explanation — pure JSON array of 4 strings.`;
+      const raw = await geminiGenerate([{text: prompt}], { useSearch: s.topicKind==='brand', jsonMode: s.topicKind!=='brand', maxTokens: 420 });
+      const m = raw.match(/\[[\s\S]*\]/);
+      const arr = m ? JSON.parse(m[0]) : [];
+      if(Array.isArray(arr) && arr.length){
+        s.aiAngles = arr.slice(0, 4).map(x=>String(x).trim()).filter(Boolean);
+        s.aiAngleHistory.push(...s.aiAngles);
+        s.pickedAngles.clear();
+      } else throw new Error('Could not parse angles');
+    } catch(err){
+      toast(`AI Research error: ${err.message}`);
+    } finally{
+      s.busyAngles = false;
+      renderTestingOnboarding(body);
+    }
+  };
+  const goBtn = document.getElementById('ob-go-btn');
+  if(goBtn) goBtn.onclick = () => runAiAngles(false);
+  const notRel = document.getElementById('ob-not-really');
+  if(notRel) notRel.onclick = () => runAiAngles(true);
+  body.querySelectorAll('[data-ob-ang]').forEach(b=>b.onclick=()=>{
+    const a = b.dataset.obAng;
+    if(s.pickedAngles.has(a)) s.pickedAngles.delete(a); else s.pickedAngles.add(a);
+    renderTestingOnboarding(body);
+  });
+
+  // Wire Slide 2
+  body.querySelectorAll('[data-ob-tr]').forEach(b=>b.onclick=()=>{
+    const t = b.dataset.obTr;
+    if(s.pickedTraits.has(t)) s.pickedTraits.delete(t);
+    else if(s.pickedTraits.size < 8) s.pickedTraits.add(t);
+    renderTestingOnboarding(body);
+  });
+  const addTr = document.getElementById('ob-add-trait');
+  if(addTr) addTr.onclick = () => {
+    const v = (document.getElementById('ob-in-trait')?.value||'').trim();
+    if(!v) return;
+    if(!s.traits.includes(v)) s.traits.push(v);
+    if(s.pickedTraits.size < 8) s.pickedTraits.add(v);
+    renderTestingOnboarding(body);
+  };
+  body.querySelectorAll('[data-ob-sell]').forEach(b=>b.onclick=()=>{ s.sell = b.dataset.obSell; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-dur]').forEach(b=>b.onclick=()=>{ s.dur = b.dataset.obDur; renderTestingOnboarding(body); });
+
+  // Wire Slide 3 + Mini Globe
+  body.querySelectorAll('[data-ob-scope]').forEach(b=>b.onclick=()=>{ s.scope = b.dataset.obScope; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-gen]').forEach(b=>b.onclick=()=>{ s.gender = b.dataset.obGen; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-lang]').forEach(b=>b.onclick=()=>{ s.lang = b.dataset.obLang; renderTestingOnboarding(body); });
+  const gCvs = document.getElementById('ob-globe-cvs');
+  if(gCvs){
+    const ctx = gCvs.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio||1);
+    const pts = [];
+    for(let i=0;i<140;i++){ const phi = Math.acos(1-2*(i+0.5)/140), th = Math.PI*(1+Math.sqrt(5))*i; pts.push({x:Math.sin(phi)*Math.cos(th),y:Math.cos(phi),z:Math.sin(phi)*Math.sin(th)}); }
+    let ang = 0;
+    const drawG = () => {
+      if(!document.body.contains(gCvs)){ obGlobeRaf = 0; return; }
+      const w = gCvs.clientWidth||320, h = gCvs.clientHeight||150;
+      if(gCvs.width !== w*dpr || gCvs.height !== h*dpr){ gCvs.width = w*dpr; gCvs.height = h*dpr; }
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      ang += s.scope==='global'?0.012:0.005;
+      const cx = w/2, cy = h/2, R = Math.min(w,h)*0.40;
+      const col = s.gender==='women'?'#fb7185':(s.gender==='men'?'#38bdf8':'#a855f7');
+      const cA = Math.cos(ang), sA = Math.sin(ang);
+      pts.forEach(p=>{
+        const rx = p.x*cA - p.z*sA, rz = p.x*sA + p.z*cA; if(rz < -0.2) return;
+        const hot = s.scope!=='global' && Math.hypot(rx,p.y)<0.35;
+        ctx.beginPath(); ctx.arc(cx+rx*R, cy+p.y*R, hot?2.6:1.5, 0, Math.PI*2);
+        ctx.fillStyle = hot ? col : `rgba(226,232,240,${(0.18+0.55*((rz+0.2)/1.2)).toFixed(2)})`;
+        ctx.fill();
+      });
+      obGlobeRaf = requestAnimationFrame(drawG);
+    };
+    obGlobeRaf = requestAnimationFrame(drawG);
+  }
+
+  // Wire Slide 4: Real Gemini AI Brand Sound Check
+  const runSoundCheckAI = async () => {
+    if(s.busyHooks) return;
+    s.busyHooks = true; s.abPick = '';
+    renderTestingOnboarding(body);
+    try{
+      const brandCtx = s.acct==='company' ? `Brand "${s.brand || s.topic}" (${s.pos} voice)` : `Personal ${s.equipped.join('/')} (${s.handle || s.topic})`;
+      const angles = [...s.pickedAngles].length ? [...s.pickedAngles].join(', ') : s.aiAngles.join(', ');
+      const prompt = `Write 2 short, ultra-natural 1-sentence opening video hooks (Option A = Warm Story style, Option B = Punchy Direct style) for this creator:
+- Identity/Brand: ${brandCtx}
+- Topic (${s.topicKind}): ${s.topic}
+- Relatable Angles: ${angles}
+- Gene Pool Traits: ${[...s.pickedTraits].join(', ')}
+- Language / Everyday Register: ${s.lang} (MUST sound 100% authentic everyday spoken ${s.lang}, NEVER stiff textbook!)
+- Audience: ${s.scope==='global'?'Global':s.loc}, Gender: ${s.gender}
+Return ONLY valid JSON: {"a":"...","b":"..."}`;
+      const raw = await geminiGenerate([{text: prompt}], { jsonMode: true, maxTokens: 450 });
+      const m = raw.match(/\{[\s\S]*\}/);
+      const obj = m ? JSON.parse(m[0]) : null;
+      if(obj && obj.a && obj.b) s.abHooks = obj;
+      else throw new Error('Invalid hook response');
+    } catch(err){
+      toast(`Sound Check AI error: ${err.message}`);
+    } finally{
+      s.busyHooks = false;
+      renderTestingOnboarding(body);
+    }
+  };
+  const regenAb = document.getElementById('ob-regen-ab');
+  if(regenAb) regenAb.onclick = runSoundCheckAI;
+  body.querySelectorAll('[data-ob-ab]').forEach(b=>b.onclick=()=>{ s.abPick = b.dataset.obAb; renderTestingOnboarding(body); });
+
+  // Nav buttons
+  const prevBtn = document.getElementById('ob-prev');
+  if(prevBtn) prevBtn.onclick = () => { s.slide = Math.max(0, s.slide-1); renderTestingOnboarding(body); };
+  const nextBtn = document.getElementById('ob-next');
+  if(nextBtn) nextBtn.onclick = () => {
+    if(s.slide < 3){
+      s.slide++;
+      renderTestingOnboarding(body);
+      if(s.slide === 3 && !s.abHooks) runSoundCheckAI();
+    } else {
+      toast('✨ Testing complete! Ready for your feedback tomorrow.');
+    }
+  };
+}
+
 function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
   const cur = ['direct','beginning','middle','end'].includes(selectedVal) ? selectedVal : 'middle';
   // Clean minimal Y-axis (IN / OUT) SVG curves showing where the review sits
@@ -3888,6 +4324,11 @@ function renderSheet(){
         <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Vault</button>
       </div>`).join('')}
     `;
+  } else if(activeSheet === 'testing'){
+    ey.textContent = 'TEMPORARY AI SANDBOX';
+    ti.textContent = 'Testing · Onboarding';
+    right.innerHTML = `<button type="button" class="pill-btn" id="ob-reset-btn" style="min-height:32px;padding:4px 10px;font-size:11px">↻ Reset</button>`;
+    renderTestingOnboarding(body);
   } else if(activeSheet === 'settings'){
     const allSpaces = listSpaces();
     const hp = space.humbaprint;
