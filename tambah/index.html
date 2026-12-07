@@ -34,8 +34,7 @@
   --radius:16px;
 }
 *{box-sizing:border-box}
-html{margin:0;width:100%;height:100%;min-height:100vh;min-height:100dvh;background:var(--bg);overflow:hidden}
-body{margin:0;width:100%;height:100%;min-height:100vh;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased}
+html,body{margin:0;width:100%;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}
 button{min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:rgba(255,255,255,0.06);color:var(--ink);cursor:pointer;font-weight:650;transition:border-color .15s,background .15s,transform .12s}
 button:hover{border-color:rgba(255,255,255,0.25)}
@@ -49,8 +48,8 @@ textarea{resize:vertical;line-height:1.6}
 label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:var(--muted)}
 .eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent);text-transform:uppercase;margin:0}
 
-/* Ambient Liquid Backdrop (true full-bleed physical phone screen, zero bottom gap) */
-#app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:
+/* Ambient Liquid Backdrop (matches 2List exact #app 100dvh full-screen phone dimensions) */
+#app{position:relative;width:100%;height:100dvh;max-height:100dvh;min-height:100vh;overflow:hidden;background:
   radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
   radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
   radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
@@ -235,12 +234,12 @@ html.is-standalone-pwa .floating-top{
 }
 .voice-ring.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
 
-/* Fullscreen Sheet Overlay — true inset:0 full-bleed phone screen (no visual-height clamp!) */
+/* Fullscreen Sheet Overlay — exact 2List full-screen 100dvh dimensions (never height:100% clamp) */
 #sheet-backdrop{
-  position:fixed;inset:0;width:100%;height:100%;
+  position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100dvh;min-height:100vh;
   z-index:50;background:var(--bg);
   display:flex;flex-direction:column;
-  padding:0;
+  padding:0;overflow:hidden;
   transition:opacity .22s ease;
 }
 #sheet-backdrop.hidden{display:none!important}
@@ -515,16 +514,16 @@ html.is-standalone-pwa .sheet-head{
    NO transform-style:preserve-3d or isolation:isolate so backdrop-filter:url(#pdeck-type-a-*) stays 100% live! */
 .hp-frameless-sec{display:flex;flex-direction:column;gap:14px;padding:4px 0}
 .hp-frameless-div{border-top:1px solid var(--line);padding-top:14px}
-/* 2List Type A Liquid Glass Bottom Tab Bar for +humbaprint (DNA | Pool | Content Setting)
+/* 2List TAB BAR MENU TYPE A (commit 62bafca) — Exact Port for +humbaprint
    Whole Pill Type A: K=2.00 | RGB=2.5px | Bevel=42% | Blur=0.8px | Tint=35% | Rim=7% | Shadow=ON
-   Active Pill Lens:  K=1.00 | RGB=1.5px | Bevel=26% | Blur=1.4px | Tint=0%  | Rim=11% | Stretch=40% | CrispOnLand=ON */
+   Active Pill Lens:  K=1.00 | RGB=1.5px | Bevel=26% | Blur=1.4px | Tint=0%  | Rim=11% | Stretch=48% | CrispOnLand=ON */
 #hp-glass-nav{
-  position:fixed;left:16px;right:16px;max-width:440px;margin:0 auto;
-  bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px);
-  height:64px;min-height:64px;padding:5px;z-index:65;
-  display:flex;flex-direction:row;align-items:stretch;justify-content:space-between;
-  border-radius:9999px;border:none!important;background:transparent;
-  isolation:isolate;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;
+  position:absolute!important;left:16px!important;right:16px!important;max-width:440px!important;margin:0 auto!important;
+  bottom:max(calc(env(safe-area-inset-bottom,0px) - 14px), 6px)!important;
+  height:64px!important;min-height:64px!important;padding:5px!important;z-index:65!important;
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-between!important;
+  border-radius:9999px!important;border:none!important;background:transparent!important;
+  isolation:isolate!important;overflow:visible!important;touch-action:none;user-select:none;-webkit-user-select:none;
 }
 #hp-glass-nav .hp-glass-backdrop{
   position:absolute;inset:0;border-radius:9999px;pointer-events:none;z-index:0;overflow:hidden;
@@ -537,6 +536,11 @@ html.is-standalone-pwa .sheet-head{
   -webkit-backdrop-filter:url(#hp-wp-type-a) saturate(135%) contrast(1.02)!important;
   backdrop-filter:url(#hp-wp-type-a) saturate(135%) contrast(1.02)!important;
 }
+#hp-glass-nav .lg-webgl-canvas,#hp-glass-nav .ap-webgl-canvas{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:9999px;pointer-events:none;display:block;
+}
+#hp-glass-nav.has-svg-lg .lg-webgl-canvas,#hp-glass-nav.has-svg-lg .ap-webgl-canvas{display:none!important}
+#hp-glass-nav .hp-active-pill .ap-webgl-canvas{opacity:0}
 #hp-glass-nav .hp-glass-rim{
   position:absolute;inset:0;border-radius:9999px;pointer-events:none;z-index:1;
   box-shadow:inset 0 1.2px 1.5px rgba(255,255,255,0.035), inset 0 -1px 1.5px rgba(255,255,255,0.013);
@@ -545,9 +549,9 @@ html.is-standalone-pwa .sheet-head{
   position:relative;z-index:3;flex:1 1 0;min-width:0;min-height:0!important;padding:0!important;
   border:none!important;background:transparent!important;border-radius:9999px!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  color:rgba(243,246,251,0.62);cursor:pointer;transform:none!important;
+  color:rgba(255,255,255,0.92);cursor:pointer;transform:none!important;
 }
-#hp-glass-nav .hp-nav-btn.is-active{color:var(--accent)}
+#hp-glass-nav .hp-nav-btn.crisp-covered{opacity:0}
 #hp-glass-nav .hp-nav-btn svg,#hp-glass-nav .hp-crisp-slot svg{
   width:20px;height:20px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;
 }
@@ -555,9 +559,10 @@ html.is-standalone-pwa .sheet-head{
   font-size:10px;font-weight:650;letter-spacing:.01em;line-height:1.1;white-space:nowrap;
 }
 #hp-glass-nav .hp-active-pill{
+  --lens-mix:0;
   position:absolute;top:5px;bottom:5px;left:5px;
   width:calc((100% - 10px) / 3);
-  border-radius:9999px;pointer-events:none;z-index:5;overflow:hidden;
+  border-radius:9999px;pointer-events:none;z-index:2;overflow:hidden;
   background:rgba(255,255,255,0.06);
   -webkit-backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
   backdrop-filter:blur(1.4px) saturate(140%) contrast(1.04);
@@ -565,6 +570,7 @@ html.is-standalone-pwa .sheet-head{
   transform-origin:center center;will-change:transform;
 }
 #hp-glass-nav .hp-active-pill.is-lens-active{
+  z-index:5;
   background:rgba(255,255,255,0.04);
   box-shadow:0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.14);
 }
@@ -2739,8 +2745,16 @@ function renderPersonaDeck(animateFlip = false){
   if(cnt) cnt.textContent = `${eq.length} equipped`;
 }
 
-/* === Exact 2List Type A Liquid Glass Tab Bar Engine for +humbaprint (DNA | Pool | Content) === */
-let hpGlassRaf = 0, hpGlassSizeKey = '';
+/* === Exact 2List TAB BAR MENU TYPE A Engine (commit 62bafca) for +humbaprint ===
+   Chromium: SVG feDisplacementMap (#hp-wp-type-a, #hp-ap-glass-rgb)
+   iOS Safari PWA: 60fps WebGL1 GLSL Whole Pill + Active Pill Concave Minifying Lens (1.22x kanta pengecil) */
+let hpGlassRaf = 0, hpGlassSizeKey = '', hpWpGl = null, hpApGl = null, hpLastBgCanvas = null, hpMirrorTimer = 0;
+function hpDrawRoundRect(ctx, x, y, w, h, r){
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+}
 function generateHpCapsuleMaps(W, H, K, bevelPct, rgbPx){
   const R = H / 2;
   const bevelRatio = Math.max(0.12, Math.min(0.62, bevelPct / 100));
@@ -2844,6 +2858,232 @@ function buildHpTabOpticalMaps(nav){
   nav.classList.add('has-svg-lg');
 }
 
+/* iOS Safari PWA 60fps WebGL1 Whole Pill Type A + Active Pill Concave Minifying Lens (kanta pengecil 1.22x) */
+function initHpWebGLWholePill(nav){
+  if(pdeckCanUseSvgBackdrop() || !nav) return null;
+  const bd = nav.querySelector('.hp-glass-backdrop');
+  if(!bd) return null;
+  let canvas = bd.querySelector('.lg-webgl-canvas');
+  if(hpWpGl && hpWpGl.canvas === canvas && hpWpGl.gl && !hpWpGl.gl.isContextLost()) return hpWpGl;
+  bd.innerHTML = '';
+  canvas = document.createElement('canvas');
+  canvas.className = 'lg-webgl-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  bd.appendChild(canvas);
+  const gl = canvas.getContext('webgl', { alpha:true, antialias:false, premultipliedAlpha:true, preserveDrawingBuffer:false });
+  if(!gl) return null;
+  const vsSrc = `attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
+  const fsSrc = `precision highp float;
+    uniform sampler2D u_tex;uniform vec2 u_texSize;uniform vec2 u_pillSize;uniform vec2 u_navOffset;
+    varying vec2 v_uv;
+    vec4 sBlur(vec2 px,float r){
+      vec2 uv=clamp(px/u_texSize,vec2(0.0005),vec2(0.9995));
+      if(r<=0.1)return texture2D(u_tex,uv);
+      vec2 d=vec2(r)/u_texSize;
+      return texture2D(u_tex,uv)*0.40
+        +texture2D(u_tex,clamp(uv+vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
+        +texture2D(u_tex,clamp(uv-vec2(d.x,0.0),vec2(0.0005),vec2(0.9995)))*0.15
+        +texture2D(u_tex,clamp(uv+vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15
+        +texture2D(u_tex,clamp(uv-vec2(0.0,d.y),vec2(0.0005),vec2(0.9995)))*0.15;
+    }
+    void main(){
+      vec2 p=v_uv*u_pillSize;float R=u_pillSize.y*0.5;
+      float cx=clamp(p.x,R,max(R,u_pillSize.x-R));vec2 delta=p-vec2(cx,R);
+      float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
+      vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
+      float L=0.42*R;float baseDisp=0.0;float prismDisp=0.0;
+      if(t>0.58){
+        float u=(t-0.58)/0.42;baseDisp=2.00*L*(u*u);
+        if(u>0.25){float v=(u-0.25)/0.75;prismDisp=2.5*(v*v);}
+      }
+      vec2 bs=u_navOffset+p;
+      float r=sBlur(bs-n*(baseDisp+prismDisp),0.8).r;
+      float g=sBlur(bs-n*baseDisp,0.8).g;
+      float b=sBlur(bs-n*max(0.0,baseDisp-prismDisp),0.8).b;
+      vec3 col=vec3(r,g,b);float lum=dot(col,vec3(0.299,0.587,0.114));
+      col=mix(vec3(lum),col,1.35);col=(col-0.5)*1.02+0.5;
+      col=mix(col,vec3(22.0/255.0,24.0/255.0,30.0/255.0),0.35);
+      gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+    }`;
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'a_pos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  hpWpGl = { canvas, gl, prog, tex, hasTex:false, texW:1, texH:1,
+    uTexSize:gl.getUniformLocation(prog,'u_texSize'), uPillSize:gl.getUniformLocation(prog,'u_pillSize'), uNavOffset:gl.getUniformLocation(prog,'u_navOffset') };
+  return hpWpGl;
+}
+
+function paintHpIconsCanvas(nav){
+  const W = Math.max(100, Math.round(nav.offsetWidth || 358)), H = Math.max(40, Math.round(nav.offsetHeight || 64));
+  const dpr = 2, c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr;
+  const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+  const slotW = (W - 10) / 3;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 1.9;
+  const labels = ['DNA','Pool','Content'];
+  labels.forEach((lbl, i) => {
+    const cx = 5 + (i + 0.5) * slotW, cy = H * 0.5 - 6;
+    ctx.save(); ctx.translate(cx - 10, cy - 10); ctx.scale(20 / 24, 20 / 24);
+    ctx.beginPath();
+    if(i === 0){
+      ctx.arc(12, 12, 9, Math.PI * 1.15, Math.PI * 1.92);
+      ctx.moveTo(12, 10); ctx.lineTo(10, 16); ctx.moveTo(14, 13); ctx.lineTo(13, 21);
+      ctx.moveTo(6, 12); ctx.lineTo(5.5, 19);
+    } else if(i === 1){
+      ctx.arc(9, 9, 4, 0, Math.PI * 2); ctx.moveTo(20, 14.5); ctx.arc(16.5, 14.5, 3.5, 0, Math.PI * 2);
+      ctx.moveTo(9.7, 17.5); ctx.arc(7.5, 17.5, 2.2, 0, Math.PI * 2);
+    } else {
+      ctx.moveTo(4, 7); ctx.lineTo(20, 7); ctx.moveTo(4, 12); ctx.lineTo(20, 12); ctx.moveTo(4, 17); ctx.lineTo(20, 17);
+      ctx.moveTo(11, 7); ctx.arc(9, 7, 2, 0, Math.PI * 2); ctx.moveTo(17, 12); ctx.arc(15, 12, 2, 0, Math.PI * 2); ctx.moveTo(13, 17); ctx.arc(11, 17, 2, 0, Math.PI * 2);
+    }
+    ctx.stroke(); ctx.restore();
+    ctx.font = '600 10px -apple-system,BlinkMacSystemFont,sans-serif';
+    ctx.fillText(lbl, cx, H * 0.5 + 14);
+  });
+  return { c, W, H };
+}
+
+function initHpWebGLActivePill(nav){
+  if(pdeckCanUseSvgBackdrop() || !nav) return null;
+  const apEl = nav.querySelector('#hp-active-pill');
+  if(!apEl) return null;
+  let canvas = apEl.querySelector('.ap-webgl-canvas');
+  if(hpApGl && hpApGl.canvas === canvas && hpApGl.gl && !hpApGl.gl.isContextLost()) return hpApGl;
+  if(!canvas){
+    canvas = document.createElement('canvas'); canvas.className = 'ap-webgl-canvas'; canvas.setAttribute('aria-hidden', 'true');
+    apEl.insertBefore(canvas, apEl.firstChild);
+  }
+  const gl = canvas.getContext('webgl', { alpha:true, antialias:false, premultipliedAlpha:true, preserveDrawingBuffer:false });
+  if(!gl) return null;
+  const vsSrc = `attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=vec2(a_pos.x*0.5+0.5,0.5-a_pos.y*0.5);gl_Position=vec4(a_pos,0.0,1.0);}`;
+  const fsSrc = `precision highp float;
+    uniform sampler2D u_bgTex;uniform sampler2D u_iconTex;
+    uniform vec2 u_bgSize;uniform vec2 u_navSize;uniform vec2 u_navOffset;uniform vec2 u_apCenter;uniform vec2 u_apSize;
+    varying vec2 v_uv;
+    vec3 sampleScene(vec2 navP){
+      vec2 bgUv=clamp((u_navOffset+navP)/u_bgSize,vec2(0.0005),vec2(0.9995));
+      vec3 bg=texture2D(u_bgTex,bgUv).rgb;
+      float wpR=u_navSize.y*0.5;float wpCx=clamp(navP.x,wpR,max(wpR,u_navSize.x-wpR));
+      float wpDist=length(navP-vec2(wpCx,wpR));
+      float inWhole=1.0-smoothstep(wpR-1.2,wpR+0.8,wpDist);
+      bg=mix(bg,mix(bg,vec3(22.0/255.0,24.0/255.0,30.0/255.0),0.26),inWhole);
+      float wpEdge=smoothstep(wpR-2.2,wpR-0.6,wpDist)*inWhole;bg+=vec3(wpEdge*0.16);
+      vec2 icUv=navP/u_navSize;
+      if(icUv.x>=0.0&&icUv.x<=1.0&&icUv.y>=0.0&&icUv.y<=1.0){
+        vec4 ic=texture2D(u_iconTex,icUv);bg=mix(bg,ic.rgb,ic.a*inWhole);
+      }
+      return bg;
+    }
+    void main(){
+      vec2 p=v_uv*u_apSize;float R=u_apSize.y*0.5;
+      float cx=clamp(p.x,R,max(R,u_apSize.x-R));vec2 delta=p-vec2(cx,R);
+      float dist=length(delta);float t=clamp(dist/R,0.0,1.0);
+      vec2 n=dist>0.0001?(delta/dist):vec2(0.0);
+      vec2 localFromCenter=(p-u_apSize*0.5)*(1.0+0.22*(0.35+0.65*t*t));
+      float baseDisp=0.0;float prismDisp=0.0;
+      if(t>0.74){
+        float u=(t-0.74)/0.26;baseDisp=1.00*(0.26*R)*(u*u);
+        if(u>0.50){float v=(u-0.50)/0.50;prismDisp=1.5*(v*v);}
+      }
+      vec2 baseNavP=u_apCenter+localFromCenter;
+      float r=sampleScene(baseNavP-n*(baseDisp+prismDisp)).r;
+      float g=sampleScene(baseNavP-n*baseDisp).g;
+      float b=sampleScene(baseNavP-n*max(0.0,baseDisp-prismDisp)).b;
+      vec3 col=vec3(r,g,b);float lum=dot(col,vec3(0.299,0.587,0.114));
+      col=mix(vec3(lum),col,1.35);
+      col+=vec3(smoothstep(0.68,1.0,t)*smoothstep(0.15,-0.85,n.y)*0.12);
+      gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+    }`;
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'a_pos'); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const mkTex = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  };
+  const bgTex = mkTex(), iconTex = mkTex();
+  hpApGl = { canvas, gl, prog, bgTex, iconTex, hasBg:false, hasIcon:false, bgW:1, bgH:1, navW:358, navH:64,
+    uBgTex:gl.getUniformLocation(prog,'u_bgTex'), uIconTex:gl.getUniformLocation(prog,'u_iconTex'),
+    uBgSize:gl.getUniformLocation(prog,'u_bgSize'), uNavSize:gl.getUniformLocation(prog,'u_navSize'),
+    uNavOffset:gl.getUniformLocation(prog,'u_navOffset'), uApCenter:gl.getUniformLocation(prog,'u_apCenter'), uApSize:gl.getUniformLocation(prog,'u_apSize') };
+  if(hpLastBgCanvas && hpWpGl){
+    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hpLastBgCanvas);
+    hpApGl.bgW = hpWpGl.texW; hpApGl.bgH = hpWpGl.texH; hpApGl.hasBg = true;
+  }
+  return hpApGl;
+}
+
+function renderHpWholeWebGL(){
+  if(pdeckCanUseSvgBackdrop() || !hpWpGl || !hpWpGl.hasTex) return;
+  const nav = document.getElementById('hp-glass-nav'), mainEl = document.getElementById('humbaprint-form');
+  if(!nav || !mainEl) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(nav.offsetWidth * dpr)), h = Math.max(1, Math.round(nav.offsetHeight * dpr));
+  if(hpWpGl.canvas.width !== w || hpWpGl.canvas.height !== h){ hpWpGl.canvas.width = w; hpWpGl.canvas.height = h; hpWpGl.gl.viewport(0, 0, w, h); }
+  const nr = nav.getBoundingClientRect(), mr = mainEl.getBoundingClientRect();
+  const { gl } = hpWpGl;
+  gl.useProgram(hpWpGl.prog); gl.bindTexture(gl.TEXTURE_2D, hpWpGl.tex);
+  gl.uniform2f(hpWpGl.uTexSize, hpWpGl.texW, hpWpGl.texH);
+  gl.uniform2f(hpWpGl.uPillSize, nr.width, nr.height);
+  gl.uniform2f(hpWpGl.uNavOffset, nr.left - mr.left, nr.top - mr.top);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function rebuildHpSafariMirror(){
+  if(pdeckCanUseSvgBackdrop()) return;
+  clearTimeout(hpMirrorTimer);
+  hpMirrorTimer = setTimeout(() => {
+    const nav = document.getElementById('hp-glass-nav'), mainEl = document.getElementById('humbaprint-form');
+    if(!nav || !mainEl) return;
+    const st = initHpWebGLWholePill(nav);
+    if(!st) return;
+    const mr = mainEl.getBoundingClientRect();
+    const texW = Math.max(1, Math.ceil(mr.width)), texH = Math.max(1, Math.min(3400, Math.ceil(Math.max(mainEl.scrollHeight, mr.height))));
+    const c = document.createElement('canvas'); c.width = texW; c.height = texH;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0e1014'; ctx.fillRect(0, 0, texW, texH);
+    mainEl.querySelectorAll('input,button,select,.lg-seg,.pool-bubble').forEach(el => {
+      const r = el.getBoundingClientRect(); if(r.width < 2 || r.height < 2) return;
+      const y = r.top - mr.top; if(y > texH || y + r.height < 0) return;
+      const cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden') return;
+      const bg = cs.backgroundColor;
+      if(bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'){
+        hpDrawRoundRect(ctx, r.left - mr.left, y, r.width, r.height, parseFloat(cs.borderTopLeftRadius) || 8);
+        ctx.fillStyle = bg; ctx.fill();
+      }
+    });
+    const { gl } = st;
+    gl.bindTexture(gl.TEXTURE_2D, st.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    st.texW = texW; st.texH = texH; st.hasTex = true; hpLastBgCanvas = c;
+    if(hpApGl && hpApGl.gl && !hpApGl.gl.isContextLost()){
+      hpApGl.gl.bindTexture(hpApGl.gl.TEXTURE_2D, hpApGl.bgTex);
+      hpApGl.gl.texImage2D(hpApGl.gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      hpApGl.bgW = texW; hpApGl.bgH = texH; hpApGl.hasBg = true;
+    }
+    renderHpWholeWebGL();
+  }, 120);
+}
+
 function initHpGlassTabBar(){
   const nav = document.getElementById('hp-glass-nav');
   if(!nav) return;
@@ -2853,55 +3093,93 @@ function initHpGlassTabBar(){
   const crisps = Array.from(nav.querySelectorAll('.hp-crisp-slot'));
   const tabs = ['dna','pool','content'];
   let xPos = Math.max(0, tabs.indexOf(hpTab));
-  let target = xPos, vx = 0, dragging = false, lastT = 0;
+  let target = xPos, vx = 0, lensMix = 0, dragging = false, lastT = 0;
 
-  buildHpTabOpticalMaps(nav);
+  if(pdeckCanUseSvgBackdrop()){
+    buildHpTabOpticalMaps(nav);
+  } else {
+    initHpWebGLWholePill(nav);
+    initHpWebGLActivePill(nav);
+    rebuildHpSafariMirror();
+    const sBody = document.getElementById('sheet-body');
+    if(sBody && !sBody.dataset.hpGlScroll){
+      sBody.dataset.hpGlScroll = '1';
+      sBody.addEventListener('scroll', () => renderHpWholeWebGL(), { passive:true });
+    }
+  }
 
-  const setCrisp = (idx, show) => {
-    btns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-    crisps.forEach((c, i) => c.classList.toggle('is-visible', show && i === idx));
+  const updateCrisp = () => {
+    const snapIdx = Math.max(0, Math.min(2, Math.round(target)));
+    const settled = lensMix < 0.12 && !dragging && Math.abs(xPos - snapIdx) < 0.07 && Math.abs(vx) < 0.45;
+    crisps.forEach((c, i) => {
+      const show = settled && i === snapIdx;
+      c.classList.toggle('is-visible', show);
+      if(btns[i]) btns[i].classList.toggle('crisp-covered', show);
+    });
   };
 
-  const applyPillTransform = (pos, vel, activeLens) => {
-    const slotW = (nav.clientWidth - 10) / 3;
-    const tx = pos * slotW;
-    const speed = Math.min(1, Math.abs(vel) / 14);
-    const stretch = 0.40 * speed; // Exact 2List Stretch=40%
-    const sx = (1 + stretch * 0.48 + (activeLens ? 0.04 : 0)).toFixed(3);
-    const sy = (1 - stretch * 0.24 + (activeLens ? 0.03 : 0)).toFixed(3);
-    pill.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sx}, ${sy})`;
-    pill.classList.toggle('is-lens-active', activeLens);
+  const renderApWebGL = (sx, sy) => {
+    if(pdeckCanUseSvgBackdrop()) return;
+    const st = initHpWebGLActivePill(nav);
+    if(!st) return;
+    st.canvas.style.opacity = lensMix > 0.02 ? Math.min(1, lensMix * 1.25).toFixed(3) : '0';
+    if(lensMix <= 0.02 || !st.hasBg) return;
+    if(!st.hasIcon){
+      const ic = paintHpIconsCanvas(nav);
+      st.gl.bindTexture(st.gl.TEXTURE_2D, st.iconTex);
+      st.gl.texImage2D(st.gl.TEXTURE_2D, 0, st.gl.RGBA, st.gl.RGBA, st.gl.UNSIGNED_BYTE, ic.c);
+      st.navW = ic.W; st.navH = ic.H; st.hasIcon = true;
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const apW = Math.max(40, pill.offsetWidth * sx), apH = Math.max(36, pill.offsetHeight * sy);
+    const cw = Math.round(apW * dpr), ch = Math.round(apH * dpr);
+    if(st.canvas.width !== cw || st.canvas.height !== ch){ st.canvas.width = cw; st.canvas.height = ch; st.gl.viewport(0, 0, cw, ch); }
+    const nr = nav.getBoundingClientRect(), mr = (document.getElementById('humbaprint-form') || nav).getBoundingClientRect();
+    const slotW = (nr.width - 10) / 3;
+    const { gl } = st;
+    gl.useProgram(st.prog);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.bgTex); gl.uniform1i(st.uBgTex, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, st.iconTex); gl.uniform1i(st.uIconTex, 1);
+    gl.uniform2f(st.uBgSize, st.bgW, st.bgH);
+    gl.uniform2f(st.uNavSize, st.navW, st.navH);
+    gl.uniform2f(st.uNavOffset, nr.left - mr.left, nr.top - mr.top);
+    gl.uniform2f(st.uApCenter, 5 + (xPos + 0.5) * slotW, nr.height * 0.5);
+    gl.uniform2f(st.uApSize, apW, apH);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
-  const switchTab = idx => {
-    const clamped = Math.max(0, Math.min(2, idx));
-    target = clamped;
-    const val = tabs[clamped];
-    if(val !== hpTab) applySegAction('set-hp-tab', val);
-    startLoop();
+  const applyPill = () => {
+    const speed = Math.abs(vx);
+    const velStretch = Math.min(0.50, speed * 0.032 * (0.48 / 0.20)); // Exact 2List Stretch=48%
+    const sx = 1 + 0.24 * lensMix + velStretch;
+    const sy = 1 + 0.26 * lensMix - velStretch * 0.42;
+    pill.classList.toggle('is-lens-active', lensMix > 0.04);
+    pill.style.setProperty('--lens-mix', lensMix.toFixed(3));
+    pill.style.transform = `translate3d(${(xPos * 100).toFixed(3)}%, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    renderApWebGL(sx, sy);
+    updateCrisp();
   };
 
   const step = now => {
     if(!document.body.contains(nav)){ hpGlassRaf = 0; return; }
-    const dt = lastT ? Math.min(0.035, (now - lastT) / 1000) : 0.016;
+    const dt = lastT ? Math.min(0.024, Math.max(0.001, (now - lastT) / 1000)) : 0.016;
     lastT = now;
-    const k = dragging ? 340 : 210;
-    const d = dragging ? 26 : 21;
-    const ax = (target - xPos) * k - vx * d;
-    vx += ax * dt;
+    const stiffness = dragging ? 290 : 240; // Exact 2List physics
+    const damping = dragging ? 20 : 22.5;
+    vx += ((target - xPos) * stiffness - vx * damping) * dt;
     xPos += vx * dt;
-    const moving = dragging || Math.abs(target - xPos) > 0.006 || Math.abs(vx) > 0.04;
-    applyPillTransform(xPos, vx, moving);
-    setCrisp(Math.round(target), !moving);
-    if(moving){
+    const isMoving = dragging || Math.abs(target - xPos) > 0.05 || Math.abs(vx) > 0.40;
+    const targetLens = isMoving ? 1 : 0;
+    lensMix += (targetLens - lensMix) * Math.min(1, dt * (isMoving ? 18 : 16));
+    applyPill();
+    if(Math.abs(target - xPos) > 0.0006 || Math.abs(vx) > 0.002 || Math.abs(targetLens - lensMix) > 0.004 || dragging){
       hpGlassRaf = requestAnimationFrame(step);
     } else {
-      xPos = target; vx = 0; lastT = 0; hpGlassRaf = 0;
-      applyPillTransform(xPos, 0, false);
-      setCrisp(target, true);
+      xPos = target; vx = 0; lensMix = targetLens; lastT = 0; hpGlassRaf = 0;
+      applyPill();
     }
   };
-  const startLoop = () => { if(!hpGlassRaf){ lastT = 0; hpGlassRaf = requestAnimationFrame(step); } };
+  const startSpring = () => { if(!hpGlassRaf){ lastT = 0; hpGlassRaf = requestAnimationFrame(step); } };
 
   const clientXToPos = cx => {
     const r = nav.getBoundingClientRect();
@@ -2913,26 +3191,27 @@ function initHpGlassTabBar(){
     dragging = true;
     nav.setPointerCapture?.(e.pointerId);
     target = clientXToPos(e.clientX);
-    setCrisp(Math.round(target), false);
-    startLoop();
+    startSpring();
   };
   nav.onpointermove = e => {
     if(!dragging) return;
     target = clientXToPos(e.clientX);
     const snap = Math.max(0, Math.min(2, Math.round(target)));
-    if(tabs[snap] !== hpTab) applySegAction('set-hp-tab', tabs[snap]);
-    startLoop();
+    if(tabs[snap] !== hpTab){ applySegAction('set-hp-tab', tabs[snap]); rebuildHpSafariMirror(); }
+    startSpring();
   };
   const endDrag = e => {
     if(!dragging) return;
     dragging = false;
-    switchTab(Math.round(clientXToPos(e.clientX)));
+    const snap = Math.max(0, Math.min(2, Math.round(clientXToPos(e.clientX))));
+    target = snap;
+    if(tabs[snap] !== hpTab){ applySegAction('set-hp-tab', tabs[snap]); rebuildHpSafariMirror(); }
+    startSpring();
   };
   nav.onpointerup = endDrag;
   nav.onpointercancel = endDrag;
 
-  applyPillTransform(xPos, 0, false);
-  setCrisp(xPos, true);
+  applyPill();
 }
 
 function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=false){
@@ -3034,6 +3313,7 @@ function initVaultSwipe(){
 function renderSheet(){
   const ey = $('#sheet-eyebrow'), ti = $('#sheet-title'), right = $('#sheet-head-right'), body = $('#sheet-body');
   right.innerHTML = '';
+  document.getElementById('hp-glass-nav')?.remove();
 
   if(activeSheet === 'add'){
     ey.textContent = 'NON-LINEAR CAPTURE';
@@ -3461,6 +3741,8 @@ function renderSheet(){
         </div>
       </nav>
     `;
+    const hpNavEl = body.querySelector('#hp-glass-nav');
+    if(hpNavEl) document.getElementById('sheet-backdrop')?.appendChild(hpNavEl);
     initSlidingToggles();
     initTargetGlobe();
     initPersonaDeck();
