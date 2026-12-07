@@ -478,12 +478,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 /* Type A Liquid Glass Persona Deck inside +humbaprint -> DNA (Personal)
    NO transform-style:preserve-3d or isolation:isolate so backdrop-filter:url(#pdeck-type-a-*) stays 100% live! */
 .pdeck-stage{
-  position:relative;width:100%;height:230px;
+  position:relative;width:100%;height:268px;
   touch-action:pan-y;user-select:none;-webkit-user-select:none;
-  overflow:hidden;background:transparent;
+  overflow:visible;background:transparent;
 }
 .pdeck-wrap{
-  position:absolute;left:50%;top:50%;
+  position:absolute;left:50%;top:46%;
   width:152px;height:204px;margin-left:-76px;margin-top:-102px;
   border-radius:18px;overflow:hidden;
   cursor:pointer;
@@ -492,9 +492,9 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   border:none!important;
   box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
 }
-.pdeck-wrap.layer-0{z-index:30;--lg-tint:0.20;--lg-color:7%;--lg-spec:0.10;--lg-blur:4.8px}
+.pdeck-wrap.layer-0{z-index:30;--lg-tint:0.24;--lg-color:0%;--lg-spec:0.11;--lg-blur:6.4px}
 .pdeck-wrap.layer-1{z-index:20;--lg-tint:0.00;--lg-color:1%;--lg-spec:0.05;--lg-blur:16.0px}
-.pdeck-wrap.layer-2{z-index:10;--lg-tint:0.40;--lg-color:0%;--lg-spec:0.00;--lg-blur:3.6px;box-shadow:none}
+.pdeck-wrap.layer-2{z-index:10;--lg-tint:0.78;--lg-color:0%;--lg-spec:0.11;--lg-blur:2.6px}
 .pdeck-lg-backdrop{
   position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:0;
   background:rgba(22,24,30,var(--lg-tint,0.20));
@@ -2156,13 +2156,15 @@ function applySegAction(act, val){
 }
 
 /* === Type A Liquid Glass Persona Deck Controller ===
-   L1(K=3.00, Blur=4.8px, RGB=12.0px, Bevel=42%, Tint=20%, Spec=10%, Wob=100%, Col=7%, Shd=ON)
-   L2(K=3.05, Blur=16.0px, RGB=7.0px, Bevel=40%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON, IconOp=0.26)
-   L3(K=2.75, Blur=3.6px, RGB=4.8px, Bevel=37%, Tint=40%, Spec=0%, Wob=100%, Col=0%, Shd=OFF, IconOp=0.08) */
+   Cards: L2(31px, s0.90, 13°) L3(35px, s0.66, 18°) Y:7px
+   Icons: L2(-46,-2, s2.25, -17°, op0.56) L3(-21,-65, s2.95, 0°, op0.18)
+   L1(K=3.60, Blur=6.4px, RGB=14.0px, Bevel=23%, Tint=24%, Spec=11%, Wob=100%, Col=0%, Shd=ON)
+   L2(K=3.05, Blur=16.0px, RGB=7.0px, Bevel=33%, Tint=0%, Spec=5%, Wob=100%, Col=1%, Shd=ON)
+   L3(K=2.75, Blur=2.6px, RGB=4.8px, Bevel=33%, Tint=78%, Spec=11%, Wob=100%, Col=0%, Shd=ON) */
 const PDECK_TYPE_A = {
-  l1: { K: 3.00, blur: 4.8,  rgb: 12.0, bevel: 42 },
-  l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 40, iconOp: 0.26 },
-  l3: { K: 2.75, blur: 3.6,  rgb: 4.8,  bevel: 37, iconOp: 0.08 }
+  l1: { K: 3.60, blur: 6.4,  rgb: 14.0, bevel: 23 },
+  l2: { K: 3.05, blur: 16.0, rgb: 7.0,  bevel: 33, iconOp: 0.56 },
+  l3: { K: 2.75, blur: 2.6,  rgb: 4.8,  bevel: 33, iconOp: 0.18 }
 };
 const pdeckPrevFace = {};
 let pdeckFiltersBuilt = false;
@@ -2196,7 +2198,7 @@ function ensurePersonaGlassFilters(){
       <feImage id="pd-img-r-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapR"/>
       <feImage id="pd-img-g-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapG"/>
       <feImage id="pd-img-b-${k}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="dispMapB"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="${PDECK_TYPE_A[k].blur}" result="blurred"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${PDECK_TYPE_A[k].blur}" edgeMode="duplicate" result="blurred"/>
       <feDisplacementMap id="pd-disp-r-${k}" in="blurred" in2="dispMapR" scale="56" xChannelSelector="R" yChannelSelector="G" result="rDisp"/>
       <feColorMatrix in="rDisp" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/>
       <feDisplacementMap id="pd-disp-g-${k}" in="blurred" in2="dispMapG" scale="56" xChannelSelector="R" yChannelSelector="G" result="gDisp"/>
@@ -2216,9 +2218,9 @@ function ensurePersonaGlassFilters(){
 
   ['l1','l2','l3'].forEach(k => {
     const s = PDECK_TYPE_A[k];
-    const bevelRatio = Math.max(0.12, Math.min(0.62, s.bevel / 100));
-    const L = bevelRatio * 32;
-    const baseScalePx = Math.max(0.01, 2 * s.K * L);
+    const bevelRatio = Math.max(0.12, Math.min(1.0, s.bevel / 100));
+    const L = bevelRatio * (W / 2);
+    const baseScalePx = Math.max(0.01, 2 * s.K * Math.min(L, 44));
     const prismRatio = (s.rgb > 0 && s.K > 0.5) ? (s.rgb / (baseScalePx * 0.5)) : 0;
     const maxNorm = 1 + prismRatio;
     const uFold = Math.min(1, 1 / (2 * Math.max(0.01, s.K)));
@@ -2359,11 +2361,11 @@ function renderPersonaDeck(animateFlip = false){
     }
 
     // Exact locked specs:
-    // Cards: L2(68px, s0.83, 8°) L3(58px, s0.66, 11°) Y:7px
-    // Icons: L2(-60,-7, s2.45, -12°, op0.26) · L3(-22,5, s3.10, -5°, op0.08)
+    // Cards: L2(31px, s0.90, 13°) L3(35px, s0.66, 18°) Y:7px
+    // Icons: L2(-46,-2, s2.25, -17°, op0.56) · L3(-21,-65, s2.95, 0°, op0.18)
     let tx = 0, ty = 0, rot = 0, sc = 1.0 * fit;
-    if(absD === 1){ tx = d * 68 * fit; ty = 7 * fit; rot = d * 8; sc = 0.83 * fit; }
-    else if(absD === 2){ tx = d * 58 * fit; ty = 14 * fit; rot = d * 11; sc = 0.66 * fit; }
+    if(absD === 1){ tx = d * 31 * fit; ty = 7 * fit; rot = d * 13; sc = 0.90 * fit; }
+    else if(absD === 2){ tx = d * 35 * fit; ty = 14 * fit; rot = d * 18; sc = 0.66 * fit; }
     const finalTf = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot}deg) scale(${sc.toFixed(3)})`;
     if(didFlip && el.animate){
       el.animate([
@@ -2376,8 +2378,8 @@ function renderPersonaDeck(animateFlip = false){
     const backIcon = el.querySelector('.pdeck-back-icon');
     if(backIcon){
       let ix = 0, iy = 0, ir = 0, isc = 1, iop = 0;
-      if(absD === 1){ ix = -d * (-60); iy = -7; ir = -d * (-12); isc = 2.45; iop = PDECK_TYPE_A.l2.iconOp; }
-      else if(absD === 2){ ix = -d * (-22); iy = 5; ir = -d * (-5); isc = 3.10; iop = PDECK_TYPE_A.l3.iconOp; }
+      if(absD === 1){ ix = -d * (-46); iy = -2; ir = -d * (-17); isc = 2.25; iop = PDECK_TYPE_A.l2.iconOp; }
+      else if(absD === 2){ ix = -d * (-21); iy = -65; ir = 0; isc = 2.95; iop = PDECK_TYPE_A.l3.iconOp; }
       backIcon.style.transform = `translate3d(${ix}px, ${iy}px, 0) rotate(${ir}deg) scale(${isc.toFixed(2)})`;
       backIcon.style.opacity = String(iop);
     }
