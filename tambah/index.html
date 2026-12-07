@@ -527,7 +527,7 @@ html.is-standalone-pwa .sheet-head{
 }
 #hp-glass-nav .hp-glass-backdrop{
   position:absolute;inset:0;border-radius:9999px;pointer-events:none;z-index:0;overflow:hidden;
-  background:rgba(22,24,30,0.35);
+  background:rgba(22,24,30,0.18);
   box-shadow:0 14px 34px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.22);
   -webkit-backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
   backdrop-filter:blur(1.2px) saturate(165%) contrast(1.05) brightness(1.03);
@@ -2902,7 +2902,7 @@ function initHpWebGLWholePill(nav){
       float b=sBlur(bs-n*max(0.0,baseDisp-prismDisp),0.8).b;
       vec3 col=vec3(r,g,b);float lum=dot(col,vec3(0.299,0.587,0.114));
       col=mix(vec3(lum),col,1.35);col=(col-0.5)*1.02+0.5;
-      col=mix(col,vec3(22.0/255.0,24.0/255.0,30.0/255.0),0.35);
+      col=mix(col,vec3(22.0/255.0,24.0/255.0,30.0/255.0),0.18);
       gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
     }`;
   const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -3057,20 +3057,76 @@ function rebuildHpSafariMirror(){
     const st = initHpWebGLWholePill(nav);
     if(!st) return;
     const mr = mainEl.getBoundingClientRect();
-    const texW = Math.max(1, Math.ceil(mr.width)), texH = Math.max(1, Math.min(3400, Math.ceil(Math.max(mainEl.scrollHeight, mr.height))));
+    const texW = Math.max(1, Math.ceil(mr.width));
+    const texH = Math.max(1, Math.min(3800, Math.ceil(Math.max(mainEl.scrollHeight, mr.height))));
     const c = document.createElement('canvas'); c.width = texW; c.height = texH;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#0e1014'; ctx.fillRect(0, 0, texW, texH);
-    mainEl.querySelectorAll('input,button,select,.lg-seg,.pool-bubble').forEach(el => {
-      const r = el.getBoundingClientRect(); if(r.width < 2 || r.height < 2) return;
-      const y = r.top - mr.top; if(y > texH || y + r.height < 0) return;
-      const cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden') return;
+
+    // 1) Paint ALL visible boxes, borders, primary buttons & pills pixel-for-pixel (matches 2List!)
+    const els = mainEl.querySelectorAll('*');
+    for(let i = 0; i < els.length; i++){
+      const el = els[i];
+      if(el.tagName === 'SVG' || el.closest('svg')) continue;
+      const r = el.getBoundingClientRect();
+      if(r.width < 2 || r.height < 2) continue;
+      const y = r.top - mr.top;
+      if(y > texH || y + r.height < 0) continue;
+      const x = r.left - mr.left;
+      const cs = getComputedStyle(el);
+      if(cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
       const bg = cs.backgroundColor;
-      if(bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'){
-        hpDrawRoundRect(ctx, r.left - mr.left, y, r.width, r.height, parseFloat(cs.borderTopLeftRadius) || 8);
-        ctx.fillStyle = bg; ctx.fill();
+      const bgImg = cs.backgroundImage;
+      const bw = parseFloat(cs.borderTopWidth) || 0;
+      const bc = cs.borderTopColor;
+      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      const isGradBtn = bgImg && bgImg.includes('gradient') && el.classList.contains('primary');
+      const hasBg = isGradBtn || (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent');
+      const hasBorder = bw > 0 && bc && bc !== 'rgba(0, 0, 0, 0)' && bc !== 'transparent';
+      if(hasBg || hasBorder){
+        hpDrawRoundRect(ctx, x, y, r.width, r.height, rad);
+        if(hasBg){
+          if(isGradBtn){
+            const g = ctx.createLinearGradient(x, y, x + r.width, y + r.height);
+            g.addColorStop(0, '#bae6fd'); g.addColorStop(1, '#38bdf8');
+            ctx.fillStyle = g;
+          } else ctx.fillStyle = bg;
+          ctx.fill();
+        }
+        if(hasBorder){ ctx.strokeStyle = bc; ctx.lineWidth = bw; ctx.stroke(); }
       }
-    });
+      if((el.tagName === 'INPUT' || el.tagName === 'SELECT') && el.value){
+        ctx.font = `${cs.fontWeight||'500'} ${cs.fontSize||'15px'} ${cs.fontFamily||'-apple-system,sans-serif'}`;
+        ctx.fillStyle = cs.color || '#f3f6fb';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(el.value), x + 13, y + r.height / 2, r.width - 26);
+      }
+    }
+
+    // 2) Paint ALL visible text lines at their exact Range.getClientRects() coordinates (matches 2List!)
+    const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    ctx.textBaseline = 'top';
+    let node;
+    while((node = walker.nextNode())){
+      const txt = node.nodeValue;
+      if(!txt || !txt.trim()) continue;
+      const parent = node.parentElement;
+      if(!parent || parent.closest('svg')) continue;
+      const cs = getComputedStyle(parent);
+      if(cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+      range.selectNodeContents(node);
+      const rects = range.getClientRects();
+      if(!rects.length) continue;
+      const firstY = rects[0].top - mr.top;
+      if(firstY > texH || firstY + 120 < 0) continue;
+      ctx.font = `${cs.fontWeight||'400'} ${cs.fontSize||'14px'} ${cs.fontFamily||'-apple-system,sans-serif'}`;
+      ctx.fillStyle = cs.color || '#ffffff';
+      const clean = txt.replace(/\s+/g, ' ').trim();
+      const rr = rects[0];
+      ctx.fillText(clean, rr.left - mr.left, rr.top - mr.top + 1, rr.width + 6);
+    }
+
     const { gl } = st;
     gl.bindTexture(gl.TEXTURE_2D, st.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
