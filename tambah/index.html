@@ -697,40 +697,49 @@ html.is-standalone-pwa .sheet-head{
 .ob-h{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;color:#f8fafc}
 .ob-s{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.4}
 
-/* Interactive 3D Liquid Glass Platform Dock (Persona-level interactivity!) */
-.ob-plat-stage{
-  position:relative;width:calc(100% + 32px);margin:4px -16px;height:112px;
-  display:flex;align-items:center;justify-content:center;
-  overflow-x:clip;overflow-y:visible;user-select:none;-webkit-user-select:none;
-}
-.ob-plat-orb{
-  position:absolute;left:50%;top:50%;width:72px;height:72px;margin-left:-36px;margin-top:-36px;
-  border-radius:22px;cursor:pointer;border:1px solid rgba(255,255,255,0.12)!important;
-  background:radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--pc) 26%, rgba(255,255,255,0.06)), rgba(18,21,29,0.72))!important;
-  backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
-  box-shadow:0 12px 28px rgba(0,0,0,0.45), inset 0 1.2px 1.6px rgba(255,255,255,0.16);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  color:rgba(241,245,249,0.72)!important;padding:0!important;min-height:0!important;
-  transition:transform .44s cubic-bezier(0.22,1.52,0.36,1), box-shadow .28s ease, border-color .22s ease, opacity .25s ease;
-}
-.ob-plat-orb.is-center{
-  z-index:20;color:#fff!important;border-color:color-mix(in srgb, var(--pc) 70%, transparent)!important;
-  box-shadow:0 14px 34px -6px color-mix(in srgb, var(--pc) 52%, transparent), 0 4px 12px rgba(0,0,0,0.4), inset 0 1.4px 2px rgba(255,255,255,0.28);
-}
-.ob-plat-orb svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ob-plat-orb span{font-size:9.5px;font-weight:750;letter-spacing:.01em}
-
-/* Slide 3 Live Code-Sorting Terminal */
+/* Persistent Live Code Terminal (stays at top of every slide after slide indicator) */
 .ob-term{
-  border-radius:14px;padding:12px 13px;
-  background:rgba(8,10,15,0.88);border:1px solid rgba(56,189,248,0.22);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.65;
-  color:#94a3b8;box-shadow:inset 0 2px 10px rgba(0,0,0,0.5);
+  border-radius:14px;padding:9px 12px;max-height:92px;overflow-y:auto;scrollbar-width:none;
+  background:rgba(8,10,15,0.86);border:1px solid rgba(56,189,248,0.20);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.55;
+  color:#94a3b8;box-shadow:inset 0 2px 10px rgba(0,0,0,0.48);
 }
-.ob-term-line{display:flex;gap:6px;white-space:pre-wrap;word-break:break-word;animation:obIn .22s ease}
+.ob-term::-webkit-scrollbar{display:none}
+.ob-term-line{display:flex;gap:6px;white-space:pre-wrap;word-break:break-word;animation:obIn .2s ease}
 .ob-term-k{color:#38bdf8}.ob-term-v{color:#e2e8f0}.ob-term-ok{color:#4ade80;font-weight:700}
-.ob-cursor{display:inline-block;width:6px;height:12px;background:#38bdf8;vertical-align:-2px;animation:obBlink .8s infinite}
+.ob-cursor{display:inline-block;width:5.5px;height:11px;background:#38bdf8;vertical-align:-2px;animation:obBlink .8s infinite}
 @keyframes obBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* Glide-to-Choose Social Platform Toggle */
+.ob-glide{
+  position:relative;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:4px;border-radius:9999px;
+  background:rgba(255,255,255,0.045);border:1px solid var(--line);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.ob-glide-pill{
+  position:absolute;top:4px;bottom:4px;left:4px;
+  width:calc((100% - 8px) / 5);border-radius:9999px;pointer-events:none;z-index:1;
+  background:linear-gradient(135deg,rgba(186,230,253,0.24),rgba(56,189,248,0.28));
+  border:1px solid rgba(56,189,248,0.52);
+  box-shadow:0 4px 14px rgba(56,189,248,0.24);
+  transition:transform .26s cubic-bezier(0.22,1.4,0.36,1), opacity .18s ease;
+}
+.ob-glide-btn{
+  position:relative;z-index:2;min-height:0!important;padding:7px 2px!important;
+  border:none!important;background:transparent!important;border-radius:9999px!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--muted)!important;cursor:pointer;transform:none!important;
+}
+.ob-glide-btn.on{color:#fff!important}
+.ob-glide-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ob-glide-btn span{font-size:9px;font-weight:700;letter-spacing:.01em}
+
+.ob-skip-note{
+  font-size:11.5px;color:var(--muted);padding:8px 11px;border-radius:11px;
+  background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.12);
+  line-height:1.45;animation:obIn .24s ease;
+}
 
 .ob-chip-row{display:flex;flex-wrap:wrap;gap:6px}
 .ob-chip{min-height:0!important;padding:6px 12px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:650!important;border:1px solid var(--line)!important;background:rgba(255,255,255,0.035)!important;color:rgba(243,246,251,0.75)!important}
@@ -3362,11 +3371,11 @@ function initHpGlassTabBar(){
    Slide 5: 3D Target Globe -> Local/Global -> Gender -> Language
    Slide 6: Live Brand-Personalized Gemini AI Sound Check (A vs B) */
 const OB_PLATFORMS = [
-  { id:'TikTok',    color:'#fb7185', svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
-  { id:'Instagram', color:'#f472b6', svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>' },
-  { id:'YouTube',   color:'#ef4444', svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>' },
-  { id:'Threads',   color:'#e2e8f0', svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
-  { id:'Facebook',  color:'#38bdf8', svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
+  { id:'TikTok',    short:'TikTok', svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
+  { id:'Instagram', short:'IG',     svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>' },
+  { id:'YouTube',   short:'YT',     svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>' },
+  { id:'Threads',   short:'Threads',svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
+  { id:'Facebook',  short:'FB',     svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
 ];
 let obTest = null, obGlobeRaf = 0, obTermTimer = 0;
 
@@ -3374,14 +3383,30 @@ function resetObTest(){
   if(obTermTimer){ clearInterval(obTermTimer); obTermTimer = 0; }
   const loc = detectDefaultLocation();
   obTest = {
-    slide: 0, platIdx: 0, platform: '', handle: '', handleDone: false, acct: '', pos: 'owner', brand: '',
+    slide: 0, platIdx: -1, platform: '', handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
     activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
-    aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, termLines: [],
+    aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, scanStatus: '',
     traits: ['Warm','Casual','Story','Funny','Bold','Direct','Kampung','Craft'],
     pickedTraits: new Set(), sell: '', dur: '',
     loc, scope: '', gender: '', lang: '',
     abHooks: null, busyHooks: false, abPick: ''
   };
+}
+function buildObTermLines(s){
+  const lines = [`init <span class="ob-term-v">+humbaprint.dna()</span>`];
+  if(s.platform) lines.push(`platform: <span class="ob-term-v">"${esc(s.platform)}"</span>`);
+  if(s.handleDone) lines.push(`user: <span class="ob-term-v">"${esc(s.handle || 'N/A')}"</span>`);
+  if(s.acct){
+    const role = s.acct==='company' ? `Company · ${s.pos}${s.brand?` · ${s.brand}`:''}` : `Personal · ${s.equipped.join(', ')}`;
+    lines.push(`identity: <span class="ob-term-v">"${esc(role)}"</span>`);
+  }
+  if(s.topic.trim()) lines.push(`topic: <span class="ob-term-v">"${esc(s.topic.trim())}"</span>${s.topicKind?` [${esc(s.topicKind)}]`:''}`);
+  if(s.scanStatus) lines.push(s.scanStatus);
+  if(s.pickedTraits.size) lines.push(`pool: <span class="ob-term-v">[${[...s.pickedTraits].map(t=>`"${esc(t)}"`).join(', ')}]</span>`);
+  if(s.sell || s.dur) lines.push(`style: <span class="ob-term-v">"${esc(s.sell||'…')} / ${esc(s.dur||'…')}"</span>`);
+  if(s.scope || s.gender || s.lang) lines.push(`target: <span class="ob-term-v">"${esc(s.scope==='global'?'Global':s.loc)} · ${esc(s.gender||'…')} · ${esc(s.lang||'…')}"</span>`);
+  if(s.abPick) lines.push(`<span class="ob-term-ok">calibrated: Option ${s.abPick} (${s.abPick==='A'?'Story':'Direct'}) ✓</span>`);
+  return lines;
 }
 function getLocalLangSuggestions(loc){
   const s = String(loc||'').toLowerCase();
@@ -3513,35 +3538,35 @@ function renderTestingOnboarding(body){
 
   let slideHtml = '';
   if(s.slide === 0){
-    // SLIDE 1: Interactive 3D Platform Dock -> @ID -> Personal | Company (ENDS HERE — zero TMI!)
+    // SLIDE 1: Glide-to-Choose Platform Toggle -> @ID (disappears with warm note if skipped!) -> Personal | Company
     slideHtml = `
       <div>
         <h3 class="ob-h">Where do you post most?</h3>
-        <p class="ob-s">Tap or swipe your main platform to begin.</p>
+        <p class="ob-s">Glide or tap your main platform.</p>
       </div>
-      <div class="ob-plat-stage" id="ob-plat-stage">
-        ${OB_PLATFORMS.map((p, i) => {
-          let d = (i - s.platIdx + OB_PLATFORMS.length) % OB_PLATFORMS.length;
-          if(d > 2) d -= OB_PLATFORMS.length;
-          const a = Math.abs(d);
-          const tx = d * 68, ty = a * 7, rot = d * 10, sc = a === 0 ? 1.08 : (a === 1 ? 0.84 : 0.64);
-          const op = a === 2 ? 0.48 : (a === 1 ? 0.82 : 1);
-          return `<button type="button" class="ob-plat-orb ${a===0 && s.platform?'is-center':''}" data-ob-pchoice="${i}" style="--pc:${p.color};z-index:${20-a*5};opacity:${op};transform:translate3d(${tx}px,${ty}px,0) rotate(${rot}deg) scale(${sc})">
-            <svg viewBox="0 0 24 24">${p.svg}</svg><span>${p.id}</span>
-          </button>`;
-        }).join('')}
+      <div class="ob-glide" id="ob-plat-glide">
+        <div class="ob-glide-pill" id="ob-glide-pill" style="opacity:${s.platIdx>=0?1:0};transform:translate3d(${Math.max(0,s.platIdx)*100}%,0,0)"></div>
+        ${OB_PLATFORMS.map((p, i) => `
+          <button type="button" class="ob-glide-btn ${s.platIdx===i?'on':''}" data-ob-gidx="${i}">
+            <svg viewBox="0 0 24 24">${p.svg}</svg><span>${p.short}</span>
+          </button>
+        `).join('')}
       </div>
 
-      <div class="ob-q ${s.platform?'show':''}">
-        <div class="row-between">
-          <span class="eyebrow">Your ${esc(s.platform||'Social')} ID (optional)</span>
-          <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11px;padding:0">Skip →</button>
+      ${s.platform ? (s.handleSkipped ? `
+        <div class="ob-skip-note">It’s for us to know you better, but you can always set it up later.</div>
+      ` : `
+        <div class="ob-q show">
+          <div class="row-between">
+            <span class="eyebrow">Your ${esc(s.platform)} ID</span>
+            <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11px;padding:0">Skip →</button>
+          </div>
+          <div class="row">
+            <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${s.platform.toLowerCase()}_id" style="flex:1">
+            <button type="button" class="ob-chip on" id="ob-ok-handle">OK</button>
+          </div>
         </div>
-        <div class="row">
-          <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${(s.platform||'tiktok').toLowerCase()}_id" style="flex:1">
-          <button type="button" class="ob-chip on" id="ob-ok-handle">OK</button>
-        </div>
-      </div>
+      `) : ''}
 
       <div class="ob-q ${s.handleDone?'show':''}">
         <span class="eyebrow">Are you creating as…</span>
@@ -3588,20 +3613,16 @@ function renderTestingOnboarding(body){
       </div>
     `;
   } else if(s.slide === 2){
-    // SLIDE 3: Live Code-Sorting Terminal + Personalized AI Search Findings!
+    // SLIDE 3: Personalized AI Search Findings (terminal lives persistently at the top!)
     slideHtml = `
       <div>
-        <h3 class="ob-h">Sorting your +humbaprint…</h3>
-        <p class="ob-s">Live AI scan based on everything you shared.</p>
-      </div>
-      <div class="ob-term" id="ob-term">
-        ${s.termLines.map(ln => `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${ln}</span></div>`).join('')}
-        ${s.busyAngles ? `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>analyzing live trends <span class="ob-cursor"></span></span></div>` : ''}
+        <h3 class="ob-h">${s.busyAngles ? 'Researching your topic…' : 'Are these your kind of content?'}</h3>
+        <p class="ob-s">${s.busyAngles ? 'Sorting live findings from your +humbaprint.' : 'Tap any that match your style, or refresh.'}</p>
       </div>
       ${(!s.busyAngles && s.aiAngles.length) ? `
-        <div class="ob-q show" style="padding-top:4px">
+        <div class="ob-q show">
           <div class="row-between">
-            <span style="font-size:13px;font-weight:750;color:#fff">Are these your kind of content?</span>
+            <span class="eyebrow">Suggested Content Angles</span>
             <button type="button" class="text-btn" id="ob-not-really" style="color:var(--warning);font-size:11px;padding:0">Not really ↻</button>
           </div>
           <div class="ob-chip-row">
@@ -3683,7 +3704,7 @@ function renderTestingOnboarding(body){
         <h3 class="ob-h">Sound Check ✨</h3>
         <p class="ob-s">Live hooks for <strong style="color:#fff">${esc(who)}</strong> in <strong style="color:var(--accent)">${esc(s.lang||'your language')}</strong>.</p>
       </div>
-      ${s.busyHooks ? `<div class="ob-term"><div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>writing A/B hooks for "${esc(who)}" <span class="ob-cursor"></span></span></div></div>` : s.abHooks ? `
+      ${s.busyHooks ? `<p class="sub">Writing live A vs B hooks…</p>` : s.abHooks ? `
         <button type="button" class="ob-ab-card ${s.abPick==='A'?'picked':''}" data-ob-ab="A">
           <div class="row-between" style="margin-bottom:5px">
             <span class="eyebrow">Option A · Warm Story</span>
@@ -3698,12 +3719,6 @@ function renderTestingOnboarding(body){
           </div>
           <div style="font-size:13px;font-weight:650">${esc(s.abHooks.b)}</div>
         </button>
-        ${s.abPick ? `
-          <div style="padding:11px 13px;border-radius:14px;border:1px solid var(--accent-border);background:var(--accent-soft)">
-            <div style="font-size:11.5px;font-weight:800;color:var(--accent-hi)">✓ Day-0 Module Learning Calibrated!</div>
-            <p class="sub" style="margin-top:3px;color:#e2e8f0;font-size:11px">${esc(who)} · ${esc(s.topic)} · ${esc(s.lang)} · Hook → <strong>${s.abPick==='A'?'Story / Warm':'Direct / Punchy'}</strong></p>
-          </div>
-        ` : ''}
         <button type="button" class="pill-btn" id="ob-regen-ab" style="align-self:center">↻ Regenerate A vs B</button>
       ` : `<button type="button" class="primary" id="ob-regen-ab" style="width:100%">✨ Generate Sound Check</button>`}
     `;
@@ -3716,48 +3731,63 @@ function renderTestingOnboarding(body){
     || (s.slide===4 && s.scope && s.gender && s.lang)
     || (s.slide===5 && s.abPick);
 
+  const liveLines = buildObTermLines(s);
+  const busyCursor = (s.busyAngles || s.busyHooks)
+    ? `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${s.busyAngles?'grounding live_search…':'writing A/B hooks…'} <span class="ob-cursor"></span></span></div>`
+    : `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span class="ob-cursor"></span></div>`;
+
   body.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:13px;padding-bottom:24px">
+    <div style="display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
       <div class="ob-bars">
         ${[0,1,2,3,4,5].map(i=>`<div class="ob-bar ${i<s.slide?'done':(i===s.slide?'now':'')}"><i></i></div>`).join('')}
       </div>
-      ${slideHtml}
-      <div class="row" style="margin-top:6px">
-        ${s.slide>0?`<button type="button" id="ob-prev" style="width:82px">← Back</button>`:''}
-        <button type="button" class="primary" id="ob-next" style="flex:1" ${canNext?'':'disabled'}>
-          ${s.slide===5 ? 'Done Testing ✨' : (s.slide===1 && canNext ? 'Scan with AI →' : (canNext ? 'Continue →' : 'Complete above to continue'))}
-        </button>
+      <!-- Constant Live Code Terminal across ALL 6 slides -->
+      <div class="ob-term" id="ob-term">
+        ${liveLines.map(ln => `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${ln}</span></div>`).join('')}
+        ${busyCursor}
       </div>
+      ${slideHtml}
+      ${(s.slide > 0 || canNext) ? `
+        <div class="row" style="margin-top:6px;animation:obIn .24s ease">
+          ${s.slide>0?`<button type="button" id="ob-prev" style="width:82px">← Back</button>`:''}
+          ${canNext ? `<button type="button" class="primary" id="ob-next" style="flex:1">
+            ${s.slide===5 ? 'Done Testing ✨' : (s.slide===1 ? 'Scan with AI →' : 'Continue →')}
+          </button>` : ''}
+        </div>
+      ` : ''}
     </div>
   `;
+  const termBox = document.getElementById('ob-term');
+  if(termBox) termBox.scrollTop = termBox.scrollHeight;
 
   const rBtn = document.getElementById('ob-reset-btn');
   if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
 
-  // Slide 1: Interactive 3D Platform Dock + swipe
-  const pStage = document.getElementById('ob-plat-stage');
-  if(pStage){
-    let px0 = 0, swp = false;
-    pStage.onpointerdown = e => { px0 = e.clientX; swp = true; };
-    pStage.onpointerup = e => {
-      if(!swp) return; swp = false;
-      const dx = e.clientX - px0;
-      if(Math.abs(dx) > 30){
-        s.platIdx = (s.platIdx + (dx < 0 ? 1 : -1) + OB_PLATFORMS.length) % OB_PLATFORMS.length;
-        s.platform = OB_PLATFORMS[s.platIdx].id;
-        renderTestingOnboarding(body);
+  // Slide 1: Glide-to-Choose Platform Toggle (touch drag OR tap!)
+  const gWrap = document.getElementById('ob-plat-glide');
+  if(gWrap){
+    let gliding = false;
+    const pickAtX = cx => {
+      const r = gWrap.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(0.999, (cx - r.left - 4) / Math.max(1, r.width - 8)));
+      const idx = Math.floor(rel * OB_PLATFORMS.length);
+      if(idx !== s.platIdx){
+        s.platIdx = idx; s.platform = OB_PLATFORMS[idx].id;
+        const p = document.getElementById('ob-glide-pill');
+        if(p){ p.style.opacity = '1'; p.style.transform = `translate3d(${idx * 100}%,0,0)`; }
+        gWrap.querySelectorAll('.ob-glide-btn').forEach((b,bi)=>b.classList.toggle('on', bi===idx));
       }
     };
-    pStage.querySelectorAll('[data-ob-pchoice]').forEach(b=>b.onclick=()=>{
-      s.platIdx = Number(b.dataset.obPchoice);
-      s.platform = OB_PLATFORMS[s.platIdx].id;
-      renderTestingOnboarding(body);
-    });
+    gWrap.onpointerdown = e => { gliding = true; gWrap.setPointerCapture?.(e.pointerId); pickAtX(e.clientX); };
+    gWrap.onpointermove = e => { if(gliding) pickAtX(e.clientX); };
+    const endGlide = () => { if(!gliding) return; gliding = false; renderTestingOnboarding(body); };
+    gWrap.onpointerup = endGlide;
+    gWrap.onpointercancel = endGlide;
   }
   const skipH = document.getElementById('ob-skip-handle');
-  if(skipH) skipH.onclick = () => { s.handle = ''; s.handleDone = true; renderTestingOnboarding(body); };
+  if(skipH) skipH.onclick = () => { s.handle = ''; s.handleSkipped = true; s.handleDone = true; renderTestingOnboarding(body); };
   const okH = document.getElementById('ob-ok-handle');
-  if(okH) okH.onclick = () => { s.handle = (document.getElementById('ob-in-handle')?.value||'').trim(); s.handleDone = true; renderTestingOnboarding(body); };
+  if(okH) okH.onclick = () => { s.handle = (document.getElementById('ob-in-handle')?.value||'').trim(); s.handleSkipped = false; s.handleDone = true; renderTestingOnboarding(body); };
   body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{ s.acct = b.dataset.obAcct; renderTestingOnboarding(body); });
 
   // Slide 2: Real TYPE A Persona Deck + 5-word topic
@@ -3770,43 +3800,23 @@ function renderTestingOnboarding(body){
     inTopic.oninput = () => {
       const words = inTopic.value.trim().split(/\s+/).filter(Boolean);
       if(words.length > 5) inTopic.value = words.slice(0,5).join(' ');
+      const hadNext = Boolean(s.topic.trim() && s.topicKind);
       s.topic = inTopic.value;
+      const nowNext = Boolean(s.topic.trim() && s.topicKind);
       const cnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
       const wc = document.getElementById('ob-wcnt'); if(wc) wc.textContent = `${cnt} / 5 words`;
-      const nx = document.getElementById('ob-next');
-      if(nx){ const ok = Boolean(s.topic.trim() && s.topicKind); nx.disabled = !ok; nx.textContent = ok ? 'Scan with AI →' : 'Complete above to continue'; }
+      if(hadNext !== nowNext) renderTestingOnboarding(body);
     };
   }
   body.querySelectorAll('[data-ob-kind]').forEach(b=>b.onclick=()=>{ s.topicKind = b.dataset.obKind; renderTestingOnboarding(body); });
 
-  // Slide 3: Live Code-Sorting Terminal + REAL Gemini AI Research (FIXED: destructures {text}!)
+  // Slide 3: Real Gemini AI Research (updates persistent top terminal live!)
   const runSlide3Scan = async (avoidPrev=false) => {
-    if(obTermTimer){ clearInterval(obTermTimer); obTermTimer = 0; }
     s.busyAngles = true;
-    s.termLines = [];
-    const roleStr = s.acct==='company' ? `Company · ${s.pos}` : `Personal · ${s.equipped.join(', ')}`;
-    const queue = [
-      `init <span class="ob-term-v">+humbaprint.scan()</span>`,
-      `platform: <span class="ob-term-v">"${esc(s.platform||'N/A')}"</span>`,
-      `user: <span class="ob-term-v">"${esc(s.handle || 'N/A')}"</span>`,
-      `identity: <span class="ob-term-v">"${esc(roleStr)}"</span>${s.acct==='company' && s.brand ? ` · brand: <span class="ob-term-v">"${esc(s.brand)}"</span>` : ''}`,
-      `topic: <span class="ob-term-v">"${esc(s.topic.trim())}"</span> [${esc(s.topicKind)}]`,
-      `region: <span class="ob-term-v">"${esc(s.loc)}"</span> · grounding: <span class="ob-term-v">${s.topicKind==='brand'?'live_search':'ai_graph'}</span>`
-    ];
-    let qi = 0;
-    const pushLine = () => {
-      if(qi < queue.length){
-        s.termLines.push(queue[qi++]);
-        const tEl = document.getElementById('ob-term');
-        if(tEl) tEl.innerHTML = s.termLines.map(ln=>`<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${ln}</span></div>`).join('')
-          + (s.busyAngles ? `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>sorting relatable_angles[] <span class="ob-cursor"></span></span></div>` : '');
-      } else { clearInterval(obTermTimer); obTermTimer = 0; }
-    };
+    s.scanStatus = `grounding: <span class="ob-term-v">${s.topicKind==='brand'?'live_web_search':'ai_graph'}</span>`;
     renderTestingOnboarding(body);
-    pushLine();
-    obTermTimer = setInterval(pushLine, 260);
-
     try{
+      const roleStr = s.acct==='company' ? `Company · ${s.pos}` : `Personal · ${s.equipped.join(', ')}`;
       const avoidLine = avoidPrev && s.aiAngleHistory.length ? `Do NOT repeat any of these: ${s.aiAngleHistory.join(', ')}.` : '';
       const prompt = `You are +humba AI onboarding researcher.
 User Identity: ${roleStr}${s.acct==='company'&&s.brand?`, Brand: ${s.brand}`:''}
@@ -3820,17 +3830,15 @@ Return ONLY a pure JSON array of 4 short, super-relatable, real-world social med
       const m = rawText.match(/\[[\s\S]*\]/);
       const arr = m ? JSON.parse(m[0]) : [];
       if(Array.isArray(arr) && arr.length){
-        while(qi < queue.length) s.termLines.push(queue[qi++]);
-        s.termLines.push(`<span class="ob-term-ok">matched ${arr.slice(0,4).length} personalized angles ✓</span>`);
         s.aiAngles = arr.slice(0, 4).map(x=>String(x).trim()).filter(Boolean);
         s.aiAngleHistory.push(...s.aiAngles);
         s.pickedAngles.clear();
+        s.scanStatus = `<span class="ob-term-ok">matched ${s.aiAngles.length} personalized angles ✓</span>`;
       } else throw new Error('AI returned unexpected format');
     } catch(err){
-      s.termLines.push(`<span style="color:#f87171">error: ${esc(err.message)}</span>`);
+      s.scanStatus = `<span style="color:#f87171">error: ${esc(err.message)}</span>`;
       toast(`AI Research error: ${err.message}`);
     } finally{
-      if(obTermTimer){ clearInterval(obTermTimer); obTermTimer = 0; }
       s.busyAngles = false;
       renderTestingOnboarding(body);
     }
