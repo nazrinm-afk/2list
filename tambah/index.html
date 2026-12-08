@@ -739,15 +739,20 @@ html.is-standalone-pwa .sheet-head{
   -webkit-tap-highlight-color:transparent;
 }
 .ob-logo-glow{
-  position:absolute;inset:-24px;border-radius:9999px;pointer-events:none;
-  filter:blur(28px);opacity:0;transition:opacity .28s ease;
+  position:absolute;inset:-22px;border-radius:9999px;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,0.24),rgba(255,255,255,0.05) 56%,transparent 78%);
+  filter:blur(26px);opacity:0;transition:opacity .28s ease;
 }
-.ob-logo-item.is-center .ob-logo-glow{opacity:.52}
+.ob-logo-item.is-center .ob-logo-glow{opacity:.85}
 .ob-logo-item svg{
-  position:relative;z-index:2;width:118px;height:118px;
-  stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;
-  filter:drop-shadow(0 14px 26px rgba(0,0,0,0.55));
+  position:relative;z-index:2;width:124px;height:124px;overflow:visible;
+  fill:none;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,0.68));
 }
+.ob-logo-item .lg-halo{stroke:rgba(255,255,255,0.16);stroke-width:4.4}
+.ob-logo-item .lg-body{stroke:url(#ob-lg-body);stroke-width:3.0}
+.ob-logo-item .lg-core{stroke:url(#ob-lg-cavity);stroke-width:1.65}
+.ob-logo-item .lg-spec{stroke:url(#ob-lg-spec);stroke-width:0.85;transform:translate(-0.35px,-0.35px)}
 .ob-logo-meta{
   display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px;text-align:center;
 }
@@ -3417,11 +3422,11 @@ function initHpGlassTabBar(){
    Slide 5: 3D Target Globe -> Local/Global -> Gender -> Language
    Slide 6: Live Brand-Personalized Gemini AI Sound Check (A vs B) */
 const OB_PLATFORMS = [
-  { id:'TikTok',    short:'TikTok',  color:'#25f4ee', glow:'radial-gradient(circle,rgba(37,244,238,0.55),rgba(254,44,85,0.38) 65%,transparent 100%)',  svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
-  { id:'Instagram', short:'IG',      color:'#f472b6', glow:'radial-gradient(circle,rgba(244,114,182,0.55),rgba(251,146,60,0.38) 65%,transparent 100%)', svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>' },
-  { id:'YouTube',   short:'YT',      color:'#ff4b4b', glow:'radial-gradient(circle,rgba(255,75,75,0.58),rgba(239,68,68,0.22) 70%,transparent 100%)',    svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>' },
-  { id:'Threads',   short:'Threads', color:'#f8fafc', glow:'radial-gradient(circle,rgba(248,250,252,0.44),rgba(148,163,184,0.20) 70%,transparent 100%)', svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
-  { id:'Facebook',  short:'FB',      color:'#60a5fa', glow:'radial-gradient(circle,rgba(59,130,246,0.58),rgba(37,99,235,0.22) 70%,transparent 100%)',   svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
+  { id:'TikTok',    short:'TikTok',  svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
+  { id:'Instagram', short:'IG',      svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/>' },
+  { id:'YouTube',   short:'YT',      svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/>' },
+  { id:'Threads',   short:'Threads', svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
+  { id:'Facebook',  short:'FB',      svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
 ];
 let obTest = null, obGlobeRaf = 0, obTermTimer = 0, obBootTimers = [];
 
@@ -3603,10 +3608,34 @@ function renderTestingOnboarding(body){
         <p class="ob-s">Swipe to browse · Tap the logo to choose.</p>
       </div>
       <div class="ob-logo-deck" id="ob-logo-deck">
+        <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ob-lg-body" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+              <stop offset="46%" stop-color="#ffffff" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.52"/>
+            </linearGradient>
+            <linearGradient id="ob-lg-cavity" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#090c14" stop-opacity="0.62"/>
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#090c14" stop-opacity="0.48"/>
+            </linearGradient>
+            <linearGradient id="ob-lg-spec" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.72"/>
+            </linearGradient>
+          </defs>
+        </svg>
         ${OB_PLATFORMS.map((p, i) => `
-          <button type="button" class="ob-logo-item" data-ob-lidx="${i}" style="color:${p.color}" aria-label="${p.id}">
-            <span class="ob-logo-glow" style="background:${p.glow}"></span>
-            <svg viewBox="0 0 24 24">${p.svg}</svg>
+          <button type="button" class="ob-logo-item" data-ob-lidx="${i}" aria-label="${p.id}">
+            <span class="ob-logo-glow"></span>
+            <svg viewBox="0 0 24 24">
+              <g class="lg-halo">${p.svg}</g>
+              <g class="lg-body">${p.svg}</g>
+              <g class="lg-core">${p.svg}</g>
+              <g class="lg-spec">${p.svg}</g>
+            </svg>
           </button>
         `).join('')}
       </div>
@@ -3619,7 +3648,7 @@ function renderTestingOnboarding(body){
         <div class="ob-pop-bg" id="ob-pop-bg">
           <div class="ob-pop-card" id="ob-pop-card">
             <div class="ob-pop-head">
-              <div class="ob-pop-brand" style="color:${curPlat.color}">
+              <div class="ob-pop-brand" style="color:rgba(255,255,255,0.92)">
                 <svg viewBox="0 0 24 24">${curPlat.svg}</svg>
                 <span style="font-size:17px;font-weight:800;color:#f8fafc">${curPlat.id}</span>
               </div>
