@@ -725,47 +725,48 @@ html.is-standalone-pwa .sheet-head{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
-/* Slide 1: One-Piece Borderless Liquid Glass Logo Slabs (shaped as the official logo itself) */
+/* Slide 1: Onboard_Social_Media — Fixed Circular Magnifying Lens + Fanned One-Piece Liquid Glass Logos */
 .ob-logo-deck{
-  position:relative;width:calc(100% + 36px);margin:14px -18px 0;height:276px;
+  position:relative;width:calc(100% + 36px);margin:24px -18px 0;height:256px;
   display:flex;align-items:center;justify-content:center;
   overflow-x:clip;overflow-y:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
 .ob-logo-item{
-  position:absolute;left:50%;top:50%;width:152px;height:152px;margin:-76px 0 0 -76px;
+  position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;
   display:flex;align-items:center;justify-content:center;
   background:transparent;border:none;padding:0;cursor:pointer;
   will-change:transform,opacity,filter;
   -webkit-tap-highlight-color:transparent;
 }
-.ob-logo-glow{
-  position:absolute;inset:-18px;border-radius:9999px;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,0.20),rgba(255,255,255,0.04) 55%,transparent 76%);
-  filter:blur(26px);opacity:0;transition:opacity .28s ease;
-}
-.ob-logo-item.is-center .ob-logo-glow{opacity:.8}
 .ob-logo-slab{
-  position:relative;z-index:2;width:136px;height:136px;
-  background:linear-gradient(142deg,rgba(255,255,255,0.48) 0%,rgba(255,255,255,0.16) 42%,rgba(255,255,255,0.09) 68%,rgba(255,255,255,0.32) 100%);
-  backdrop-filter:blur(18px) saturate(125%);
-  -webkit-backdrop-filter:blur(18px) saturate(125%);
+  position:relative;z-index:2;width:100%;height:100%;
+  background:linear-gradient(142deg,rgba(255,255,255,0.78) 0%,rgba(255,255,255,0.34) 46%,rgba(255,255,255,0.22) 70%,rgba(255,255,255,0.62) 100%);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-position:center;mask-position:center;
   -webkit-mask-size:contain;mask-size:contain;
 }
-.ob-logo-slab::before{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 85% 55% at 24% 16%,rgba(255,255,255,0.52),rgba(255,255,255,0.04) 56%,transparent 78%);
-}
 .ob-logo-slab::after{
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(325deg,rgba(255,255,255,0.22) 0%,transparent 38%);
+  background:linear-gradient(325deg,rgba(255,255,255,0.34) 0%,transparent 38%);
+}
+.ob-mag-lens{
+  position:absolute;left:50%;top:50%;z-index:20;
+  width:156px;height:156px;transform:translate(-50%,-50%);
+  border-radius:50%;border:none;pointer-events:none;
+  backdrop-filter:url(#ob-mag-lens-filter);
+  -webkit-backdrop-filter:blur(1px);
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0.015) 58%,rgba(255,255,255,0.085) 100%);
+  box-shadow:0 22px 46px rgba(0,0,0,0.58),inset 0 1px 1.5px rgba(255,255,255,0.34),inset 0 -1px 2px rgba(255,255,255,0.15);
+}
+.ob-mag-lens::before{
+  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse 70% 42% at 30% 16%,rgba(255,255,255,0.22),transparent 65%);
 }
 .ob-logo-meta{
-  display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;text-align:center;
 }
-.ob-logo-name{font-size:20px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
-.ob-logo-hint{font-size:11.5px;color:var(--muted)}
+.ob-logo-name{font-size:21px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
+.ob-logo-hint{font-size:12px;color:var(--muted)}
 
 /* Slide 1 Pop-up (Username + Creating As together) */
 .ob-pop-bg{
@@ -3438,7 +3439,46 @@ const OB_PLATFORMS = [
 ];
 function obLogoMaskCss(d){
   const uri = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" d="${d}"/></svg>`)}`;
-  return `-webkit-mask-image:url("${uri}");mask-image:url("${uri}")`;
+  return `-webkit-mask-image:url('${uri}');mask-image:url('${uri}')`;
+}
+function ensureObMagLensFilter(){
+  if(document.getElementById('ob-mag-lens-filter')) return;
+  const L = 156, N = 220, half = N * 0.5;
+  const bev = 0.26, mag = 1.48, kInv = 1.40, rgb = 3.0, blurStd = 0.4;
+  const maxDisp = Math.max(14, L * 0.34);
+  const c = document.createElement('canvas');
+  c.width = N; c.height = N;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(N, N);
+  const dd = img.data;
+  for(let y=0;y<N;y++){
+    for(let x=0;x<N;x++){
+      const p4 = (y*N + x) * 4;
+      const rx = (x - half) / half, ry = (y - half) / half;
+      const r = Math.hypot(rx, ry);
+      if(r >= 1.0 || r < 1e-5){ dd[p4]=128; dd[p4+1]=128; dd[p4+2]=128; dd[p4+3]=255; continue; }
+      const nx = rx / r, ny = ry / r;
+      const coreR = Math.max(0.05, 1.0 - bev);
+      let shiftPx = -Math.min(r, coreR) * (L * 0.5) * ((mag - 1.0) / mag);
+      if(r > coreR){
+        const u = (r - coreR) / bev;
+        shiftPx -= Math.pow(u, 1.65) * kInv * 18;
+      }
+      dd[p4]   = Math.max(0, Math.min(255, Math.round(128 + (nx * shiftPx / maxDisp) * 127)));
+      dd[p4+1] = Math.max(0, Math.min(255, Math.round(128 + (ny * shiftPx / maxDisp) * 127)));
+      dd[p4+2] = 128; dd[p4+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const dispUrl = c.toDataURL('image/png');
+  const sR = (maxDisp + rgb * 1.8).toFixed(2);
+  const sG = maxDisp.toFixed(2);
+  const sB = Math.max(0, maxDisp - rgb * 1.8).toFixed(2);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.style.cssText = 'position:absolute;pointer-events:none';
+  svg.innerHTML = `<defs><filter id="ob-mag-lens-filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${L}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blurStd}" edgeMode="duplicate" result="bl"/><feImage href="${dispUrl}" x="0" y="0" width="${L}" height="${L}" preserveAspectRatio="none" result="dm"/><feDisplacementMap in="bl" in2="dm" scale="${sR}" xChannelSelector="R" yChannelSelector="G" result="dR"/><feDisplacementMap in="bl" in2="dm" scale="${sG}" xChannelSelector="R" yChannelSelector="G" result="dG"/><feDisplacementMap in="bl" in2="dm" scale="${sB}" xChannelSelector="R" yChannelSelector="G" result="dB"/><feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR"/><feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG"/><feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB"/><feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/></filter></defs>`;
+  document.body.appendChild(svg);
 }
 let obTest = null, obGlobeRaf = 0, obTermTimer = 0, obBootTimers = [];
 
@@ -3617,19 +3657,19 @@ function renderTestingOnboarding(body){
     slideHtml = `
       <div style="text-align:center;margin-top:24px">
         <h3 class="ob-h" style="font-size:20px">Where do you post most?</h3>
-        <p class="ob-s">Swipe to browse · Tap the logo to choose.</p>
+        <p class="ob-s">Glide your platform into the lens · Tap to choose.</p>
       </div>
       <div class="ob-logo-deck" id="ob-logo-deck">
         ${OB_PLATFORMS.map((p, i) => `
           <button type="button" class="ob-logo-item" data-ob-lidx="${i}" aria-label="${p.id}">
-            <span class="ob-logo-glow"></span>
             <div class="ob-logo-slab" style="${obLogoMaskCss(p.d)}"></div>
           </button>
         `).join('')}
+        <div class="ob-mag-lens" id="ob-mag-lens"></div>
       </div>
       <div class="ob-logo-meta">
         <div class="ob-logo-name" id="ob-logo-name">${curPlat.id}</div>
-        <div class="ob-logo-hint">Tap logo to set up your ${curPlat.id} profile</div>
+        <div class="ob-logo-hint">Tap lens to set up your ${curPlat.id} profile</div>
       </div>
 
       ${s.platPopup ? `
@@ -3920,9 +3960,11 @@ function renderTestingOnboarding(body){
   const rBtn = document.getElementById('ob-reset-btn');
   if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
 
-  // Slide 1: Cardless Giant Social Media Logo Deck (Persona-style 3-layer fan + drag/tap physics)
+  // Slide 1: Onboard_Social_Media — Fixed Circular Magnifying Lens + Fanned One-Piece Liquid Glass Logos
   const lDeck = document.getElementById('ob-logo-deck');
   if(lDeck){
+    ensureObMagLensFilter();
+    const isWebKitOnly = /Safari/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg/i.test(navigator.userAgent);
     const N = OB_PLATFORMS.length;
     const items = [...lDeck.querySelectorAll('.ob-logo-item')];
     const nameEl = document.getElementById('ob-logo-name');
@@ -3941,33 +3983,36 @@ function renderTestingOnboarding(body){
         const rel = wrapRel(i, curPos);
         const ad = Math.abs(rel);
         const sgn = rel < 0 ? -1 : 1;
-        // 3-layer Persona-like fan geometry (cardless giant logos!)
-        let x = 0, y = 0, sc = 1, rot = 0, op = 1, bl = 0;
+        // Curved 3-layer fan underneath the dead-center circular magnifying lens
+        let x = 0, y = 0, sc = 1, rot = 0, op = 1;
         if(ad <= 1){
-          x = rel * 124;
-          y = ad * 16;
-          sc = 1 - ad * 0.38;
+          x = rel * 112;
+          y = ad * 18;
+          sc = 1 - ad * 0.24;
           rot = rel * 14;
-          op = 1 - ad * 0.44;
-          bl = ad * 1.4;
+          op = 1 - ad * 0.36;
         } else {
           const t = Math.min(1, ad - 1);
-          x = sgn * (124 + t * 76);
-          y = 16 + t * 14;
-          sc = 0.62 - t * 0.24;
+          x = sgn * (112 + t * 76);
+          y = 18 + t * 15;
+          sc = 0.76 - t * 0.24;
           rot = sgn * (14 + t * 8);
-          op = 0.56 - t * 0.34;
-          bl = 1.4 + t * 1.8;
+          op = 0.64 - t * 0.36;
         }
+        // On iOS Safari (no SVG backdrop-filter), smoothly magnify inside the circular lens zone!
+        if(isWebKitOnly && ad < 0.85){
+          sc *= 1 + Math.pow(1 - ad / 0.85, 1.5) * 0.44;
+        }
+        const bl = ad * 1.6;
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
-        el.style.opacity = Math.max(0, op).toFixed(3);
-        el.style.filter = bl > 0.08 ? `blur(${bl.toFixed(1)}px)` : 'none';
-        el.style.zIndex = String(Math.round(20 - ad * 6));
+        el.style.opacity = Math.max(0.18, op).toFixed(3);
+        el.style.filter = bl > 0.06 ? `blur(${bl.toFixed(2)}px)` : 'none';
+        el.style.zIndex = String(Math.round(14 - ad * 5));
         el.classList.toggle('is-center', ad < 0.35);
       });
       const p = OB_PLATFORMS[snapped];
       if(nameEl && p) nameEl.textContent = p.id;
-      if(hintEl && p) hintEl.textContent = `Tap logo to set up your ${p.id} profile`;
+      if(hintEl && p) hintEl.textContent = `Tap lens to set up your ${p.id} profile`;
     };
     const tick = () => {
       raf = 0;

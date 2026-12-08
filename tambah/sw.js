@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thumba-pwa-v20261208-07';
+const CACHE_NAME = 'thumba-pwa-v20261208-08';
 const PRECACHE_ASSETS = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', event => {
