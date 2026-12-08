@@ -697,18 +697,33 @@ html.is-standalone-pwa .sheet-head{
 .ob-h{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;color:#f8fafc}
 .ob-s{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.4}
 
-/* Persistent Live Code Terminal (stays at top of every slide after slide indicator) */
+/* Borderless Feathered Live Code Stream (Courier New, starts at Slide 2) */
 .ob-term{
-  border-radius:14px;padding:9px 12px;max-height:92px;overflow-y:auto;scrollbar-width:none;
-  background:rgba(8,10,15,0.86);border:1px solid rgba(56,189,248,0.20);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.55;
-  color:#94a3b8;box-shadow:inset 0 2px 10px rgba(0,0,0,0.48);
+  position:relative;padding:15px 4px;max-height:96px;overflow-y:auto;scrollbar-width:none;
+  background:transparent;border:none;box-shadow:none;
+  font-family:'Courier New',Courier,monospace;font-size:11px;line-height:1.58;
+  color:#94a3b8;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 76%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 76%,transparent 100%);
+  transition:transform .72s cubic-bezier(0.22,1,0.36,1), max-height .65s cubic-bezier(0.22,1,0.36,1);
+  will-change:transform;
+}
+.ob-term.is-boot-center{
+  transform:translateY(24vh);
+  max-height:210px;
 }
 .ob-term::-webkit-scrollbar{display:none}
-.ob-term-line{display:flex;gap:6px;white-space:pre-wrap;word-break:break-word;animation:obIn .2s ease}
+.ob-term-line{display:flex;gap:6px;white-space:pre-wrap;word-break:break-word;animation:obIn .22s ease}
 .ob-term-k{color:#38bdf8}.ob-term-v{color:#e2e8f0}.ob-term-ok{color:#4ade80;font-weight:700}
-.ob-cursor{display:inline-block;width:5.5px;height:11px;background:#38bdf8;vertical-align:-2px;animation:obBlink .8s infinite}
+.ob-cursor{display:inline-block;width:6px;height:11.5px;background:#38bdf8;vertical-align:-2px;animation:obBlink .75s infinite}
 @keyframes obBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.ob-stage-wrap{
+  display:flex;flex-direction:column;gap:12px;
+  transition:opacity .48s ease, transform .48s cubic-bezier(0.22,1,0.36,1);
+}
+.ob-stage-wrap.is-boot-hidden{
+  opacity:0;transform:translateY(22px);pointer-events:none;
+}
 
 /* Glide-to-Choose Social Platform Toggle */
 .ob-glide{
@@ -735,10 +750,11 @@ html.is-standalone-pwa .sheet-head{
 .ob-glide-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ob-glide-btn span{font-size:9px;font-weight:700;letter-spacing:.01em}
 
-.ob-skip-note{
-  font-size:11.5px;color:var(--muted);padding:8px 11px;border-radius:11px;
-  background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.12);
-  line-height:1.45;animation:obIn .24s ease;
+.ob-id-reopen{
+  min-height:0!important;padding:7px 14px!important;border-radius:9999px!important;
+  font-size:12px!important;font-weight:700!important;
+  background:rgba(255,255,255,0.05)!important;border:1px solid var(--line)!important;
+  color:rgba(243,246,251,0.85)!important;animation:obIn .22s ease;
 }
 
 .ob-chip-row{display:flex;flex-wrap:wrap;gap:6px}
@@ -3377,13 +3393,20 @@ const OB_PLATFORMS = [
   { id:'Threads',   short:'Threads',svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
   { id:'Facebook',  short:'FB',     svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
 ];
-let obTest = null, obGlobeRaf = 0, obTermTimer = 0;
+let obTest = null, obGlobeRaf = 0, obTermTimer = 0, obBootTimers = [];
+
+function clearObBootTimers(){
+  obBootTimers.forEach(t => clearTimeout(t));
+  obBootTimers = [];
+}
 
 function resetObTest(){
   if(obTermTimer){ clearInterval(obTermTimer); obTermTimer = 0; }
+  clearObBootTimers();
   const loc = detectDefaultLocation();
   obTest = {
-    slide: 0, platIdx: -1, platform: '', handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
+    slide: 0, booting: false, bootPlayed: false,
+    platIdx: -1, platform: '', handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
     activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
     aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, scanStatus: '',
     traits: ['Warm','Casual','Story','Funny','Bold','Direct','Kampung','Craft'],
@@ -3393,7 +3416,10 @@ function resetObTest(){
   };
 }
 function buildObTermLines(s){
-  const lines = [`init <span class="ob-term-v">+humbaprint.dna()</span>`];
+  const lines = [
+    `regenerate <span class="ob-term-v">dna...</span>`,
+    `execute <span class="ob-term-v">+humbaprint...</span>`
+  ];
   if(s.platform) lines.push(`platform: <span class="ob-term-v">"${esc(s.platform)}"</span>`);
   if(s.handleDone) lines.push(`user: <span class="ob-term-v">"${esc(s.handle || 'N/A')}"</span>`);
   if(s.acct){
@@ -3554,7 +3580,9 @@ function renderTestingOnboarding(body){
       </div>
 
       ${s.platform ? (s.handleSkipped ? `
-        <div class="ob-skip-note">It’s for us to know you better, but you can always set it up later.</div>
+        <div style="display:flex;justify-content:flex-start">
+          <button type="button" class="ob-id-reopen" id="ob-reopen-handle">Your ID</button>
+        </div>
       ` : `
         <div class="ob-q show">
           <div class="row-between">
@@ -3736,29 +3764,91 @@ function renderTestingOnboarding(body){
     ? `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${s.busyAngles?'grounding live_search…':'writing A/B hooks…'} <span class="ob-cursor"></span></span></div>`
     : `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span class="ob-cursor"></span></div>`;
 
+  const showTerm = s.slide >= 1;
+  const isBooting = Boolean(s.booting && s.slide === 1);
+
   body.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
       <div class="ob-bars">
         ${[0,1,2,3,4,5].map(i=>`<div class="ob-bar ${i<s.slide?'done':(i===s.slide?'now':'')}"><i></i></div>`).join('')}
       </div>
-      <!-- Constant Live Code Terminal across ALL 6 slides -->
-      <div class="ob-term" id="ob-term">
-        ${liveLines.map(ln => `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${ln}</span></div>`).join('')}
-        ${busyCursor}
-      </div>
-      ${slideHtml}
-      ${(s.slide > 0 || canNext) ? `
-        <div class="row" style="margin-top:6px;animation:obIn .24s ease">
-          ${s.slide>0?`<button type="button" id="ob-prev" style="width:82px">← Back</button>`:''}
-          ${canNext ? `<button type="button" class="primary" id="ob-next" style="flex:1">
-            ${s.slide===5 ? 'Done Testing ✨' : (s.slide===1 ? 'Scan with AI →' : 'Continue →')}
-          </button>` : ''}
+      ${showTerm ? `
+        <div class="ob-term ${isBooting?'is-boot-center':''}" id="ob-term">
+          ${isBooting ? '' : (liveLines.map(ln => `<div class="ob-term-line"><span class="ob-term-k">&gt;</span><span>${ln}</span></div>`).join('') + busyCursor)}
         </div>
       ` : ''}
+      <div class="ob-stage-wrap ${isBooting?'is-boot-hidden':''}" id="ob-stage-wrap">
+        ${slideHtml}
+        ${(s.slide > 0 || canNext) ? `
+          <div class="row" style="margin-top:6px;animation:obIn .24s ease">
+            ${s.slide>0?`<button type="button" id="ob-prev" style="width:82px">← Back</button>`:''}
+            ${canNext ? `<button type="button" class="primary" id="ob-next" style="flex:1">
+              ${s.slide===5 ? 'Done Testing ✨' : (s.slide===1 ? 'Scan with AI →' : 'Continue →')}
+            </button>` : ''}
+          </div>
+        ` : ''}
+      </div>
     </div>
   `;
   const termBox = document.getElementById('ob-term');
-  if(termBox) termBox.scrollTop = termBox.scrollHeight;
+  if(termBox && !isBooting) termBox.scrollTop = termBox.scrollHeight;
+
+  if(isBooting && termBox){
+    clearObBootTimers();
+    const role = s.acct==='company' ? `Company · ${s.pos}` : `Personal · ${s.equipped.join(', ')}`;
+    const steps = [
+      { ms: 60,   html: `regenerate <span class="ob-term-v">dna.</span>` },
+      { ms: 420,  html: `execute <span class="ob-term-v">+humba....</span>`, id:'ob-boot-exec' },
+      { ms: 840,  patchId:'ob-boot-exec', html: `execute <span class="ob-term-v">+humba.... print.</span>` },
+      { ms: 1120, html: `platform: <span class="ob-term-v">"${esc(s.platform)}"</span>` },
+      { ms: 1340, html: `user: <span class="ob-term-v">"${esc(s.handle || 'N/A')}"</span>` },
+      { ms: 1560, html: `identity: <span class="ob-term-v">"${esc(role)}"</span>` },
+      { ms: 1780, html: `<span class="ob-term-ok">+humbaprint synced ✓</span>` }
+    ];
+    const renderCursor = () => {
+      const old = termBox.querySelector('.ob-boot-cur');
+      if(old) old.remove();
+      const cur = document.createElement('div');
+      cur.className = 'ob-term-line ob-boot-cur';
+      cur.innerHTML = `<span class="ob-term-k">&gt;</span><span class="ob-cursor"></span>`;
+      termBox.appendChild(cur);
+      termBox.scrollTop = termBox.scrollHeight;
+    };
+    renderCursor();
+    steps.forEach(st => {
+      obBootTimers.push(setTimeout(() => {
+        if(!document.getElementById('ob-term')) return;
+        if(st.patchId){
+          const target = document.getElementById(st.patchId);
+          if(target) target.innerHTML = st.html;
+        } else {
+          const cur = termBox.querySelector('.ob-boot-cur');
+          const row = document.createElement('div');
+          row.className = 'ob-term-line';
+          row.innerHTML = `<span class="ob-term-k">&gt;</span><span${st.id?` id="${st.id}"`:''}>${st.html}</span>`;
+          if(cur) termBox.insertBefore(row, cur); else termBox.appendChild(row);
+        }
+        termBox.scrollTop = termBox.scrollHeight;
+      }, st.ms));
+    });
+    // Glide seamlessly from middle of screen up under the slide indicator
+    obBootTimers.push(setTimeout(() => {
+      const tb = document.getElementById('ob-term');
+      if(tb){
+        tb.classList.remove('is-boot-center');
+        tb.scrollTop = tb.scrollHeight;
+      }
+    }, 2050));
+    // Reveal Slide 2 content smoothly right as the code stream settles at the top
+    obBootTimers.push(setTimeout(() => {
+      s.booting = false;
+      s.bootPlayed = true;
+      const stage = document.getElementById('ob-stage-wrap');
+      if(stage) stage.classList.remove('is-boot-hidden');
+      const tb = document.getElementById('ob-term');
+      if(tb) tb.scrollTop = tb.scrollHeight;
+    }, 2380));
+  }
 
   const rBtn = document.getElementById('ob-reset-btn');
   if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
@@ -3786,6 +3876,8 @@ function renderTestingOnboarding(body){
   }
   const skipH = document.getElementById('ob-skip-handle');
   if(skipH) skipH.onclick = () => { s.handle = ''; s.handleSkipped = true; s.handleDone = true; renderTestingOnboarding(body); };
+  const reopenH = document.getElementById('ob-reopen-handle');
+  if(reopenH) reopenH.onclick = () => { s.handleSkipped = false; renderTestingOnboarding(body); document.getElementById('ob-in-handle')?.focus(); };
   const okH = document.getElementById('ob-ok-handle');
   if(okH) okH.onclick = () => { s.handle = (document.getElementById('ob-in-handle')?.value||'').trim(); s.handleSkipped = false; s.handleDone = true; renderTestingOnboarding(body); };
   body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{ s.acct = b.dataset.obAcct; renderTestingOnboarding(body); });
@@ -3935,11 +4027,17 @@ Return ONLY valid JSON: {"a":"...","b":"..."}`;
   body.querySelectorAll('[data-ob-ab]').forEach(b=>b.onclick=()=>{ s.abPick = b.dataset.obAb; renderTestingOnboarding(body); });
 
   const prevBtn = document.getElementById('ob-prev');
-  if(prevBtn) prevBtn.onclick = () => { s.slide = Math.max(0, s.slide-1); renderTestingOnboarding(body); };
+  if(prevBtn) prevBtn.onclick = () => { clearObBootTimers(); s.booting = false; s.slide = Math.max(0, s.slide-1); renderTestingOnboarding(body); };
   const nextBtn = document.getElementById('ob-next');
   if(nextBtn) nextBtn.onclick = () => {
     if(s.slide < 5){
+      const fromSlide = s.slide;
       s.slide++;
+      if(fromSlide === 0 && s.slide === 1){
+        s.booting = true;
+        renderTestingOnboarding(body);
+        return;
+      }
       if(s.slide === 2){ runSlide3Scan(false); return; }
       renderTestingOnboarding(body);
       if(s.slide === 5 && !s.abHooks) runSoundCheckAI();
