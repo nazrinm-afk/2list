@@ -725,14 +725,14 @@ html.is-standalone-pwa .sheet-head{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
-/* Slide 1: Onboard_Social_Media — Fixed Circular Magnifying Lens + Fanned One-Piece Liquid Glass Logos */
+/* Slide 1: Onboard_Social_Media — Exact Locked Spec (Lens=136px, Icon=74px, Spread=80px, Tilt=13°, ArcY=7px) */
 .ob-logo-deck{
-  position:relative;width:calc(100% + 36px);margin:24px -18px 0;height:256px;
+  position:relative;width:calc(100% + 36px);margin:24px -18px 0;height:240px;
   display:flex;align-items:center;justify-content:center;
   overflow-x:clip;overflow-y:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
 .ob-logo-item{
-  position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;
+  position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;
   display:flex;align-items:center;justify-content:center;
   background:transparent;border:none;padding:0;cursor:pointer;
   will-change:transform,opacity,filter;
@@ -740,28 +740,20 @@ html.is-standalone-pwa .sheet-head{
 }
 .ob-logo-slab{
   position:relative;z-index:2;width:100%;height:100%;
-  background:linear-gradient(142deg,rgba(255,255,255,0.78) 0%,rgba(255,255,255,0.34) 46%,rgba(255,255,255,0.22) 70%,rgba(255,255,255,0.62) 100%);
+  background:linear-gradient(142deg,rgba(255,255,255,1.0) 0%,rgba(255,255,255,0.43) 46%,rgba(255,255,255,0.28) 70%,rgba(255,255,255,0.80) 100%);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-position:center;mask-position:center;
   -webkit-mask-size:contain;mask-size:contain;
 }
-.ob-logo-slab::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(325deg,rgba(255,255,255,0.34) 0%,transparent 38%);
-}
 .ob-mag-lens{
   position:absolute;left:50%;top:50%;z-index:20;
-  width:156px;height:156px;transform:translate(-50%,-50%);
+  width:136px;height:136px;transform:translate(-50%,-50%);
   border-radius:50%;border:none;pointer-events:none;overflow:hidden;
   background:transparent;
-  box-shadow:0 22px 46px rgba(0,0,0,0.62),inset 0 1px 1.5px rgba(255,255,255,0.34),inset 0 -1px 2px rgba(255,255,255,0.16);
+  box-shadow:0 20px 42px rgba(0,0,0,0.58),inset 0 1px 1.5px rgba(255,255,255,0.10),inset 0 -1px 2px rgba(255,255,255,0.045);
 }
 .ob-mag-gl{
   position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none;
-}
-.ob-mag-lens::before{
-  content:'';position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;
-  background:radial-gradient(ellipse 70% 42% at 30% 16%,rgba(255,255,255,0.22),transparent 65%);
 }
 .ob-logo-meta{
   display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;text-align:center;
@@ -3444,12 +3436,15 @@ function obLogoMaskCss(d){
 }
 function createObMagLensGL(canvas){
   if(!canvas) return null;
-  const L = 156, DPR = Math.min(2, window.devicePixelRatio || 1);
+  // Exact 1:1 Onboard_Social_Media Locked Spec:
+  // LENS: Mag=1.00x | K=1.70 | RGB=6.5px | Bevel=26% | Blur=0.4px | Tint=4% | Rim=10% | Spec=0%
+  // LOGO: Blur=0.0px | SideBlur=2.8px | Frost=100% | Rim=0% | Spec=0% | BevLit=1%
+  // GEOM: Lens=136px | Icon=74px | Spread=80px | Tilt=13° | ArcY=7px
+  const L = 136, ICO = 74, DPR = Math.min(2, window.devicePixelRatio || 1);
   const W = Math.round(L * DPR), H = Math.round(L * DPR);
   canvas.width = W; canvas.height = H;
 
-  // Offscreen scene mirror (larger than lens so bevel inversion can sample outside edges!)
-  const PAD = 64, SW = (L + PAD * 2) * DPR, SH = (L + PAD * 2) * DPR;
+  const PAD = 72, SW = Math.round((L + PAD * 2) * DPR), SH = Math.round((L + PAD * 2) * DPR);
   const scene = document.createElement('canvas');
   scene.width = SW; scene.height = SH;
   const sctx = scene.getContext('2d');
@@ -3463,49 +3458,53 @@ function createObMagLensGL(canvas){
   const fs = `precision highp float;
     uniform sampler2D uTex;
     uniform float uScaleToScene;
+    uniform vec2 uBlurStep;
     varying vec2 vUv;
-    vec4 samp(vec2 p){
+    vec4 sampRaw(vec2 p){
       vec2 uv = p * uScaleToScene + 0.5;
       uv.y = 1.0 - uv.y;
       return texture2D(uTex, clamp(uv, 0.002, 0.998));
     }
+    vec4 samp(vec2 p){
+      // Subtle 0.4px optical micro-blur (exact Blur=0.4px)
+      vec4 c = sampRaw(p) * 0.52;
+      c += sampRaw(p + vec2( uBlurStep.x, 0.0)) * 0.12;
+      c += sampRaw(p + vec2(-uBlurStep.x, 0.0)) * 0.12;
+      c += sampRaw(p + vec2(0.0,  uBlurStep.y)) * 0.12;
+      c += sampRaw(p + vec2(0.0, -uBlurStep.y)) * 0.12;
+      return c;
+    }
     void main(){
-      vec2 p = vUv * 2.0 - 1.0; // -1..1 inside circular lens
+      vec2 p = vUv * 2.0 - 1.0; // -1..1 inside 136px circular lens (radius = 68px)
       float r = length(p);
       if(r > 1.0) discard;
       vec2 n = r > 0.0001 ? p / r : vec2(0.0);
 
-      // Exact Onboard_Social_Media Circular Magnifier Optics:
-      // Convex Magnification (1.48x) + Steep Inverted Bevel (26%, K=1.45) + RGB Dispersion!
+      // Exact 1:1 simulator math: Mag=1.00x (ZERO center distortion / ZERO center RGB!),
+      // Bevel=26% (coreR=0.74), K=1.70, RGB=6.5px strictly inside bevel ring!
       float bev = 0.26;
       float coreR = 1.0 - bev;
-      float magFactor = 1.0 / 1.48; // 0.6757 -> pulls sample inward -> 1.48x kanta pembesar!
-      float radial = min(r, coreR) * magFactor;
-      float bevelPull = 0.0;
+      float shiftPx = 0.0;
       if(r > coreR){
         float u = (r - coreR) / bev;
-        // Steep inverted edge reflection along circular bevel
-        bevelPull = pow(u, 1.65) * 0.58;
+        shiftPx = -pow(u, 1.65) * 1.70 * 18.0;
       }
-      float baseR = radial - bevelPull;
-      float rgbSpread = (0.018 + (r > coreR ? pow((r - coreR)/bev, 1.35) * 0.095 : r * 0.014));
+      float maxDisp = 136.0 * 0.34; // 46.24
+      float rgbRatio = (6.5 * 1.8) / maxDisp; // 0.25303
+      float halfL = 68.0;
 
-      vec2 pR = n * (baseR - rgbSpread);
-      vec2 pG = n * baseR;
-      vec2 pB = n * (baseR + rgbSpread);
+      vec2 pR = p + n * ((shiftPx * (1.0 + rgbRatio)) / halfL);
+      vec2 pG = p + n * ( shiftPx / halfL);
+      vec2 pB = p + n * ((shiftPx * (1.0 - rgbRatio)) / halfL);
 
-      // Subtle 0.4px micro-blur + RGB chromatic channel split
-      float cr = samp(pR).r;
-      float cg = samp(pG).g;
-      float cb = samp(pB).b;
-      vec3 col = vec3(cr, cg, cb);
+      vec3 col = vec3(samp(pR).r, samp(pG).g, samp(pB).b);
 
-      // Glass surface tint (6%) + circular bevel catchlight rim (34%)
-      float edgeGlow = smoothstep(0.68, 0.99, r);
-      float topLeft = max(0.0, dot(n, normalize(vec2(-0.72, 0.72))));
-      float botRight = max(0.0, dot(n, normalize(vec2(0.72, -0.72))));
-      col += vec3(0.055) * (0.4 + 0.6 * edgeGlow);
-      col += vec3(0.34) * pow(edgeGlow, 2.2) * (0.28 + 0.85 * topLeft + 0.45 * botRight);
+      // Exact Tint=4% (0.04) + Rim=10% (0.10) + Spec=0%
+      float radialGrad = mix(0.04, 0.057, smoothstep(0.0, 1.0, r));
+      col += vec3(radialGrad);
+      float rimBand = smoothstep(0.84, 0.995, r);
+      float topLight = max(0.0, dot(n, normalize(vec2(-0.5, 0.86))));
+      col += vec3(0.10) * pow(rimBand, 2.4) * (0.35 + 0.65 * topLight);
 
       float aa = 1.0 - smoothstep(0.975, 1.0, r);
       gl_FragColor = vec4(col * aa, aa);
@@ -3536,11 +3535,12 @@ function createObMagLensGL(canvas){
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1f(gl.getUniformLocation(prog, 'uScaleToScene'), (L * 0.5) / (L + PAD * 2));
+  gl.uniform2f(gl.getUniformLocation(prog, 'uBlurStep'), 0.4 / (L * 0.5), 0.4 / (L * 0.5));
 
   return {
     render(states){
-      // 1. Paint crisp dark backdrop + all 5 official fanned logos into offscreen mirror
       sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.filter = 'none';
       sctx.fillStyle = '#080a0f';
       sctx.fillRect(0, 0, SW, SH);
 
@@ -3552,19 +3552,22 @@ function createObMagLensGL(canvas){
         sctx.rotate(st.rot * Math.PI / 180);
         sctx.scale(st.sc, st.sc);
         sctx.globalAlpha = st.op;
-        const icoPx = 72 * DPR;
+        if(st.bl > 0.05) sctx.filter = `blur(${(st.bl * DPR).toFixed(1)}px)`;
+        const icoPx = ICO * DPR;
         sctx.translate(-icoPx * 0.5, -icoPx * 0.5);
         sctx.scale(icoPx / 24, icoPx / 24);
+        // Exact Frost=100% logo slab gradient
         const grad = sctx.createLinearGradient(0, 0, 24, 24);
-        grad.addColorStop(0, 'rgba(255,255,255,0.92)');
-        grad.addColorStop(0.5, 'rgba(255,255,255,0.52)');
-        grad.addColorStop(1, 'rgba(255,255,255,0.82)');
+        grad.addColorStop(0, 'rgba(255,255,255,1.0)');
+        grad.addColorStop(0.46, 'rgba(255,255,255,0.43)');
+        grad.addColorStop(0.70, 'rgba(255,255,255,0.28)');
+        grad.addColorStop(1, 'rgba(255,255,255,0.80)');
         sctx.fillStyle = grad;
         sctx.fill(paths[st.idx]);
         sctx.restore();
       }
+      sctx.filter = 'none';
 
-      // 2. Upload scene texture & draw GPU refracted Circular Magnifying Glass!
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -4077,30 +4080,30 @@ function renderTestingOnboarding(body){
         const rel = wrapRel(i, curPos);
         const ad = Math.abs(rel);
         const sgn = rel < 0 ? -1 : 1;
-        // Curved 3-layer fan underneath the dead-center circular magnifying lens
+        // Exact Locked GEOM: Spread=80px | Tilt=13° | ArcY=7px | SideBlur=2.8px
         let x = 0, y = 0, sc = 1, rot = 0, op = 1;
         if(ad <= 1){
-          x = rel * 112;
-          y = ad * 18;
+          x = rel * 80;
+          y = ad * 7;
           sc = 1 - ad * 0.24;
-          rot = rel * 14;
+          rot = rel * 13;
           op = 1 - ad * 0.36;
         } else {
           const t = Math.min(1, ad - 1);
-          x = sgn * (112 + t * 76);
-          y = 18 + t * 15;
+          x = sgn * (80 + t * 54.4);
+          y = 7 + t * 5.95;
           sc = 0.76 - t * 0.24;
-          rot = sgn * (14 + t * 8);
+          rot = sgn * (13 + t * 7.15);
           op = 0.64 - t * 0.36;
         }
         const z = Math.round(14 - ad * 5);
-        const bl = ad * 1.6;
+        const bl = ad * 2.8;
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
         el.style.opacity = Math.max(0.18, op).toFixed(3);
         el.style.filter = bl > 0.06 ? `blur(${bl.toFixed(2)}px)` : 'none';
         el.style.zIndex = String(z);
         el.classList.toggle('is-center', ad < 0.35);
-        glStates.push({ idx:i, x, y, sc, rot, op:Math.max(0.18, op), z });
+        glStates.push({ idx:i, x, y, sc, rot, op:Math.max(0.18, op), z, bl });
       });
       if(magGL) magGL.render(glStates);
       const p = OB_PLATFORMS[snapped];
@@ -4130,7 +4133,7 @@ function renderTestingOnboarding(body){
         try{ lDeck.setPointerCapture?.(capturedId); }catch(_){}
         capturedId = null;
       }
-      curPos = startPos - dx / 135;
+      curPos = startPos - dx / 80;
       targetPos = curPos;
       layoutLogos();
     };
