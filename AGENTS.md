@@ -49,6 +49,14 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
   - **L2**: `K=3.05 | Blur=16.0px | RGB=7.0px | Bevel=33% | Tint=0% | Spec=5% | Wob=100% | Col=1% | Shd=ON`
   - **L3**: `K=2.75 | Blur=2.6px | RGB=4.8px | Bevel=33% | Tint=10% | Spec=0% | Wob=100% | Col=0% | Shd=ON`
 
+### 4. Official `+humba` Slide 1 Selector Preset: `Onboard_Social_Media`
+- **Reference Atomizer**: `slide1_glass_logos_sim.html` (preserve as core reference for `Onboard_Social_Media`).
+- **Architecture**: Fixed center **Circular Liquid Glass Magnifying Lens** (`kanta pembesar`, single borderless round layer, dead-center `filterUnits="userSpaceOnUse"` with explicit pixel `width/height` on `<feImage>` so Chromium never shifts the magnified image to upper-left) + **fanned official one-piece Liquid Glass social media logos** (NO pill/track background, NO card rectangle, NO outline strokes) gliding underneath.
+- **Official Solid Silhouettes Only**: Always use exact official solid brand silhouettes (`TikTok`, `Instagram`, `YouTube`, `Threads` Meta `@`-loop, `Facebook`) via single-quoted `url('data:image/svg+xml,...')` CSS masks (never double-quoted inside HTML `style="..."`).
+- **Locked `ONE-PIECE LIQUID GLASS LOGOS` Values**:
+  - `Size=196px | Blur=0px | Frost=23% | Spec=0% | Rim=34% | Ambient=0% | Spread=168px`
+- **Slide 1 Interaction**: Swipe/drag fanned logos under the center circular magnifying lens; tap the center lens to open the unified **Pop-Up** (`Your [Platform] ID` with `Skip →` collapsing to a `Your ID` pill button + `Are you creating as… Personal | Company` + auto-revealing `Continue →` that launches the Slide 1→2 borderless feathered `Courier New` DNA boot glide).
+
 
 ---
 
