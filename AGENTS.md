@@ -56,7 +56,7 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
 - **Locked `Onboard_Social_Media` Values**:
   - **LENS**: `Mag=1.00x | K=1.70 | RGB=6.5px | Bevel=26% | Blur=0.4px | Tint=4% | Rim=10% | Spec=0%` (unwarped crystal-clear center with ZERO center RGB; inverted bevel + RGB dispersion strictly inside the 26% circular bevel ring; rendered via 60fps WebGL1 GPU shader on iOS Safari PWA).
   - **LOGO**: `Blur=0.0px | SideBlur=2.8px | K=0.95 | RGB=1.5px | Bevel=8% | Frost=100% | Rim=0% | Spec=0% | BevLit=1%`
-  - **GEOM**: `Lens=136px | Icon=74px | Spread=80px | Tilt=13° | ArcY=7px`
+  - **GEOM**: `Lens=136px | Icon=74px | Spread=94px | Tilt=13° | ArcY=7px`
 - **Slide 1 Interaction**: Swipe/drag fanned logos under the center circular magnifying lens; tap the center lens to open the unified **Pop-Up** (`Your [Platform] ID` with `Skip →` collapsing to a `Your ID` pill button + `Are you creating as… Personal | Company` + auto-revealing `Continue →` that launches the Slide 1→2 borderless feathered `Courier New` DNA boot glide).
 
 

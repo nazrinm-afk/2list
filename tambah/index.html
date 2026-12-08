@@ -725,7 +725,7 @@ html.is-standalone-pwa .sheet-head{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
-/* Slide 1: Onboard_Social_Media — Exact Locked Spec (Lens=136px, Icon=74px, Spread=80px, Tilt=13°, ArcY=7px) */
+/* Slide 1: Onboard_Social_Media — Exact Locked Spec (Lens=136px, Icon=74px, Spread=94px, Tilt=13°, ArcY=7px) */
 .ob-logo-deck{
   position:relative;width:calc(100% + 36px);margin:24px -18px 0;height:240px;
   display:flex;align-items:center;justify-content:center;
@@ -4080,17 +4080,17 @@ function renderTestingOnboarding(body){
         const rel = wrapRel(i, curPos);
         const ad = Math.abs(rel);
         const sgn = rel < 0 ? -1 : 1;
-        // Exact Locked GEOM: Spread=80px | Tilt=13° | ArcY=7px | SideBlur=2.8px
+        // Exact Locked GEOM: Spread=94px | Tilt=13° | ArcY=7px | SideBlur=2.8px
         let x = 0, y = 0, sc = 1, rot = 0, op = 1;
         if(ad <= 1){
-          x = rel * 80;
+          x = rel * 94;
           y = ad * 7;
           sc = 1 - ad * 0.24;
           rot = rel * 13;
           op = 1 - ad * 0.36;
         } else {
           const t = Math.min(1, ad - 1);
-          x = sgn * (80 + t * 54.4);
+          x = sgn * (94 + t * 63.92);
           y = 7 + t * 5.95;
           sc = 0.76 - t * 0.24;
           rot = sgn * (13 + t * 7.15);
@@ -4133,7 +4133,7 @@ function renderTestingOnboarding(body){
         try{ lDeck.setPointerCapture?.(capturedId); }catch(_){}
         capturedId = null;
       }
-      curPos = startPos - dx / 80;
+      curPos = startPos - dx / 94;
       targetPos = curPos;
       layoutLogos();
     };
