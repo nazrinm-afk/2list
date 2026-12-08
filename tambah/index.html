@@ -3480,14 +3480,14 @@ function createObMagLensGL(canvas){
       if(r > 1.0) discard;
       vec2 n = r > 0.0001 ? p / r : vec2(0.0);
 
-      // Exact 1:1 simulator math: Mag=1.00x (ZERO center distortion / ZERO center RGB!),
-      // Bevel=26% (coreR=0.74), K=1.70, RGB=6.5px strictly inside bevel ring!
+      // Exact 1:1 SVG feDisplacementMap math (includes the 0.5 factor of (map - 0.5)!):
+      // Mag=1.00x (ZERO center distortion / ZERO center RGB!), Bevel=26% (coreR=0.74), K=1.70, RGB=6.5px!
       float bev = 0.26;
       float coreR = 1.0 - bev;
       float shiftPx = 0.0;
       if(r > coreR){
         float u = (r - coreR) / bev;
-        shiftPx = -pow(u, 1.65) * 1.70 * 18.0;
+        shiftPx = -0.5 * pow(u, 1.65) * 1.70 * 18.0;
       }
       float maxDisp = 136.0 * 0.34; // 46.24
       float rgbRatio = (6.5 * 1.8) / maxDisp; // 0.25303
