@@ -725,30 +725,60 @@ html.is-standalone-pwa .sheet-head{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
-/* Glide-to-Choose Social Platform Toggle */
-.ob-glide{
-  position:relative;display:grid;grid-template-columns:repeat(5,1fr);
-  padding:4px;border-radius:9999px;
-  background:rgba(255,255,255,0.045);border:1px solid var(--line);
-  touch-action:none;user-select:none;-webkit-user-select:none;
+/* Slide 1: Cardless Giant Social Media Logo Deck (Persona-style 3-layer fan, NO cards) */
+.ob-logo-deck{
+  position:relative;width:calc(100% + 36px);margin:14px -18px 0;height:268px;
+  display:flex;align-items:center;justify-content:center;
+  overflow-x:clip;overflow-y:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
-.ob-glide-pill{
-  position:absolute;top:4px;bottom:4px;left:4px;
-  width:calc((100% - 8px) / 5);border-radius:9999px;pointer-events:none;z-index:1;
-  background:linear-gradient(135deg,rgba(186,230,253,0.24),rgba(56,189,248,0.28));
-  border:1px solid rgba(56,189,248,0.52);
-  box-shadow:0 4px 14px rgba(56,189,248,0.24);
-  transition:transform .26s cubic-bezier(0.22,1.4,0.36,1), opacity .18s ease;
+.ob-logo-item{
+  position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;
+  display:flex;align-items:center;justify-content:center;
+  background:transparent;border:none;padding:0;cursor:pointer;
+  will-change:transform,opacity,filter;
+  -webkit-tap-highlight-color:transparent;
 }
-.ob-glide-btn{
-  position:relative;z-index:2;min-height:0!important;padding:7px 2px!important;
-  border:none!important;background:transparent!important;border-radius:9999px!important;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  color:var(--muted)!important;cursor:pointer;transform:none!important;
+.ob-logo-glow{
+  position:absolute;inset:-24px;border-radius:9999px;pointer-events:none;
+  filter:blur(28px);opacity:0;transition:opacity .28s ease;
 }
-.ob-glide-btn.on{color:#fff!important}
-.ob-glide-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ob-glide-btn span{font-size:9px;font-weight:700;letter-spacing:.01em}
+.ob-logo-item.is-center .ob-logo-glow{opacity:.52}
+.ob-logo-item svg{
+  position:relative;z-index:2;width:118px;height:118px;
+  stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,0.55));
+}
+.ob-logo-meta{
+  display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px;text-align:center;
+}
+.ob-logo-name{font-size:20px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
+.ob-logo-hint{font-size:11.5px;color:var(--muted)}
+
+/* Slide 1 Pop-up (Username + Creating As together) */
+.ob-pop-bg{
+  position:fixed;inset:0;z-index:95;
+  background:rgba(4,6,11,0.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:obFade .2s ease;
+}
+@keyframes obFade{from{opacity:0}to{opacity:1}}
+.ob-pop-card{
+  width:100%;max-width:348px;border-radius:26px;padding:20px 18px 18px;
+  background:linear-gradient(160deg,rgba(24,29,42,0.92),rgba(12,15,22,0.96));
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 28px 70px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.10);
+  display:flex;flex-direction:column;gap:14px;
+  animation:obPopIn .26s cubic-bezier(0.22,1.25,0.36,1);
+}
+@keyframes obPopIn{from{opacity:0;transform:scale(0.92) translateY(14px)}to{opacity:1;transform:none}}
+.ob-pop-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ob-pop-brand{display:flex;align-items:center;gap:10px}
+.ob-pop-brand svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ob-pop-close{
+  width:30px;height:30px;min-height:0!important;padding:0!important;border-radius:9999px!important;
+  background:rgba(255,255,255,0.06)!important;border:1px solid var(--line)!important;
+  color:var(--muted)!important;font-size:14px!important;display:flex;align-items:center;justify-content:center;
+}
 
 .ob-id-reopen{
   min-height:0!important;padding:7px 14px!important;border-radius:9999px!important;
@@ -3387,11 +3417,11 @@ function initHpGlassTabBar(){
    Slide 5: 3D Target Globe -> Local/Global -> Gender -> Language
    Slide 6: Live Brand-Personalized Gemini AI Sound Check (A vs B) */
 const OB_PLATFORMS = [
-  { id:'TikTok',    short:'TikTok', svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
-  { id:'Instagram', short:'IG',     svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>' },
-  { id:'YouTube',   short:'YT',     svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>' },
-  { id:'Threads',   short:'Threads',svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
-  { id:'Facebook',  short:'FB',     svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
+  { id:'TikTok',    short:'TikTok',  color:'#25f4ee', glow:'radial-gradient(circle,rgba(37,244,238,0.55),rgba(254,44,85,0.38) 65%,transparent 100%)',  svg:'<path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>' },
+  { id:'Instagram', short:'IG',      color:'#f472b6', glow:'radial-gradient(circle,rgba(244,114,182,0.55),rgba(251,146,60,0.38) 65%,transparent 100%)', svg:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>' },
+  { id:'YouTube',   short:'YT',      color:'#ff4b4b', glow:'radial-gradient(circle,rgba(255,75,75,0.58),rgba(239,68,68,0.22) 70%,transparent 100%)',    svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>' },
+  { id:'Threads',   short:'Threads', color:'#f8fafc', glow:'radial-gradient(circle,rgba(248,250,252,0.44),rgba(148,163,184,0.20) 70%,transparent 100%)', svg:'<path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/>' },
+  { id:'Facebook',  short:'FB',      color:'#60a5fa', glow:'radial-gradient(circle,rgba(59,130,246,0.58),rgba(37,99,235,0.22) 70%,transparent 100%)',   svg:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
 ];
 let obTest = null, obGlobeRaf = 0, obTermTimer = 0, obBootTimers = [];
 
@@ -3406,7 +3436,7 @@ function resetObTest(){
   const loc = detectDefaultLocation();
   obTest = {
     slide: 0, booting: false, bootPlayed: false,
-    platIdx: -1, platform: '', handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
+    platIdx: 0, platform: '', platPopup: false, handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
     activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
     aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, scanStatus: '',
     traits: ['Warm','Casual','Story','Funny','Bold','Direct','Kampung','Craft'],
@@ -3564,45 +3594,66 @@ function renderTestingOnboarding(body){
 
   let slideHtml = '';
   if(s.slide === 0){
-    // SLIDE 1: Glide-to-Choose Platform Toggle -> @ID (disappears with warm note if skipped!) -> Personal | Company
+    // SLIDE 1: Cardless Giant Social Media Logo Deck (Persona-style fan, NO cards) + Pop-up for Username & Creating As
+    const curPlat = OB_PLATFORMS[s.platIdx] || OB_PLATFORMS[0];
+    const popCanNext = Boolean(s.acct);
     slideHtml = `
-      <div>
-        <h3 class="ob-h">Where do you post most?</h3>
-        <p class="ob-s">Glide or tap your main platform.</p>
+      <div style="text-align:center;margin-top:24px">
+        <h3 class="ob-h" style="font-size:20px">Where do you post most?</h3>
+        <p class="ob-s">Swipe to browse · Tap the logo to choose.</p>
       </div>
-      <div class="ob-glide" id="ob-plat-glide">
-        <div class="ob-glide-pill" id="ob-glide-pill" style="opacity:${s.platIdx>=0?1:0};transform:translate3d(${Math.max(0,s.platIdx)*100}%,0,0)"></div>
+      <div class="ob-logo-deck" id="ob-logo-deck">
         ${OB_PLATFORMS.map((p, i) => `
-          <button type="button" class="ob-glide-btn ${s.platIdx===i?'on':''}" data-ob-gidx="${i}">
-            <svg viewBox="0 0 24 24">${p.svg}</svg><span>${p.short}</span>
+          <button type="button" class="ob-logo-item" data-ob-lidx="${i}" style="color:${p.color}" aria-label="${p.id}">
+            <span class="ob-logo-glow" style="background:${p.glow}"></span>
+            <svg viewBox="0 0 24 24">${p.svg}</svg>
           </button>
         `).join('')}
       </div>
-
-      ${s.platform ? (s.handleSkipped ? `
-        <div style="display:flex;justify-content:flex-start">
-          <button type="button" class="ob-id-reopen" id="ob-reopen-handle">Your ID</button>
-        </div>
-      ` : `
-        <div class="ob-q show">
-          <div class="row-between">
-            <span class="eyebrow">Your ${esc(s.platform)} ID</span>
-            <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11px;padding:0">Skip →</button>
-          </div>
-          <div class="row">
-            <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${s.platform.toLowerCase()}_id" style="flex:1">
-            <button type="button" class="ob-chip on" id="ob-ok-handle">OK</button>
-          </div>
-        </div>
-      `) : ''}
-
-      <div class="ob-q ${s.handleDone?'show':''}">
-        <span class="eyebrow">Are you creating as…</span>
-        <div class="ob-seg c2">
-          <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
-          <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
-        </div>
+      <div class="ob-logo-meta">
+        <div class="ob-logo-name" id="ob-logo-name">${curPlat.id}</div>
+        <div class="ob-logo-hint">Tap logo to set up your ${curPlat.id} profile</div>
       </div>
+
+      ${s.platPopup ? `
+        <div class="ob-pop-bg" id="ob-pop-bg">
+          <div class="ob-pop-card" id="ob-pop-card">
+            <div class="ob-pop-head">
+              <div class="ob-pop-brand" style="color:${curPlat.color}">
+                <svg viewBox="0 0 24 24">${curPlat.svg}</svg>
+                <span style="font-size:17px;font-weight:800;color:#f8fafc">${curPlat.id}</span>
+              </div>
+              <button type="button" class="ob-pop-close" id="ob-pop-close" aria-label="Close">✕</button>
+            </div>
+
+            ${s.handleSkipped ? `
+              <div style="display:flex;justify-content:flex-start">
+                <button type="button" class="ob-id-reopen" id="ob-reopen-handle">Your ID</button>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div class="row-between">
+                  <span class="eyebrow">Your ${esc(curPlat.id)} ID</span>
+                  <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11px;padding:0">Skip →</button>
+                </div>
+                <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${curPlat.id.toLowerCase()}_id">
+              </div>
+            `}
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span class="eyebrow">Are you creating as…</span>
+              <div class="ob-seg c2">
+                <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
+                <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
+              </div>
+            </div>
+
+            ${popCanNext ? `
+              <button type="button" class="primary" id="ob-pop-next" style="width:100%;margin-top:2px;animation:obIn .2s ease">Continue →</button>
+            ` : ''}
+          </div>
+        </div>
+      ` : ''}
     `;
   } else if(s.slide === 1){
     // SLIDE 2: Real TYPE A (+humba) Persona Deck (or Company Owner/Staff + Brand) -> "I create content about..."
@@ -3752,8 +3803,7 @@ function renderTestingOnboarding(body){
     `;
   }
 
-  const canNext = (s.slide===0 && s.platform && s.handleDone && s.acct)
-    || (s.slide===1 && s.topic.trim() && s.topicKind)
+  const canNext = (s.slide===1 && s.topic.trim() && s.topicKind)
     || (s.slide===2 && !s.busyAngles && s.aiAngles.length)
     || (s.slide===3 && s.pickedTraits.size>=2 && s.sell && s.dur)
     || (s.slide===4 && s.scope && s.gender && s.lang)
@@ -3853,34 +3903,141 @@ function renderTestingOnboarding(body){
   const rBtn = document.getElementById('ob-reset-btn');
   if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
 
-  // Slide 1: Glide-to-Choose Platform Toggle (touch drag OR tap!)
-  const gWrap = document.getElementById('ob-plat-glide');
-  if(gWrap){
-    let gliding = false;
-    const pickAtX = cx => {
-      const r = gWrap.getBoundingClientRect();
-      const rel = Math.max(0, Math.min(0.999, (cx - r.left - 4) / Math.max(1, r.width - 8)));
-      const idx = Math.floor(rel * OB_PLATFORMS.length);
-      if(idx !== s.platIdx){
-        s.platIdx = idx; s.platform = OB_PLATFORMS[idx].id;
-        const p = document.getElementById('ob-glide-pill');
-        if(p){ p.style.opacity = '1'; p.style.transform = `translate3d(${idx * 100}%,0,0)`; }
-        gWrap.querySelectorAll('.ob-glide-btn').forEach((b,bi)=>b.classList.toggle('on', bi===idx));
-      }
+  // Slide 1: Cardless Giant Social Media Logo Deck (Persona-style 3-layer fan + drag/tap physics)
+  const lDeck = document.getElementById('ob-logo-deck');
+  if(lDeck){
+    const N = OB_PLATFORMS.length;
+    const items = [...lDeck.querySelectorAll('.ob-logo-item')];
+    const nameEl = document.getElementById('ob-logo-name');
+    const hintEl = lDeck.parentElement?.querySelector('.ob-logo-hint');
+    let curPos = s.platIdx, targetPos = s.platIdx, dragging = false, startX = 0, startPos = 0, moved = 0, raf = 0;
+
+    const wrapRel = (i, pos) => {
+      let d = (i - pos) % N;
+      if(d > N / 2) d -= N;
+      if(d < -N / 2) d += N;
+      return d;
     };
-    gWrap.onpointerdown = e => { gliding = true; gWrap.setPointerCapture?.(e.pointerId); pickAtX(e.clientX); };
-    gWrap.onpointermove = e => { if(gliding) pickAtX(e.clientX); };
-    const endGlide = () => { if(!gliding) return; gliding = false; renderTestingOnboarding(body); };
-    gWrap.onpointerup = endGlide;
-    gWrap.onpointercancel = endGlide;
+    const layoutLogos = () => {
+      const snapped = ((Math.round(curPos) % N) + N) % N;
+      items.forEach((el, i) => {
+        const rel = wrapRel(i, curPos);
+        const ad = Math.abs(rel);
+        const sgn = rel < 0 ? -1 : 1;
+        // 3-layer Persona-like fan geometry (cardless giant logos!)
+        let x = 0, y = 0, sc = 1, rot = 0, op = 1, bl = 0;
+        if(ad <= 1){
+          x = rel * 124;
+          y = ad * 16;
+          sc = 1 - ad * 0.38;
+          rot = rel * 14;
+          op = 1 - ad * 0.44;
+          bl = ad * 1.4;
+        } else {
+          const t = Math.min(1, ad - 1);
+          x = sgn * (124 + t * 76);
+          y = 16 + t * 14;
+          sc = 0.62 - t * 0.24;
+          rot = sgn * (14 + t * 8);
+          op = 0.56 - t * 0.34;
+          bl = 1.4 + t * 1.8;
+        }
+        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+        el.style.opacity = Math.max(0, op).toFixed(3);
+        el.style.filter = bl > 0.08 ? `blur(${bl.toFixed(1)}px)` : 'none';
+        el.style.zIndex = String(Math.round(20 - ad * 6));
+        el.classList.toggle('is-center', ad < 0.35);
+      });
+      const p = OB_PLATFORMS[snapped];
+      if(nameEl && p) nameEl.textContent = p.id;
+      if(hintEl && p) hintEl.textContent = `Tap logo to set up your ${p.id} profile`;
+    };
+    const tick = () => {
+      raf = 0;
+      if(!dragging){
+        curPos += (targetPos - curPos) * 0.22;
+        if(Math.abs(targetPos - curPos) < 0.002){ curPos = targetPos; }
+        else { raf = requestAnimationFrame(tick); }
+      }
+      layoutLogos();
+    };
+    const ensureTick = () => { if(!raf) raf = requestAnimationFrame(tick); };
+
+    let capturedId = null;
+    lDeck.onpointerdown = e => {
+      dragging = true; moved = 0; startX = e.clientX; startPos = curPos; capturedId = e.pointerId;
+    };
+    lDeck.onpointermove = e => {
+      if(!dragging) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if(moved > 6 && capturedId !== null){
+        try{ lDeck.setPointerCapture?.(capturedId); }catch(_){}
+        capturedId = null;
+      }
+      curPos = startPos - dx / 135;
+      targetPos = curPos;
+      layoutLogos();
+    };
+    const endDrag = () => {
+      if(!dragging) return;
+      dragging = false; capturedId = null;
+      targetPos = Math.round(curPos);
+      s.platIdx = ((targetPos % N) + N) % N;
+      ensureTick();
+    };
+    lDeck.onpointerup = endDrag;
+    lDeck.onpointercancel = endDrag;
+
+    items.forEach((el, i) => {
+      el.onclick = () => {
+        if(moved > 10) return;
+        const rel = wrapRel(i, targetPos);
+        if(Math.abs(rel) < 0.35){
+          // Tapped the giant centered logo -> open Username + Creating As Pop-up!
+          s.platIdx = i;
+          s.platform = OB_PLATFORMS[i].id;
+          s.platPopup = true;
+          renderTestingOnboarding(body);
+        } else {
+          // Tapped a side logo -> smoothly spin it into center!
+          targetPos += rel;
+          s.platIdx = ((Math.round(targetPos) % N) + N) % N;
+          ensureTick();
+        }
+      };
+    });
+    layoutLogos();
   }
+
+  // Slide 1 Pop-up controls (Username + Creating As together)
+  const popClose = document.getElementById('ob-pop-close');
+  if(popClose) popClose.onclick = () => { s.platPopup = false; renderTestingOnboarding(body); };
+  const popBg = document.getElementById('ob-pop-bg');
+  if(popBg) popBg.onclick = e => { if(e.target === popBg){ s.platPopup = false; renderTestingOnboarding(body); } };
+  const inHandle = document.getElementById('ob-in-handle');
+  if(inHandle) inHandle.oninput = () => { s.handle = inHandle.value.trim(); s.handleSkipped = false; s.handleDone = true; };
   const skipH = document.getElementById('ob-skip-handle');
   if(skipH) skipH.onclick = () => { s.handle = ''; s.handleSkipped = true; s.handleDone = true; renderTestingOnboarding(body); };
   const reopenH = document.getElementById('ob-reopen-handle');
   if(reopenH) reopenH.onclick = () => { s.handleSkipped = false; renderTestingOnboarding(body); document.getElementById('ob-in-handle')?.focus(); };
-  const okH = document.getElementById('ob-ok-handle');
-  if(okH) okH.onclick = () => { s.handle = (document.getElementById('ob-in-handle')?.value||'').trim(); s.handleSkipped = false; s.handleDone = true; renderTestingOnboarding(body); };
-  body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{ s.acct = b.dataset.obAcct; renderTestingOnboarding(body); });
+  body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{
+    const inp = document.getElementById('ob-in-handle');
+    if(inp) s.handle = inp.value.trim();
+    s.handleDone = true;
+    s.acct = b.dataset.obAcct;
+    renderTestingOnboarding(body);
+  });
+  const popNext = document.getElementById('ob-pop-next');
+  if(popNext) popNext.onclick = () => {
+    const inp = document.getElementById('ob-in-handle');
+    if(inp) s.handle = inp.value.trim();
+    s.handleDone = true;
+    s.platPopup = false;
+    s.slide = 1;
+    s.booting = true;
+    renderTestingOnboarding(body);
+  };
 
   // Slide 2: Real TYPE A Persona Deck + 5-word topic
   if(s.slide === 1 && s.acct === 'personal') initObPersonaDeck();
