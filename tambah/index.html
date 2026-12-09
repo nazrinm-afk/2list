@@ -54,17 +54,30 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
   radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
 
-/* Minimal Floating Brand Pill (matches 2List standalone PWA top safe-area) */
+/* Constant Top-Center Logo Header (stays fixed in exact same spot across main page & every sub-page) */
 .floating-top{
   position:fixed;
   top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
-  left:16px;right:16px;
-  z-index:25;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  left:0;right:0;height:36px;
+  z-index:65;
+  display:flex;align-items:center;justify-content:center;
   pointer-events:none;
 }
 html.is-standalone-pwa .floating-top{
   top:calc(max(env(safe-area-inset-top,0px),52px) + 12px);
+}
+.top-logo-btn{
+  pointer-events:auto;
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;border:none!important;background:transparent!important;border-radius:10px!important;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .18s cubic-bezier(0.22,1.3,0.36,1);
+}
+.top-logo-btn:active{transform:scale(0.86)}
+.top-logo-btn img{
+  width:34px;height:34px;display:block;border-radius:9px;
+  box-shadow:0 6px 18px rgba(56,189,248,0.22), 0 3px 10px rgba(0,0,0,0.45);
 }
 .glass-pill{
   pointer-events:auto;
@@ -244,8 +257,8 @@ html.is-standalone-pwa .floating-top{
 }
 #sheet-backdrop.hidden{display:none!important}
 .sheet-head{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:max(calc(env(safe-area-inset-top,0px) + 12px), 14px) 16px 12px;
   border-bottom:1px solid var(--line);
   background:rgba(14,16,20,0.92);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -254,8 +267,11 @@ html.is-standalone-pwa .floating-top{
 html.is-standalone-pwa .sheet-head{
   padding-top:calc(max(env(safe-area-inset-top,0px),52px) + 12px);
 }
-.sheet-head h2{margin:3px 0 0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.close-circle{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:17px!important;flex-shrink:0}
+.sheet-head-left{min-width:0;max-width:calc(50% - 30px);flex:1}
+.sheet-head .eyebrow{font-size:9px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-head h2{margin:1px 0 0;font-size:15.5px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(50% - 30px);flex-shrink:0}
+.close-circle{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:15px!important;flex-shrink:0}
 .sheet-body{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
   padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px);
@@ -864,14 +880,11 @@ html.is-standalone-pwa .sheet-head{
 </head>
 <body>
 <div id="app">
-  <!-- Floating Minimal Top Brand Bar -->
+  <!-- Constant Top-Center Logo (Main page: recenter/reset sphere; Sub-pages: stays constant & returns home) -->
   <div class="floating-top">
-    <div class="glass-pill">
-      <span class="brand-dot">+</span>
-      <span>+humba</span>
-      <span id="space-label" style="color:var(--muted);font-weight:600;font-size:11px;margin-left:2px"></span>
-    </div>
-    <button type="button" id="recenter-btn" class="glass-pill glass-pill-btn">Reset ◎</button>
+    <button type="button" id="recenter-btn" class="top-logo-btn" aria-label="Home / Reset">
+      <img src="icon.svg" alt="+humba">
+    </button>
   </div>
 
   <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
@@ -916,12 +929,14 @@ html.is-standalone-pwa .sheet-head{
   <!-- Active Bubble Fullscreen Sheet -->
   <div id="sheet-backdrop" class="hidden" style="opacity:0">
     <div class="sheet-head">
-      <div style="min-width:0;flex:1">
+      <div class="sheet-head-left">
         <p id="sheet-eyebrow" class="eyebrow"></p>
         <h2 id="sheet-title"></h2>
       </div>
-      <div id="sheet-head-right" class="row"></div>
-      <button type="button" id="sheet-close-btn" class="close-circle" aria-label="Close">✕</button>
+      <div class="sheet-head-actions">
+        <div id="sheet-head-right" class="row"></div>
+        <button type="button" id="sheet-close-btn" class="close-circle" aria-label="Close">✕</button>
+      </div>
     </div>
     <div id="sheet-body" class="sheet-body"></div>
   </div>
@@ -1299,7 +1314,8 @@ function buildHoneycomb(){
       expandBubble(cell);
     });
   });
-  $('#space-label').textContent = `· ${space.name}`;
+  const spaceLbl = $('#space-label');
+  if(spaceLbl) spaceLbl.textContent = `· ${space.name}`;
 }
 
 function animateHoneycomb(){
@@ -1403,6 +1419,7 @@ window.addEventListener('pointerup', ()=>{ dragging = false; });
 window.addEventListener('pointercancel', ()=>{ dragging = false; });
 
 $('#recenter-btn').addEventListener('click', ()=>{
+  if(activeSheet){ closeSheet(); }
   // Wrap to shortest spherical path back to Titik Nol (0, 0 = Main '+' Bubble)
   panX = wrapCoord(panX, PERIOD_X);
   panY = wrapCoord(panY, PERIOD_Y);
