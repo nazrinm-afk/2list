@@ -124,32 +124,19 @@ html.is-standalone-pwa .main-reset-btn{
 .horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.98) 86%);z-index:22}
 #sphere-layer{position:absolute;inset:0;z-index:5}
 
-/* Borderless Circular Liquid Glass Bubbles — Exact Locked Atomizer v2 Spec */
-/* UNSELECTED: K=1.00 | RGB=6.0px | Bevel=14% | Blur=1.0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% */
+/* Borderless Circular Liquid Glass Bubbles — Unified Fluid SDF Spec (Size=86px | DX=123px | Icon=15px | LblOp=100%) */
 .s-bubble{
   position:absolute;left:50%;top:50%;
-  width:87px;height:87px;border-radius:9999px;border:none!important;
+  width:86px;height:86px;border-radius:9999px;border:none!important;
   padding:0!important;min-height:0!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   text-align:center;will-change:transform,opacity;cursor:pointer;overflow:hidden;
   background:transparent;
-  backdrop-filter:url(#bubble-glass-unsel);
-  -webkit-backdrop-filter:blur(1px);
   color:#f3f6fb;
   box-shadow:
     0 14px 28px rgba(0,0,0,0.48),
     inset 0 1px 1.5px rgba(255,255,255,0.07),
     inset 0 -1px 2px rgba(255,255,255,0.0315);
-}
-/* SELECTED/CENTER: K=1.45 | RGB=7.5px | Bevel=28% | Blur=1.2px | Tint=3% | Rim=36% | Spec=0% | Shd=48% | Mode=glass-clear */
-.s-bubble.is-center-king{
-  background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.021) 0%, rgba(22,26,36,0.03) 58%, rgba(255,255,255,0.027) 100%);
-  backdrop-filter:url(#bubble-glass-center);
-  -webkit-backdrop-filter:blur(1.2px);
-  box-shadow:
-    0 14px 28px rgba(0,0,0,0.48),
-    inset 0 1px 1.5px rgba(255,255,255,0.36),
-    inset 0 -1px 2px rgba(255,255,255,0.162);
 }
 html.is-home-gl .s-bubble,
 html.is-home-gl .s-bubble.is-center-king{
@@ -157,12 +144,18 @@ html.is-home-gl .s-bubble.is-center-king{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
   box-shadow:none!important;
+  color:transparent!important;
 }
-.s-bubble svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:1}
+html.is-home-gl .s-bubble svg,
+html.is-home-gl .s-bubble .b-label,
+html.is-home-gl .s-bubble .b-badge{
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.s-bubble svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:1}
 .s-bubble svg.is-solid{fill:currentColor;stroke:none}
-.s-bubble.is-accent svg{width:26px;height:26px;stroke-width:2.3}
-.b-label{font-size:9.5px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3f6fb;opacity:0.76}
-.s-bubble.is-center-king .b-label{opacity:1}
+.s-bubble.is-accent svg{width:22px;height:22px;stroke-width:2.3}
+.b-label{font-size:9.5px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3f6fb;opacity:1}
 .b-badge{position:absolute;top:7px;right:9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
 
 /* Subtle Bottom Readout Pill (NOT a tab bar) */
@@ -1292,117 +1285,189 @@ let readSize = 'large';
 let mediaRec = null, recChunks = [], isRecording = false;
 
 /* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
-const BASE_SIZE = 87;
-const DX = 94;
+// === LOCKED UNIFIED-PLANE FLUID LIQUID GLASS SPEC ===
+// CENTER_LENS: Size=84px (+12px Swell) | FluidMerge=49px | MergeDist=142px | MagSnap=18% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
+// BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | IcoOp=100% | IcoBlur=0px | LblOp=100%
+// REVEAL: Mode=appear | Dur=320ms | OuterFade=290ms | Socials=[tiktok,instagram]
+// GRID: Size=86px | DX=123px | DomeR=240px | Icon=15px | Vig=98%
+const BASE_SIZE = 86;
+const DX = 123;
 const DY = DX * Math.sqrt(3) / 2;
 const COLS = 8, ROWS = 8;
 const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
 const DOME_R = 240;
+const HOME_CFG = {
+  lensSz: 84, lensSwell: 12, fluidMergeK: 49, mergeDist: 142, magSnap: 18,
+  lensMag: 1.24, lensK: 1.70, lensRgb: 6.5, lensBevel: 0.26, lensBlur: 0.0, lensTint: 0.00, lensRim: 0.03, lensSpec: 0.00,
+  bK: 1.00, bRgb: 6.0, bBevel: 0.14, bBlur: 0.0, bTint: 0.00, bRim: 0.07, bSpec: 0.00, bShd: 0.48,
+  icoSz: 15, icoOp: 1.00, lblOp: 1.00,
+  durMs: 320, outerFadeMs: 290
+};
 
 let homeGL = null;
-function initHomeBubbleOptics(){
-  const useSvg = /Chrome|Chromium|Edg/i.test(navigator.userAgent) && !/CriOS|FxiOS/i.test(navigator.userAgent);
-  if(useSvg){
-    const makeFilter = (id, L, kVal, rgbVal, bevelPct, blurVal) => {
-      const N = 160, half = N * 0.5, bev = bevelPct / 100, maxDisp = L * 0.34;
-      const c = document.createElement('canvas'); c.width = N; c.height = N;
-      const ctx = c.getContext('2d'), img = ctx.createImageData(N, N), dd = img.data;
-      for(let y=0;y<N;y++){
-        for(let x=0;x<N;x++){
-          const p4 = (y*N + x) * 4;
-          const rx = (x - half) / half, ry = (y - half) / half, r = Math.hypot(rx, ry);
-          if(r >= 1.0 || r < 1e-5){ dd[p4]=128; dd[p4+1]=128; dd[p4+2]=128; dd[p4+3]=255; continue; }
-          const nx = rx / r, ny = ry / r, coreR = 1.0 - bev;
-          let shiftPx = 0;
-          if(r > coreR){ const u = (r - coreR) / bev; shiftPx = -Math.pow(u, 1.65) * kVal * 14; }
-          dd[p4] = Math.max(0, Math.min(255, Math.round(128 + (nx * shiftPx / maxDisp) * 127)));
-          dd[p4+1] = Math.max(0, Math.min(255, Math.round(128 + (ny * shiftPx / maxDisp) * 127)));
-          dd[p4+2] = 128; dd[p4+3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      const dispUrl = c.toDataURL('image/png');
-      const sR = (maxDisp + rgbVal * 1.8).toFixed(2), sG = maxDisp.toFixed(2), sB = Math.max(0, maxDisp - rgbVal * 1.8).toFixed(2);
-      return `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${L}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blurVal.toFixed(2)}" edgeMode="duplicate" result="bl"/><feImage href="${dispUrl}" x="0" y="0" width="${L}" height="${L}" preserveAspectRatio="none" result="dm"/><feDisplacementMap in="bl" in2="dm" scale="${sR}" xChannelSelector="R" yChannelSelector="G" result="dR"/><feDisplacementMap in="bl" in2="dm" scale="${sG}" xChannelSelector="R" yChannelSelector="G" result="dG"/><feDisplacementMap in="bl" in2="dm" scale="${sB}" xChannelSelector="R" yChannelSelector="G" result="dB"/><feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR"/><feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG"/><feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB"/><feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/></filter>`;
-    };
-    const defs = document.getElementById('home-bubble-defs');
-    if(defs) defs.innerHTML =
-      makeFilter('bubble-glass-center', 87, 1.30, 7.5, 28, 1.2) +
-      makeFilter('bubble-glass-unsel',  87, 1.00, 6.0, 14, 1.0);
-    return;
-  }
+let curHomeLensR = HOME_CFG.lensSz * 0.5;
+const HOME_ICON_IMGS = {};
 
-  // iOS Safari PWA: Single 60fps WebGL1 GPU Canvas rendering ALL circular Liquid Glass bubbles with exact 1:1 0.5x SVG optics!
+function preloadHomeIcons(){
+  BUBBLE_CATALOG.forEach(item => {
+    const isSolid = item.icon.includes('is-solid');
+    const inner = item.icon.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>$/i, '');
+    const svgStr = isSolid
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="#ffffff">${inner}</svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="${item.accent ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    const img = new Image();
+    img.onload = () => { if(typeof scheduleHoneycomb === 'function') scheduleHoneycomb(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    HOME_ICON_IMGS[item.id] = img;
+  });
+}
+preloadHomeIcons();
+
+function initHomeBubbleOptics(){
+  // Single-Pass 60fps WebGL1 Unified-Plane Smooth-Min SDF Liquid Glass (identical 1:1 on iOS Safari PWA & Chromium!)
   const canvas = document.getElementById('sphere-gl');
   if(!canvas) return;
-  const gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+  const gl = canvas.getContext('webgl', { alpha:false, antialias:true, premultipliedAlpha:false });
   if(!gl) return;
   document.documentElement.classList.add('is-home-gl');
 
-  const vs = `attribute vec2 aUnit;
-    uniform vec2 uStage;
-    uniform vec4 uBubble; // cx, cy, rad, op
-    varying vec2 vLocal;
-    varying vec2 vScreen;
+  const MAX_BUBBLES = 24;
+  const vs = `attribute vec2 aPos;
+    varying vec2 vUv;
     void main(){
-      vLocal = aUnit;
-      vec2 sp = uBubble.xy + aUnit * uBubble.z;
-      vScreen = sp;
-      vec2 ndc = (sp / uStage) * 2.0 - 1.0;
-      ndc.y = -ndc.y;
-      gl_Position = vec4(ndc, 0.0, 1.0);
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
     }`;
   const fs = `precision highp float;
-    uniform sampler2D uBg;
-    uniform vec2 uStage;
-    uniform vec4 uBubble; // cx, cy, rad, op
-    uniform vec4 uOpt1;   // K, RGB, Bevel, Blur
-    uniform vec4 uOpt2;   // Tint, Rim, isSel, unused
-    varying vec2 vLocal;
-    varying vec2 vScreen;
-    vec3 sampRaw(vec2 sp){
-      vec2 uv = clamp(sp / uStage, 0.001, 0.999);
-      return texture2D(uBg, uv).rgb;
+    varying vec2 vUv;
+    uniform sampler2D uScene;
+    uniform vec2 uRes;
+    uniform vec2 uCenter;
+    uniform float uLensR;
+    uniform float uMergeK;
+    uniform float uMergeDist;
+    uniform float uLensMag;
+    uniform float uLensK;
+    uniform float uLensRgb;
+    uniform float uLensBev;
+    uniform float uLensBlur;
+    uniform float uLensTint;
+    uniform float uLensRim;
+    uniform float uLensSpec;
+    uniform float uBRad;
+    uniform float uBK;
+    uniform float uBRgb;
+    uniform float uBBev;
+    uniform float uBBlur;
+    uniform float uBTint;
+    uniform float uBRim;
+    uniform float uBSpec;
+    uniform float uBShd;
+    uniform int uCount;
+    uniform vec4 uBubbles[${MAX_BUBBLES}];
+
+    float smin(float a, float b, float k){
+      float h = max(k - abs(a - b), 0.0) / max(k, 0.0001);
+      return min(a, b) - h * h * k * 0.25;
     }
-    vec3 sampBlur(vec2 sp, float b){
-      if(b < 0.05) return sampRaw(sp);
-      vec3 c = sampRaw(sp) * 0.44;
-      c += sampRaw(sp + vec2( b, 0.0)) * 0.14;
-      c += sampRaw(sp + vec2(-b, 0.0)) * 0.14;
-      c += sampRaw(sp + vec2(0.0,  b)) * 0.14;
-      c += sampRaw(sp + vec2(0.0, -b)) * 0.14;
-      return c;
-    }
-    void main(){
-      float r = length(vLocal);
-      if(r > 1.0) discard;
-      vec2 n = r > 0.0001 ? vLocal / r : vec2(0.0);
-      float bev = uOpt1.z;
-      float coreR = 1.0 - bev;
-      float shiftPx = 0.0;
-      if(r > coreR){
-        float u = (r - coreR) / bev;
-        // Exact 0.5x SVG feDisplacementMap scale factor!
-        shiftPx = -0.5 * pow(u, 1.65) * uOpt1.x * 14.0 * (uBubble.z / 43.5);
+
+    float mapSDF(vec2 p){
+      float d = length(p - uCenter) - uLensR;
+      for(int i = 0; i < ${MAX_BUBBLES}; i++){
+        if(i >= uCount) break;
+        vec4 b = uBubbles[i];
+        if(b.w <= 0.01 || b.z <= 0.5) continue;
+        float db = length(p - b.xy) - b.z;
+        float prox = 1.0 - smoothstep(uLensR * 0.75, uMergeDist * 1.48, length(b.xy - uCenter));
+        float k = uMergeK * b.w * (0.14 + 0.86 * prox);
+        d = smin(d, db, k);
       }
-      float maxDisp = 87.0 * 0.34;
-      float rgbRatio = (uOpt1.y * 1.8) / maxDisp;
-      float blurPx = uOpt1.w;
+      return d;
+    }
 
-      vec2 spR = vScreen + n * (shiftPx * (1.0 + rgbRatio));
-      vec2 spG = vScreen + n *  shiftPx;
-      vec2 spB = vScreen + n * (shiftPx * (1.0 - rgbRatio));
+    vec3 sampleBlur(vec2 uv, float blurPx){
+      vec3 c = texture2D(uScene, uv).rgb;
+      if(blurPx <= 0.08) return c;
+      vec2 px = vec2(blurPx) / uRes;
+      vec3 sum = c * 0.34;
+      sum += texture2D(uScene, uv + vec2( px.x,  px.y)).rgb * 0.165;
+      sum += texture2D(uScene, uv + vec2(-px.x,  px.y)).rgb * 0.165;
+      sum += texture2D(uScene, uv + vec2( px.x, -px.y)).rgb * 0.165;
+      sum += texture2D(uScene, uv + vec2(-px.x, -px.y)).rgb * 0.165;
+      return sum;
+    }
 
-      vec3 col = vec3(sampBlur(spR, blurPx).r, sampBlur(spG, blurPx).g, sampBlur(spB, blurPx).b);
+    void main(){
+      vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+      vec2 p = uv * uRes;
+      vec3 bgCol = texture2D(uScene, uv).rgb;
+      float d = mapSDF(p);
 
-      // Surface tint + directional rim sheen (Spec=0%)
-      col += vec3(uOpt2.x * 0.65);
-      float rimBand = smoothstep(0.82, 0.995, r);
-      float topL = max(0.0, dot(n, normalize(vec2(-0.5, -0.86))));
-      col += vec3(uOpt2.y) * pow(rimBand, 2.2) * (0.35 + 0.65 * topL);
+      if(d > 1.2){
+        float sh = exp(-d * 0.068) * 0.52 * uBShd;
+        gl_FragColor = vec4(bgCol * (1.0 - sh), 1.0);
+        return;
+      }
 
-      float aa = (1.0 - smoothstep(0.955, 1.0, r)) * uBubble.w;
-      gl_FragColor = vec4(col * aa, aa);
+      vec2 grad = vec2(
+        mapSDF(p + vec2(1.25, 0.0)) - mapSDF(p - vec2(1.25, 0.0)),
+        mapSDF(p + vec2(0.0, 1.25)) - mapSDF(p - vec2(0.0, 1.25))
+      );
+      vec2 nrm = grad / max(length(grad), 1e-4);
+
+      float distToCenter = length(p - uCenter);
+      float lw = 1.0 - smoothstep(uLensR * 0.65, uLensR + uMergeK * 1.15, distToCenter);
+
+      float kMix    = mix(uBK,    uLensK,    lw);
+      float rgbMix  = mix(uBRgb,  uLensRgb,  lw);
+      float bevFrac = mix(uBBev,  uLensBev,  lw);
+      float blurMix = mix(uBBlur, uLensBlur, lw);
+      float tintMix = mix(uBTint, uLensTint, lw);
+      float rimMix  = mix(uBRim,  uLensRim,  lw);
+      float specMix = mix(uBSpec, uLensSpec, lw);
+
+      float bevPx = max(4.5, mix(uBRad, uLensR, lw) * bevFrac);
+      float distIn = max(0.0, -d);
+      float edgeT = clamp(1.0 - distIn / bevPx, 0.0, 1.0);
+      float bevelPow = pow(edgeT, 2.15);
+
+      float magPull = max(0.0, uLensMag - 1.0) / max(1.0, uLensMag);
+      vec2 magShift = -(p - uCenter) * magPull * lw * (1.0 - edgeT * 0.45);
+
+      float invShift = -bevelPow * kMix * bevPx * 0.50;
+      float rgbShift = bevelPow * rgbMix * 0.50;
+
+      vec2 uvR = clamp((p + magShift + nrm * (invShift + rgbShift)) / uRes, 0.001, 0.999);
+      vec2 uvG = clamp((p + magShift + nrm * (invShift)) / uRes, 0.001, 0.999);
+      vec2 uvB = clamp((p + magShift + nrm * (invShift - rgbShift)) / uRes, 0.001, 0.999);
+
+      vec3 glassCol;
+      if(blurMix > 0.08){
+        glassCol.r = sampleBlur(uvR, blurMix).r;
+        glassCol.g = sampleBlur(uvG, blurMix).g;
+        glassCol.b = sampleBlur(uvB, blurMix).b;
+      } else {
+        glassCol.r = texture2D(uScene, uvR).r;
+        glassCol.g = texture2D(uScene, uvG).g;
+        glassCol.b = texture2D(uScene, uvB).b;
+      }
+
+      float topLight = clamp(-nrm.y * 0.60 - nrm.x * 0.35 + 0.52, 0.14, 1.0);
+      glassCol += vec3(1.0) * (tintMix * (0.28 + 0.55 * edgeT * topLight));
+
+      float rim = smoothstep(0.76, 0.99, edgeT) * rimMix * (0.38 + 0.72 * topLight);
+      glassCol += vec3(0.92, 0.96, 1.0) * rim;
+
+      if(specMix > 0.005){
+        float specBand = smoothstep(0.30, 0.85, edgeT) * (1.0 - smoothstep(0.85, 0.99, edgeT));
+        float specDir = pow(clamp(-nrm.y * 0.78 - nrm.x * 0.62, 0.0, 1.0), 3.0);
+        glassCol += vec3(1.0) * specBand * specDir * specMix * 0.85;
+      }
+
+      float sh = exp(-max(0.0, d) * 0.068) * 0.52 * uBShd;
+      vec3 outerCol = bgCol * (1.0 - sh);
+      float alpha = smoothstep(1.2, -0.9, d);
+      gl_FragColor = vec4(mix(outerCol, glassCol, alpha), 1.0);
     }`;
 
   const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
@@ -1415,71 +1480,137 @@ function initHomeBubbleOptics(){
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'aUnit');
+  const loc = gl.getAttribLocation(prog, 'aPos');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-  const uStage = gl.getUniformLocation(prog, 'uStage');
-  const uBubble = gl.getUniformLocation(prog, 'uBubble');
-  const uOpt1 = gl.getUniformLocation(prog, 'uOpt1');
-  const uOpt2 = gl.getUniformLocation(prog, 'uOpt2');
+  const U = {};
+  ['uScene','uRes','uCenter','uLensR','uMergeK','uMergeDist',
+   'uLensMag','uLensK','uLensRgb','uLensBev','uLensBlur','uLensTint','uLensRim','uLensSpec',
+   'uBRad','uBK','uBRgb','uBBev','uBBlur','uBTint','uBRim','uBSpec','uBShd',
+   'uCount','uBubbles'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 
-  const bgTex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, bgTex);
+  const sceneTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, sceneTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-  let stageW = 1, stageH = 1;
-  const rebuildBgTex = () => {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const sceneCanvas = document.createElement('canvas');
+  const sctx = sceneCanvas.getContext('2d');
+  const bubbleArr = new Float32Array(MAX_BUBBLES * 4);
+  let stageW = 1, stageH = 1, dpr = 1;
+
+  const resizeGL = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     stageW = Math.max(1, window.innerWidth);
     stageH = Math.max(1, window.innerHeight);
     canvas.width = Math.round(stageW * dpr);
     canvas.height = Math.round(stageH * dpr);
-
-    // Paint exact dark radial backdrop + repeating white '+' pattern (32% opacity, 38px tile)
-    const bc = document.createElement('canvas');
-    bc.width = canvas.width; bc.height = canvas.height;
-    const bctx = bc.getContext('2d');
-    const rg = bctx.createRadialGradient(bc.width*0.5, bc.height*0.5, 0, bc.width*0.5, bc.height*0.5, Math.max(bc.width, bc.height)*0.55);
-    rg.addColorStop(0, '#141821'); rg.addColorStop(1, '#090b0f');
-    bctx.fillStyle = rg;
-    bctx.fillRect(0, 0, bc.width, bc.height);
-
-    // Clean dark radial backdrop (temp '+' pattern disabled for now)
-    gl.bindTexture(gl.TEXTURE_2D, bgTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bc);
+    sceneCanvas.width = canvas.width;
+    sceneCanvas.height = canvas.height;
   };
-  rebuildBgTex();
-  window.addEventListener('resize', () => { rebuildBgTex(); scheduleHoneycomb(); });
+  resizeGL();
+  window.addEventListener('resize', () => { resizeGL(); scheduleHoneycomb(); });
 
   homeGL = {
-    render(list){
+    render(list, lensR){
       if(activeSheet) return;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform2f(uStage, stageW, stageH);
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      const ordered = list.slice().sort((a, b) => a.z - b.z);
-      for(const b of ordered){
-        if(b.op < 0.04) continue;
-        const cx = stageW * 0.5 + b.x, cy = stageH * 0.5 + b.y, rad = 43.5 * b.sc;
-        if(cx + rad < -10 || cx - rad > stageW + 10 || cy + rad < -10 || cy - rad > stageH + 10) continue;
-        gl.uniform4f(uBubble, cx, cy, rad, b.op);
-        if(b.sel){
-          gl.uniform4f(uOpt1, 1.30, 7.5, 0.28, 1.2);
-          gl.uniform4f(uOpt2, 0.03, 0.36, 1.0, 0.0);
-        } else {
-          gl.uniform4f(uOpt1, 1.00, 6.0, 0.14, 1.0);
-          gl.uniform4f(uOpt2, 0.00, 0.07, 0.0, 0.0);
+      const W = stageW, H = stageH, cx = W * 0.5, cy = H * 0.5;
+      // 1. Paint dark radial atmosphere + crisp icons, labels & Vault badge onto offscreen 2D canvas
+      sctx.save();
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rg = sctx.createRadialGradient(cx, H * 0.42, 10, cx, H * 0.42, Math.max(W, H) * 0.65);
+      rg.addColorStop(0, '#0f1626');
+      rg.addColorStop(0.65, '#070a10');
+      rg.addColorStop(1, '#04060a');
+      sctx.fillStyle = rg;
+      sctx.fillRect(0, 0, W, H);
+
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'top';
+      const count = Math.min(MAX_BUBBLES, list.length);
+      for(let i = count - 1; i >= 0; i--){
+        const b = list[i];
+        if(b.op < 0.02) continue;
+        const x = cx + b.x, y = cy + b.y;
+        const img = HOME_ICON_IMGS[b.item.id];
+        const isPlus = !!b.isMainZero;
+        const icoSize = (isPlus ? HOME_CFG.icoSz * 1.48 : HOME_CFG.icoSz) * b.sc;
+        sctx.save();
+        sctx.translate(x, y);
+        if(img && img.complete && img.naturalWidth > 0){
+          sctx.globalAlpha = b.op * HOME_CFG.icoOp;
+          const yOff = isPlus ? -icoSize * 0.5 : -icoSize * 0.72;
+          sctx.drawImage(img, -icoSize * 0.5, yOff, icoSize, icoSize);
         }
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if(!isPlus && b.sc > 0.42){
+          sctx.globalAlpha = b.op * HOME_CFG.lblOp;
+          const fontSize = Math.max(7.5, 9.4 * b.sc);
+          sctx.font = `600 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
+          sctx.fillStyle = '#ffffff';
+          sctx.fillText(b.item.label, 0, icoSize * 0.36);
+        }
+        if(b.item.id === 'ideas' && space.items.length > 0 && b.sc > 0.55){
+          const bx = 22 * b.sc, by = -22 * b.sc, br = 8 * b.sc;
+          sctx.globalAlpha = b.op;
+          sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
+          sctx.beginPath(); sctx.arc(bx, by, br, 0, Math.PI * 2); sctx.fill();
+          sctx.fillStyle = '#041019';
+          sctx.font = `800 ${(9 * b.sc).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          sctx.textBaseline = 'middle';
+          sctx.fillText(String(space.items.length), bx, by + 0.5);
+          sctx.textBaseline = 'top';
+        }
+        sctx.restore();
       }
+      sctx.restore();
+
+      // 2. Upload scene & render Unified-Plane Smooth-Min SDF Liquid Glass!
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+
+      for(let i = 0; i < count; i++){
+        const b = list[i];
+        bubbleArr[i * 4 + 0] = cx + b.x;
+        bubbleArr[i * 4 + 1] = cy + b.y;
+        bubbleArr[i * 4 + 2] = b.rad;
+        bubbleArr[i * 4 + 3] = b.op;
+      }
+
+      gl.uniform1i(U.uScene, 0);
+      gl.uniform2f(U.uRes, W, H);
+      gl.uniform2f(U.uCenter, cx, cy);
+      gl.uniform1f(U.uLensR, lensR);
+      gl.uniform1f(U.uMergeK, HOME_CFG.fluidMergeK);
+      gl.uniform1f(U.uMergeDist, HOME_CFG.mergeDist);
+
+      gl.uniform1f(U.uLensMag, HOME_CFG.lensMag);
+      gl.uniform1f(U.uLensK, HOME_CFG.lensK);
+      gl.uniform1f(U.uLensRgb, HOME_CFG.lensRgb);
+      gl.uniform1f(U.uLensBev, HOME_CFG.lensBevel);
+      gl.uniform1f(U.uLensBlur, HOME_CFG.lensBlur);
+      gl.uniform1f(U.uLensTint, HOME_CFG.lensTint);
+      gl.uniform1f(U.uLensRim, HOME_CFG.lensRim);
+      gl.uniform1f(U.uLensSpec, HOME_CFG.lensSpec);
+
+      gl.uniform1f(U.uBRad, BASE_SIZE * 0.5);
+      gl.uniform1f(U.uBK, HOME_CFG.bK);
+      gl.uniform1f(U.uBRgb, HOME_CFG.bRgb);
+      gl.uniform1f(U.uBBev, HOME_CFG.bBevel);
+      gl.uniform1f(U.uBBlur, HOME_CFG.bBlur);
+      gl.uniform1f(U.uBTint, HOME_CFG.bTint);
+      gl.uniform1f(U.uBRim, HOME_CFG.bRim);
+      gl.uniform1f(U.uBSpec, HOME_CFG.bSpec);
+      gl.uniform1f(U.uBShd, HOME_CFG.bShd);
+
+      gl.uniform1i(U.uCount, count);
+      gl.uniform4fv(U.uBubbles, bubbleArr);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   };
 }
@@ -1490,7 +1621,7 @@ let panX = 0, panY = 0, velX = 0, velY = 0;
 let resettingToZero = false;
 let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
 let activeMorphCell = null;
-// Locked Firework Reveal State (HOME_REVEAL: Mode=firework | FrontCount=12 | Stagger=28ms | Dur=380ms | OuterFade=290ms)
+// Locked Appear Reveal State (REVEAL: Mode=appear | Dur=320ms | OuterFade=290ms | Socials=[tiktok,instagram])
 let homeExpanded = false, homeRevealStartT = 0, homeOuterMix = 0, lastPlusTapT = 0;
 
 function wrapCoord(v, period){ return ((v + period/2) % period + period) % period - period/2; }
@@ -1585,7 +1716,6 @@ function animateHoneycomb(now){
   const tNow = now || performance.now();
   let keepGoing = false;
   if(resettingToZero && !dragging){
-    // Smooth spring rotation of the imaginary sphere back to Titik Nol (0, 0 = Main '+' Bubble)
     panX += (0 - panX) * 0.16;
     panY += (0 - panY) * 0.16;
     velX = 0; velY = 0;
@@ -1598,97 +1728,136 @@ function animateHoneycomb(now){
   } else if(!dragging){
     if(Math.hypot(velX, velY) > 0.08){
       panX += velX; panY += velY;
-      velX *= 0.90; velY *= 0.90;
+      velX *= 0.88; velY *= 0.88;
       keepGoing = true;
     } else {
       velX = 0; velY = 0;
     }
   }
 
-  // Outer rings (idx > 12) ONLY appear when expanded AND bubbles are moved/dragged (OuterFade=290ms)
-  const isMoving = homeExpanded && (dragging || Math.hypot(panX, panY) > 6 || Math.hypot(velX, velY) > 0.3);
+  // === MAGNETIC SNAP PULL (MagSnap=18%) ===
+  if(homeExpanded && HOME_CFG.magSnap > 0 && !resettingToZero){
+    let bestFx = 0, bestFy = 0, bestR = 1e9;
+    for(let i = 0; i < cells.length; i++){
+      const c = cells[i];
+      const fx = wrapCoord(c.bx + panX, PERIOD_X);
+      const fy = wrapCoord(c.by + panY, PERIOD_Y);
+      const r = Math.hypot(fx, fy);
+      if(r < bestR){ bestR = r; bestFx = fx; bestFy = fy; }
+    }
+    const magZone = Math.max(48, HOME_CFG.mergeDist * 1.15);
+    if(!dragging && bestR < magZone && bestR > 0.35){
+      const magK = 0.08 + (HOME_CFG.magSnap / 100) * 0.24;
+      panX += (-bestFx) * magK;
+      panY += (-bestFy) * magK;
+      velX *= 0.72; velY *= 0.72;
+      if(bestR < 0.55 && Math.hypot(velX, velY) < 0.25){
+        panX -= bestFx; panY -= bestFy; velX = 0; velY = 0;
+      } else {
+        keepGoing = true;
+      }
+    } else if(dragging && bestR > 2.5 && bestR < HOME_CFG.mergeDist * 0.58){
+      const dotToward = velX * (-bestFx) + velY * (-bestFy);
+      const speed = Math.hypot(velX, velY);
+      if(dotToward > 0 || speed < 2.6){
+        const assist = (HOME_CFG.magSnap / 100) * 0.075;
+        panX += (-bestFx) * assist;
+        panY += (-bestFy) * assist;
+      }
+    }
+  }
+
+  // Outer rings (rank >= 13 around ANY Selected Bubble) ONLY appear while dragging/moving (OuterFade=290ms)
+  const isMoving = homeExpanded && (dragging || resettingToZero || Math.hypot(velX, velY) > 0.35);
   const targetOuter = isMoving ? 1 : 0;
   if(Math.abs(targetOuter - homeOuterMix) > 0.005){
-    homeOuterMix += (targetOuter - homeOuterMix) * (16 / 290);
+    homeOuterMix += (targetOuter - homeOuterMix) * Math.min(1, 16 / HOME_CFG.outerFadeMs);
     if(Math.abs(targetOuter - homeOuterMix) <= 0.008) homeOuterMix = targetOuter;
     else keepGoing = true;
   }
 
   const els = document.querySelectorAll('#sphere-layer .s-bubble');
-  let king = null, minR = Infinity;
-  const metrics = [];
-
-  cells.forEach(c=>{
+  const metrics = cells.map((c, idx) => {
     const fx = wrapCoord(c.bx + panX, PERIOD_X);
     const fy = wrapCoord(c.by + panY, PERIOD_Y);
     const flatR = Math.hypot(fx, fy);
     c.flatR = flatR;
-    if(flatR < minR){ minR = flatR; king = c; }
-    metrics.push({ fx, fy, flatR });
+    return { idx, fx, fy, flatR };
   });
+  const ranked = metrics.slice().sort((a, b) => a.flatR - b.flatR);
+  const king = cells[ranked[0].idx];
 
-  const easeOutBack = t => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const smoothstep = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0))); return t * t * (3 - 2 * t); };
   const glList = [];
+  let totalAbsorb = 0;
 
-  cells.forEach((c, i)=>{
-    const el = els[i];
-    if(!el) return;
-    const { fx, fy, flatR } = metrics[i];
+  for(let r = 0; r < ranked.length; r++){
+    const m = ranked[r];
+    const c = cells[m.idx];
+    const el = els[m.idx];
+    const { fx, fy, flatR } = m;
+
     const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
     const projR = Math.sin(angle) * DOME_R;
     const ux = flatR > 0.001 ? fx / flatR : 0;
     const uy = flatR > 0.001 ? fy / flatR : 0;
     let sx = ux * projR, sy = uy * projR;
     const cosA = Math.cos(angle);
-    let sc = Math.max(0.24, Math.pow(cosA, 1.35) * (flatR < 45 ? 1.15 : 1.0));
+    let sc = Math.max(0.24, Math.pow(cosA, 1.35));
     let op = Math.max(0, Math.min(1, Math.pow(cosA, 1.85) * 1.15));
-    const isKing = c === king;
-    let z = c.isMainZero ? 180 : Math.round(sc * 100);
 
-    if(!c.isMainZero){
-      if(!homeExpanded){
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        el.style.transform = 'translate3d(-50%, -50%, 0) scale(0.25)';
-        return;
+    if(!homeExpanded){
+      if(!c.isMainZero){
+        if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+        continue;
       }
-      if(c.isFront12){
-        // Firework reveal: glide outward from underneath center (+) (Stagger=28ms, Dur=380ms)
-        const elapsed = tNow - homeRevealStartT - (i - 1) * 28;
-        const rawT = Math.max(0, Math.min(1, elapsed / 380));
-        if(rawT < 1) keepGoing = true;
-        if(rawT <= 0){
-          el.style.opacity = '0';
-          el.style.pointerEvents = 'none';
-          el.style.transform = 'translate3d(-50%, -50%, 0) scale(0.35)';
-          return;
-        }
-        const pMove = easeOutBack(rawT);
-        sx *= pMove; sy *= pMove;
-        sc *= (0.42 + 0.58 * easeOutCubic(rawT));
-        op *= easeOutCubic(Math.min(1, rawT * 1.45));
-      } else {
-        op *= homeOuterMix;
-        sc *= (0.78 + 0.22 * homeOuterMix);
+    } else if(r >= 1 && r <= 12){
+      // REVEAL: Mode=appear | Dur=320ms (no movement, clean fade appear!)
+      const rawT = Math.max(0, Math.min(1, (tNow - homeRevealStartT) / HOME_CFG.durMs));
+      if(rawT < 1) keepGoing = true;
+      op *= easeOutCubic(rawT);
+    } else if(r >= 13){
+      op *= homeOuterMix;
+      if(op < 0.02){
+        if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+        continue;
       }
     }
 
     c.scale = sc; c.sx = sx; c.sy = sy;
-    if(op < 0.03){
-      el.style.opacity = '0';
-      el.style.pointerEvents = 'none';
-      return;
+    if(op < 0.02){
+      if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+      continue;
     }
-    el.style.pointerEvents = op > 0.12 ? 'auto' : 'none';
-    el.classList.toggle('is-center-king', isKing);
-    el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
-    el.style.opacity = op.toFixed(3);
-    el.style.zIndex = String(z);
-    if(homeGL) glList.push({ x: sx, y: sy, sc, op, sel: isKing, z });
-  });
 
-  if(homeGL) homeGL.render(glList);
+    const screenDist = Math.hypot(sx, sy);
+    const mergeInner = HOME_CFG.lensSz * 0.36;
+    const absorb = (1 - smoothstep(mergeInner, HOME_CFG.mergeDist, screenDist)) * op;
+    if(absorb > 0.01) totalAbsorb += absorb;
+    const rad = (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
+
+    if(el){
+      el.style.pointerEvents = op > 0.12 ? 'auto' : 'none';
+      el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
+      el.style.opacity = op.toFixed(3);
+      el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
+    }
+    if(glList.length < 24){
+      glList.push({ item: c.item, isMainZero: c.isMainZero, x: sx, y: sy, sc, op, rad });
+    }
+  }
+
+  // Smooth Center Lens swell (+12px max) when absorbing a bubble droplet
+  const targetLensR = (HOME_CFG.lensSz * 0.5) + (HOME_CFG.lensSwell * 0.5) * Math.min(1.15, totalAbsorb);
+  if(Math.abs(targetLensR - curHomeLensR) > 0.08){
+    curHomeLensR += (targetLensR - curHomeLensR) * 0.20;
+    keepGoing = true;
+  } else {
+    curHomeLensR = targetLensR;
+  }
+
+  if(homeGL) homeGL.render(glList, curHomeLensR);
   const ro = $('#center-readout');
   if(ro){
     if(!homeExpanded) ro.textContent = 'Tap + to reveal · Double-tap + for Voice / Photo / Text';
