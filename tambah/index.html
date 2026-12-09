@@ -1036,7 +1036,6 @@ const BUBBLE_CATALOG = [
   { id:'add',        label:'Add',         group:'core',     pinned:true,  accent:true,  icon:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>` },
   { id:'ideas',      label:'Vault',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
   { id:'shoot',      label:'Shoot',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>` },
-  { id:'vo',         label:'Quick VO',    group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>` },
   { id:'plan',       label:'Plan',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
   { id:'humbaprint', label:'+humbaprint', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>` },
   { id:'radar',      label:'Radar',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>` },
@@ -1214,6 +1213,7 @@ function loadSpace(){
   const activeId = localStorage.getItem(ACTIVE_SPACE_KEY);
   const found = all.find(x=>x.id===activeId) || all[0];
   if(!Array.isArray(found.enabledBubbles)) found.enabledBubbles = BUBBLE_CATALOG.map(b=>b.id);
+  else found.enabledBubbles = found.enabledBubbles.filter(id => id !== 'vo');
   if(!found.humbaprint) found.humbaprint = createSpace().humbaprint;
   else found.humbaprint = {...createSpace().humbaprint, ...found.humbaprint};
   if(!Array.isArray(found.humbaprint.pool)) found.humbaprint.pool = ['Warm','Casual'];
