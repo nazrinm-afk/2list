@@ -155,6 +155,7 @@ html.is-home-gl .s-bubble.is-center-king{
   background:transparent!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
 }
 .s-bubble svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:1}
 .s-bubble svg.is-solid{fill:currentColor;stroke:none}
@@ -1465,7 +1466,7 @@ function initHomeBubbleOptics(){
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bc);
   };
   rebuildBgTex();
-  window.addEventListener('resize', rebuildBgTex);
+  window.addEventListener('resize', () => { rebuildBgTex(); scheduleHoneycomb(); });
 
   homeGL = {
     render(list){
@@ -1479,7 +1480,10 @@ function initHomeBubbleOptics(){
       gl.bindTexture(gl.TEXTURE_2D, bgTex);
       const ordered = list.slice().sort((a, b) => a.z - b.z);
       for(const b of ordered){
-        gl.uniform4f(uBubble, stageW * 0.5 + b.x, stageH * 0.5 + b.y, 43.5 * b.sc, b.op);
+        if(b.op < 0.04) continue;
+        const cx = stageW * 0.5 + b.x, cy = stageH * 0.5 + b.y, rad = 43.5 * b.sc;
+        if(cx + rad < -10 || cx - rad > stageW + 10 || cy + rad < -10 || cy - rad > stageH + 10) continue;
+        gl.uniform4f(uBubble, cx, cy, rad, b.op);
         if(b.sel){
           gl.uniform4f(uOpt1, 1.45, 7.5, 0.28, 1.2);
           gl.uniform4f(uOpt2, 0.03, 0.36, 1.0, 0.0);
@@ -1555,21 +1559,36 @@ function buildHoneycomb(){
   });
   const spaceLbl = $('#space-label');
   if(spaceLbl) spaceLbl.textContent = `· ${space.name}`;
+  scheduleHoneycomb();
+}
+
+let homeRaf = 0;
+function scheduleHoneycomb(){
+  if(!homeRaf) homeRaf = requestAnimationFrame(animateHoneycomb);
 }
 
 function animateHoneycomb(){
+  homeRaf = 0;
+  let keepGoing = false;
   if(resettingToZero && !dragging){
     // Smooth spring rotation of the imaginary sphere back to Titik Nol (0, 0 = Main '+' Bubble)
-    panX += (0 - panX) * 0.14;
-    panY += (0 - panY) * 0.14;
+    panX += (0 - panX) * 0.16;
+    panY += (0 - panY) * 0.16;
     velX = 0; velY = 0;
-    if(Math.hypot(panX, panY) < 0.6){
+    if(Math.hypot(panX, panY) < 0.5){
       panX = 0; panY = 0;
       resettingToZero = false;
+    } else {
+      keepGoing = true;
     }
   } else if(!dragging){
-    panX += velX; panY += velY;
-    velX *= 0.91; velY *= 0.91;
+    if(Math.hypot(velX, velY) > 0.08){
+      panX += velX; panY += velY;
+      velX *= 0.90; velY *= 0.90;
+      keepGoing = true;
+    } else {
+      velX = 0; velY = 0;
+    }
   }
   const els = document.querySelectorAll('#sphere-layer .s-bubble');
   let king = null, minR = Infinity;
@@ -1601,19 +1620,23 @@ function animateHoneycomb(){
     const z = Math.round(sc * 100);
 
     c.scale = sc; c.sx = sx; c.sy = sy;
-    if(op < 0.02){ el.style.display = 'none'; return; }
-    el.style.display = 'flex';
+    // Never toggle display:none/flex (causes iOS Safari layout reflow glitches!)
+    if(op < 0.03){
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      return;
+    }
+    el.style.pointerEvents = 'auto';
     el.classList.toggle('is-center-king', isKing);
     el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
     el.style.opacity = op.toFixed(3);
-    el.style.filter = 'none';
     el.style.zIndex = String(z);
     if(homeGL) glList.push({ x: sx, y: sy, sc, op, sel: isKing, z });
   });
 
   if(homeGL) homeGL.render(glList);
   if(king) $('#center-readout').textContent = `Glide bubbles · Center: ${king.item.label}`;
-  requestAnimationFrame(animateHoneycomb);
+  if(keepGoing) scheduleHoneycomb();
 }
 
 const stage = $('#sphere-stage');
@@ -1627,10 +1650,11 @@ window.addEventListener('pointermove', e=>{
   movedDist += Math.hypot(dx, dy);
   lastX = e.clientX; lastY = e.clientY;
   panX += dx; panY += dy;
-  velX = dx * 0.88; velY = dy * 0.88;
+  velX = dx * 0.85; velY = dy * 0.85;
+  scheduleHoneycomb();
 });
-window.addEventListener('pointerup', ()=>{ dragging = false; });
-window.addEventListener('pointercancel', ()=>{ dragging = false; });
+window.addEventListener('pointerup', ()=>{ if(dragging){ dragging = false; scheduleHoneycomb(); } });
+window.addEventListener('pointercancel', ()=>{ if(dragging){ dragging = false; scheduleHoneycomb(); } });
 
 const doRecenterHome = () => {
   const ro = $('#read-overlay');
@@ -1641,6 +1665,7 @@ const doRecenterHome = () => {
   panY = wrapCoord(panY, PERIOD_Y);
   velX = 0; velY = 0;
   resettingToZero = true;
+  scheduleHoneycomb();
 };
 $('#recenter-btn').addEventListener('click', doRecenterHome);
 $('#home-logo-btn')?.addEventListener('click', doRecenterHome);
