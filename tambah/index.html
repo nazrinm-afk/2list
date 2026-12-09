@@ -782,16 +782,30 @@ html.is-standalone-pwa .sheet-head{
 }
 .ob-logo-name{font-size:20px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
 .ob-s1-inline{
-  display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px;
+  display:flex;flex-direction:column;align-items:center;gap:11px;margin-top:14px;
+}
+.ob-s1-id-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
 }
 .ob-s1-input{
-  width:100%;max-width:228px;min-height:0!important;padding:9px 14px!important;
-  border-radius:9999px!important;font-size:13px!important;text-align:center;
+  width:100%;max-width:184px;min-height:0!important;padding:7px 12px!important;
+  border-radius:9999px!important;font-size:12.5px!important;text-align:center;
   background:rgba(255,255,255,0.045)!important;border:1px solid rgba(255,255,255,0.11)!important;
   color:#f8fafc!important;
 }
 .ob-s1-input::placeholder{color:rgba(226,232,240,0.44)}
-.ob-s1-seg{width:100%;max-width:228px}
+.ob-s1-skip{
+  min-height:0!important;padding:3px 6px!important;
+  background:transparent!important;border:none!important;box-shadow:none!important;
+  color:var(--muted)!important;font-size:11.5px!important;font-weight:600!important;
+  cursor:pointer;
+}
+.ob-s1-seg{width:100%;max-width:214px}
+.ob-s1-start{
+  width:auto!important;min-width:106px!important;min-height:0!important;
+  padding:8px 26px!important;border-radius:9999px!important;
+  font-size:13px!important;font-weight:750!important;margin:6px auto 0;
+}
 
 /* Slide 1 Pop-up (Username + Creating As together) */
 .ob-pop-bg{
@@ -3837,7 +3851,14 @@ function renderTestingOnboarding(body){
         <div class="ob-logo-name" id="ob-logo-name">${curPlat.id}</div>
       </div>
       <div class="ob-s1-inline">
-        <input id="ob-in-handle" class="ob-s1-input" type="text" value="${esc(s.handle)}" placeholder="${esc(curPlat.id)} username" autocomplete="off" autocapitalize="none" spellcheck="false">
+        ${s.handleSkipped ? `
+          <button type="button" class="ob-s1-skip" id="ob-reopen-handle">Your ID</button>
+        ` : `
+          <div class="ob-s1-id-row">
+            <input id="ob-in-handle" class="ob-s1-input" type="text" value="${esc(s.handle)}" placeholder="${esc(curPlat.id)} username" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button type="button" class="ob-s1-skip" id="ob-skip-handle">Skip</button>
+          </div>
+        `}
         <div class="ob-seg c2 ob-s1-seg">
           <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
           <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
@@ -4020,10 +4041,10 @@ function renderTestingOnboarding(body){
       <div class="ob-stage-wrap ${isBooting?'is-boot-hidden':''}" id="ob-stage-wrap">
         ${slideHtml}
         ${(s.slide > 0 || canNext) ? `
-          <div class="row" style="margin-top:6px;animation:obIn .24s ease">
+          <div class="row" style="margin-top:6px;animation:obIn .24s ease;${s.slide===0?'justify-content:center':''}">
             ${s.slide>0?`<button type="button" id="ob-prev" style="width:82px">← Back</button>`:''}
-            ${canNext ? `<button type="button" class="primary" id="ob-next" style="flex:1">
-              ${s.slide===5 ? 'Done Testing ✨' : (s.slide===1 ? 'Scan with AI →' : 'Continue →')}
+            ${canNext ? `<button type="button" class="primary ${s.slide===0?'ob-s1-start':''}" id="ob-next" ${s.slide===0?'':'style="flex:1"'}>
+              ${s.slide===0 ? 'Start' : (s.slide===5 ? 'Done Testing ✨' : (s.slide===1 ? 'Scan with AI →' : 'Continue →'))}
             </button>` : ''}
           </div>
         ` : ''}
@@ -4207,9 +4228,13 @@ function renderTestingOnboarding(body){
     layoutLogos();
   }
 
-  // Slide 1 inline controls (compact username field + Personal/Company toggle)
+  // Slide 1 inline controls (compact username field + text-only Skip + Personal/Company toggle)
   const inHandle = document.getElementById('ob-in-handle');
-  if(inHandle) inHandle.oninput = () => { s.handle = inHandle.value.trim(); s.handleDone = true; };
+  if(inHandle) inHandle.oninput = () => { s.handle = inHandle.value.trim(); s.handleSkipped = false; s.handleDone = true; };
+  const skipH = document.getElementById('ob-skip-handle');
+  if(skipH) skipH.onclick = () => { s.handle = ''; s.handleSkipped = true; s.handleDone = true; renderTestingOnboarding(body); };
+  const reopenH = document.getElementById('ob-reopen-handle');
+  if(reopenH) reopenH.onclick = () => { s.handleSkipped = false; renderTestingOnboarding(body); document.getElementById('ob-in-handle')?.focus(); };
   body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{
     const inp = document.getElementById('ob-in-handle');
     if(inp) s.handle = inp.value.trim();
