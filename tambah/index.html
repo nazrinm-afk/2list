@@ -778,10 +778,20 @@ html.is-standalone-pwa .sheet-head{
   position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none;
 }
 .ob-logo-meta{
-  display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;text-align:center;
 }
-.ob-logo-name{font-size:21px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
-.ob-logo-hint{font-size:12px;color:var(--muted)}
+.ob-logo-name{font-size:20px;font-weight:850;letter-spacing:-0.025em;color:#f8fafc}
+.ob-s1-inline{
+  display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px;
+}
+.ob-s1-input{
+  width:100%;max-width:228px;min-height:0!important;padding:9px 14px!important;
+  border-radius:9999px!important;font-size:13px!important;text-align:center;
+  background:rgba(255,255,255,0.045)!important;border:1px solid rgba(255,255,255,0.11)!important;
+  color:#f8fafc!important;
+}
+.ob-s1-input::placeholder{color:rgba(226,232,240,0.44)}
+.ob-s1-seg{width:100%;max-width:228px}
 
 /* Slide 1 Pop-up (Username + Creating As together) */
 .ob-pop-bg{
@@ -3808,13 +3818,12 @@ function renderTestingOnboarding(body){
 
   let slideHtml = '';
   if(s.slide === 0){
-    // SLIDE 1: Cardless Giant Social Media Logo Deck (Persona-style fan, NO cards) + Pop-up for Username & Creating As
+    // SLIDE 1: Onboard_Social_Media lens + compact inline username field (no title) + Personal/Company toggle (no pop-up!)
     const curPlat = OB_PLATFORMS[s.platIdx] || OB_PLATFORMS[0];
-    const popCanNext = Boolean(s.acct);
+    s.platform = curPlat.id;
     slideHtml = `
-      <div style="text-align:center;margin-top:24px">
+      <div style="text-align:center;margin-top:18px">
         <h3 class="ob-h" style="font-size:20px">Where do you post most?</h3>
-        <p class="ob-s">Glide your platform into the lens · Tap to choose.</p>
       </div>
       <div class="ob-logo-deck" id="ob-logo-deck">
         ${OB_PLATFORMS.map((p, i) => `
@@ -3826,48 +3835,14 @@ function renderTestingOnboarding(body){
       </div>
       <div class="ob-logo-meta">
         <div class="ob-logo-name" id="ob-logo-name">${curPlat.id}</div>
-        <div class="ob-logo-hint">Tap lens to set up your ${curPlat.id} profile</div>
       </div>
-
-      ${s.platPopup ? `
-        <div class="ob-pop-bg" id="ob-pop-bg">
-          <div class="ob-pop-card" id="ob-pop-card">
-            <div class="ob-pop-head">
-              <div class="ob-pop-brand" style="color:rgba(255,255,255,0.92)">
-                <svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="${curPlat.d}"/></svg>
-                <span style="font-size:17px;font-weight:800;color:#f8fafc">${curPlat.id}</span>
-              </div>
-              <button type="button" class="ob-pop-close" id="ob-pop-close" aria-label="Close">✕</button>
-            </div>
-
-            ${s.handleSkipped ? `
-              <div style="display:flex;justify-content:flex-start">
-                <button type="button" class="ob-id-reopen" id="ob-reopen-handle">Your ID</button>
-              </div>
-            ` : `
-              <div style="display:flex;flex-direction:column;gap:6px">
-                <div class="row-between">
-                  <span class="eyebrow">Your ${esc(curPlat.id)} ID</span>
-                  <button type="button" class="text-btn" id="ob-skip-handle" style="font-size:11px;padding:0">Skip →</button>
-                </div>
-                <input id="ob-in-handle" type="text" value="${esc(s.handle)}" placeholder="@your_${curPlat.id.toLowerCase()}_id">
-              </div>
-            `}
-
-            <div style="display:flex;flex-direction:column;gap:6px">
-              <span class="eyebrow">Are you creating as…</span>
-              <div class="ob-seg c2">
-                <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
-                <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
-              </div>
-            </div>
-
-            ${popCanNext ? `
-              <button type="button" class="primary" id="ob-pop-next" style="width:100%;margin-top:2px;animation:obIn .2s ease">Continue →</button>
-            ` : ''}
-          </div>
+      <div class="ob-s1-inline">
+        <input id="ob-in-handle" class="ob-s1-input" type="text" value="${esc(s.handle)}" placeholder="${esc(curPlat.id)} username" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div class="ob-seg c2 ob-s1-seg">
+          <button type="button" class="${s.acct==='personal'?'on':''}" data-ob-acct="personal">Personal</button>
+          <button type="button" class="${s.acct==='company'?'on':''}" data-ob-acct="company">Company</button>
         </div>
-      ` : ''}
+      </div>
     `;
   } else if(s.slide === 1){
     // SLIDE 2: Real TYPE A (+humba) Persona Deck (or Company Owner/Staff + Brand) -> "I create content about..."
@@ -4017,7 +3992,8 @@ function renderTestingOnboarding(body){
     `;
   }
 
-  const canNext = (s.slide===1 && s.topic.trim() && s.topicKind)
+  const canNext = (s.slide===0 && s.acct)
+    || (s.slide===1 && s.topic.trim() && s.topicKind)
     || (s.slide===2 && !s.busyAngles && s.aiAngles.length)
     || (s.slide===3 && s.pickedTraits.size>=2 && s.sell && s.dur)
     || (s.slide===4 && s.scope && s.gender && s.lang)
@@ -4167,8 +4143,12 @@ function renderTestingOnboarding(body){
       });
       if(magGL) magGL.render(glStates);
       const p = OB_PLATFORMS[snapped];
-      if(nameEl && p) nameEl.textContent = p.id;
-      if(hintEl && p) hintEl.textContent = `Tap lens to set up your ${p.id} profile`;
+      if(p){
+        s.platform = p.id;
+        if(nameEl) nameEl.textContent = p.id;
+        const hInp = document.getElementById('ob-in-handle');
+        if(hInp) hInp.placeholder = `${p.id} username`;
+      }
     };
     const tick = () => {
       raf = 0;
@@ -4212,15 +4192,14 @@ function renderTestingOnboarding(body){
         if(moved > 10) return;
         const rel = wrapRel(i, targetPos);
         if(Math.abs(rel) < 0.35){
-          // Tapped the giant centered logo -> open Username + Creating As Pop-up!
           s.platIdx = i;
           s.platform = OB_PLATFORMS[i].id;
-          s.platPopup = true;
-          renderTestingOnboarding(body);
+          document.getElementById('ob-in-handle')?.focus();
         } else {
           // Tapped a side logo -> smoothly spin it into center!
           targetPos += rel;
           s.platIdx = ((Math.round(targetPos) % N) + N) % N;
+          s.platform = OB_PLATFORMS[s.platIdx].id;
           ensureTick();
         }
       };
@@ -4228,34 +4207,17 @@ function renderTestingOnboarding(body){
     layoutLogos();
   }
 
-  // Slide 1 Pop-up controls (Username + Creating As together)
-  const popClose = document.getElementById('ob-pop-close');
-  if(popClose) popClose.onclick = () => { s.platPopup = false; renderTestingOnboarding(body); };
-  const popBg = document.getElementById('ob-pop-bg');
-  if(popBg) popBg.onclick = e => { if(e.target === popBg){ s.platPopup = false; renderTestingOnboarding(body); } };
+  // Slide 1 inline controls (compact username field + Personal/Company toggle)
   const inHandle = document.getElementById('ob-in-handle');
-  if(inHandle) inHandle.oninput = () => { s.handle = inHandle.value.trim(); s.handleSkipped = false; s.handleDone = true; };
-  const skipH = document.getElementById('ob-skip-handle');
-  if(skipH) skipH.onclick = () => { s.handle = ''; s.handleSkipped = true; s.handleDone = true; renderTestingOnboarding(body); };
-  const reopenH = document.getElementById('ob-reopen-handle');
-  if(reopenH) reopenH.onclick = () => { s.handleSkipped = false; renderTestingOnboarding(body); document.getElementById('ob-in-handle')?.focus(); };
+  if(inHandle) inHandle.oninput = () => { s.handle = inHandle.value.trim(); s.handleDone = true; };
   body.querySelectorAll('[data-ob-acct]').forEach(b=>b.onclick=()=>{
     const inp = document.getElementById('ob-in-handle');
     if(inp) s.handle = inp.value.trim();
+    s.platform = (OB_PLATFORMS[s.platIdx] || OB_PLATFORMS[0]).id;
     s.handleDone = true;
     s.acct = b.dataset.obAcct;
     renderTestingOnboarding(body);
   });
-  const popNext = document.getElementById('ob-pop-next');
-  if(popNext) popNext.onclick = () => {
-    const inp = document.getElementById('ob-in-handle');
-    if(inp) s.handle = inp.value.trim();
-    s.handleDone = true;
-    s.platPopup = false;
-    s.slide = 1;
-    s.booting = true;
-    renderTestingOnboarding(body);
-  };
 
   // Slide 2: Real TYPE A Persona Deck + 5-word topic
   if(s.slide === 1 && s.acct === 'personal') initObPersonaDeck();
@@ -4409,6 +4371,10 @@ Return ONLY valid JSON: {"a":"...","b":"..."}`;
       const fromSlide = s.slide;
       s.slide++;
       if(fromSlide === 0 && s.slide === 1){
+        const hInp = document.getElementById('ob-in-handle');
+        if(hInp) s.handle = hInp.value.trim();
+        s.platform = (OB_PLATFORMS[s.platIdx] || OB_PLATFORMS[0]).id;
+        s.handleDone = true;
         s.booting = true;
         renderTestingOnboarding(body);
         return;
