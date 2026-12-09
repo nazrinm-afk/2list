@@ -725,6 +725,28 @@ html.is-standalone-pwa .sheet-head{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
+/* Pre-Onboarding First-Ever Launch Page (Blank screen + centered Logo + "Setup ToList") */
+.ob-splash{
+  min-height:calc(100dvh - 150px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  animation:obFade .32s ease;
+}
+.ob-splash-btn{
+  position:relative;width:104px;height:104px;min-height:0!important;padding:0!important;
+  border:none!important;background:transparent!important;border-radius:26px!important;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .2s cubic-bezier(0.22,1.3,0.36,1), opacity .18s ease;
+}
+.ob-splash-btn:active{transform:scale(0.92)}
+.ob-splash-btn.is-launching{transform:scale(1.12);opacity:0}
+.ob-splash-icon{
+  width:100%;height:100%;display:block;border-radius:26px;
+  box-shadow:0 20px 54px rgba(56,189,248,0.22), 0 8px 24px rgba(0,0,0,0.55);
+}
+.ob-splash-label{
+  font-size:15px;font-weight:650;letter-spacing:0.01em;color:rgba(243,246,251,0.78);
+}
+
 /* Slide 1: Onboard_Social_Media — Exact Locked Spec (Lens=136px, Icon=74px, Spread=94px, Tilt=13°, ArcY=7px) */
 .ob-logo-deck{
   position:relative;width:calc(100% + 36px);margin:24px -18px 0;height:240px;
@@ -3607,7 +3629,7 @@ function resetObTest(){
   clearObBootTimers();
   const loc = detectDefaultLocation();
   obTest = {
-    slide: 0, booting: false, bootPlayed: false,
+    started: false, slide: 0, booting: false, bootPlayed: false,
     platIdx: 0, platform: '', platPopup: false, handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
     activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
     aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, scanStatus: '',
@@ -3761,6 +3783,26 @@ function renderTestingOnboarding(body){
   if(!obTest) resetObTest();
   if(obGlobeRaf){ cancelAnimationFrame(obGlobeRaf); obGlobeRaf = 0; }
   const s = obTest;
+  if(!s.started){
+    body.innerHTML = `
+      <div class="ob-splash" id="ob-splash">
+        <button type="button" class="ob-splash-btn" id="ob-splash-logo" aria-label="Setup ToList">
+          <img src="icon.svg" alt="ToList" class="ob-splash-icon">
+        </button>
+        <div class="ob-splash-label">Setup ToList</div>
+      </div>
+    `;
+    const rBtn = document.getElementById('ob-reset-btn');
+    if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
+    const logoBtn = document.getElementById('ob-splash-logo');
+    if(logoBtn){
+      logoBtn.onclick = () => {
+        logoBtn.classList.add('is-launching');
+        setTimeout(() => { s.started = true; s.slide = 0; renderTestingOnboarding(body); }, 180);
+      };
+    }
+    return;
+  }
   const langs = getLocalLangSuggestions(s.loc);
   const wordCnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
 
