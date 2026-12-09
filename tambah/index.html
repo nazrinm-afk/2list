@@ -59,7 +59,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   position:fixed;
   top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
   left:0;right:0;height:36px;
-  z-index:65;
+  z-index:90;
   display:flex;align-items:center;justify-content:center;
   pointer-events:none;
 }
@@ -275,31 +275,45 @@ html.is-standalone-pwa .main-reset-btn{
   transition:opacity .22s ease;
 }
 #sheet-backdrop.hidden{display:none!important}
-.sheet-head{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:max(calc(env(safe-area-inset-top,0px) + 12px), 14px) 16px 12px;
-  border-bottom:1px solid var(--line);
-  background:rgba(14,16,20,0.92);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  flex-shrink:0;
+/* Borderless Progressive-Fade Top Gradient Layer (iOS black-translucent style scroll dissolve) */
+.sheet-top-fade{
+  position:absolute;top:0;left:0;right:0;z-index:40;pointer-events:none;
+  height:calc(max(env(safe-area-inset-top,0px),14px) + 78px);
+  background:linear-gradient(to bottom,
+    rgba(11,13,17,0.98) 0%,
+    rgba(11,13,17,0.88) 54%,
+    rgba(11,13,17,0.42) 78%,
+    rgba(11,13,17,0) 100%);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 100%);
 }
-html.is-standalone-pwa .sheet-head{
-  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 22px);
+html.is-standalone-pwa .sheet-top-fade{
+  height:calc(max(env(safe-area-inset-top,0px),54px) + 88px);
 }
-.sheet-head-left{min-width:0;max-width:calc(50% - 30px);flex:1}
-.sheet-head .eyebrow{font-size:9px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet-head h2{margin:1px 0 0;font-size:15.5px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(50% - 30px);flex-shrink:0}
-.close-circle{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:9999px!important;display:inline-flex;align-items:center;justify-content:center;font-size:15px!important;flex-shrink:0}
-.sheet-body{
+.sheet-scroll{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
-  padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px);
+  -webkit-overflow-scrolling:touch;
+  padding-top:calc(max(env(safe-area-inset-top,0px),14px) + 64px);
+}
+html.is-standalone-pwa .sheet-scroll{
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 74px);
+}
+.sheet-inline-head{
+  max-width:680px;width:100%;margin:0 auto;
+  padding:4px 16px 6px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+}
+.sheet-inline-head .eyebrow{font-size:10px;letter-spacing:.08em}
+.sheet-inline-head h2{margin:3px 0 0;font-size:24px;font-weight:850;letter-spacing:-0.025em;line-height:1.15}
+.sheet-body{
+  padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px);
   max-width:680px;width:100%;margin:0 auto;
   display:flex;flex-direction:column;gap:14px;
-  -webkit-overflow-scrolling:touch;
 }
 @media(max-width:760px){
-  .sheet-body{max-width:100%;padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px)}
+  .sheet-inline-head,.sheet-body{max-width:100%}
+  .sheet-body{padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px)}
 }
 
 /* Frameless Global Theme (No bulky 'kotak' boxes across the entire +humba app) */
@@ -960,31 +974,33 @@ html.is-standalone-pwa .sheet-head{
     <div id="plus-popup-card" class="plus-popup-card"></div>
   </div>
 
-  <!-- Active Bubble Fullscreen Sheet -->
+  <!-- Active Bubble Fullscreen Sheet (Borderless Progressive Fade + Title Inside Body, No X button) -->
   <div id="sheet-backdrop" class="hidden" style="opacity:0">
-    <div class="sheet-head">
-      <div class="sheet-head-left">
-        <p id="sheet-eyebrow" class="eyebrow"></p>
-        <h2 id="sheet-title"></h2>
-      </div>
-      <div class="sheet-head-actions">
+    <div class="sheet-top-fade" aria-hidden="true"></div>
+    <div id="sheet-scroll" class="sheet-scroll">
+      <div id="sheet-inline-head" class="sheet-inline-head">
+        <div style="min-width:0;flex:1">
+          <p id="sheet-eyebrow" class="eyebrow"></p>
+          <h2 id="sheet-title"></h2>
+        </div>
         <div id="sheet-head-right" class="row"></div>
-        <button type="button" id="sheet-close-btn" class="close-circle" aria-label="Close">✕</button>
       </div>
+      <div id="sheet-body" class="sheet-body"></div>
     </div>
-    <div id="sheet-body" class="sheet-body"></div>
   </div>
 
-  <!-- Fullscreen Read Mode (Locks out everything, X close only) -->
+  <!-- Fullscreen Read Mode (Borderless Progressive Fade + Title Inside Body) -->
   <div id="read-overlay" class="hidden">
-    <div class="sheet-head">
-      <div style="min-width:0;flex:1">
-        <p class="eyebrow">READ MODE</p>
-        <h2 id="read-title"></h2>
+    <div class="sheet-top-fade" aria-hidden="true"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-inline-head">
+        <div style="min-width:0;flex:1">
+          <p class="eyebrow">READ MODE</p>
+          <h2 id="read-title"></h2>
+        </div>
       </div>
-      <button type="button" id="read-close-btn" class="close-circle" aria-label="Close Read Mode">✕</button>
+      <div id="read-body" class="read-body sz-large"></div>
     </div>
-    <div id="read-body" class="read-body sz-large"></div>
     <div class="read-footer">
       <span class="sub">Text size</span>
       <div class="row">
@@ -1453,6 +1469,8 @@ window.addEventListener('pointerup', ()=>{ dragging = false; });
 window.addEventListener('pointercancel', ()=>{ dragging = false; });
 
 const doRecenterHome = () => {
+  const ro = $('#read-overlay');
+  if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
   if(activeSheet){ closeSheet(); }
   // Wrap to shortest spherical path back to Titik Nol (0, 0 = Main '+' Bubble)
   panX = wrapCoord(panX, PERIOD_X);
@@ -1709,7 +1727,7 @@ function closeSheet(){
   setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; buildHoneycomb(); }, 220);
   setTimeout(()=>{ morph.style.display = 'none'; }, 370);
 }
-$('#sheet-close-btn').addEventListener('click', closeSheet);
+$('#sheet-close-btn')?.addEventListener('click', closeSheet);
 
 /* === Real Gemini API Engine (Audio, Zero-Storage Video DNA, Search Grounding, Adaptive Language) === */
 function getApiKey(){
@@ -3402,7 +3420,7 @@ function initHpGlassTabBar(){
     initHpWebGLWholePill(nav);
     initHpWebGLActivePill(nav);
     rebuildHpSafariMirror();
-    const sBody = document.getElementById('sheet-body');
+    const sBody = document.getElementById('sheet-scroll') || document.getElementById('sheet-body');
     if(sBody && !sBody.dataset.hpGlScroll){
       sBody.dataset.hpGlScroll = '1';
       sBody.addEventListener('scroll', () => renderHpWholeWebGL(), { passive:true });
@@ -3860,7 +3878,9 @@ function renderTestingOnboarding(body){
   if(!obTest) resetObTest();
   if(obGlobeRaf){ cancelAnimationFrame(obGlobeRaf); obGlobeRaf = 0; }
   const s = obTest;
+  const inlineHead = document.getElementById('sheet-inline-head');
   if(!s.started){
+    if(inlineHead) inlineHead.style.display = 'none';
     body.innerHTML = `
       <div class="ob-splash" id="ob-splash">
         <button type="button" class="ob-splash-btn" id="ob-splash-logo" aria-label="Setup ToList">
@@ -3880,6 +3900,7 @@ function renderTestingOnboarding(body){
     }
     return;
   }
+  if(inlineHead) inlineHead.style.display = '';
   const langs = getLocalLangSuggestions(s.loc);
   const wordCnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
 
@@ -4564,6 +4585,10 @@ function initVaultSwipe(){
 /* === Sheet Rendering === */
 function renderSheet(){
   const ey = $('#sheet-eyebrow'), ti = $('#sheet-title'), right = $('#sheet-head-right'), body = $('#sheet-body');
+  const inlineHead = $('#sheet-inline-head');
+  if(inlineHead) inlineHead.style.display = '';
+  const scroller = $('#sheet-scroll');
+  if(scroller) scroller.scrollTop = 0;
   right.innerHTML = '';
   document.getElementById('hp-glass-nav')?.remove();
 
@@ -5168,7 +5193,7 @@ function openReadMode(){
   `;
   $('#read-overlay').classList.remove('hidden');
 }
-$('#read-close-btn').addEventListener('click', ()=>$('#read-overlay').classList.add('hidden'));
+$('#read-close-btn')?.addEventListener('click', ()=>$('#read-overlay').classList.add('hidden'));
 document.querySelectorAll('[data-read-size]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     readSize = btn.dataset.readSize;
