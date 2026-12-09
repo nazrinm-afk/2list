@@ -59,6 +59,16 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
   - **GEOM**: `Lens=136px | Icon=74px | Spread=94px | Tilt=13° | ArcY=7px`
 - **Slide 1 Interaction**: Swipe/drag fanned logos under the center circular magnifying lens; tap the center lens to open the unified **Pop-Up** (`Your [Platform] ID` with `Skip →` collapsing to a `Your ID` pill button + `Are you creating as… Personal | Company` + auto-revealing `Continue →` that launches the Slide 1→2 borderless feathered `Courier New` DNA boot glide).
 
+### 5. Official `+humba` Home Page Bubbles Preset: `Home_Page_Bubbles`
+- **Reference Atomizers**: `homepage_bubbles_atomizer_v2.html` (Optics v2) & `homepage_bubbles_atomizer_v3.html` (Firework Reveal v3) — preserve both as core references.
+- **Locked Reveal & Interaction Spec**:
+  - `HOME_REVEAL`: `Mode=firework | FrontCount=12 (10 Core + 2 Front Socials, default [tiktok, instagram]) | Stagger=28ms | Dur=380ms | OuterFade=290ms`
+  - `PLUS_TAP`: Starts collapsed with **only center `+` visible**; **Single-Tap `+`** glides all 12 priority bubbles outward from underneath `+` (`firework`); **Double-Tap `+`** opens Voice · Photo · Text radial capture menu; **Outer rings** (half of Ring 3 + Rings 4, 5+ & remaining socials) appear **only when dragging/moving**.
+- **Locked Liquid Glass Bubble Optics**:
+  - **Selected / Center**: `K=1.30 | RGB=7.5px | Bevel=28% | Blur=1.2px | Tint=3% | Rim=36% | Spec=0% | Shd=48% | Mode=glass-clear`
+  - **Unselected**: `K=1.00 | RGB=6.0px | Bevel=14% | Blur=1.0px | Tint=0% | Rim=7% | Spec=0% | Shd=48%`
+  - **Icons & Grid**: `Op=100% | Blur=0.0px | LblOp=76% | LblBlur=0.0px | Size=87px | DX=94px | DomeR=240px | Icon=18px | BgGlow=0% | Vignette=98%`
+
 
 ---
 
