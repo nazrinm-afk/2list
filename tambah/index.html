@@ -49,10 +49,13 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--accent);text-transform:uppercase;margin:0}
 
 /* Ambient Liquid Backdrop (matches 2List exact #app 100dvh full-screen phone dimensions) */
-#app{position:relative;width:100%;height:100dvh;max-height:100dvh;min-height:100vh;overflow:hidden;background:
-  radial-gradient(circle at 22% 18%, rgba(56,189,248,0.14), transparent 46%),
-  radial-gradient(circle at 80% 82%, rgba(99,102,241,0.12), transparent 48%),
-  radial-gradient(circle at 50% 50%, #151923 0%, #0b0d11 100%)}
+#app{position:relative;width:100%;height:100dvh;max-height:100dvh;min-height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 50%, #141821 0%, #090b0f 100%)}
+/* Temporary Repeating White '+' Background for Live Liquid Glass Refraction */
+.temp-plus-bg{
+  position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 9.88v18.24M9.88 19h18.24' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size:38px 38px;background-repeat:repeat;background-position:center center;
+}
 
 /* Constant Top-Center Logo Header (stays fixed in exact same spot across main page & every sub-page) */
 .floating-top{
@@ -113,66 +116,52 @@ html.is-standalone-pwa .main-reset-btn{
 .glass-pill-btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;color:var(--muted)}
 .glass-pill-btn:hover{color:var(--ink)}
 
-/* Apple Watch Exact Hexagonal Honeycomb Stage on 3:1 Spherical Dome */
-#sphere-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+/* Apple Watch Exact Hexagonal Honeycomb Stage on 3:1 Spherical Dome (Locked Atomizer v2 Spec) */
+#sphere-stage{position:relative;z-index:5;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sphere-stage:active{cursor:grabbing}
-.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.84) 86%);z-index:22}
-#sphere-layer{position:absolute;inset:0}
+#sphere-gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
+.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.98) 86%);z-index:22}
+#sphere-layer{position:absolute;inset:0;z-index:5}
 
-/* Equal Base-Size Liquid Glass Bubbles */
+/* Borderless Circular Liquid Glass Bubbles — Exact Locked Atomizer v2 Spec */
+/* UNSELECTED: K=1.00 | RGB=6.0px | Bevel=14% | Blur=1.0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% */
 .s-bubble{
   position:absolute;left:50%;top:50%;
-  width:84px;height:84px;border-radius:9999px;
+  width:87px;height:87px;border-radius:9999px;border:none!important;
   padding:0!important;min-height:0!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  text-align:center;will-change:transform,opacity,filter;cursor:pointer;
-  transition:background .22s ease, border-color .22s ease, box-shadow .22s ease;
-}
-.s-bubble svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.s-bubble.is-accent svg{width:32px;height:32px;stroke-width:2.7}
-
-/* CATEGORY 1: VISIBLE BUBBLES (Liquid Glass Crystal Look) */
-.s-bubble.is-visible-cat{
-  background:linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(20,24,34,0.62) 100%);
-  color:var(--ink);
-  border:1px solid rgba(255,255,255,0.24);
-  backdrop-filter:blur(22px) saturate(190%);
-  -webkit-backdrop-filter:blur(22px) saturate(190%);
+  text-align:center;will-change:transform,opacity;cursor:pointer;overflow:hidden;
+  background:transparent;
+  backdrop-filter:url(#bubble-glass-unsel);
+  -webkit-backdrop-filter:blur(1px);
+  color:#f3f6fb;
   box-shadow:
-    0 14px 32px rgba(0,0,0,0.44),
-    0 2px 8px rgba(0,0,0,0.22),
-    inset 0 1.5px 1px rgba(255,255,255,0.34),
-    inset 0 -1px 2px rgba(0,0,0,0.35);
+    0 14px 28px rgba(0,0,0,0.48),
+    inset 0 1px 1.5px rgba(255,255,255,0.07),
+    inset 0 -1px 2px rgba(255,255,255,0.0315);
 }
-.s-bubble.is-visible-cat.is-accent{
-  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.88) 58%, rgba(2,132,199,0.92) 100%);
-  color:var(--accent-ink);
-  border:1px solid rgba(255,255,255,0.52);
+/* SELECTED/CENTER: K=1.45 | RGB=7.5px | Bevel=28% | Blur=1.2px | Tint=3% | Rim=36% | Spec=0% | Shd=48% | Mode=glass-clear */
+.s-bubble.is-center-king{
+  background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.021) 0%, rgba(22,26,36,0.03) 58%, rgba(255,255,255,0.027) 100%);
+  backdrop-filter:url(#bubble-glass-center);
+  -webkit-backdrop-filter:blur(1.2px);
   box-shadow:
-    0 18px 42px rgba(56,189,248,0.42),
-    inset 0 2px 2px rgba(255,255,255,0.68),
-    inset 0 -2px 6px rgba(2,80,130,0.4);
+    0 14px 28px rgba(0,0,0,0.48),
+    inset 0 1px 1.5px rgba(255,255,255,0.36),
+    inset 0 -1px 2px rgba(255,255,255,0.162);
 }
-.s-bubble.is-visible-cat.is-center-king:not(.is-accent){
-  border-color:rgba(186,230,253,0.55);
-  box-shadow:
-    0 18px 38px rgba(56,189,248,0.22),
-    0 4px 12px rgba(0,0,0,0.36),
-    inset 0 1.5px 1.5px rgba(255,255,255,0.45);
+html.is-home-gl .s-bubble,
+html.is-home-gl .s-bubble.is-center-king{
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
 }
-
-/* CATEGORY 2: EDGE BUBBLES (Soft Translucent Horizon Glass) */
-.s-bubble.is-edge-cat{
-  background:rgba(255,255,255,0.04);
-  color:rgba(220,230,245,0.55);
-  border:1px solid rgba(255,255,255,0.09);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
-}
-.s-bubble.is-edge-cat .b-label{opacity:0;transform:scale(0.8)}
-.b-label{font-size:10px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .18s ease,transform .18s ease}
-.b-badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
+.s-bubble svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:1}
+.s-bubble svg.is-solid{fill:currentColor;stroke:none}
+.s-bubble.is-accent svg{width:26px;height:26px;stroke-width:2.3}
+.b-label{font-size:9.5px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3f6fb;opacity:0.76}
+.s-bubble.is-center-king .b-label{opacity:1}
+.b-badge{position:absolute;top:7px;right:9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
 
 /* Subtle Bottom Readout Pill (NOT a tab bar) */
 .bottom-hint{
@@ -912,7 +901,9 @@ html.is-standalone-pwa .sheet-scroll{
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs id="home-bubble-defs"></defs></svg>
 <div id="app">
+  <div class="temp-plus-bg" aria-hidden="true"></div>
   <!-- Constant Top-Center Logo (crisp inline SVG vector, fixed across main page & every sub-page) -->
   <div class="floating-top">
     <button type="button" id="home-logo-btn" class="top-logo-btn" aria-label="+humba Home">
@@ -937,6 +928,7 @@ html.is-standalone-pwa .sheet-scroll{
 
   <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
   <div id="sphere-stage">
+    <canvas id="sphere-gl" aria-hidden="true"></canvas>
     <div class="horizon-vignette"></div>
     <div id="sphere-layer"></div>
   </div>
@@ -1042,11 +1034,11 @@ const BUBBLE_CATALOG = [
   { id:'notes',      label:'Notes',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>` },
   { id:'copywriting',label:'Copywriting', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>` },
   { id:'testing',    label:'Testing',     group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A3 3 0 0 0 8.1 21h7.8a3 3 0 0 0 2.6-4.5L14 9V3"/><path d="M7.5 15h9"/></svg>` },
-  { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
-  { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>` },
-  { id:'youtube',    label:'YouTube',     group:'platform', url:'https://www.youtube.com/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>` },
-  { id:'threads',    label:'Threads',     group:'platform', url:'https://www.threads.net/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 0-3 5.7"/><path d="M15 12a3 3 0 1 0-3 3c2 0 3.5-1.2 3.5-3.2V9"/></svg>` },
-  { id:'facebook',   label:'Facebook',    group:'platform', url:'https://www.facebook.com/',  pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` },
+  { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>` },
+  { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>` },
+  { id:'youtube',    label:'YouTube',     group:'platform', url:'https://www.youtube.com/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>` },
+  { id:'threads',    label:'Threads',     group:'platform', url:'https://www.threads.net/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>` },
+  { id:'facebook',   label:'Facebook',    group:'platform', url:'https://www.facebook.com/',  pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>` },
   { id:'settings',   label:'Settings',    group:'core',     pinned:true,  accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>` }
 ];
 
@@ -1297,13 +1289,210 @@ let aiBusy = false;
 let readSize = 'large';
 let mediaRec = null, recChunks = [], isRecording = false;
 
-/* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome === */
-const BASE_SIZE = 84;
-const DX = 98;
+/* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
+const BASE_SIZE = 87;
+const DX = 94;
 const DY = DX * Math.sqrt(3) / 2;
 const COLS = 8, ROWS = 8;
 const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
-const DOME_R = 330;
+const DOME_R = 240;
+
+let homeGL = null;
+function initHomeBubbleOptics(){
+  const useSvg = /Chrome|Chromium|Edg/i.test(navigator.userAgent) && !/CriOS|FxiOS/i.test(navigator.userAgent);
+  if(useSvg){
+    const makeFilter = (id, L, kVal, rgbVal, bevelPct, blurVal) => {
+      const N = 160, half = N * 0.5, bev = bevelPct / 100, maxDisp = L * 0.34;
+      const c = document.createElement('canvas'); c.width = N; c.height = N;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(N, N), dd = img.data;
+      for(let y=0;y<N;y++){
+        for(let x=0;x<N;x++){
+          const p4 = (y*N + x) * 4;
+          const rx = (x - half) / half, ry = (y - half) / half, r = Math.hypot(rx, ry);
+          if(r >= 1.0 || r < 1e-5){ dd[p4]=128; dd[p4+1]=128; dd[p4+2]=128; dd[p4+3]=255; continue; }
+          const nx = rx / r, ny = ry / r, coreR = 1.0 - bev;
+          let shiftPx = 0;
+          if(r > coreR){ const u = (r - coreR) / bev; shiftPx = -Math.pow(u, 1.65) * kVal * 14; }
+          dd[p4] = Math.max(0, Math.min(255, Math.round(128 + (nx * shiftPx / maxDisp) * 127)));
+          dd[p4+1] = Math.max(0, Math.min(255, Math.round(128 + (ny * shiftPx / maxDisp) * 127)));
+          dd[p4+2] = 128; dd[p4+3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const dispUrl = c.toDataURL('image/png');
+      const sR = (maxDisp + rgbVal * 1.8).toFixed(2), sG = maxDisp.toFixed(2), sB = Math.max(0, maxDisp - rgbVal * 1.8).toFixed(2);
+      return `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${L}" height="${L}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blurVal.toFixed(2)}" edgeMode="duplicate" result="bl"/><feImage href="${dispUrl}" x="0" y="0" width="${L}" height="${L}" preserveAspectRatio="none" result="dm"/><feDisplacementMap in="bl" in2="dm" scale="${sR}" xChannelSelector="R" yChannelSelector="G" result="dR"/><feDisplacementMap in="bl" in2="dm" scale="${sG}" xChannelSelector="R" yChannelSelector="G" result="dG"/><feDisplacementMap in="bl" in2="dm" scale="${sB}" xChannelSelector="R" yChannelSelector="G" result="dB"/><feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR"/><feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG"/><feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB"/><feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/></filter>`;
+    };
+    const defs = document.getElementById('home-bubble-defs');
+    if(defs) defs.innerHTML =
+      makeFilter('bubble-glass-center', 87, 1.45, 7.5, 28, 1.2) +
+      makeFilter('bubble-glass-unsel',  87, 1.00, 6.0, 14, 1.0);
+    return;
+  }
+
+  // iOS Safari PWA: Single 60fps WebGL1 GPU Canvas rendering ALL circular Liquid Glass bubbles with exact 1:1 0.5x SVG optics!
+  const canvas = document.getElementById('sphere-gl');
+  if(!canvas) return;
+  const gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+  if(!gl) return;
+  document.documentElement.classList.add('is-home-gl');
+
+  const vs = `attribute vec2 aUnit;
+    uniform vec2 uStage;
+    uniform vec4 uBubble; // cx, cy, rad, op
+    varying vec2 vLocal;
+    varying vec2 vScreen;
+    void main(){
+      vLocal = aUnit;
+      vec2 sp = uBubble.xy + aUnit * uBubble.z;
+      vScreen = sp;
+      vec2 ndc = (sp / uStage) * 2.0 - 1.0;
+      ndc.y = -ndc.y;
+      gl_Position = vec4(ndc, 0.0, 1.0);
+    }`;
+  const fs = `precision highp float;
+    uniform sampler2D uBg;
+    uniform vec2 uStage;
+    uniform vec4 uBubble; // cx, cy, rad, op
+    uniform vec4 uOpt1;   // K, RGB, Bevel, Blur
+    uniform vec4 uOpt2;   // Tint, Rim, isSel, unused
+    varying vec2 vLocal;
+    varying vec2 vScreen;
+    vec3 sampRaw(vec2 sp){
+      vec2 uv = clamp(sp / uStage, 0.001, 0.999);
+      return texture2D(uBg, uv).rgb;
+    }
+    vec3 sampBlur(vec2 sp, float b){
+      if(b < 0.05) return sampRaw(sp);
+      vec3 c = sampRaw(sp) * 0.44;
+      c += sampRaw(sp + vec2( b, 0.0)) * 0.14;
+      c += sampRaw(sp + vec2(-b, 0.0)) * 0.14;
+      c += sampRaw(sp + vec2(0.0,  b)) * 0.14;
+      c += sampRaw(sp + vec2(0.0, -b)) * 0.14;
+      return c;
+    }
+    void main(){
+      float r = length(vLocal);
+      if(r > 1.0) discard;
+      vec2 n = r > 0.0001 ? vLocal / r : vec2(0.0);
+      float bev = uOpt1.z;
+      float coreR = 1.0 - bev;
+      float shiftPx = 0.0;
+      if(r > coreR){
+        float u = (r - coreR) / bev;
+        // Exact 0.5x SVG feDisplacementMap scale factor!
+        shiftPx = -0.5 * pow(u, 1.65) * uOpt1.x * 14.0 * (uBubble.z / 43.5);
+      }
+      float maxDisp = 87.0 * 0.34;
+      float rgbRatio = (uOpt1.y * 1.8) / maxDisp;
+      float blurPx = uOpt1.w;
+
+      vec2 spR = vScreen + n * (shiftPx * (1.0 + rgbRatio));
+      vec2 spG = vScreen + n *  shiftPx;
+      vec2 spB = vScreen + n * (shiftPx * (1.0 - rgbRatio));
+
+      vec3 col = vec3(sampBlur(spR, blurPx).r, sampBlur(spG, blurPx).g, sampBlur(spB, blurPx).b);
+
+      // Surface tint + directional rim sheen (Spec=0%)
+      col += vec3(uOpt2.x * 0.65);
+      float rimBand = smoothstep(0.82, 0.995, r);
+      float topL = max(0.0, dot(n, normalize(vec2(-0.5, -0.86))));
+      col += vec3(uOpt2.y) * pow(rimBand, 2.2) * (0.35 + 0.65 * topL);
+
+      float aa = (1.0 - smoothstep(0.955, 1.0, r)) * uBubble.w;
+      gl_FragColor = vec4(col * aa, aa);
+    }`;
+
+  const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, comp(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aUnit');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uStage = gl.getUniformLocation(prog, 'uStage');
+  const uBubble = gl.getUniformLocation(prog, 'uBubble');
+  const uOpt1 = gl.getUniformLocation(prog, 'uOpt1');
+  const uOpt2 = gl.getUniformLocation(prog, 'uOpt2');
+
+  const bgTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, bgTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+  let stageW = 1, stageH = 1;
+  const rebuildBgTex = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    stageW = Math.max(1, window.innerWidth);
+    stageH = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(stageW * dpr);
+    canvas.height = Math.round(stageH * dpr);
+
+    // Paint exact dark radial backdrop + repeating white '+' pattern (32% opacity, 38px tile)
+    const bc = document.createElement('canvas');
+    bc.width = canvas.width; bc.height = canvas.height;
+    const bctx = bc.getContext('2d');
+    const rg = bctx.createRadialGradient(bc.width*0.5, bc.height*0.5, 0, bc.width*0.5, bc.height*0.5, Math.max(bc.width, bc.height)*0.55);
+    rg.addColorStop(0, '#141821'); rg.addColorStop(1, '#090b0f');
+    bctx.fillStyle = rg;
+    bctx.fillRect(0, 0, bc.width, bc.height);
+
+    // Repeating white '+' pattern aligned to viewport center (exact match to .temp-plus-bg!)
+    const tile = 38 * dpr, arm = 9.12 * dpr;
+    const offX = (bc.width * 0.5) % tile, offY = (bc.height * 0.5) % tile;
+    bctx.strokeStyle = 'rgba(255,255,255,0.32)';
+    bctx.lineWidth = 2.2 * dpr;
+    bctx.lineCap = 'round';
+    bctx.beginPath();
+    for(let y = offY - tile; y < bc.height + tile; y += tile){
+      for(let x = offX - tile; x < bc.width + tile; x += tile){
+        bctx.moveTo(x, y - arm); bctx.lineTo(x, y + arm);
+        bctx.moveTo(x - arm, y); bctx.lineTo(x + arm, y);
+      }
+    }
+    bctx.stroke();
+
+    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bc);
+  };
+  rebuildBgTex();
+  window.addEventListener('resize', rebuildBgTex);
+
+  homeGL = {
+    render(list){
+      if(activeSheet) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform2f(uStage, stageW, stageH);
+      gl.bindTexture(gl.TEXTURE_2D, bgTex);
+      const ordered = list.slice().sort((a, b) => a.z - b.z);
+      for(const b of ordered){
+        gl.uniform4f(uBubble, stageW * 0.5 + b.x, stageH * 0.5 + b.y, 43.5 * b.sc, b.op);
+        if(b.sel){
+          gl.uniform4f(uOpt1, 1.45, 7.5, 0.28, 1.2);
+          gl.uniform4f(uOpt2, 0.03, 0.36, 1.0, 0.0);
+        } else {
+          gl.uniform4f(uOpt1, 1.00, 6.0, 0.14, 1.0);
+          gl.uniform4f(uOpt2, 0.00, 0.07, 0.0, 0.0);
+        }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+  };
+}
+initHomeBubbleOptics();
 
 let cells = [];
 let panX = 0, panY = 0, velX = 0, velY = 0;
@@ -1384,70 +1573,45 @@ function animateHoneycomb(){
   }
   const els = document.querySelectorAll('#sphere-layer .s-bubble');
   let king = null, minR = Infinity;
-  const maxVisibleRadius = Math.min(window.innerWidth, window.innerHeight) * 0.40;
-  const horizonLimit = Math.max(window.innerWidth, window.innerHeight) * 0.62;
+  const metrics = [];
 
   cells.forEach(c=>{
     const fx = wrapCoord(c.bx + panX, PERIOD_X);
     const fy = wrapCoord(c.by + panY, PERIOD_Y);
     const flatR = Math.hypot(fx, fy);
     c.flatR = flatR;
-    const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
-    c.z = Math.cos(angle);
-    const curvedR = flatR > 0.001 ? Math.sin(angle) * DOME_R * 1.15 : 0;
-    const ratio = flatR > 0.001 ? curvedR / flatR : 0;
-    c.px = fx * ratio;
-    c.py = fy * ratio;
     if(flatR < minR){ minR = flatR; king = c; }
+    metrics.push({ fx, fy, flatR });
   });
 
-  // Gentle ricochet nudge on the 6 immediate hex neighbors of the enlarged center bubble
-  cells.forEach(c=>{
-    if(!king || c === king || c.flatR > horizonLimit){ c.rx *= 0.8; c.ry *= 0.8; return; }
-    const dx = c.px - king.px, dy = c.py - king.py;
-    const d = Math.hypot(dx, dy) || 1;
-    const kingProx = Math.max(0, 1 - king.flatR / 62);
-    if(d < 130 && kingProx > 0.05){
-      const nudge = (130 - d) * 0.20 * kingProx;
-      c.rx += ((dx/d)*nudge - c.rx) * 0.24;
-      c.ry += ((dy/d)*nudge - c.ry) * 0.24;
-    } else {
-      c.rx *= 0.82; c.ry *= 0.82;
-    }
-  });
-
-  const visibleCutoff = Math.max(145, Math.min(205, maxVisibleRadius));
+  const glList = [];
   cells.forEach((c, i)=>{
     const el = els[i];
     if(!el) return;
-    if(c.flatR > Math.max(310, horizonLimit)){ el.style.display = 'none'; return; }
+    const { fx, fy, flatR } = metrics[i];
+    const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
+    const projR = Math.sin(angle) * DOME_R;
+    const ux = flatR > 0.001 ? fx / flatR : 0;
+    const uy = flatR > 0.001 ? fy / flatR : 0;
+    const sx = ux * projR, sy = uy * projR;
+    const cosA = Math.cos(angle);
+    const sc = Math.max(0.24, Math.pow(cosA, 1.35) * (flatR < 45 ? 1.15 : 1.0));
+    const op = Math.max(0, Math.min(1, Math.pow(cosA, 1.85) * 1.15));
+    const isKing = c === king;
+    const z = Math.round(sc * 100);
+
+    c.scale = sc; c.sx = sx; c.sy = sy;
+    if(op < 0.02){ el.style.display = 'none'; return; }
     el.style.display = 'flex';
-
-    const fx = c.px + c.rx, fy = c.py + c.ry;
-    const r = Math.hypot(fx, fy);
-    const isVisibleCat = r < visibleCutoff;
-    const isKing = c === king && c.flatR < 54;
-
-    el.classList.toggle('is-visible-cat', isVisibleCat);
-    el.classList.toggle('is-edge-cat', !isVisibleCat);
     el.classList.toggle('is-center-king', isKing);
-
-    const kingBoost = isKing ? (1 - c.flatR / 54) * 0.22 : 0;
-    const targetScale = isVisibleCat
-      ? 0.96 + (1 - r / visibleCutoff) * 0.06 + kingBoost
-      : Math.max(0.50, 0.92 - ((r - visibleCutoff) / 145) * 0.42);
-    c.scale += (targetScale - c.scale) * 0.24;
-    c.sx = fx; c.sy = fy;
-
-    const opacity = isVisibleCat ? 1 : Math.max(0.16, 0.60 - ((r - visibleCutoff) / 145) * 0.44);
-    const blurPx = isVisibleCat ? 0 : Math.min(2.2, ((r - visibleCutoff) / 145) * 2.2);
-
-    el.style.transform = `translate3d(calc(-50% + ${fx.toFixed(1)}px), calc(-50% + ${fy.toFixed(1)}px), 0) scale(${c.scale.toFixed(3)})`;
-    el.style.opacity = opacity.toFixed(3);
-    el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
-    el.style.zIndex = isKing ? '20' : String(Math.round(c.z * 18));
+    el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
+    el.style.opacity = op.toFixed(3);
+    el.style.filter = 'none';
+    el.style.zIndex = String(z);
+    if(homeGL) glList.push({ x: sx, y: sy, sc, op, sel: isKing, z });
   });
 
+  if(homeGL) homeGL.render(glList);
   if(king) $('#center-readout').textContent = `Glide bubbles · Center: ${king.item.label}`;
   requestAnimationFrame(animateHoneycomb);
 }
