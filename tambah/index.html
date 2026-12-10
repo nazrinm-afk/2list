@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="+humba">
-<meta name="theme-color" content="#38bdf8">
+<meta name="theme-color" content="#0f0b0c">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,17 +17,17 @@
 <style>
 :root{
   --font-sans:'Google Sans Flex','Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --bg:#0e1014;
-  --paper:#171a21;
-  --paper-2:#20242e;
+  --bg:#0f0b0c;
+  --paper:#181315;
+  --paper-2:#221b1e;
   --line:rgba(255,255,255,0.11);
-  --ink:#f3f6fb;
-  --muted:#8f9bb0;
-  --accent:#38bdf8;
-  --accent-hi:#bae6fd;
-  --accent-soft:rgba(56,189,248,0.15);
-  --accent-border:rgba(56,189,248,0.42);
-  --accent-ink:#07131d;
+  --ink:#f7f4f0;
+  --muted:#9f9598;
+  --accent:#f59e0b;
+  --accent-hi:#fde68a;
+  --accent-soft:rgba(245,158,11,0.16);
+  --accent-border:rgba(245,158,11,0.44);
+  --accent-ink:#1a1004;
   --success:#4ade80;
   --warning:#fbbf24;
   --danger:#f87171;
@@ -1036,9 +1036,9 @@ html.is-standalone-pwa .sheet-scroll{
       <svg viewBox="0 0 512 512" aria-hidden="true">
         <defs>
           <radialGradient id="top-brand-g" cx="32%" cy="28%" r="75%">
-            <stop offset="0%" stop-color="#bae6fd"/>
-            <stop offset="55%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#0284c7"/>
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
           </radialGradient>
         </defs>
         <rect width="512" height="512" rx="124" fill="url(#top-brand-g)"/>
@@ -1717,19 +1717,65 @@ function initHomeBubbleOptics(){
   resizeGL();
   window.addEventListener('resize', () => { resizeGL(); scheduleHoneycomb(); });
 
+  // THEME_MODE: lens | Motif=thumbprint (10%) | Palette=Storyteller | ACCENT=#f59e0b | Intensity=25% | Spread=58% | Drift=40% | Warmth=95%
+  const HOME_MENU_COLORS = {
+    add:[245,158,11], ideas:[245,158,11], humbaprint:[192,132,252], plan:[52,211,153],
+    notes:[251,191,36], copywriting:[244,114,182], shoot:[251,113,133], radar:[56,189,248],
+    testing:[129,140,248], settings:[148,163,184], tiktok:[45,212,191], instagram:[251,146,60],
+    threads:[226,232,240], facebook:[96,165,250]
+  };
+  let curLensColorRgb = [245, 158, 11];
+
   homeGL = {
-    render(list, lensR){
+    render(list, lensR, tNow){
       if(activeSheet) return;
       const W = stageW, H = stageH, cx = W * 0.5, cy = H * 0.5;
-      // 1. Paint dark radial atmosphere + crisp icons, labels & Vault badge onto offscreen 2D canvas
+      // 1. Paint Warm Obsidian base (Warmth=95%) + Lens Menu Color (Intensity=25%, Spread=58%) + +humbaprint motif (10%, Drift=40%)
       sctx.save();
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const rg = sctx.createRadialGradient(cx, H * 0.42, 10, cx, H * 0.42, Math.max(W, H) * 0.65);
-      rg.addColorStop(0, '#0f1626');
-      rg.addColorStop(0.65, '#070a10');
-      rg.addColorStop(1, '#04060a');
+      sctx.fillStyle = '#0f0b0c';
+      sctx.fillRect(0, 0, W, H);
+
+      const activeId = list[0]?.item?.id || 'add';
+      const targetRgb = HOME_MENU_COLORS[activeId] || [245, 158, 11];
+      curLensColorRgb[0] += (targetRgb[0] - curLensColorRgb[0]) * 0.10;
+      curLensColorRgb[1] += (targetRgb[1] - curLensColorRgb[1]) * 0.10;
+      curLensColorRgb[2] += (targetRgb[2] - curLensColorRgb[2]) * 0.10;
+      const lr = Math.round(curLensColorRgb[0]), lg = Math.round(curLensColorRgb[1]), lb = Math.round(curLensColorRgb[2]);
+
+      // Lens Menu Color soft glow behind Center Lens (Intensity=25%, Spread=58%)
+      const spr = 0.55 + 0.58 * 0.95;
+      const orbR = 145 * spr;
+      const orbA = 0.25 * 0.56;
+      const rg = sctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
+      rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
+      rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
+      rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
       sctx.fillStyle = rg;
       sctx.fillRect(0, 0, W, H);
+
+      // +humbaprint Organic DNA / Fingerprint Contour Ridges (Motif=thumbprint, 10% visibility, Drift=40%)
+      const t = (tNow || performance.now()) * 0.00045;
+      const mop = 0.10;
+      sctx.lineWidth = 1.15;
+      for(let k = 0; k < 11; k++){
+        const baseR = 46 + k * 28;
+        const fade = Math.max(0.12, 1 - k * 0.075);
+        sctx.strokeStyle = k % 3 === 0
+          ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
+          : `rgba(255,255,255,${(mop * fade * 0.55).toFixed(3)})`;
+        sctx.beginPath();
+        const segs = 84;
+        for(let s = 0; s <= segs; s++){
+          const a = (s / segs) * Math.PI * 2;
+          const wave = Math.sin(a * 3 + k * 0.55 + t * 0.9) * (6 + k * 1.1) + Math.cos(a * 2 - t * 0.6) * 5;
+          const px = cx + Math.cos(a) * (baseR + wave) * 0.88;
+          const py = cy + Math.sin(a) * (baseR + wave) * 1.18;
+          if(s === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
+        }
+        sctx.closePath();
+        sctx.stroke();
+      }
 
       sctx.textAlign = 'center';
       sctx.textBaseline = 'top';
@@ -2127,6 +2173,7 @@ let homeRaf = 0;
 function scheduleHoneycomb(){
   if(!homeRaf) homeRaf = requestAnimationFrame(animateHoneycomb);
 }
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !activeSheet) scheduleHoneycomb(); });
 
 function animateHoneycomb(now){
   homeRaf = 0;
@@ -2334,8 +2381,8 @@ function animateHoneycomb(now){
     curHomeLensR = targetLensR;
   }
 
-  if(homeGL) homeGL.render(glList, curHomeLensR);
-  if(keepGoing) scheduleHoneycomb();
+  if(homeGL) homeGL.render(glList, curHomeLensR, tNow);
+  if(keepGoing || (!activeSheet && !document.hidden)) scheduleHoneycomb();
 }
 
 const stage = $('#sphere-stage');
