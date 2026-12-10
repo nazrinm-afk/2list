@@ -63,12 +63,13 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
 - **Reference Atomizers**: `homepage_master_atomizer.html` (Unified-Plane Smooth-Min SDF Liquid Glass), plus `homepage_bubbles_atomizer_v2.html` & `homepage_bubbles_atomizer_v3.html` preserved as historical references.
 - **Architecture**: Single-Pass 60fps WebGL1 **Unified-Plane Smooth-Min (`smin`) SDF** shader (`#sphere-gl`) rendering the fixed dead-center Circular Magnifying Glass and all surrounding bubbles on the **exact same liquid glass plane** — bubbles seamlessly fuse into a continuous oval/hourglass bridge through the Center Lens with zero internal seam on both iOS Safari PWA and Chromium.
 - **Locked Reveal & Interaction Spec**:
-  - `REVEAL`: `Mode=appear | Dur=320ms | OuterFade=290ms | Socials=[tiktok, instagram]`
-  - `PLUS_TAP`: Starts collapsed with **only Titik Nol (`+`) visible**; **Single-Tap `+`** cleanly fades in all 12 priority bubbles (`Mode=appear`); **Double-Tap `+`** opens Voice · Photo · Text radial capture menu; **Outer rings** (`rank >= 13` around ANY centered `Selected Bubble`) appear **only while dragging/moving** and collapse cleanly at rest.
+  - `REVEAL`: `Mode=inorder | Dur=800ms | Stagger=74ms | OuterFade=510ms | Socials=[tiktok, instagram]`
+  - `PLUS_TAP`: Starts collapsed with **only Titik Nol (`+`) visible**; **Single-Tap `+`** reveals ONLY the **6 inner Ring-2 bubbles (`rank 1..6`)** in order (`Mode=inorder`, Ring 3+ reveal cancelled on `+` click); **Double-Tap `+`** opens Voice · Photo · Text radial capture menu and deactivates/dims all unselected bubbles while open; **Outer rings (`rank >= 7`, Ring 3+)** appear **only while dragging/moving**, collapse cleanly at rest around ANY centered `Selected Bubble`, and display **icons only (NO labels from Ring 3 onwards)**.
+  - **Navigation Chrome**: Top-center `+` logo smoothly rotates `45°` into `×` whenever inside a menu/sub-page; bottom description pill removed and replaced with the centered icon-only **Reset** button (`#recenter-btn`).
 - **Locked Unified-Plane Fluid Liquid Glass Optics**:
-  - **CENTER_LENS**: `Size=84px (+12px Swell) | FluidMerge=49px | MergeDist=142px | MagSnap=18% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%`
+  - **CENTER_LENS**: `Size=104px (+0px Swell) | FluidMerge=24px | MergeDist=142px | MagSnap=28% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%`
   - **BUBBLES(ALL)**: `K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | IcoOp=100% | IcoBlur=0px | LblOp=100%`
-  - **GRID**: `Size=86px | DX=123px | DomeR=240px | Icon=15px | Vig=98%`
+  - **GRID**: `Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20%`
 
 
 ---

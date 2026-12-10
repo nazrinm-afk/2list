@@ -83,25 +83,33 @@ html.is-standalone-pwa .floating-top{
   width:32px;height:32px;display:block;border-radius:8.5px;
   box-shadow:0 3px 10px rgba(0,0,0,0.42);
 }
+.top-logo-btn .top-logo-plus{
+  transform-box:view-box;
+  transform-origin:256px 256px;
+  transition:transform .34s cubic-bezier(0.22,1.25,0.36,1);
+}
+html.is-in-menu .top-logo-btn .top-logo-plus{
+  transform:rotate(45deg);
+}
 .main-reset-btn{
-  position:fixed;
-  top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
-  right:16px;z-index:26;
-  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  pointer-events:auto;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   padding:0!important;border-radius:9999px!important;
   display:inline-flex;align-items:center;justify-content:center;
   background:rgba(24,28,38,0.58)!important;
   border:1px solid rgba(255,255,255,0.14)!important;
   backdrop-filter:blur(20px) saturate(180%);
   -webkit-backdrop-filter:blur(20px) saturate(180%);
-  color:rgba(243,246,251,0.82)!important;
+  color:rgba(243,246,251,0.86)!important;
   box-shadow:0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.20);
   cursor:pointer;
+  transition:transform .18s ease, opacity .2s ease;
 }
-html.is-standalone-pwa .main-reset-btn{
-  top:calc(max(env(safe-area-inset-top,0px),54px) + 22px);
-}
-.main-reset-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.main-reset-btn:active{transform:scale(0.88)}
+html.is-in-menu .bottom-hint,
+html.is-plus-open .bottom-hint{opacity:0;pointer-events:none}
+html.is-plus-open #sphere-stage{pointer-events:none!important}
+.main-reset-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .glass-pill{
   pointer-events:auto;
   display:inline-flex;align-items:center;gap:8px;
@@ -121,7 +129,7 @@ html.is-standalone-pwa .main-reset-btn{
 #sphere-stage{position:relative;z-index:5;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sphere-stage:active{cursor:grabbing}
 #sphere-gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
-.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.98) 86%);z-index:22}
+.horizon-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, transparent 32%, rgba(9,11,15,0.20) 86%);z-index:22}
 #sphere-layer{position:absolute;inset:0;z-index:5}
 
 /* Borderless Circular Liquid Glass Bubbles — Unified Fluid SDF Spec (Size=86px | DX=123px | Icon=15px | LblOp=100%) */
@@ -911,15 +919,10 @@ html.is-standalone-pwa .sheet-scroll{
           </radialGradient>
         </defs>
         <rect width="512" height="512" rx="124" fill="url(#top-brand-g)"/>
-        <path d="M256 126v260M126 256h260" stroke="#0c1218" stroke-width="58" stroke-linecap="round"/>
+        <path class="top-logo-plus" d="M256 126v260M126 256h260" stroke="#0c1218" stroke-width="58" stroke-linecap="round"/>
       </svg>
     </button>
   </div>
-
-  <!-- Main Page Top-Right Reset Icon Button (icon only, sits in original top-right spot) -->
-  <button type="button" id="recenter-btn" class="main-reset-btn" aria-label="Reset Position">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-  </button>
 
   <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
   <div id="sphere-stage">
@@ -928,8 +931,11 @@ html.is-standalone-pwa .sheet-scroll{
     <div id="sphere-layer"></div>
   </div>
 
+  <!-- Bottom Center Reset Icon (replaces bottom description) -->
   <div class="bottom-hint">
-    <span id="center-readout" class="glass-pill" style="font-size:11.5px;color:var(--muted)">Glide bubbles · Center: Add</span>
+    <button type="button" id="recenter-btn" class="main-reset-btn" aria-label="Reset Position">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
   </div>
 
   <!-- Expanding Bubble Morph Layer -->
@@ -1286,10 +1292,10 @@ let mediaRec = null, recChunks = [], isRecording = false;
 
 /* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
 // === LOCKED UNIFIED-PLANE FLUID LIQUID GLASS SPEC ===
-// CENTER_LENS: Size=84px (+12px Swell) | FluidMerge=49px | MergeDist=142px | MagSnap=18% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
+// CENTER_LENS: Size=104px (+0px Swell) | FluidMerge=24px | MergeDist=142px | MagSnap=28% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
 // BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | IcoOp=100% | IcoBlur=0px | LblOp=100%
-// REVEAL: Mode=appear | Dur=320ms | OuterFade=290ms | Socials=[tiktok,instagram]
-// GRID: Size=86px | DX=123px | DomeR=240px | Icon=15px | Vig=98%
+// REVEAL: Mode=inorder | Dur=800ms | Stagger=74ms | OuterFade=510ms | Socials=[tiktok,instagram]
+// GRID: Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20%
 const BASE_SIZE = 86;
 const DX = 123;
 const DY = DX * Math.sqrt(3) / 2;
@@ -1297,15 +1303,16 @@ const COLS = 8, ROWS = 8;
 const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
 const DOME_R = 240;
 const HOME_CFG = {
-  lensSz: 84, lensSwell: 12, fluidMergeK: 49, mergeDist: 142, magSnap: 18,
+  lensSz: 104, lensSwell: 0, fluidMergeK: 24, mergeDist: 142, magSnap: 28,
   lensMag: 1.24, lensK: 1.70, lensRgb: 6.5, lensBevel: 0.26, lensBlur: 0.0, lensTint: 0.00, lensRim: 0.03, lensSpec: 0.00,
   bK: 1.00, bRgb: 6.0, bBevel: 0.14, bBlur: 0.0, bTint: 0.00, bRim: 0.07, bSpec: 0.00, bShd: 0.48,
-  icoSz: 15, icoOp: 1.00, lblOp: 1.00,
-  durMs: 320, outerFadeMs: 290
+  icoSz: 20, icoOp: 1.00, lblOp: 1.00,
+  revealMode: 'inorder', durMs: 800, staggerMs: 74, outerFadeMs: 510
 };
 
 let homeGL = null;
 let curHomeLensR = HOME_CFG.lensSz * 0.5;
+let plusPopupOpen = false;
 const HOME_ICON_IMGS = {};
 
 function preloadHomeIcons(){
@@ -1537,16 +1544,20 @@ function initHomeBubbleOptics(){
         const x = cx + b.x, y = cy + b.y;
         const img = HOME_ICON_IMGS[b.item.id];
         const isPlus = !!b.isMainZero;
-        const icoSize = (isPlus ? HOME_CFG.icoSz * 1.48 : HOME_CFG.icoSz) * b.sc;
+        const dimFactor = (plusPopupOpen && !isPlus) ? 0.25 : 1.0;
+        const icoSize = (isPlus ? HOME_CFG.icoSz * 1.42 : HOME_CFG.icoSz) * b.sc;
         sctx.save();
         sctx.translate(x, y);
         if(img && img.complete && img.naturalWidth > 0){
-          sctx.globalAlpha = b.op * HOME_CFG.icoOp;
-          const yOff = isPlus ? -icoSize * 0.5 : -icoSize * 0.72;
+          sctx.globalAlpha = b.op * HOME_CFG.icoOp * dimFactor;
+          // Center icon vertically when no label is shown (Plus or Ring 3+ where rank >= 7)
+          const showLbl = !isPlus && b.rank <= 6 && b.sc > 0.42;
+          const yOff = showLbl ? -icoSize * 0.72 : -icoSize * 0.5;
           sctx.drawImage(img, -icoSize * 0.5, yOff, icoSize, icoSize);
         }
-        if(!isPlus && b.sc > 0.42){
-          sctx.globalAlpha = b.op * HOME_CFG.lblOp;
+        // Labels ONLY on Center (rank 0) and Ring 2 (rank 1..6); NO labels from Ring 3 onwards (rank >= 7)!
+        if(!isPlus && b.rank <= 6 && b.sc > 0.42){
+          sctx.globalAlpha = b.op * HOME_CFG.lblOp * dimFactor;
           const fontSize = Math.max(7.5, 9.4 * b.sc);
           sctx.font = `600 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
           sctx.fillStyle = '#ffffff';
@@ -1554,7 +1565,7 @@ function initHomeBubbleOptics(){
         }
         if(b.item.id === 'ideas' && space.items.length > 0 && b.sc > 0.55){
           const bx = 22 * b.sc, by = -22 * b.sc, br = 8 * b.sc;
-          sctx.globalAlpha = b.op;
+          sctx.globalAlpha = b.op * dimFactor;
           sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
           sctx.beginPath(); sctx.arc(bx, by, br, 0, Math.PI * 2); sctx.fill();
           sctx.fillStyle = '#041019';
@@ -1669,7 +1680,7 @@ function buildHoneycomb(){
 
   layer.querySelectorAll('.s-bubble').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      if(movedDist > 8) return;
+      if(movedDist > 8 || plusPopupOpen) return;
       const cell = cells[Number(btn.dataset.cidx)];
       if(!cell) return;
       // 1. Center (+) Bubble: Single-tap reveals 12 in Firework mode; Double-tap opens Voice · Photo · Text!
@@ -1787,6 +1798,7 @@ function animateHoneycomb(now){
   const ranked = metrics.slice().sort((a, b) => a.flatR - b.flatR);
   const king = cells[ranked[0].idx];
 
+  const easeOutBack = t => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
   const smoothstep = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0))); return t * t * (3 - 2 * t); };
   const glList = [];
@@ -1812,13 +1824,21 @@ function animateHoneycomb(now){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
       }
-    } else if(r >= 1 && r <= 12){
-      // REVEAL: Mode=appear | Dur=320ms (no movement, clean fade appear!)
-      const rawT = Math.max(0, Math.min(1, (tNow - homeRevealStartT) / HOME_CFG.durMs));
+    } else if(r >= 1 && r <= 6){
+      // REVEAL: Mode=inorder | Dur=800ms | Stagger=74ms (Ring 2 only — Ring 3+ cancelled on + click!)
+      const elapsed = tNow - homeRevealStartT - (r - 1) * HOME_CFG.staggerMs;
+      const rawT = Math.max(0, Math.min(1, elapsed / HOME_CFG.durMs));
       if(rawT < 1) keepGoing = true;
+      if(rawT <= 0){
+        if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+        continue;
+      }
+      sc *= (0.62 + 0.38 * easeOutBack(rawT));
       op *= easeOutCubic(rawT);
-    } else if(r >= 13){
+    } else if(r >= 7){
+      // Ring 3+ ONLY appears while dragging/moving (OuterFade=510ms) and has NO labels!
       op *= homeOuterMix;
+      sc *= (0.82 + 0.18 * homeOuterMix);
       if(op < 0.02){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
@@ -1838,17 +1858,17 @@ function animateHoneycomb(now){
     const rad = (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
 
     if(el){
-      el.style.pointerEvents = op > 0.12 ? 'auto' : 'none';
+      el.style.pointerEvents = (!plusPopupOpen && op > 0.12) ? 'auto' : 'none';
       el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
       el.style.opacity = op.toFixed(3);
       el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
     }
     if(glList.length < 24){
-      glList.push({ item: c.item, isMainZero: c.isMainZero, x: sx, y: sy, sc, op, rad });
+      glList.push({ item: c.item, isMainZero: c.isMainZero, rank: r, x: sx, y: sy, sc, op, rad });
     }
   }
 
-  // Smooth Center Lens swell (+12px max) when absorbing a bubble droplet
+  // Smooth Center Lens swell (+0px locked)
   const targetLensR = (HOME_CFG.lensSz * 0.5) + (HOME_CFG.lensSwell * 0.5) * Math.min(1.15, totalAbsorb);
   if(Math.abs(targetLensR - curHomeLensR) > 0.08){
     curHomeLensR += (targetLensR - curHomeLensR) * 0.20;
@@ -1858,17 +1878,12 @@ function animateHoneycomb(now){
   }
 
   if(homeGL) homeGL.render(glList, curHomeLensR);
-  const ro = $('#center-readout');
-  if(ro){
-    if(!homeExpanded) ro.textContent = 'Tap + to reveal · Double-tap + for Voice / Photo / Text';
-    else if(king) ro.textContent = `Glide bubbles · Center: ${king.item.label}`;
-  }
   if(keepGoing) scheduleHoneycomb();
 }
 
 const stage = $('#sphere-stage');
 stage.addEventListener('pointerdown', e=>{
-  if(!homeExpanded) return;
+  if(!homeExpanded || plusPopupOpen) return;
   resettingToZero = false;
   dragging = true; movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
 });
@@ -1946,6 +1961,9 @@ function renderPlusPopup(initialText=''){
 }
 function openPlusPopup(mode='idea', initialText=''){
   captureMode = mode;
+  plusPopupOpen = true;
+  document.documentElement.classList.add('is-plus-open');
+  scheduleHoneycomb();
   syncViewportHeight();
   renderPlusPopup(initialText);
   $('#plus-popup-backdrop').classList.remove('hidden');
@@ -1953,6 +1971,9 @@ function openPlusPopup(mode='idea', initialText=''){
 }
 function openVoiceQuickPopup(){
   captureMode = 'idea';
+  plusPopupOpen = true;
+  document.documentElement.classList.add('is-plus-open');
+  scheduleHoneycomb();
   syncViewportHeight();
   $('#plus-popup-card').innerHTML = `
     <div class="row-between">
@@ -1979,6 +2000,9 @@ function openVoiceQuickPopup(){
 function closePlusPopup(){
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
   $('#plus-popup-backdrop').classList.add('hidden');
+  plusPopupOpen = false;
+  document.documentElement.classList.remove('is-plus-open');
+  scheduleHoneycomb();
 }
 $('#plus-popup-backdrop').addEventListener('click', e=>{
   if(e.target.id === 'plus-popup-backdrop') closePlusPopup();
@@ -1989,6 +2013,9 @@ let radialHoveredChoice = null;
 let radialSliding = false;
 
 function openPlusRadial(cell){
+  plusPopupOpen = true;
+  document.documentElement.classList.add('is-plus-open');
+  scheduleHoneycomb();
   const bd = $('#plus-radial-backdrop');
   const anchor = $('#radial-anchor');
   // Clamp anchor comfortably inside screen so all 3 orbiting bubbles (Voice, Photo, Text) never clip!
@@ -2008,6 +2035,9 @@ function closePlusRadial(){
   bd.classList.remove('is-open');
   radialSliding = false;
   radialHoveredChoice = null;
+  plusPopupOpen = false;
+  document.documentElement.classList.remove('is-plus-open');
+  scheduleHoneycomb();
   setTimeout(()=>bd.classList.add('hidden'), 180);
 }
 function triggerRadialChoice(choice){
@@ -2114,6 +2144,7 @@ function expandBubble(c){
   else { activeSheet = c.item.id; if(c.item.id==='add') captureMode = 'idea'; }
 
   renderSheet();
+  document.documentElement.classList.add('is-in-menu');
   const sheet = $('#sheet-backdrop');
   sheet.classList.remove('hidden');
   sheet.style.opacity = '0';
@@ -2122,6 +2153,7 @@ function expandBubble(c){
 }
 
 function closeSheet(){
+  document.documentElement.classList.remove('is-in-menu');
   const sheet = $('#sheet-backdrop');
   const morph = $('#morph-bubble');
   const c = activeMorphCell || cells[0];
