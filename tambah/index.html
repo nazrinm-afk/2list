@@ -188,12 +188,16 @@ html.is-edit-mode .edit-tray{transform:translateY(0);opacity:1;pointer-events:au
 .settings-menu-title{font-size:14.5px;font-weight:700;color:var(--ink);display:block}
 .settings-menu-sub{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
 .settings-menu-chev{color:var(--muted);font-size:16px;font-weight:600;flex-shrink:0}
-.settings-back-btn{
-  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;
-  padding:6px 12px!important;min-height:32px!important;border-radius:999px!important;
-  background:rgba(255,255,255,0.06)!important;border:1px solid rgba(255,255,255,0.12)!important;
-  color:var(--ink)!important;font-size:12.5px!important;font-weight:650!important;cursor:pointer;
+.sheet-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+.sheet-back-arrow{
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  padding:0!important;margin-left:-4px;border:none!important;background:transparent!important;
+  color:var(--ink)!important;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:transform .14s ease, opacity .14s ease;
 }
+.sheet-back-arrow:active{transform:translateX(-3px);opacity:0.7}
+.sheet-back-arrow.hidden{display:none!important}
+.sheet-back-arrow svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .acct-id-input{transition:border-color .2s ease, color .2s ease}
 .acct-id-input.is-checking{border-color:rgba(251,191,36,0.55)!important;color:#fde68a!important}
 .acct-id-input.is-found{border-color:rgba(74,222,128,0.65)!important;color:#4ade80!important}
@@ -1101,7 +1105,12 @@ html.is-standalone-pwa .sheet-scroll{
       <div id="sheet-inline-head" class="sheet-inline-head">
         <div style="min-width:0;flex:1">
           <p id="sheet-eyebrow" class="eyebrow"></p>
-          <h2 id="sheet-title"></h2>
+          <div class="sheet-title-row">
+            <button type="button" id="sheet-back-btn" class="sheet-back-arrow hidden" aria-label="Back">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <h2 id="sheet-title"></h2>
+          </div>
         </div>
         <div id="sheet-head-right" class="row"></div>
       </div>
@@ -2015,15 +2024,43 @@ function buildHoneycomb(){
     }
   }
   rawCoords.sort((a,b) => (Math.abs(a.dist - b.dist) > 8 ? a.dist - b.dist : a.order - b.order));
+  // Pass 1: Place Ring 1 (+), Ring 2 (6 slots), and any user-assigned Ring 3 slots
+  const placedIds = new Array(rawCoords.length).fill(null);
+  const usageCount = {};
+  assignable.forEach(a => { usageCount[a.id] = 0; });
   rawCoords.forEach((pt, idx)=>{
-    let item = null;
-    if(idx === 0) item = plusItem;
-    else if(idx >= 1 && idx <= 18){
+    if(idx === 0){ placedIds[0] = plusItem.id; return; }
+    if(idx >= 1 && idx <= 18){
       const sid = editSlots[idx - 1];
-      item = sid ? (BUBBLE_CATALOG.find(b => b.id === sid) || null) : null;
-    } else {
-      item = assignable[(idx - 19) % Math.max(1, assignable.length)] || null;
+      if(sid && BUBBLE_CATALOG.some(b => b.id === sid)){
+        placedIds[idx] = sid;
+        usageCount[sid] = (usageCount[sid] || 0) + 1;
+      }
     }
+  });
+  // Pass 2: Auto-fill empty Ring 3 slots (idx 7..18) and outer rings (idx >= 19) with ZERO adjacent repetition!
+  const neighborThresh = DX * 1.18;
+  for(let idx = 7; idx < rawCoords.length; idx++){
+    if(placedIds[idx]) continue;
+    const pt = rawCoords[idx];
+    const adjIds = new Set();
+    for(let j = 0; j < rawCoords.length; j++){
+      if(!placedIds[j] || j === idx) continue;
+      const dxw = wrapCoord(pt.x - rawCoords[j].x, PERIOD_X);
+      const dyw = wrapCoord(pt.y - rawCoords[j].y, PERIOD_Y);
+      if(Math.hypot(dxw, dyw) <= neighborThresh) adjIds.add(placedIds[j]);
+    }
+    // Prefer items not touching any immediate neighbor, sorted by lowest usage for balanced variety
+    const nonAdj = assignable.filter(a => !adjIds.has(a.id)).sort((a, b) => (usageCount[a.id]||0) - (usageCount[b.id]||0));
+    const chosen = nonAdj[0] || assignable[idx % Math.max(1, assignable.length)] || null;
+    if(chosen){
+      placedIds[idx] = chosen.id;
+      usageCount[chosen.id] = (usageCount[chosen.id] || 0) + 1;
+    }
+  }
+  rawCoords.forEach((pt, idx)=>{
+    const sid = placedIds[idx];
+    const item = idx === 0 ? plusItem : (sid ? (BUBBLE_CATALOG.find(b => b.id === sid) || null) : null);
     const isMainZero = idx === 0;
     cells.push({idx, item, isMainZero, bx:pt.x, by:pt.y, sx:0, sy:0, scale:1, rx:0, ry:0});
   });
@@ -5477,6 +5514,8 @@ function renderSheet(){
   const scroller = $('#sheet-scroll');
   if(scroller) scroller.scrollTop = 0;
   right.innerHTML = '';
+  const _backBtn = $('#sheet-back-btn');
+  if(_backBtn){ _backBtn.classList.add('hidden'); _backBtn.onclick = null; }
   document.getElementById('hp-glass-nav')?.remove();
 
   if(activeSheet === 'add'){
@@ -5989,12 +6028,14 @@ function renderSheet(){
     renderTestingOnboarding(body);
   } else if(activeSheet === 'settings'){
     const hp = space.humbaprint;
+    const backBtn = $('#sheet-back-btn');
     ey.textContent = '';
     const accounts = getSettingsAccounts(hp);
     const linkedCount = accounts.filter(a => a.handle && a.handle.trim()).length;
     const hasCustomKey = !!(localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
 
     if(!settingsSub){
+      if(backBtn){ backBtn.classList.add('hidden'); backBtn.onclick = null; }
       ti.textContent = 'Settings';
       body.innerHTML = `
         <div class="settings-stack">
@@ -6030,37 +6071,38 @@ function renderSheet(){
           </button>
         </div>
       `;
-    } else if(settingsSub === 'account'){
-      ti.textContent = 'Your Account';
-      body.innerHTML = `
-        <button type="button" class="settings-back-btn" data-act="settings-nav" data-sub="">← Settings</button>
-        <div class="card" style="display:flex;flex-direction:column;gap:10px" id="settings-accounts-card">
-          <p class="sub">Auto-saves when you leave the field. <span style="color:#4ade80">Green</span> = found, <span style="color:#f87171">Red</span> = not found.</p>
-          <div id="settings-accounts-rows" style="display:flex;flex-direction:column;gap:8px">
-            ${renderSettingsAccountRows(accounts)}
+    } else {
+      if(backBtn){
+        backBtn.classList.remove('hidden');
+        backBtn.onclick = () => { settingsSub = null; renderSheet(); };
+      }
+      if(settingsSub === 'account'){
+        ti.textContent = 'Your Account';
+        body.innerHTML = `
+          <div class="card" style="display:flex;flex-direction:column;gap:10px" id="settings-accounts-card">
+            <p class="sub">Auto-saves when you leave the field. <span style="color:#4ade80">Green</span> = found, <span style="color:#f87171">Red</span> = not found.</p>
+            <div id="settings-accounts-rows" style="display:flex;flex-direction:column;gap:8px">
+              ${renderSettingsAccountRows(accounts)}
+            </div>
           </div>
-        </div>
-      `;
-      bindSettingsAccountsUI();
-    } else if(settingsSub === 'edit'){
-      ti.textContent = 'Edit Mode';
-      body.innerHTML = `
-        <button type="button" class="settings-back-btn" data-act="settings-nav" data-sub="">← Settings</button>
-        <div class="ring3-edit-stage" id="ring3-edit-stage"></div>
-      `;
-      render3RingSettingsEditMode();
-    } else if(settingsSub === 'api'){
-      ti.textContent = 'Custom Gemini API Key';
-      body.innerHTML = `
-        <button type="button" class="settings-back-btn" data-act="settings-nav" data-sub="">← Settings</button>
-        <form id="api-key-form" class="card" style="display:flex;flex-direction:column;gap:10px">
-          <label>Custom Gemini API Key (optional)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Leave blank to use built-in key"></label>
-          <div class="row">
-            <button type="submit" class="primary" style="flex:1">Save Key</button>
-            <button type="button" style="flex:1" data-act="export-json">Export JSON</button>
-          </div>
-        </form>
-      `;
+        `;
+        bindSettingsAccountsUI();
+      } else if(settingsSub === 'edit'){
+        ti.textContent = 'Edit Mode';
+        body.innerHTML = `<div class="ring3-edit-stage" id="ring3-edit-stage"></div>`;
+        render3RingSettingsEditMode();
+      } else if(settingsSub === 'api'){
+        ti.textContent = 'Custom Gemini API Key';
+        body.innerHTML = `
+          <form id="api-key-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+            <label>Custom Gemini API Key (optional)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Leave blank to use built-in key"></label>
+            <div class="row">
+              <button type="submit" class="primary" style="flex:1">Save Key</button>
+              <button type="button" style="flex:1" data-act="export-json">Export JSON</button>
+            </div>
+          </form>
+        `;
+      }
     }
   }
 }
