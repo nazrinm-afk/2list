@@ -113,16 +113,6 @@ html.is-plus-open #sphere-stage{pointer-events:none!important}
 html.is-edit-mode .top-logo-btn .top-logo-plus{transform:rotate(45deg)}
 .main-reset-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
-/* Long-Press Progress Ring on Center (+) for 2.2s Edit Mode */
-.hold-ring-svg{
-  position:absolute;left:50%;top:50%;width:124px;height:124px;
-  transform:translate(-50%,-50%) rotate(-90deg);z-index:25;pointer-events:none;
-  opacity:0;transition:opacity .15s ease;
-}
-.hold-ring-svg.active{opacity:1}
-.hold-ring-track{fill:none;stroke:rgba(255,255,255,0.12);stroke-width:3}
-.hold-ring-fill{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:339.29;stroke-dashoffset:339.29}
-
 /* Edit Mode: 6 Symmetric Dashed Circular Slots on Ring 2 */
 .edit-slots-layer{
   position:absolute;inset:0;z-index:30;pointer-events:none;
@@ -998,11 +988,6 @@ html.is-standalone-pwa .sheet-scroll{
     <canvas id="sphere-gl" aria-hidden="true"></canvas>
     <div class="horizon-vignette"></div>
     <div id="sphere-layer"></div>
-    <!-- 2.2s Long-Press Progress Ring on Center (+) -->
-    <svg class="hold-ring-svg" id="hold-ring-svg" viewBox="0 0 124 124" aria-hidden="true">
-      <circle class="hold-ring-track" cx="62" cy="62" r="54"/>
-      <circle class="hold-ring-fill" id="hold-ring-fill" cx="62" cy="62" r="54"/>
-    </svg>
     <!-- Edit Mode 6 Dashed Ring-2 Drop Slots -->
     <div class="edit-slots-layer" id="edit-slots-layer"></div>
   </div>
@@ -1375,7 +1360,7 @@ let mediaRec = null, recChunks = [], isRecording = false;
 /* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
 // === LOCKED UNIFIED-PLANE FLUID LIQUID GLASS SPEC ===
 // CENTER_LENS: Size=104px (+0px Swell) | FluidMerge=24px | MergeDist=142px | MagSnap=28% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
-// BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | SelBri=138% | UnselBri=34% | IcoOp=100% | LblOp=49%
+// BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | SelBri=138% | UnselBri=90% | IcoOp=100% | LblOp=49%
 // REVEAL: Mode=firework | Dur=680ms | Stagger=120ms | AutoHide=15s | HideMode=pullin | HideDur=680ms | HideStagger=120ms | OuterFade=600ms
 // GRID: Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20% | Ring2=[ideas,humbaprint,plan,notes,copywriting,shoot]
 const BASE_SIZE = 86;
@@ -1390,17 +1375,16 @@ const HOME_CFG = {
   lensMag: 1.24, lensK: 1.70, lensRgb: 6.5, lensBevel: 0.26, lensBlur: 0.0, lensTint: 0.00, lensRim: 0.03, lensSpec: 0.00,
   bK: 1.00, bRgb: 6.0, bBevel: 0.14, bBlur: 0.0, bTint: 0.00, bRim: 0.07, bSpec: 0.00, bShd: 0.48,
   icoSz: 20, icoOp: 1.00, lblOp: 0.49,
-  selBri: 138, unselBri: 34,
+  selBri: 138, unselBri: 90,
   revealMode: 'firework', durMs: 680, staggerMs: 120,
   autoHideSec: 15, hideMode: 'pullin', hideDurMs: 680, hideStaggerMs: 120,
-  outerFadeMs: 600, holdMs: 2200
+  outerFadeMs: 600
 };
 
 let homeGL = null;
 let curHomeLensR = HOME_CFG.lensSz * 0.5;
 let plusPopupOpen = false;
 let homeEditMode = false;
-let homeHoldActive = false, homeHoldStartT = 0;
 let homeAutoHideTimer = null;
 const HOME_ICON_IMGS = {};
 
@@ -1797,15 +1781,13 @@ function triggerHomeDisappear(){
   scheduleHoneycomb();
 }
 
-// === LONG-PRESS (+) 2.2s -> EDIT MODE (6 Symmetric Dashed Slots + Bare Bottom Row Drag & Drop) ===
+// === EDIT MODE (Launched from Settings -> 6 Symmetric Dashed Slots + Bare Bottom Row Drag & Drop) ===
 let homeEditDrag = null;
 function enterHomeEditMode(){
   clearHomeAutoHide();
   homeEditMode = true;
-  homeHoldActive = false;
   homeRing2State = 'open';
   panX = 0; panY = 0; velX = 0; velY = 0; resettingToZero = false; homeOuterMix = 0;
-  $('#hold-ring-svg')?.classList.remove('active');
   document.documentElement.classList.add('is-edit-mode');
   renderHomeEditUI();
   scheduleHoneycomb();
@@ -1816,7 +1798,7 @@ function exitHomeEditMode(){
   homeEditDrag = null;
   const g = $('#edit-drag-ghost'); if(g) g.style.display = 'none';
   document.documentElement.classList.remove('is-edit-mode');
-  saveState();
+  saveSpace(space);
   resetHomeAutoHide();
   scheduleHoneycomb();
 }
@@ -1851,7 +1833,7 @@ function renderHomeEditUI(){
     btn.addEventListener('click', e => {
       e.stopPropagation();
       slots[Number(btn.dataset.rmSlot)] = null;
-      saveState();
+      saveSpace(space);
       buildHoneycomb();
       renderHomeEditUI();
     });
@@ -1922,12 +1904,12 @@ function finishHomeEditDrag(){
     const prevIdx = slots.indexOf(itemId);
     if(prevIdx >= 0) slots[prevIdx] = existing;
     slots[hoverSlotIdx] = itemId;
-    saveState();
+    saveSpace(space);
     buildHoneycomb();
     renderHomeEditUI();
   } else if(fromSlotIdx >= 0){
     slots[fromSlotIdx] = null;
-    saveState();
+    saveSpace(space);
     buildHoneycomb();
     renderHomeEditUI();
   }
@@ -2025,19 +2007,6 @@ function animateHoneycomb(now){
   homeRaf = 0;
   const tNow = now || performance.now();
   let keepGoing = false;
-
-  // Update 2.2s Long-Press Ring on Center (+)
-  if(homeHoldActive && !homeEditMode){
-    const elapsed = tNow - homeHoldStartT;
-    const progHold = Math.min(1, elapsed / HOME_CFG.holdMs);
-    const fill = $('#hold-ring-fill');
-    if(fill) fill.style.strokeDashoffset = (339.29 * (1 - progHold)).toFixed(1);
-    if(progHold >= 1){
-      enterHomeEditMode();
-    } else {
-      keepGoing = true;
-    }
-  }
 
   if(!homeEditMode){
     if(resettingToZero && !dragging){
@@ -2248,34 +2217,14 @@ stage.addEventListener('pointerdown', e=>{
   resettingToZero = false;
   movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
   clearHomeAutoHide();
-
-  // Check if pressing Titik Nol (+) for 2.2s Long-Press Edit Mode!
-  const plusCell = cells[0];
-  if(plusCell){
-    const rect = stage.getBoundingClientRect();
-    const px = e.clientX - (rect.left + rect.width * 0.5);
-    const py = e.clientY - (rect.top + rect.height * 0.5);
-    if(Math.hypot(px - plusCell.sx, py - plusCell.sy) < Math.max(BASE_SIZE * 0.55, curHomeLensR + 10)){
-      homeHoldActive = true;
-      homeHoldStartT = performance.now();
-      const fill = $('#hold-ring-fill');
-      if(fill) fill.style.strokeDashoffset = '339.29';
-      $('#hold-ring-svg')?.classList.add('active');
-      scheduleHoneycomb();
-    }
-  }
   if(homeRing2State !== 'collapsed') dragging = true;
 });
 window.addEventListener('pointermove', e=>{
   if(homeEditDrag){ updateHomeEditDrag(e.clientX, e.clientY); return; }
-  if(!dragging && !homeHoldActive) return;
+  if(!dragging) return;
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   movedDist += Math.hypot(dx, dy);
   lastX = e.clientX; lastY = e.clientY;
-  if(movedDist > 8 && homeHoldActive){
-    homeHoldActive = false;
-    $('#hold-ring-svg')?.classList.remove('active');
-  }
   if(dragging && !homeEditMode){
     panX += dx; panY += dy;
     velX = dx * 0.85; velY = dy * 0.85;
@@ -2284,10 +2233,6 @@ window.addEventListener('pointermove', e=>{
 });
 const endHomePointer = () => {
   if(homeEditDrag){ finishHomeEditDrag(); return; }
-  if(homeHoldActive){
-    homeHoldActive = false;
-    $('#hold-ring-svg')?.classList.remove('active');
-  }
   if(dragging){
     dragging = false;
     resetHomeAutoHide();
@@ -5964,15 +5909,10 @@ function renderSheet(){
         </div>
         <button type="submit" class="primary" style="width:100%">Save Account</button>
       </form>
-      <div class="card">
-        <div class="card-head"><span class="card-title">Ever-Changing Bubbles</span><span class="sub">${space.enabledBubbles.length}/${BUBBLE_CATALOG.length}</span></div>
-        <p class="sub" style="margin-bottom:12px">Show or hide any platform or tool bubble on your honeycomb.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:7px">
-          ${BUBBLE_CATALOG.map(b=>{
-            const on = space.enabledBubbles.includes(b.id);
-            return `<button type="button" class="pill-btn ${on?'is-active':''}" data-act="toggle-bubble" data-bid="${b.id}">${on?'✓ ':'+ '}${esc(b.label)}</button>`;
-          }).join('')}
-        </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card-head"><span class="card-title">Edit Mode</span><span class="sub">${getRing2Slots().filter(Boolean).length}/6 Slots</span></div>
+        <p class="sub">Arrange your 6 inner home bubbles by dragging and dropping them into the dashed rings.</p>
+        <button type="button" class="primary" style="width:100%" data-act="enter-edit-mode">Open Edit Mode</button>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:10px">
         <span class="card-title">Isolated Spaces (Separate +humbaprint)</span>
@@ -6338,6 +6278,11 @@ Return ONLY the ready-to-paste copy.`;
     const it = createItem({raw:`${t.title} — ${t.angle}`, mode:'idea', platform:'TikTok'});
     space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
     activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Vault!');
+    return;
+  }
+  if(act==='enter-edit-mode'){
+    closeSheet();
+    setTimeout(()=>enterHomeEditMode(), 240);
     return;
   }
   if(act==='toggle-bubble'){
