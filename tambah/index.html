@@ -169,6 +169,32 @@ html.is-edit-mode .edit-tray{transform:translateY(0);opacity:1;pointer-events:au
 .edit-drag-ghost svg{width:20px;height:20px;stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .edit-drag-ghost svg.is-solid{fill:#fff;stroke:none}
 .edit-drag-ghost span{font-size:9px;font-weight:700}
+
+/* Settings: Auto-Save Verified Social IDs + Inline Edit Mode Honeycomb */
+.acct-id-input{transition:border-color .2s ease, color .2s ease}
+.acct-id-input.is-checking{border-color:rgba(251,191,36,0.55)!important;color:#fde68a!important}
+.acct-id-input.is-found{border-color:rgba(74,222,128,0.65)!important;color:#4ade80!important}
+.acct-id-input.is-not-found{border-color:rgba(248,113,113,0.65)!important;color:#f87171!important}
+.inline-edit-stage{position:relative;width:100%;height:244px;margin:6px 0 8px;touch-action:none}
+.inline-edit-center{
+  position:absolute;left:50%;top:50%;width:64px;height:64px;margin-left:-32px;margin-top:-32px;
+  border-radius:50%;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
+}
+.inline-edit-center svg{width:22px;height:22px;stroke:#fff;stroke-width:2.3;fill:none;stroke-linecap:round}
+.inline-edit-slot{
+  position:absolute;left:50%;top:50%;width:62px;height:62px;margin-left:-31px;margin-top:-31px;
+  border-radius:50%;border:1.6px dashed rgba(255,255,255,0.38);background:rgba(255,255,255,0.03);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:#fff;cursor:grab;touch-action:none;transition:border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.inline-edit-slot.is-empty{border-color:rgba(255,255,255,0.28);background:rgba(15,23,42,0.28)}
+.inline-edit-slot.is-hover{border-color:var(--accent);border-style:solid;background:rgba(56,189,248,0.18);box-shadow:0 0 22px rgba(56,189,248,0.35)}
+.inline-edit-slot svg{width:17px;height:17px;stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.inline-edit-slot svg.is-solid{fill:#fff;stroke:none}
+.inline-edit-slot .ie-lbl{font-size:8px;font-weight:700;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0.85;pointer-events:none}
+.inline-edit-bare-row{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.inline-edit-bare-row::-webkit-scrollbar{display:none}
 .glass-pill{
   pointer-events:auto;
   display:inline-flex;align-items:center;gap:8px;
@@ -194,7 +220,7 @@ html.is-edit-mode .edit-tray{transform:translateY(0);opacity:1;pointer-events:au
 /* Borderless Circular Liquid Glass Bubbles — Unified Fluid SDF Spec (Size=86px | DX=123px | Icon=15px | LblOp=100%) */
 .s-bubble{
   position:absolute;left:50%;top:50%;
-  width:86px;height:86px;border-radius:9999px;border:none!important;
+  width:108px;height:108px;border-radius:9999px;border:none!important;
   padding:0!important;min-height:0!important;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   text-align:center;will-change:transform,opacity;cursor:pointer;overflow:hidden;
@@ -1104,13 +1130,12 @@ const BUBBLE_CATALOG = [
   { id:'testing',    label:'Testing',     group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A3 3 0 0 0 8.1 21h7.8a3 3 0 0 0 2.6-4.5L14 9V3"/><path d="M7.5 15h9"/></svg>` },
   { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>` },
   { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>` },
-  { id:'youtube',    label:'YouTube',     group:'platform', url:'https://www.youtube.com/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>` },
   { id:'threads',    label:'Threads',     group:'platform', url:'https://www.threads.net/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>` },
   { id:'facebook',   label:'Facebook',    group:'platform', url:'https://www.facebook.com/',  pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>` },
   { id:'settings',   label:'Settings',    group:'core',     pinned:true,  accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>` }
 ];
 
-const PLATFORMS = ['All','TikTok','Instagram','YouTube','Threads','Facebook'];
+const PLATFORMS = ['All','TikTok','Instagram','Threads','Facebook'];
 const WEEKS = ['This Week','Next Week','Archive'];
 const $ = s => document.querySelector(s);
 const esc = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1125,7 +1150,7 @@ function toast(msg){
 }
 
 const POOL_PRESETS = ['Warm','Casual','Funny','Storytelling','Educational','Soft-Sell','Gen Z','Bold','Travel','Lifestyle','Affiliate'];
-const SOCIAL_PLATFORMS = ['TikTok','Instagram','YouTube','Facebook','Threads'];
+const SOCIAL_PLATFORMS = ['TikTok','Instagram','Threads','Facebook'];
 const pAvg = obj => Math.round(Object.values(obj).reduce((a,b)=>a+b,0) / Object.values(obj).length);
 const PERSONAL_PERSONAS = [
   {
@@ -1359,22 +1384,22 @@ let mediaRec = null, recChunks = [], isRecording = false;
 
 /* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
 // === LOCKED UNIFIED-PLANE FLUID LIQUID GLASS SPEC ===
-// CENTER_LENS: Size=104px (+0px Swell) | FluidMerge=24px | MergeDist=142px | MagSnap=28% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
+// CENTER_LENS: Size=140px (+2px Swell) | FluidMerge=54px | MergeDist=142px | MagSnap=46% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
 // BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | SelBri=138% | UnselBri=90% | IcoOp=100% | LblOp=49%
 // REVEAL: Mode=firework | Dur=680ms | Stagger=120ms | AutoHide=15s | HideMode=pullin | HideDur=680ms | HideStagger=120ms | OuterFade=600ms
-// GRID: Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20% | Ring2=[ideas,humbaprint,plan,notes,copywriting,shoot]
-const BASE_SIZE = 86;
-const DX = 123;
+// GRID: Size=108px | DX=143px | DomeR=240px | Icon=32px | Vig=20% | Ring2=[ideas,humbaprint,plan,notes,copywriting,shoot]
+const BASE_SIZE = 108;
+const DX = 143;
 const DY = DX * Math.sqrt(3) / 2;
 const COLS = 8, ROWS = 8;
 const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
 const DOME_R = 240;
 const DEFAULT_RING2_SLOTS = ['ideas', 'humbaprint', 'plan', 'notes', 'copywriting', 'shoot'];
 const HOME_CFG = {
-  lensSz: 104, lensSwell: 0, fluidMergeK: 24, mergeDist: 142, magSnap: 28,
+  lensSz: 140, lensSwell: 2, fluidMergeK: 54, mergeDist: 142, magSnap: 46,
   lensMag: 1.24, lensK: 1.70, lensRgb: 6.5, lensBevel: 0.26, lensBlur: 0.0, lensTint: 0.00, lensRim: 0.03, lensSpec: 0.00,
   bK: 1.00, bRgb: 6.0, bBevel: 0.14, bBlur: 0.0, bTint: 0.00, bRim: 0.07, bSpec: 0.00, bShd: 0.48,
-  icoSz: 20, icoOp: 1.00, lblOp: 0.49,
+  icoSz: 32, icoOp: 1.00, lblOp: 0.49,
   selBri: 138, unselBri: 90,
   revealMode: 'firework', durMs: 680, staggerMs: 120,
   autoHideSec: 15, hideMode: 'pullin', hideDurMs: 680, hideStaggerMs: 120,
@@ -1392,6 +1417,7 @@ function getRing2Slots(){
   if(!Array.isArray(space.ring2Slots) || space.ring2Slots.length !== 6){
     space.ring2Slots = DEFAULT_RING2_SLOTS.slice();
   }
+  space.ring2Slots = space.ring2Slots.map(id => id === 'youtube' ? null : id);
   return space.ring2Slots;
 }
 // Exact Ring-2 order: Top Left (-120°), Mid Left (180°), Bottom Left (+120°), Bottom Right (+60°), Mid Right (0°), Top Right (-60°)
@@ -1961,14 +1987,22 @@ function buildHoneycomb(){
       if(movedDist > 8 || plusPopupOpen || homeEditMode) return;
       const cell = cells[Number(btn.dataset.cidx)];
       if(!cell || !cell.item) return;
-      // 1. Center (+) Bubble: Single-tap reveals Ring 2 in Firework order; Double-tap opens Voice · Photo · Text!
+      const isCentered = cell.lastRank === 0;
+      // 0. If collapsed, 1 tap on the centered bubble reveals Ring 2 (firework)!
+      if(isCentered && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
+        triggerHomeReveal();
+        lastPlusTapT = performance.now();
+        return;
+      }
+      // 1. (+) Bubble:
+      //    - When UNSELECTED (not in center): 1 tap immediately opens its contents (Voice · Photo · Text)!
+      //    - When SELECTED (in center & already open): double-tap opens Voice · Photo · Text!
       if(cell.isMainZero){
-        const now = performance.now();
-        if(homeRing2State === 'collapsed' || homeRing2State === 'disappearing'){
-          triggerHomeReveal();
-          lastPlusTapT = now;
+        if(!isCentered){
+          openPlusRadial(cell);
           return;
         }
+        const now = performance.now();
         if(now - lastPlusTapT < 310){
           lastPlusTapT = 0;
           openPlusRadial(cell);
@@ -2127,8 +2161,10 @@ function animateHoneycomb(now){
     let sc = Math.max(0.24, Math.pow(cosA, 1.35));
     let op = Math.max(0, Math.min(1, Math.pow(cosA, 1.85) * 1.15));
 
+    c.lastRank = r;
     if(homeRing2State === 'collapsed'){
-      if(!c.isMainZero){
+      // ONLY the bubble currently lying at the middle (r === 0) remains shown; + in other rings disappears like the rest!
+      if(r !== 0){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
       }
@@ -2217,7 +2253,8 @@ stage.addEventListener('pointerdown', e=>{
   resettingToZero = false;
   movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
   clearHomeAutoHide();
-  if(homeRing2State !== 'collapsed') dragging = true;
+  // Always allow dragging even when collapsed (dragging reveals all rings!)
+  dragging = true;
 });
 window.addEventListener('pointermove', e=>{
   if(homeEditDrag){ updateHomeEditDrag(e.clientX, e.clientY); return; }
@@ -2226,6 +2263,9 @@ window.addEventListener('pointermove', e=>{
   movedDist += Math.hypot(dx, dy);
   lastX = e.clientX; lastY = e.clientY;
   if(dragging && !homeEditMode){
+    if(movedDist > 6 && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
+      homeRing2State = 'open';
+    }
     panX += dx; panY += dy;
     velX = dx * 0.85; velY = dy * 0.85;
     scheduleHoneycomb();
@@ -4337,7 +4377,6 @@ function initHpGlassTabBar(){
 const OB_PLATFORMS = [
   { id:'TikTok',    short:'TikTok',  d:'M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z' },
   { id:'Instagram', short:'IG',      d:'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z' },
-  { id:'YouTube',   short:'YT',      d:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z' },
   { id:'Threads',   short:'Threads', d:'M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z' },
   { id:'Facebook',  short:'FB',      d:'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z' }
 ];
@@ -5895,29 +5934,22 @@ function renderSheet(){
     right.innerHTML = `<button type="button" class="pill-btn" id="ob-reset-btn" style="min-height:32px;padding:4px 10px;font-size:11px">↻ Reset</button>`;
     renderTestingOnboarding(body);
   } else if(activeSheet === 'settings'){
-    const allSpaces = listSpaces();
     const hp = space.humbaprint;
-    ey.textContent = 'SPACES & BUBBLES';
+    ey.textContent = '';
     ti.textContent = 'Settings';
+    const accounts = getSettingsAccounts(hp);
     body.innerHTML = `
-      <form id="own-account-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px" id="settings-accounts-card">
         <span class="card-title">Your Account</span>
-        <p class="sub">Used automatically by <strong>+humbaprint</strong> AI to study your style.</p>
-        <div class="row">
-          <select name="ownPlatform" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.ownPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
-          <input type="text" name="ownHandle" value="${esc(hp.ownHandle||'')}" placeholder="@yourhandle" style="flex:1">
+        <p class="sub">Auto-saves when you leave the field. <span style="color:#4ade80">Green</span> = found, <span style="color:#f87171">Red</span> = not found.</p>
+        <div id="settings-accounts-rows" style="display:flex;flex-direction:column;gap:8px">
+          ${renderSettingsAccountRows(accounts)}
         </div>
-        <button type="submit" class="primary" style="width:100%">Save Account</button>
-      </form>
-      <div class="card" style="display:flex;flex-direction:column;gap:10px">
-        <div class="card-head"><span class="card-title">Edit Mode</span><span class="sub">${getRing2Slots().filter(Boolean).length}/6 Slots</span></div>
-        <p class="sub">Arrange your 6 inner home bubbles by dragging and dropping them into the dashed rings.</p>
-        <button type="button" class="primary" style="width:100%" data-act="enter-edit-mode">Open Edit Mode</button>
       </div>
-      <div class="card" style="display:flex;flex-direction:column;gap:10px">
-        <span class="card-title">Isolated Spaces (Separate +humbaprint)</span>
-        <select id="space-switcher">${allSpaces.map(s=>`<option value="${esc(s.id)}" ${s.id===space.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
-        <form id="new-space-form" class="row"><input type="text" name="spaceName" placeholder="New space name (e.g. Skincare, Gold)…" required><button type="submit" class="primary" style="flex-shrink:0">+ New</button></form>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span class="card-title" style="padding:0 4px">Edit Mode</span>
+        <div class="inline-edit-stage" id="inline-edit-stage"></div>
+        <div class="inline-edit-bare-row" id="inline-edit-tray"></div>
       </div>
       <form id="api-key-form" class="card" style="display:flex;flex-direction:column;gap:10px">
         <label>Custom Gemini API Key (optional)<input type="password" name="apiKey" value="${esc(localStorage.getItem(GEMINI_KEY_STORAGE)||'')}" placeholder="Leave blank to use built-in key"></label>
@@ -5927,8 +5959,221 @@ function renderSheet(){
         </div>
       </form>
     `;
+    bindSettingsAccountsUI();
+    renderInlineSettingsEditMode();
   }
 }
+
+function getSettingsAccounts(hp){
+  if(!Array.isArray(hp.accounts) || !hp.accounts.length){
+    const legacyPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
+    hp.accounts = [{ platform: legacyPlat, handle: (hp.ownHandle || '').trim(), status: '' }];
+  }
+  // Remove any legacy YouTube entries and cap at 4
+  hp.accounts = hp.accounts.filter(a => SOCIAL_PLATFORMS.includes(a.platform)).slice(0, 4);
+  if(!hp.accounts.length) hp.accounts = [{ platform: 'TikTok', handle: '', status: '' }];
+  // Progressive rows: if the last row has a handle and length < 4, reveal the next empty line!
+  const last = hp.accounts[hp.accounts.length - 1];
+  if(last && last.handle && last.handle.trim() && hp.accounts.length < 4){
+    const used = new Set(hp.accounts.map(a => a.platform));
+    const nextPlat = SOCIAL_PLATFORMS.find(p => !used.has(p)) || SOCIAL_PLATFORMS[0];
+    hp.accounts.push({ platform: nextPlat, handle: '', status: '' });
+  }
+  return hp.accounts;
+}
+
+function renderSettingsAccountRows(accounts){
+  return accounts.map((a, idx) => `
+    <div class="row" data-acct-row="${idx}">
+      <select class="acct-plat-sel" data-acct-idx="${idx}" style="width:118px;flex-shrink:0">
+        ${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${a.platform===p?'selected':''}>${p}</option>`).join('')}
+      </select>
+      <input type="text" class="acct-id-input ${a.status ? 'is-'+a.status : ''}" data-acct-idx="${idx}" value="${esc(a.handle||'')}" placeholder="@yourhandle" style="flex:1" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </div>
+  `).join('');
+}
+
+async function verifySettingsAccount(idx){
+  const hp = space.humbaprint;
+  const entry = hp.accounts?.[idx];
+  if(!entry) return;
+  const raw = (entry.handle || '').trim();
+  const inp = document.querySelector(`.acct-id-input[data-acct-idx="${idx}"]`);
+  if(!raw){
+    entry.status = '';
+    if(inp) inp.className = 'acct-id-input';
+    saveSpace(space);
+    return;
+  }
+  const clean = raw.replace(/^@+/, '');
+  entry.status = 'checking';
+  if(inp) inp.className = 'acct-id-input is-checking';
+  try{
+    const res = await geminiGenerate([{
+      text: `Verify via web search if the public ${entry.platform} account "@${clean}" exists. Return ONLY valid JSON: {"found": true} if you find evidence of this exact username on ${entry.platform}, or {"found": false} if not found.`
+    }], { useSearch: true, jsonMode: true, maxTokens: 80 });
+    const text = typeof res === 'string' ? res : JSON.stringify(res || '');
+    const m = text.match(/\{[\s\S]*\}/);
+    const parsed = m ? JSON.parse(m[0]) : {};
+    entry.status = parsed.found ? 'found' : 'not-found';
+  } catch {
+    entry.status = 'not-found';
+  }
+  saveSpace(space);
+  const liveInp = document.querySelector(`.acct-id-input[data-acct-idx="${idx}"]`);
+  if(liveInp && (liveInp.value || '').trim() === raw){
+    liveInp.className = `acct-id-input is-${entry.status}`;
+  }
+}
+
+function bindSettingsAccountsUI(){
+  const wrap = $('#settings-accounts-rows');
+  if(!wrap) return;
+  const hp = space.humbaprint;
+  wrap.querySelectorAll('.acct-plat-sel').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const idx = Number(sel.dataset.acctIdx);
+      if(!hp.accounts[idx]) return;
+      hp.accounts[idx].platform = sel.value;
+      hp.accounts[idx].status = '';
+      if(idx === 0) hp.ownPlatform = sel.value;
+      saveSpace(space);
+      if((hp.accounts[idx].handle || '').trim()) verifySettingsAccount(idx);
+    });
+  });
+  wrap.querySelectorAll('.acct-id-input').forEach(inp => {
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } });
+    inp.addEventListener('blur', () => {
+      const idx = Number(inp.dataset.acctIdx);
+      if(!hp.accounts[idx]) return;
+      const val = inp.value.trim();
+      const changed = val !== (hp.accounts[idx].handle || '').trim();
+      hp.accounts[idx].handle = val;
+      if(idx === 0){ hp.ownPlatform = hp.accounts[0].platform; hp.ownHandle = val; }
+      // Clean trailing empty rows except 1 progressive blank row when < 4
+      hp.accounts = hp.accounts.filter((a, i) => i === 0 || (a.handle && a.handle.trim()) || i === idx);
+      const prevLen = wrap.querySelectorAll('[data-acct-row]').length;
+      const updated = getSettingsAccounts(hp);
+      saveSpace(space);
+      if(updated.length !== prevLen){
+        wrap.innerHTML = renderSettingsAccountRows(updated);
+        bindSettingsAccountsUI();
+      }
+      if(val && (changed || !hp.accounts[idx]?.status)){
+        verifySettingsAccount(idx);
+      } else if(!val){
+        if(hp.accounts[idx]) hp.accounts[idx].status = '';
+        inp.className = 'acct-id-input';
+        saveSpace(space);
+      }
+    });
+  });
+}
+
+// Inline Settings Edit Mode (6 symmetric dashed slots + bare bottom row drag & drop, NO button needed!)
+const INLINE_RING2_ANGLES = [-120, 180, 120, 60, 0, -60]; // Top Left -> Mid Left -> Bottom Left -> Bottom Right -> Mid Right -> Top Right
+let inlineEditDrag = null;
+function renderInlineSettingsEditMode(){
+  const stageEl = $('#inline-edit-stage');
+  const trayEl = $('#inline-edit-tray');
+  if(!stageEl || !trayEl) return;
+  const slots = getRing2Slots();
+  const activeItems = BUBBLE_CATALOG.filter(b => b.id !== 'add' && space.enabledBubbles.includes(b.id));
+  const R = 84;
+
+  stageEl.innerHTML = `
+    <div class="inline-edit-center"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+    ${slots.map((sid, idx) => {
+      const rad = INLINE_RING2_ANGLES[idx] * (Math.PI / 180);
+      const sx = Math.cos(rad) * R, sy = Math.sin(rad) * R;
+      const item = sid ? BUBBLE_CATALOG.find(b => b.id === sid) : null;
+      return `<div class="inline-edit-slot ${item?'':'is-empty'}" data-ie-slot="${idx}" style="transform:translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)">
+        ${item ? `${item.icon}<span class="ie-lbl">${esc(item.label)}</span><button type="button" class="edit-slot-rm" data-ie-rm="${idx}" aria-label="Remove">×</button>` : '<span class="edit-slot-plus">+</span>'}
+      </div>`;
+    }).join('')}
+  `;
+
+  stageEl.querySelectorAll('[data-ie-rm]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      slots[Number(btn.dataset.ieRm)] = null;
+      saveSpace(space); buildHoneycomb(); renderInlineSettingsEditMode();
+    });
+  });
+  stageEl.querySelectorAll('.inline-edit-slot').forEach(slotEl => {
+    slotEl.addEventListener('pointerdown', e => {
+      const idx = Number(slotEl.dataset.ieSlot);
+      const sid = slots[idx];
+      if(!sid) return;
+      e.stopPropagation();
+      startInlineEditDrag(sid, idx, e.clientX, e.clientY);
+    });
+  });
+
+  const placedSet = new Set(slots.filter(Boolean));
+  const sortedItems = [
+    ...activeItems.filter(it => !placedSet.has(it.id)),
+    ...activeItems.filter(it => placedSet.has(it.id))
+  ];
+  trayEl.innerHTML = sortedItems.map(item => `
+    <div class="tray-chip ${placedSet.has(item.id)?'is-placed':''}" data-ie-tray="${item.id}">
+      ${item.icon}
+      <span>${esc(item.label)}</span>
+    </div>
+  `).join('');
+
+  trayEl.querySelectorAll('.tray-chip').forEach(chip => {
+    chip.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      startInlineEditDrag(chip.dataset.ieTray, -1, e.clientX, e.clientY);
+    });
+  });
+}
+function startInlineEditDrag(itemId, fromSlotIdx, clientX, clientY){
+  const item = BUBBLE_CATALOG.find(b => b.id === itemId);
+  const ghost = $('#edit-drag-ghost');
+  if(!item || !ghost) return;
+  inlineEditDrag = { itemId, fromSlotIdx, hoverSlotIdx: -1 };
+  ghost.innerHTML = `${item.icon}<span>${esc(item.label)}</span>`;
+  ghost.style.display = 'flex';
+  ghost.style.left = clientX + 'px';
+  ghost.style.top = clientY + 'px';
+}
+window.addEventListener('pointermove', e => {
+  if(!inlineEditDrag) return;
+  const ghost = $('#edit-drag-ghost');
+  if(ghost){ ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; }
+  const slotEls = document.querySelectorAll('#inline-edit-stage .inline-edit-slot');
+  let bestIdx = -1, bestD = 48;
+  slotEls.forEach(s => {
+    const r = s.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2));
+    if(d < bestD){ bestD = d; bestIdx = Number(s.dataset.ieSlot); }
+  });
+  inlineEditDrag.hoverSlotIdx = bestIdx;
+  slotEls.forEach(s => s.classList.toggle('is-hover', Number(s.dataset.ieSlot) === bestIdx));
+});
+const finishInlineEditDrag = () => {
+  if(!inlineEditDrag) return;
+  const { itemId, fromSlotIdx, hoverSlotIdx } = inlineEditDrag;
+  inlineEditDrag = null;
+  const ghost = $('#edit-drag-ghost'); if(ghost) ghost.style.display = 'none';
+  document.querySelectorAll('#inline-edit-stage .inline-edit-slot').forEach(s => s.classList.remove('is-hover'));
+  const slots = getRing2Slots();
+  if(hoverSlotIdx >= 0){
+    const existing = slots[hoverSlotIdx];
+    const prevIdx = slots.indexOf(itemId);
+    if(prevIdx >= 0) slots[prevIdx] = existing;
+    slots[hoverSlotIdx] = itemId;
+    saveSpace(space); buildHoneycomb(); renderInlineSettingsEditMode();
+  } else if(fromSlotIdx >= 0){
+    slots[fromSlotIdx] = null;
+    saveSpace(space); buildHoneycomb(); renderInlineSettingsEditMode();
+  }
+};
+window.addEventListener('pointerup', finishInlineEditDrag);
+window.addEventListener('pointercancel', finishInlineEditDrag);
 
 function initShotDrag(){
   const list = $('#shot-list');
