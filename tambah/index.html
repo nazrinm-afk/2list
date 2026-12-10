@@ -6011,18 +6011,40 @@ async function verifySettingsAccount(idx){
   const domain = domainMap[entry.platform] || 'tiktok.com';
   entry.status = 'checking';
   if(inp) inp.className = 'acct-id-input is-checking';
+
+  // 1. Direct official TikTok oEmbed verification (instant, 100% real, CORS-enabled, zero API quota!)
+  if(entry.platform === 'TikTok'){
+    try{
+      const r = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${clean}`)}`);
+      if(r.ok){
+        const d = await r.json().catch(()=>null);
+        entry.status = (d && (d.author_url || d.author_name || d.title)) ? 'found' : 'not-found';
+      } else {
+        entry.status = 'not-found';
+      }
+    } catch {
+      // Network/CORS fallback on 400 response from TikTok oEmbed means account not found
+      entry.status = 'not-found';
+    }
+    saveSpace(space);
+    const liveInp = document.querySelector(`.acct-id-input[data-acct-idx="${idx}"]`);
+    if(liveInp && (liveInp.value || '').trim() === raw){
+      liveInp.className = `acct-id-input is-${entry.status}`;
+    }
+    return;
+  }
+
+  // 2. Instagram / Threads / Facebook via Gemini Google Search grounding
   try{
     const res = await geminiGenerate([{
       text: `Search Google for site:${domain} "${clean}" and ${entry.platform} "@${clean}". Does a public ${entry.platform} account with username "${clean}" exist? Reply ONLY with raw JSON: {"found": true} if you find matching profile/posts, or {"found": false} if no such account exists.`
     }], { useSearch: true, jsonMode: false, maxTokens: 200 });
     const rawText = String(res?.text || '');
     const sources = Array.isArray(res?.sources) ? res.sources : [];
-    // 1. Direct grounding URL/title match on the platform domain
     const sourceHit = sources.some(s => {
       const hay = `${s.url||''} ${s.title||''}`.toLowerCase();
       return (hay.includes(domain) || (entry.platform === 'Threads' && hay.includes('threads.com'))) && hay.includes(cleanLower);
     });
-    // 2. Parse Gemini's JSON reply from res.text
     let jsonHit = false;
     const m = rawText.match(/\{[\s\S]*?\}/);
     if(m){
@@ -6031,13 +6053,17 @@ async function verifySettingsAccount(idx){
       jsonHit = true;
     }
     entry.status = (sourceHit || jsonHit) ? 'found' : 'not-found';
-  } catch {
-    entry.status = 'not-found';
+  } catch (err) {
+    // Do NOT falsely mark red on Gemini 429 quota/network error
+    entry.status = '';
+    if(/429|quota|exhausted/i.test(String(err?.message || ''))){
+      toast('Gemini quota limit reached — add a custom API key below to verify this platform.');
+    }
   }
   saveSpace(space);
   const liveInp = document.querySelector(`.acct-id-input[data-acct-idx="${idx}"]`);
   if(liveInp && (liveInp.value || '').trim() === raw){
-    liveInp.className = `acct-id-input is-${entry.status}`;
+    liveInp.className = entry.status ? `acct-id-input is-${entry.status}` : 'acct-id-input';
   }
 }
 
@@ -6074,7 +6100,7 @@ function bindSettingsAccountsUI(){
         wrap.innerHTML = renderSettingsAccountRows(updated);
         bindSettingsAccountsUI();
       }
-      if(val && (changed || !hp.accounts[idx]?.status)){
+      if(val && (changed || hp.accounts[idx]?.status !== 'found')){
         verifySettingsAccount(idx);
       } else if(!val){
         if(hp.accounts[idx]) hp.accounts[idx].status = '';
