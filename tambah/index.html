@@ -6005,17 +6005,32 @@ async function verifySettingsAccount(idx){
     saveSpace(space);
     return;
   }
-  const clean = raw.replace(/^@+/, '');
+  const clean = raw.replace(/^@+/, '').trim();
+  const cleanLower = clean.toLowerCase();
+  const domainMap = { TikTok:'tiktok.com', Instagram:'instagram.com', Threads:'threads.net', Facebook:'facebook.com' };
+  const domain = domainMap[entry.platform] || 'tiktok.com';
   entry.status = 'checking';
   if(inp) inp.className = 'acct-id-input is-checking';
   try{
     const res = await geminiGenerate([{
-      text: `Verify via web search if the public ${entry.platform} account "@${clean}" exists. Return ONLY valid JSON: {"found": true} if you find evidence of this exact username on ${entry.platform}, or {"found": false} if not found.`
-    }], { useSearch: true, jsonMode: true, maxTokens: 80 });
-    const text = typeof res === 'string' ? res : JSON.stringify(res || '');
-    const m = text.match(/\{[\s\S]*\}/);
-    const parsed = m ? JSON.parse(m[0]) : {};
-    entry.status = parsed.found ? 'found' : 'not-found';
+      text: `Search Google for site:${domain} "${clean}" and ${entry.platform} "@${clean}". Does a public ${entry.platform} account with username "${clean}" exist? Reply ONLY with raw JSON: {"found": true} if you find matching profile/posts, or {"found": false} if no such account exists.`
+    }], { useSearch: true, jsonMode: false, maxTokens: 200 });
+    const rawText = String(res?.text || '');
+    const sources = Array.isArray(res?.sources) ? res.sources : [];
+    // 1. Direct grounding URL/title match on the platform domain
+    const sourceHit = sources.some(s => {
+      const hay = `${s.url||''} ${s.title||''}`.toLowerCase();
+      return (hay.includes(domain) || (entry.platform === 'Threads' && hay.includes('threads.com'))) && hay.includes(cleanLower);
+    });
+    // 2. Parse Gemini's JSON reply from res.text
+    let jsonHit = false;
+    const m = rawText.match(/\{[\s\S]*?\}/);
+    if(m){
+      try { jsonHit = !!JSON.parse(m[0]).found; } catch {}
+    } else if(/\btrue\b/i.test(rawText) && !/\bfalse\b/i.test(rawText)){
+      jsonHit = true;
+    }
+    entry.status = (sourceHit || jsonHit) ? 'found' : 'not-found';
   } catch {
     entry.status = 'not-found';
   }
