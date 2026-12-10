@@ -107,9 +107,78 @@ html.is-in-menu .top-logo-btn .top-logo-plus{
 }
 .main-reset-btn:active{transform:scale(0.88)}
 html.is-in-menu .bottom-hint,
-html.is-plus-open .bottom-hint{opacity:0;pointer-events:none}
+html.is-plus-open .bottom-hint,
+html.is-edit-mode .bottom-hint{opacity:0;pointer-events:none}
 html.is-plus-open #sphere-stage{pointer-events:none!important}
+html.is-edit-mode .top-logo-btn .top-logo-plus{transform:rotate(45deg)}
 .main-reset-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Long-Press Progress Ring on Center (+) for 2.2s Edit Mode */
+.hold-ring-svg{
+  position:absolute;left:50%;top:50%;width:124px;height:124px;
+  transform:translate(-50%,-50%) rotate(-90deg);z-index:25;pointer-events:none;
+  opacity:0;transition:opacity .15s ease;
+}
+.hold-ring-svg.active{opacity:1}
+.hold-ring-track{fill:none;stroke:rgba(255,255,255,0.12);stroke-width:3}
+.hold-ring-fill{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:339.29;stroke-dashoffset:339.29}
+
+/* Edit Mode: 6 Symmetric Dashed Circular Slots on Ring 2 */
+.edit-slots-layer{
+  position:absolute;inset:0;z-index:30;pointer-events:none;
+  opacity:0;transition:opacity .26s ease;
+}
+html.is-edit-mode .edit-slots-layer{opacity:1;pointer-events:auto}
+.edit-slot{
+  position:absolute;left:50%;top:50%;border-radius:9999px;
+  border:1.8px dashed rgba(255,255,255,0.42);background:rgba(255,255,255,0.03);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  cursor:grab;touch-action:none;
+}
+.edit-slot.is-empty{border-color:rgba(255,255,255,0.34);background:rgba(15,23,42,0.28)}
+.edit-slot.is-hover{border-color:var(--accent);border-style:solid;background:rgba(56,189,248,0.16);box-shadow:0 0 26px rgba(56,189,248,0.38)}
+.edit-slot-plus{font-size:18px;font-weight:500;color:rgba(255,255,255,0.32);pointer-events:none}
+.edit-slot-rm{
+  position:absolute;top:-4px;right:-4px;width:22px;height:22px;min-width:22px!important;min-height:22px!important;
+  padding:0!important;border-radius:50%!important;border:1px solid rgba(255,255,255,0.24)!important;
+  background:rgba(15,20,30,0.92)!important;color:#f8fafc!important;font-size:12px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;
+}
+
+/* Edit Mode: Bare Bottom Main Bubbles Row (NO box, NO border, NO header) */
+.edit-tray{
+  position:fixed;left:0;right:0;bottom:max(calc(env(safe-area-inset-bottom,0px) + 18px), 24px);z-index:48;
+  padding:0 14px;background:none;border:none;box-shadow:none;
+  transform:translateY(120px);opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(0.22,1.15,0.36,1), opacity .24s ease;
+}
+html.is-edit-mode .edit-tray{transform:translateY(0);opacity:1;pointer-events:auto}
+.edit-tray-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.edit-tray-row::-webkit-scrollbar{display:none}
+.tray-chip{
+  flex:0 0 60px;height:60px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  cursor:grab;touch-action:none;transition:transform .16s ease, opacity .16s ease;
+}
+.tray-chip:active{cursor:grabbing;transform:scale(0.92)}
+.tray-chip.is-placed{opacity:0.30;border-style:dashed}
+.tray-chip svg{width:18px;height:18px;stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tray-chip svg.is-solid{fill:#fff;stroke:none}
+.tray-chip span{font-size:8.5px;font-weight:700;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+
+/* Floating Drag Ghost for Edit Mode */
+.edit-drag-ghost{
+  position:fixed;left:0;top:0;width:72px;height:72px;border-radius:50%;z-index:999;
+  background:rgba(30,41,59,0.88);border:1.5px solid var(--accent);
+  box-shadow:0 16px 36px rgba(0,0,0,0.65), 0 0 22px rgba(56,189,248,0.35);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  pointer-events:none;transform:translate(-50%,-50%) scale(1.06);color:#fff;
+}
+.edit-drag-ghost svg{width:20px;height:20px;stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.edit-drag-ghost svg.is-solid{fill:#fff;stroke:none}
+.edit-drag-ghost span{font-size:9px;font-weight:700}
 .glass-pill{
   pointer-events:auto;
   display:inline-flex;align-items:center;gap:8px;
@@ -929,7 +998,20 @@ html.is-standalone-pwa .sheet-scroll{
     <canvas id="sphere-gl" aria-hidden="true"></canvas>
     <div class="horizon-vignette"></div>
     <div id="sphere-layer"></div>
+    <!-- 2.2s Long-Press Progress Ring on Center (+) -->
+    <svg class="hold-ring-svg" id="hold-ring-svg" viewBox="0 0 124 124" aria-hidden="true">
+      <circle class="hold-ring-track" cx="62" cy="62" r="54"/>
+      <circle class="hold-ring-fill" id="hold-ring-fill" cx="62" cy="62" r="54"/>
+    </svg>
+    <!-- Edit Mode 6 Dashed Ring-2 Drop Slots -->
+    <div class="edit-slots-layer" id="edit-slots-layer"></div>
   </div>
+
+  <!-- Edit Mode Bare Bottom Main Bubbles Row (NO box, NO header) -->
+  <div class="edit-tray" id="edit-tray">
+    <div class="edit-tray-row" id="edit-tray-row"></div>
+  </div>
+  <div class="edit-drag-ghost" id="edit-drag-ghost"></div>
 
   <!-- Bottom Center Reset Icon (replaces bottom description) -->
   <div class="bottom-hint">
@@ -1293,27 +1375,46 @@ let mediaRec = null, recChunks = [], isRecording = false;
 /* === Exact Apple Watch Hex Honeycomb on 3:1 Spherical Dome (Locked Atomizer v2 Spec) === */
 // === LOCKED UNIFIED-PLANE FLUID LIQUID GLASS SPEC ===
 // CENTER_LENS: Size=104px (+0px Swell) | FluidMerge=24px | MergeDist=142px | MagSnap=28% | Mag=1.24x | K=1.7 | RGB=6.5px | Bev=26% | Blur=0px | Tint=0% | Rim=3% | Spec=0%
-// BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | IcoOp=100% | IcoBlur=0px | LblOp=100%
-// REVEAL: Mode=inorder | Dur=800ms | Stagger=74ms | OuterFade=510ms | Socials=[tiktok,instagram]
-// GRID: Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20%
+// BUBBLES(ALL): K=1 | RGB=6px | Bev=14% | Blur=0px | Tint=0% | Rim=7% | Spec=0% | Shd=48% | SelBri=138% | UnselBri=34% | IcoOp=100% | LblOp=49%
+// REVEAL: Mode=firework | Dur=680ms | Stagger=120ms | AutoHide=15s | HideMode=pullin | HideDur=680ms | HideStagger=120ms | OuterFade=600ms
+// GRID: Size=86px | DX=123px | DomeR=240px | Icon=20px | Vig=20% | Ring2=[ideas,humbaprint,plan,notes,copywriting,shoot]
 const BASE_SIZE = 86;
 const DX = 123;
 const DY = DX * Math.sqrt(3) / 2;
 const COLS = 8, ROWS = 8;
 const PERIOD_X = COLS * DX, PERIOD_Y = ROWS * DY;
 const DOME_R = 240;
+const DEFAULT_RING2_SLOTS = ['ideas', 'humbaprint', 'plan', 'notes', 'copywriting', 'shoot'];
 const HOME_CFG = {
   lensSz: 104, lensSwell: 0, fluidMergeK: 24, mergeDist: 142, magSnap: 28,
   lensMag: 1.24, lensK: 1.70, lensRgb: 6.5, lensBevel: 0.26, lensBlur: 0.0, lensTint: 0.00, lensRim: 0.03, lensSpec: 0.00,
   bK: 1.00, bRgb: 6.0, bBevel: 0.14, bBlur: 0.0, bTint: 0.00, bRim: 0.07, bSpec: 0.00, bShd: 0.48,
-  icoSz: 20, icoOp: 1.00, lblOp: 1.00,
-  revealMode: 'inorder', durMs: 800, staggerMs: 74, outerFadeMs: 510
+  icoSz: 20, icoOp: 1.00, lblOp: 0.49,
+  selBri: 138, unselBri: 34,
+  revealMode: 'firework', durMs: 680, staggerMs: 120,
+  autoHideSec: 15, hideMode: 'pullin', hideDurMs: 680, hideStaggerMs: 120,
+  outerFadeMs: 600, holdMs: 2200
 };
 
 let homeGL = null;
 let curHomeLensR = HOME_CFG.lensSz * 0.5;
 let plusPopupOpen = false;
+let homeEditMode = false;
+let homeHoldActive = false, homeHoldStartT = 0;
+let homeAutoHideTimer = null;
 const HOME_ICON_IMGS = {};
+
+function getRing2Slots(){
+  if(!Array.isArray(space.ring2Slots) || space.ring2Slots.length !== 6){
+    space.ring2Slots = DEFAULT_RING2_SLOTS.slice();
+  }
+  return space.ring2Slots;
+}
+// Exact Ring-2 order: Top Left (-120°), Mid Left (180°), Bottom Left (+120°), Bottom Right (+60°), Mid Right (0°), Top Right (-60°)
+function ring2OrderKey(x, y){
+  const deg = Math.atan2(y, x) * (180 / Math.PI);
+  return (((-120 - deg) % 360) + 360) % 360;
+}
 
 function preloadHomeIcons(){
   BUBBLE_CATALOG.forEach(item => {
@@ -1383,13 +1484,30 @@ function initHomeBubbleOptics(){
       for(int i = 0; i < ${MAX_BUBBLES}; i++){
         if(i >= uCount) break;
         vec4 b = uBubbles[i];
-        if(b.w <= 0.01 || b.z <= 0.5) continue;
+        if(b.w <= 0.005 || b.z <= 0.5) continue;
         float db = length(p - b.xy) - b.z;
         float prox = 1.0 - smoothstep(uLensR * 0.75, uMergeDist * 1.48, length(b.xy - uCenter));
         float k = uMergeK * b.w * (0.14 + 0.86 * prox);
         d = smin(d, db, k);
       }
       return d;
+    }
+
+    vec2 mapSDFOp(vec2 p){
+      float d = length(p - uCenter) - uLensR;
+      float op = 1.0;
+      for(int i = 0; i < ${MAX_BUBBLES}; i++){
+        if(i >= uCount) break;
+        vec4 b = uBubbles[i];
+        if(b.w <= 0.005 || b.z <= 0.5) continue;
+        float db = length(p - b.xy) - b.z;
+        float prox = 1.0 - smoothstep(uLensR * 0.75, uMergeDist * 1.48, length(b.xy - uCenter));
+        float k = uMergeK * b.w * (0.14 + 0.86 * prox);
+        float h = clamp(0.5 + 0.5 * (db - d) / max(k, 8.0), 0.0, 1.0);
+        op = mix(b.w, op, h);
+        d = smin(d, db, k);
+      }
+      return vec2(d, clamp(op, 0.0, 1.0));
     }
 
     vec3 sampleBlur(vec2 uv, float blurPx){
@@ -1408,10 +1526,12 @@ function initHomeBubbleOptics(){
       vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
       vec2 p = uv * uRes;
       vec3 bgCol = texture2D(uScene, uv).rgb;
-      float d = mapSDF(p);
+      vec2 res = mapSDFOp(p);
+      float d = res.x;
+      float effOp = res.y;
 
       if(d > 1.2){
-        float sh = exp(-d * 0.068) * 0.52 * uBShd;
+        float sh = exp(-d * 0.068) * 0.52 * uBShd * effOp;
         gl_FragColor = vec4(bgCol * (1.0 - sh), 1.0);
         return;
       }
@@ -1471,9 +1591,9 @@ function initHomeBubbleOptics(){
         glassCol += vec3(1.0) * specBand * specDir * specMix * 0.85;
       }
 
-      float sh = exp(-max(0.0, d) * 0.068) * 0.52 * uBShd;
+      float sh = exp(-max(0.0, d) * 0.068) * 0.52 * uBShd * effOp;
       vec3 outerCol = bgCol * (1.0 - sh);
-      float alpha = smoothstep(1.2, -0.9, d);
+      float alpha = smoothstep(1.2, -0.9, d) * effOp;
       gl_FragColor = vec4(mix(outerCol, glassCol, alpha), 1.0);
     }`;
 
@@ -1545,19 +1665,30 @@ function initHomeBubbleOptics(){
         const img = HOME_ICON_IMGS[b.item.id];
         const isPlus = !!b.isMainZero;
         const dimFactor = (plusPopupOpen && !isPlus) ? 0.25 : 1.0;
+        // Smooth Selected (138%) vs Unselected (34%) Logo Brightness blend!
+        const dist = Math.hypot(b.x, b.y);
+        const smT = Math.max(0, Math.min(1, (dist - 12) / Math.max(1, DX * 0.72 - 12)));
+        const selMix = 1 - (smT * smT * (3 - 2 * smT));
+        const briPct = HOME_CFG.unselBri + (HOME_CFG.selBri - HOME_CFG.unselBri) * selMix;
+        const briAlpha = Math.min(1, briPct / 100);
+        const boostGlow = Math.max(0, (briPct - 100) / 60);
+
         const icoSize = (isPlus ? HOME_CFG.icoSz * 1.42 : HOME_CFG.icoSz) * b.sc;
+        const showLbl = !isPlus && b.rank <= 6 && b.sc > 0.42;
         sctx.save();
         sctx.translate(x, y);
+        if(boostGlow > 0.02){
+          sctx.shadowColor = `rgba(255,255,255,${(boostGlow * 0.75 * b.op * dimFactor).toFixed(3)})`;
+          sctx.shadowBlur = 10 * boostGlow;
+        }
         if(img && img.complete && img.naturalWidth > 0){
-          sctx.globalAlpha = b.op * HOME_CFG.icoOp * dimFactor;
-          // Center icon vertically when no label is shown (Plus or Ring 3+ where rank >= 7)
-          const showLbl = !isPlus && b.rank <= 6 && b.sc > 0.42;
+          sctx.globalAlpha = b.op * HOME_CFG.icoOp * briAlpha * dimFactor;
           const yOff = showLbl ? -icoSize * 0.72 : -icoSize * 0.5;
           sctx.drawImage(img, -icoSize * 0.5, yOff, icoSize, icoSize);
         }
         // Labels ONLY on Center (rank 0) and Ring 2 (rank 1..6); NO labels from Ring 3 onwards (rank >= 7)!
-        if(!isPlus && b.rank <= 6 && b.sc > 0.42){
-          sctx.globalAlpha = b.op * HOME_CFG.lblOp * dimFactor;
+        if(showLbl){
+          sctx.globalAlpha = b.op * HOME_CFG.lblOp * Math.min(1, briAlpha * 1.05) * dimFactor;
           const fontSize = Math.max(7.5, 9.4 * b.sc);
           sctx.font = `600 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
           sctx.fillStyle = '#ffffff';
@@ -1565,6 +1696,7 @@ function initHomeBubbleOptics(){
         }
         if(b.item.id === 'ideas' && space.items.length > 0 && b.sc > 0.55){
           const bx = 22 * b.sc, by = -22 * b.sc, br = 8 * b.sc;
+          sctx.shadowBlur = 0;
           sctx.globalAlpha = b.op * dimFactor;
           sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
           sctx.beginPath(); sctx.arc(bx, by, br, 0, Math.PI * 2); sctx.fill();
@@ -1632,23 +1764,183 @@ let panX = 0, panY = 0, velX = 0, velY = 0;
 let resettingToZero = false;
 let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
 let activeMorphCell = null;
-// Locked Appear Reveal State (REVEAL: Mode=appear | Dur=320ms | OuterFade=290ms | Socials=[tiktok,instagram])
-let homeExpanded = false, homeRevealStartT = 0, homeOuterMix = 0, lastPlusTapT = 0;
+// Locked Firework Reveal + Pull-In Auto-Hide State (Dur=680ms, Stagger=120ms, AutoHide=15s, OuterFade=600ms)
+let homeRing2State = 'collapsed'; // 'collapsed' | 'appearing' | 'open' | 'disappearing'
+let homeRevealStartT = 0, homeHideStartT = 0, homeOuterMix = 0, lastPlusTapT = 0;
 
 function wrapCoord(v, period){ return ((v + period/2) % period + period) % period - period/2; }
+
+function clearHomeAutoHide(){
+  if(homeAutoHideTimer){ clearTimeout(homeAutoHideTimer); homeAutoHideTimer = null; }
+}
+function resetHomeAutoHide(){
+  clearHomeAutoHide();
+  if(homeEditMode || plusPopupOpen || activeSheet || homeRing2State !== 'open' || HOME_CFG.autoHideSec <= 0) return;
+  homeAutoHideTimer = setTimeout(() => {
+    homeAutoHideTimer = null;
+    if(!homeEditMode && !plusPopupOpen && !activeSheet && !dragging && homeRing2State === 'open'){
+      triggerHomeDisappear();
+    }
+  }, HOME_CFG.autoHideSec * 1000);
+}
+function triggerHomeReveal(){
+  clearHomeAutoHide();
+  homeRing2State = 'appearing';
+  homeRevealStartT = performance.now();
+  scheduleHoneycomb();
+}
+function triggerHomeDisappear(){
+  clearHomeAutoHide();
+  if(homeEditMode || homeRing2State === 'collapsed' || homeRing2State === 'disappearing') return;
+  homeRing2State = 'disappearing';
+  homeHideStartT = performance.now();
+  scheduleHoneycomb();
+}
+
+// === LONG-PRESS (+) 2.2s -> EDIT MODE (6 Symmetric Dashed Slots + Bare Bottom Row Drag & Drop) ===
+let homeEditDrag = null;
+function enterHomeEditMode(){
+  clearHomeAutoHide();
+  homeEditMode = true;
+  homeHoldActive = false;
+  homeRing2State = 'open';
+  panX = 0; panY = 0; velX = 0; velY = 0; resettingToZero = false; homeOuterMix = 0;
+  $('#hold-ring-svg')?.classList.remove('active');
+  document.documentElement.classList.add('is-edit-mode');
+  renderHomeEditUI();
+  scheduleHoneycomb();
+}
+function exitHomeEditMode(){
+  if(!homeEditMode) return;
+  homeEditMode = false;
+  homeEditDrag = null;
+  const g = $('#edit-drag-ghost'); if(g) g.style.display = 'none';
+  document.documentElement.classList.remove('is-edit-mode');
+  saveState();
+  resetHomeAutoHide();
+  scheduleHoneycomb();
+}
+function getHomeSlotScreenPos(slotIdx){
+  const c = cells[slotIdx + 1];
+  if(!c) return { sx: 0, sy: 0, sc: 1 };
+  const flatR = Math.hypot(c.bx, c.by);
+  const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
+  const projR = Math.sin(angle) * DOME_R;
+  const ux = flatR > 0.001 ? c.bx / flatR : 0, uy = flatR > 0.001 ? c.by / flatR : 0;
+  return { sx: ux * projR, sy: uy * projR, sc: Math.max(0.24, Math.pow(Math.cos(angle), 1.35)) };
+}
+function renderHomeEditUI(){
+  const slotsLayer = $('#edit-slots-layer');
+  const trayRow = $('#edit-tray-row');
+  if(!slotsLayer || !trayRow) return;
+  const slots = getRing2Slots();
+  const activeItems = BUBBLE_CATALOG.filter(b => b.id !== 'add' && space.enabledBubbles.includes(b.id));
+
+  // 1. Render 6 symmetric dashed circular slots around Titik Nol (+)
+  slotsLayer.innerHTML = slots.map((sid, idx) => {
+    const { sx, sy, sc } = getHomeSlotScreenPos(idx);
+    const sz = Math.round(BASE_SIZE * sc);
+    const isEmpty = !sid;
+    return `<div class="edit-slot ${isEmpty?'is-empty':''}" data-slot="${idx}" style="width:${sz}px;height:${sz}px;margin-left:${(-sz/2).toFixed(1)}px;margin-top:${(-sz/2).toFixed(1)}px;transform:translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)">
+      ${isEmpty ? '<span class="edit-slot-plus">+</span>' : `<button type="button" class="edit-slot-rm" data-rm-slot="${idx}" aria-label="Remove">×</button>`}
+    </div>`;
+  }).join('');
+
+  slotsLayer.querySelectorAll('[data-rm-slot]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      slots[Number(btn.dataset.rmSlot)] = null;
+      saveState();
+      buildHoneycomb();
+      renderHomeEditUI();
+    });
+  });
+  slotsLayer.querySelectorAll('.edit-slot').forEach(slotEl => {
+    slotEl.addEventListener('pointerdown', e => {
+      const idx = Number(slotEl.dataset.slot);
+      const sid = slots[idx];
+      if(!sid) return;
+      e.stopPropagation();
+      startHomeEditDrag(sid, idx, e.clientX, e.clientY);
+    });
+  });
+
+  // 2. Bare bottom row — unplaced icons FIRST, already-placed (selected) icons sent to the END!
+  const placedSet = new Set(slots.filter(Boolean));
+  const sortedItems = [
+    ...activeItems.filter(it => !placedSet.has(it.id)),
+    ...activeItems.filter(it => placedSet.has(it.id))
+  ];
+  trayRow.innerHTML = sortedItems.map(item => `
+    <div class="tray-chip ${placedSet.has(item.id)?'is-placed':''}" data-tray-id="${item.id}">
+      ${item.icon}
+      <span>${esc(item.label)}</span>
+    </div>
+  `).join('');
+
+  trayRow.querySelectorAll('.tray-chip').forEach(chip => {
+    chip.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      startHomeEditDrag(chip.dataset.trayId, -1, e.clientX, e.clientY);
+    });
+  });
+}
+function startHomeEditDrag(itemId, fromSlotIdx, clientX, clientY){
+  const item = BUBBLE_CATALOG.find(b => b.id === itemId);
+  const ghost = $('#edit-drag-ghost');
+  if(!item || !ghost) return;
+  homeEditDrag = { itemId, fromSlotIdx, hoverSlotIdx: -1 };
+  ghost.innerHTML = `${item.icon}<span>${esc(item.label)}</span>`;
+  ghost.style.display = 'flex';
+  ghost.style.left = clientX + 'px';
+  ghost.style.top = clientY + 'px';
+}
+function updateHomeEditDrag(clientX, clientY){
+  if(!homeEditDrag) return;
+  const ghost = $('#edit-drag-ghost');
+  if(ghost){ ghost.style.left = clientX + 'px'; ghost.style.top = clientY + 'px'; }
+  const slotEls = document.querySelectorAll('#edit-slots-layer .edit-slot');
+  let bestIdx = -1, bestD = 58;
+  slotEls.forEach(s => {
+    const r = s.getBoundingClientRect();
+    const d = Math.hypot(clientX - (r.left + r.width/2), clientY - (r.top + r.height/2));
+    if(d < bestD){ bestD = d; bestIdx = Number(s.dataset.slot); }
+  });
+  homeEditDrag.hoverSlotIdx = bestIdx;
+  slotEls.forEach(s => s.classList.toggle('is-hover', Number(s.dataset.slot) === bestIdx));
+}
+function finishHomeEditDrag(){
+  if(!homeEditDrag) return;
+  const { itemId, fromSlotIdx, hoverSlotIdx } = homeEditDrag;
+  homeEditDrag = null;
+  const ghost = $('#edit-drag-ghost'); if(ghost) ghost.style.display = 'none';
+  document.querySelectorAll('#edit-slots-layer .edit-slot').forEach(s => s.classList.remove('is-hover'));
+  const slots = getRing2Slots();
+  if(hoverSlotIdx >= 0){
+    const existing = slots[hoverSlotIdx];
+    const prevIdx = slots.indexOf(itemId);
+    if(prevIdx >= 0) slots[prevIdx] = existing;
+    slots[hoverSlotIdx] = itemId;
+    saveState();
+    buildHoneycomb();
+    renderHomeEditUI();
+  } else if(fromSlotIdx >= 0){
+    slots[fromSlotIdx] = null;
+    saveState();
+    buildHoneycomb();
+    renderHomeEditUI();
+  }
+}
 
 function buildHoneycomb(){
   const activeItems = BUBBLE_CATALOG.filter(b => space.enabledBubbles.includes(b.id));
   const plusItem = activeItems.find(b => b.id === 'add') || BUBBLE_CATALOG[0];
-  const coreMenus = activeItems.filter(b => b.id !== 'add' && b.group !== 'platform');
-  const socialItems = activeItems.filter(b => b.group === 'platform');
-  const frontSocIds = Array.isArray(space.frontSocials) && space.frontSocials.length ? space.frontSocials : ['tiktok', 'instagram'];
-  const frontSocials = frontSocIds.map(id => socialItems.find(s => s.id === id)).filter(Boolean);
-  const restSocials = socialItems.filter(s => !frontSocIds.includes(s.id));
-  // Priority 12: Core menus first (up to 10) + 2 chosen front socials (backfill if <10 core menus)
-  const priority12 = [...coreMenus.slice(0, 10), ...frontSocials.slice(0, 2)];
-  while(priority12.length < 12 && restSocials.length) priority12.push(restSocials.shift());
-  const outerPool = [...restSocials, ...coreMenus, ...socialItems];
+  const slots = getRing2Slots();
+  const placedSet = new Set(slots.filter(Boolean));
+  const assignable = activeItems.filter(b => b.id !== 'add');
+  const outerPool = assignable.filter(b => !placedSet.has(b.id));
+  const fallbackPool = outerPool.length ? outerPool : assignable;
 
   const layer = $('#sphere-layer');
   cells = [];
@@ -1657,46 +1949,51 @@ function buildHoneycomb(){
     for(let c = -COLS/2; c < COLS/2; c++){
       const x = c * DX + (Math.abs(r) % 2 === 1 ? DX/2 : 0);
       const y = r * DY;
-      rawCoords.push({x, y, dist: Math.hypot(x, y), ang: Math.atan2(y, x)});
+      rawCoords.push({x, y, dist: Math.hypot(x, y), order: ring2OrderKey(x, y)});
     }
   }
-  rawCoords.sort((a,b) => (Math.abs(a.dist - b.dist) > 8 ? a.dist - b.dist : a.ang - b.ang));
+  rawCoords.sort((a,b) => (Math.abs(a.dist - b.dist) > 8 ? a.dist - b.dist : a.order - b.order));
   rawCoords.forEach((pt, idx)=>{
-    let item;
+    let item = null;
     if(idx === 0) item = plusItem;
-    else if(idx <= 12) item = priority12[(idx - 1) % priority12.length];
-    else item = outerPool[(idx - 13) % Math.max(1, outerPool.length)];
+    else if(idx >= 1 && idx <= 6){
+      const sid = slots[idx - 1];
+      item = sid ? (BUBBLE_CATALOG.find(b => b.id === sid) || null) : null;
+    } else {
+      item = fallbackPool[(idx - 7) % Math.max(1, fallbackPool.length)] || null;
+    }
     const isMainZero = idx === 0;
-    cells.push({idx, item, isMainZero, isFront12: idx >= 1 && idx <= 12, bx:pt.x, by:pt.y, sx:0, sy:0, scale:1, rx:0, ry:0});
+    cells.push({idx, item, isMainZero, bx:pt.x, by:pt.y, sx:0, sy:0, scale:1, rx:0, ry:0});
   });
 
-  layer.innerHTML = cells.map(c=>`
+  layer.innerHTML = cells.map(c=> c.item ? `
     <button type="button" data-cidx="${c.idx}" class="s-bubble ${c.isMainZero?'is-accent':''}" aria-label="${esc(c.item.label)}">
       ${c.item.icon}
       ${c.isMainZero?'':`<span class="b-label">${esc(c.item.label)}</span>`}
       ${c.item.id==='ideas' && space.items.length ? `<span class="b-badge">${space.items.length}</span>` : ''}
     </button>
-  `).join('');
+  ` : `<button type="button" data-cidx="${c.idx}" class="s-bubble" style="opacity:0;pointer-events:none" aria-hidden="true"></button>`).join('');
 
   layer.querySelectorAll('.s-bubble').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      if(movedDist > 8 || plusPopupOpen) return;
+      if(movedDist > 8 || plusPopupOpen || homeEditMode) return;
       const cell = cells[Number(btn.dataset.cidx)];
-      if(!cell) return;
-      // 1. Center (+) Bubble: Single-tap reveals 12 in Firework mode; Double-tap opens Voice · Photo · Text!
+      if(!cell || !cell.item) return;
+      // 1. Center (+) Bubble: Single-tap reveals Ring 2 in Firework order; Double-tap opens Voice · Photo · Text!
       if(cell.isMainZero){
         const now = performance.now();
+        if(homeRing2State === 'collapsed' || homeRing2State === 'disappearing'){
+          triggerHomeReveal();
+          lastPlusTapT = now;
+          return;
+        }
         if(now - lastPlusTapT < 310){
           lastPlusTapT = 0;
           openPlusRadial(cell);
           return;
         }
         lastPlusTapT = now;
-        if(!homeExpanded){
-          homeExpanded = true;
-          homeRevealStartT = now;
-          scheduleHoneycomb();
-        }
+        resetHomeAutoHide();
         return;
       }
       // 2. Social Media Bubbles: Direct App Launcher
@@ -1709,11 +2006,13 @@ function buildHoneycomb(){
         return;
       }
       // 3. Other workspace bubbles: Expand-to-Dominate Page Morph
+      clearHomeAutoHide();
       expandBubble(cell);
     });
   });
   const spaceLbl = $('#space-label');
   if(spaceLbl) spaceLbl.textContent = `· ${space.name}`;
+  if(homeEditMode) renderHomeEditUI();
   scheduleHoneycomb();
 }
 
@@ -1726,60 +2025,96 @@ function animateHoneycomb(now){
   homeRaf = 0;
   const tNow = now || performance.now();
   let keepGoing = false;
-  if(resettingToZero && !dragging){
-    panX += (0 - panX) * 0.16;
-    panY += (0 - panY) * 0.16;
-    velX = 0; velY = 0;
-    if(Math.hypot(panX, panY) < 0.5){
-      panX = 0; panY = 0;
-      resettingToZero = false;
+
+  // Update 2.2s Long-Press Ring on Center (+)
+  if(homeHoldActive && !homeEditMode){
+    const elapsed = tNow - homeHoldStartT;
+    const progHold = Math.min(1, elapsed / HOME_CFG.holdMs);
+    const fill = $('#hold-ring-fill');
+    if(fill) fill.style.strokeDashoffset = (339.29 * (1 - progHold)).toFixed(1);
+    if(progHold >= 1){
+      enterHomeEditMode();
     } else {
       keepGoing = true;
-    }
-  } else if(!dragging){
-    if(Math.hypot(velX, velY) > 0.08){
-      panX += velX; panY += velY;
-      velX *= 0.88; velY *= 0.88;
-      keepGoing = true;
-    } else {
-      velX = 0; velY = 0;
     }
   }
 
-  // === MAGNETIC SNAP PULL (MagSnap=18%) ===
-  if(homeExpanded && HOME_CFG.magSnap > 0 && !resettingToZero){
-    let bestFx = 0, bestFy = 0, bestR = 1e9;
-    for(let i = 0; i < cells.length; i++){
-      const c = cells[i];
-      const fx = wrapCoord(c.bx + panX, PERIOD_X);
-      const fy = wrapCoord(c.by + panY, PERIOD_Y);
-      const r = Math.hypot(fx, fy);
-      if(r < bestR){ bestR = r; bestFx = fx; bestFy = fy; }
-    }
-    const magZone = Math.max(48, HOME_CFG.mergeDist * 1.15);
-    if(!dragging && bestR < magZone && bestR > 0.35){
-      const magK = 0.08 + (HOME_CFG.magSnap / 100) * 0.24;
-      panX += (-bestFx) * magK;
-      panY += (-bestFy) * magK;
-      velX *= 0.72; velY *= 0.72;
-      if(bestR < 0.55 && Math.hypot(velX, velY) < 0.25){
-        panX -= bestFx; panY -= bestFy; velX = 0; velY = 0;
+  if(!homeEditMode){
+    if(resettingToZero && !dragging){
+      panX += (0 - panX) * 0.16;
+      panY += (0 - panY) * 0.16;
+      velX = 0; velY = 0;
+      if(Math.hypot(panX, panY) < 0.5){
+        panX = 0; panY = 0;
+        resettingToZero = false;
       } else {
         keepGoing = true;
       }
-    } else if(dragging && bestR > 2.5 && bestR < HOME_CFG.mergeDist * 0.58){
-      const dotToward = velX * (-bestFx) + velY * (-bestFy);
-      const speed = Math.hypot(velX, velY);
-      if(dotToward > 0 || speed < 2.6){
-        const assist = (HOME_CFG.magSnap / 100) * 0.075;
-        panX += (-bestFx) * assist;
-        panY += (-bestFy) * assist;
+    } else if(!dragging){
+      if(Math.hypot(velX, velY) > 0.08){
+        panX += velX; panY += velY;
+        velX *= 0.88; velY *= 0.88;
+        keepGoing = true;
+      } else {
+        velX = 0; velY = 0;
+      }
+    }
+
+    // === MAGNETIC SNAP PULL (MagSnap=28%) ===
+    if(homeRing2State !== 'collapsed' && HOME_CFG.magSnap > 0 && !resettingToZero){
+      let bestFx = 0, bestFy = 0, bestR = 1e9;
+      for(let i = 0; i < cells.length; i++){
+        const c = cells[i];
+        if(!c.item) continue;
+        const fx = wrapCoord(c.bx + panX, PERIOD_X);
+        const fy = wrapCoord(c.by + panY, PERIOD_Y);
+        const r = Math.hypot(fx, fy);
+        if(r < bestR){ bestR = r; bestFx = fx; bestFy = fy; }
+      }
+      const magZone = Math.max(48, HOME_CFG.mergeDist * 1.15);
+      if(!dragging && bestR < magZone && bestR > 0.35){
+        const magK = 0.08 + (HOME_CFG.magSnap / 100) * 0.24;
+        panX += (-bestFx) * magK;
+        panY += (-bestFy) * magK;
+        velX *= 0.72; velY *= 0.72;
+        if(bestR < 0.55 && Math.hypot(velX, velY) < 0.25){
+          panX -= bestFx; panY -= bestFy; velX = 0; velY = 0;
+        } else {
+          keepGoing = true;
+        }
+      } else if(dragging && bestR > 2.5 && bestR < HOME_CFG.mergeDist * 0.58){
+        const dotToward = velX * (-bestFx) + velY * (-bestFy);
+        const speed = Math.hypot(velX, velY);
+        if(dotToward > 0 || speed < 2.6){
+          const assist = (HOME_CFG.magSnap / 100) * 0.075;
+          panX += (-bestFx) * assist;
+          panY += (-bestFy) * assist;
+        }
       }
     }
   }
 
-  // Outer rings (rank >= 13 around ANY Selected Bubble) ONLY appear while dragging/moving (OuterFade=290ms)
-  const isMoving = homeExpanded && (dragging || resettingToZero || Math.hypot(velX, velY) > 0.35);
+  // Track Ring-2 reveal / disappear completion + arm 15s Auto-Hide timer when settled!
+  const totalRevealDur = HOME_CFG.durMs + 5 * HOME_CFG.staggerMs;
+  if(homeRing2State === 'appearing'){
+    if((tNow - homeRevealStartT) >= totalRevealDur){
+      homeRing2State = 'open';
+      resetHomeAutoHide();
+    } else {
+      keepGoing = true;
+    }
+  }
+  const totalHideDur = HOME_CFG.hideDurMs + 5 * HOME_CFG.hideStaggerMs;
+  if(homeRing2State === 'disappearing'){
+    if((tNow - homeHideStartT) >= totalHideDur){
+      homeRing2State = 'collapsed';
+    } else {
+      keepGoing = true;
+    }
+  }
+
+  // Outer rings (rank >= 7 around ANY Selected Bubble) ONLY appear while dragging/moving (OuterFade=600ms)
+  const isMoving = !homeEditMode && homeRing2State !== 'collapsed' && (dragging || resettingToZero || Math.hypot(velX, velY) > 0.35);
   const targetOuter = isMoving ? 1 : 0;
   if(Math.abs(targetOuter - homeOuterMix) > 0.005){
     homeOuterMix += (targetOuter - homeOuterMix) * Math.min(1, 16 / HOME_CFG.outerFadeMs);
@@ -1793,13 +2128,13 @@ function animateHoneycomb(now){
     const fy = wrapCoord(c.by + panY, PERIOD_Y);
     const flatR = Math.hypot(fx, fy);
     c.flatR = flatR;
-    return { idx, fx, fy, flatR };
+    return { idx, fx, fy, flatR, order: ring2OrderKey(fx, fy) };
   });
-  const ranked = metrics.slice().sort((a, b) => a.flatR - b.flatR);
-  const king = cells[ranked[0].idx];
+  const ranked = metrics.slice().sort((a, b) => Math.abs(a.flatR - b.flatR) > 8 ? a.flatR - b.flatR : a.order - b.order);
 
   const easeOutBack = t => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
   const smoothstep = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0))); return t * t * (3 - 2 * t); };
   const glList = [];
   let totalAbsorb = 0;
@@ -1808,6 +2143,10 @@ function animateHoneycomb(now){
     const m = ranked[r];
     const c = cells[m.idx];
     const el = els[m.idx];
+    if(!c.item){
+      if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+      continue;
+    }
     const { fx, fy, flatR } = m;
 
     const angle = Math.min(Math.PI * 0.49, flatR / DOME_R);
@@ -1819,34 +2158,56 @@ function animateHoneycomb(now){
     let sc = Math.max(0.24, Math.pow(cosA, 1.35));
     let op = Math.max(0, Math.min(1, Math.pow(cosA, 1.85) * 1.15));
 
-    if(!homeExpanded){
+    if(homeRing2State === 'collapsed'){
       if(!c.isMainZero){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
       }
     } else if(r >= 1 && r <= 6){
-      // REVEAL: Mode=inorder | Dur=800ms | Stagger=74ms (Ring 2 only — Ring 3+ cancelled on + click!)
-      const elapsed = tNow - homeRevealStartT - (r - 1) * HOME_CFG.staggerMs;
-      const rawT = Math.max(0, Math.min(1, elapsed / HOME_CFG.durMs));
-      if(rawT < 1) keepGoing = true;
-      if(rawT <= 0){
+      const seqIdx = r - 1; // Top Left -> Mid Left -> Bottom Left -> Bottom Right -> Mid Right -> Top Right
+      if(homeRing2State === 'appearing'){
+        // REVEAL: Mode=firework | Dur=680ms | Stagger=120ms
+        const elapsed = tNow - homeRevealStartT - seqIdx * HOME_CFG.staggerMs;
+        const rawT = Math.max(0, Math.min(1, elapsed / HOME_CFG.durMs));
+        if(rawT < 1) keepGoing = true;
+        if(rawT <= 0){
+          if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+          continue;
+        }
+        const pMove = easeOutBack(rawT);
+        sx *= pMove; sy *= pMove;
+        sc *= (0.42 + 0.58 * easeOutCubic(rawT));
+        op *= easeOutCubic(Math.min(1, rawT * 1.45));
+      } else if(homeRing2State === 'disappearing'){
+        // DISAPPEAR: HideMode=pullin | HideDur=680ms | HideStagger=120ms
+        const elapsed = tNow - homeHideStartT - seqIdx * HOME_CFG.hideStaggerMs;
+        const rawT = Math.max(0, Math.min(1, elapsed / HOME_CFG.hideDurMs));
+        if(rawT < 1) keepGoing = true;
+        const rem = 1 - easeInOutCubic(rawT);
+        if(rem <= 0.005){
+          if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
+          continue;
+        }
+        sx *= rem; sy *= rem;
+        sc *= (0.45 + 0.55 * rem);
+        op *= Math.pow(rem, 1.25);
+      }
+    } else if(r >= 7){
+      // Ring 3+ ONLY appears while dragging/moving (never on + click, never in Edit Mode) and has NO labels!
+      if(homeEditMode){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
       }
-      sc *= (0.62 + 0.38 * easeOutBack(rawT));
-      op *= easeOutCubic(rawT);
-    } else if(r >= 7){
-      // Ring 3+ ONLY appears while dragging/moving (OuterFade=510ms) and has NO labels!
       op *= homeOuterMix;
       sc *= (0.82 + 0.18 * homeOuterMix);
-      if(op < 0.02){
+      if(op < 0.015){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
         continue;
       }
     }
 
     c.scale = sc; c.sx = sx; c.sy = sy;
-    if(op < 0.02){
+    if(op < 0.015){
       if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
       continue;
     }
@@ -1858,7 +2219,7 @@ function animateHoneycomb(now){
     const rad = (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
 
     if(el){
-      el.style.pointerEvents = (!plusPopupOpen && op > 0.12) ? 'auto' : 'none';
+      el.style.pointerEvents = (!plusPopupOpen && !homeEditMode && op > 0.12) ? 'auto' : 'none';
       el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
       el.style.opacity = op.toFixed(3);
       el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
@@ -1883,23 +2244,61 @@ function animateHoneycomb(now){
 
 const stage = $('#sphere-stage');
 stage.addEventListener('pointerdown', e=>{
-  if(!homeExpanded || plusPopupOpen) return;
+  if(plusPopupOpen || homeEditMode) return;
   resettingToZero = false;
-  dragging = true; movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
+  movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
+  clearHomeAutoHide();
+
+  // Check if pressing Titik Nol (+) for 2.2s Long-Press Edit Mode!
+  const plusCell = cells[0];
+  if(plusCell){
+    const rect = stage.getBoundingClientRect();
+    const px = e.clientX - (rect.left + rect.width * 0.5);
+    const py = e.clientY - (rect.top + rect.height * 0.5);
+    if(Math.hypot(px - plusCell.sx, py - plusCell.sy) < Math.max(BASE_SIZE * 0.55, curHomeLensR + 10)){
+      homeHoldActive = true;
+      homeHoldStartT = performance.now();
+      const fill = $('#hold-ring-fill');
+      if(fill) fill.style.strokeDashoffset = '339.29';
+      $('#hold-ring-svg')?.classList.add('active');
+      scheduleHoneycomb();
+    }
+  }
+  if(homeRing2State !== 'collapsed') dragging = true;
 });
 window.addEventListener('pointermove', e=>{
-  if(!dragging) return;
+  if(homeEditDrag){ updateHomeEditDrag(e.clientX, e.clientY); return; }
+  if(!dragging && !homeHoldActive) return;
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   movedDist += Math.hypot(dx, dy);
   lastX = e.clientX; lastY = e.clientY;
-  panX += dx; panY += dy;
-  velX = dx * 0.85; velY = dy * 0.85;
-  scheduleHoneycomb();
+  if(movedDist > 8 && homeHoldActive){
+    homeHoldActive = false;
+    $('#hold-ring-svg')?.classList.remove('active');
+  }
+  if(dragging && !homeEditMode){
+    panX += dx; panY += dy;
+    velX = dx * 0.85; velY = dy * 0.85;
+    scheduleHoneycomb();
+  }
 });
-window.addEventListener('pointerup', ()=>{ if(dragging){ dragging = false; scheduleHoneycomb(); } });
-window.addEventListener('pointercancel', ()=>{ if(dragging){ dragging = false; scheduleHoneycomb(); } });
+const endHomePointer = () => {
+  if(homeEditDrag){ finishHomeEditDrag(); return; }
+  if(homeHoldActive){
+    homeHoldActive = false;
+    $('#hold-ring-svg')?.classList.remove('active');
+  }
+  if(dragging){
+    dragging = false;
+    resetHomeAutoHide();
+    scheduleHoneycomb();
+  }
+};
+window.addEventListener('pointerup', endHomePointer);
+window.addEventListener('pointercancel', endHomePointer);
 
 const doRecenterHome = () => {
+  if(homeEditMode){ exitHomeEditMode(); return; }
   const ro = $('#read-overlay');
   if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
   if(activeSheet){ closeSheet(); }
@@ -1908,6 +2307,7 @@ const doRecenterHome = () => {
   panY = wrapCoord(panY, PERIOD_Y);
   velX = 0; velY = 0;
   resettingToZero = true;
+  resetHomeAutoHide();
   scheduleHoneycomb();
 };
 $('#recenter-btn').addEventListener('click', doRecenterHome);
