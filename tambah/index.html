@@ -1942,7 +1942,9 @@ initHomeBubbleOptics();
 let cells = [];
 let panX = 0, panY = 0, velX = 0, velY = 0;
 let resettingToZero = false;
+const HOME_DRAG_DEADZONE = 12;
 let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
+let pointerActive = false, activePointerId = null, isDragGesture = false, downX = 0, downY = 0, downCellIdx = -1, lastHandledTapT = 0;
 let activeMorphCell = null;
 // Locked Firework Reveal + Pull-In Auto-Hide State (Dur=680ms, Stagger=120ms, AutoHide=15s, OuterFade=600ms)
 let homeRing2State = 'collapsed'; // 'collapsed' | 'appearing' | 'open' | 'disappearing'
@@ -2177,54 +2179,86 @@ function buildHoneycomb(){
     </button>
   ` : `<button type="button" data-cidx="${c.idx}" class="s-bubble" style="opacity:0;pointer-events:none" aria-hidden="true"></button>`).join('');
 
+function hitTestHomeBubble(clientX, clientY){
+  const stageEl = $('#sphere-stage');
+  if(!stageEl) return null;
+  const rect = stageEl.getBoundingClientRect();
+  const px = clientX - (rect.left + rect.width * 0.5);
+  const py = clientY - (rect.top + rect.height * 0.5);
+
+  let bestCell = null, bestDist = 1e9;
+  for(let i = 0; i < cells.length; i++){
+    const c = cells[i];
+    if(!c.item || (c.lastOp || 0) <= 0.12) continue;
+    const d = Math.hypot(px - c.sx, py - c.sy);
+    if(c.lastRank === 0){
+      const lensHitR = Math.max(BASE_SIZE * 0.54, curHomeLensR * 1.04);
+      if(d <= lensHitR) return c;
+    }
+    const hitR = Math.max(38, BASE_SIZE * 0.52 * (c.scale || 1));
+    if(d <= hitR && d < bestDist){
+      bestDist = d;
+      bestCell = c;
+    }
+  }
+  return bestCell;
+}
+
+function handleHomeBubbleTap(cell){
+  if(!cell || !cell.item || plusPopupOpen || homeEditMode || activeSheet) return;
+  const isCentered = cell.lastRank === 0;
+  // 1. (+) Bubble:
+  //    - Unselected (rank > 0) OR Ring 2 is already open: 1 tap immediately opens Express + Camera/Text/Mic radial!
+  //    - Centered (rank === 0) while collapsed: reliable Double-Tap (420ms) opens radial; Single-Tap reveals Ring 2!
+  if(cell.isMainZero){
+    if(!isCentered || homeRing2State === 'open' || homeRing2State === 'appearing'){
+      if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
+      lastPlusTapT = 0;
+      openPlusRadial(cell);
+      return;
+    }
+    const now = performance.now();
+    if(now - lastPlusTapT < 420){
+      if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
+      lastPlusTapT = 0;
+      openPlusRadial(cell);
+      return;
+    }
+    lastPlusTapT = now;
+    if(plusSingleTapTimer) clearTimeout(plusSingleTapTimer);
+    plusSingleTapTimer = setTimeout(()=>{
+      plusSingleTapTimer = null;
+      if(!plusPopupOpen && !homeRadialOpen) triggerHomeReveal();
+    }, 230);
+    return;
+  }
+  // 2. Non-(+) centered bubble when collapsed: 1 tap reveals Ring 2 (firework)
+  if(isCentered && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
+    triggerHomeReveal();
+    return;
+  }
+  // 3. Social Media Bubbles: Direct App Launcher
+  if(cell.item.group === 'platform' && cell.item.url){
+    const btn = $('#sphere-layer')?.querySelector(`[data-cidx="${cell.idx}"]`);
+    if(btn){
+      btn.classList.remove('is-launch-pop');
+      void btn.offsetWidth;
+      btn.classList.add('is-launch-pop');
+    }
+    toast(`Opening ${cell.item.label}…`);
+    window.open(cell.item.url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  // 4. Other workspace bubbles: Expand-to-Dominate Page Morph
+  clearHomeAutoHide();
+  expandBubble(cell);
+}
+
   layer.querySelectorAll('.s-bubble').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      if(movedDist > 16 || plusPopupOpen || homeEditMode) return;
+      if(performance.now() - lastHandledTapT < 600 || movedDist > HOME_DRAG_DEADZONE || plusPopupOpen || homeEditMode || activeSheet) return;
       const cell = cells[Number(btn.dataset.cidx)];
-      if(!cell || !cell.item) return;
-      const isCentered = cell.lastRank === 0;
-      // 1. (+) Bubble:
-      //    - Unselected (rank > 0) OR Ring 2 is already open: 1 tap immediately opens Express + Camera/Text/Mic radial!
-      //    - Centered (rank === 0) while collapsed: reliable Double-Tap (420ms) opens radial; Single-Tap reveals Ring 2!
-      if(cell.isMainZero){
-        if(!isCentered || homeRing2State === 'open' || homeRing2State === 'appearing'){
-          if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
-          lastPlusTapT = 0;
-          openPlusRadial(cell);
-          return;
-        }
-        const now = performance.now();
-        if(now - lastPlusTapT < 420){
-          if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
-          lastPlusTapT = 0;
-          openPlusRadial(cell);
-          return;
-        }
-        lastPlusTapT = now;
-        if(plusSingleTapTimer) clearTimeout(plusSingleTapTimer);
-        plusSingleTapTimer = setTimeout(()=>{
-          plusSingleTapTimer = null;
-          if(!plusPopupOpen && !homeRadialOpen) triggerHomeReveal();
-        }, 230);
-        return;
-      }
-      // 2. Non-(+) centered bubble when collapsed: 1 tap reveals Ring 2 (firework)
-      if(isCentered && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
-        triggerHomeReveal();
-        return;
-      }
-      // 3. Social Media Bubbles: Direct App Launcher
-      if(cell.item.group === 'platform' && cell.item.url){
-        btn.classList.remove('is-launch-pop');
-        void btn.offsetWidth;
-        btn.classList.add('is-launch-pop');
-        toast(`Opening ${cell.item.label}…`);
-        window.open(cell.item.url, '_blank', 'noopener,noreferrer');
-        return;
-      }
-      // 4. Other workspace bubbles: Expand-to-Dominate Page Morph
-      clearHomeAutoHide();
-      expandBubble(cell);
+      handleHomeBubbleTap(cell);
     });
   });
   const spaceLbl = $('#space-label');
@@ -2277,7 +2311,7 @@ function animateHoneycomb(now){
         if(r < bestR){ bestR = r; bestFx = fx; bestFy = fy; }
       }
       const magZone = Math.max(48, HOME_CFG.mergeDist * 1.15);
-      if(!dragging && bestR < magZone && bestR > 0.35){
+      if(!dragging && !pointerActive && bestR < magZone && bestR > 0.35){
         const magK = 0.08 + (HOME_CFG.magSnap / 100) * 0.24;
         panX += (-bestFx) * magK;
         panY += (-bestFy) * magK;
@@ -2363,6 +2397,7 @@ function animateHoneycomb(now){
   for(let r = 0; r < ranked.length; r++){
     const m = ranked[r];
     const c = cells[m.idx];
+    c.lastOp = 0;
     const el = els[m.idx];
     if(!c.item){
       if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
@@ -2453,9 +2488,11 @@ function animateHoneycomb(now){
 
     c.scale = sc; c.sx = sx; c.sy = sy;
     if(op < 0.015){
+      c.lastOp = 0;
       if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
       continue;
     }
+    c.lastOp = op;
 
     const screenDist = Math.hypot(sx, sy);
     const mergeInner = HOME_CFG.lensSz * 0.36;
@@ -2521,34 +2558,65 @@ function animateHoneycomb(now){
 
 const stage = $('#sphere-stage');
 stage.addEventListener('pointerdown', e=>{
-  if(plusPopupOpen || homeEditMode) return;
+  if(plusPopupOpen || homeEditMode || activeSheet || pointerActive) return;
+  pointerActive = true;
+  activePointerId = e.pointerId;
+  isDragGesture = false;
+  dragging = false;
   resettingToZero = false;
-  movedDist = 0; lastX = e.clientX; lastY = e.clientY; velX = 0; velY = 0;
+  downX = e.clientX; downY = e.clientY;
+  lastX = e.clientX; lastY = e.clientY;
+  movedDist = 0; velX = 0; velY = 0;
+  const hit = hitTestHomeBubble(e.clientX, e.clientY);
+  downCellIdx = hit ? hit.idx : -1;
   clearHomeAutoHide();
-  // Always allow dragging even when collapsed (dragging reveals all rings!)
-  dragging = true;
 });
 window.addEventListener('pointermove', e=>{
   if(homeEditDrag){ updateHomeEditDrag(e.clientX, e.clientY); return; }
-  if(!dragging) return;
-  const dx = e.clientX - lastX, dy = e.clientY - lastY;
-  movedDist += Math.hypot(dx, dy);
-  lastX = e.clientX; lastY = e.clientY;
-  if(dragging && !homeEditMode){
-    if(movedDist > 6 && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
+  if(!pointerActive || e.pointerId !== activePointerId) return;
+  if(!isDragGesture){
+    const netDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if(netDist < HOME_DRAG_DEADZONE) return;
+    isDragGesture = true;
+    dragging = true;
+    lastX = e.clientX; lastY = e.clientY;
+    if(homeRing2State === 'collapsed' || homeRing2State === 'disappearing'){
       homeRing2State = 'open';
     }
+    scheduleHoneycomb();
+    return;
+  }
+  if(!homeEditMode){
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    movedDist += Math.hypot(dx, dy);
+    lastX = e.clientX; lastY = e.clientY;
     panX += dx; panY += dy;
     velX = dx * 0.85; velY = dy * 0.85;
     scheduleHoneycomb();
   }
 });
-const endHomePointer = () => {
+const endHomePointer = e => {
   if(homeEditDrag){ finishHomeEditDrag(); return; }
-  if(dragging){
-    dragging = false;
+  if(!pointerActive || (e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+  const wasDrag = isDragGesture;
+  const tappedIdx = downCellIdx;
+  pointerActive = false;
+  activePointerId = null;
+  isDragGesture = false;
+  dragging = false;
+  downCellIdx = -1;
+  if(wasDrag || (e && e.type === 'pointercancel')){
     resetHomeAutoHide();
     scheduleHoneycomb();
+    return;
+  }
+  const upHit = (e && typeof e.clientX === 'number') ? hitTestHomeBubble(e.clientX, e.clientY) : null;
+  const cell = upHit || (tappedIdx >= 0 && cells[tappedIdx] && (cells[tappedIdx].lastOp || 0) > 0.12 ? cells[tappedIdx] : null);
+  if(cell){
+    lastHandledTapT = performance.now();
+    handleHomeBubbleTap(cell);
+  } else {
+    resetHomeAutoHide();
   }
 };
 window.addEventListener('pointerup', endHomePointer);
@@ -2715,11 +2783,14 @@ function openPlusRadial(cell){
   const bd = $('#plus-radial-backdrop');
   const anchor = $('#radial-anchor');
   // Clamp anchor comfortably inside screen so top Express (-124px) and bottom Camera/Text/Mic (+126px) never clip!
-  const rawX = window.innerWidth / 2 + (cell?.sx || 0);
-  const rawY = window.innerHeight / 2 + (cell?.sy || 0);
-  const ax = Math.max(152, Math.min(window.innerWidth - 152, rawX));
-  const ay = Math.max(190, Math.min(window.innerHeight - 190, rawY));
-  homeRadialHub = { x: ax - window.innerWidth * 0.5, y: ay - window.innerHeight * 0.5 };
+  const rect = $('#sphere-stage').getBoundingClientRect();
+  const centerX = rect.left + rect.width * 0.5;
+  const centerY = rect.top + rect.height * 0.5;
+  const rawX = centerX + (cell?.sx || 0);
+  const rawY = centerY + (cell?.sy || 0);
+  const ax = Math.max(rect.left + 152, Math.min(rect.right - 152, rawX));
+  const ay = Math.max(rect.top + 190, Math.min(rect.bottom - 190, rawY));
+  homeRadialHub = { x: ax - centerX, y: ay - centerY };
   anchor.style.left = `${ax}px`;
   anchor.style.top = `${ay}px`;
   radialHoveredChoice = null;
@@ -2764,7 +2835,7 @@ radialBd.addEventListener('pointerdown', e=>{
     scheduleHoneycomb();
     return;
   }
-  if((e.target.id === 'radial-hub-btn' || e.target.id === 'plus-radial-backdrop') && (performance.now() - radialOpenedAt < 380)){
+  if((e.target.id === 'radial-hub-btn' || e.target.id === 'plus-radial-backdrop') && (performance.now() - radialOpenedAt < 420)){
     return;
   }
   if(e.target.id === 'radial-hub-btn'){
