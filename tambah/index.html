@@ -2184,10 +2184,12 @@ function buildHoneycomb(){
       if(!cell || !cell.item) return;
       const isCentered = cell.lastRank === 0;
       // 1. (+) Bubble:
-      //    - Unselected (rank > 0): 1 tap immediately opens Express + Camera/Text/Mic radial!
-      //    - Centered (rank === 0): reliable Double-Tap (420ms) works in BOTH collapsed & open Ring-2 states!
+      //    - Unselected (rank > 0) OR Ring 2 is already open: 1 tap immediately opens Express + Camera/Text/Mic radial!
+      //    - Centered (rank === 0) while collapsed: reliable Double-Tap (420ms) opens radial; Single-Tap reveals Ring 2!
       if(cell.isMainZero){
-        if(!isCentered){
+        if(!isCentered || homeRing2State === 'open' || homeRing2State === 'appearing'){
+          if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
+          lastPlusTapT = 0;
           openPlusRadial(cell);
           return;
         }
@@ -2199,15 +2201,11 @@ function buildHoneycomb(){
           return;
         }
         lastPlusTapT = now;
-        if(homeRing2State === 'collapsed' || homeRing2State === 'disappearing'){
-          if(plusSingleTapTimer) clearTimeout(plusSingleTapTimer);
-          plusSingleTapTimer = setTimeout(()=>{
-            plusSingleTapTimer = null;
-            if(!plusPopupOpen && !homeRadialOpen) triggerHomeReveal();
-          }, 230);
-        } else {
-          resetHomeAutoHide();
-        }
+        if(plusSingleTapTimer) clearTimeout(plusSingleTapTimer);
+        plusSingleTapTimer = setTimeout(()=>{
+          plusSingleTapTimer = null;
+          if(!plusPopupOpen && !homeRadialOpen) triggerHomeReveal();
+        }, 230);
         return;
       }
       // 2. Non-(+) centered bubble when collapsed: 1 tap reveals Ring 2 (firework)
@@ -2705,10 +2703,12 @@ $('#plus-popup-backdrop').addEventListener('click', e=>{
 /* === Plus (+) Radial 4 Sub-Bubbles: Express (Top) + Camera, Text, Mic (Bottom) === */
 let radialHoveredChoice = null;
 let radialSliding = false;
+let radialOpenedAt = 0;
 
 function openPlusRadial(cell){
   if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
   clearHomeAutoHide();
+  radialOpenedAt = performance.now();
   plusPopupOpen = true;
   homeRadialOpen = true;
   document.documentElement.classList.add('is-plus-open');
@@ -2762,6 +2762,9 @@ radialBd.addEventListener('pointerdown', e=>{
     radialHoveredChoice = sub.dataset.radial;
     radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===sub));
     scheduleHoneycomb();
+    return;
+  }
+  if((e.target.id === 'radial-hub-btn' || e.target.id === 'plus-radial-backdrop') && (performance.now() - radialOpenedAt < 380)){
     return;
   }
   if(e.target.id === 'radial-hub-btn'){
