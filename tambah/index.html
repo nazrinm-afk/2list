@@ -325,50 +325,29 @@ html.is-home-gl .s-bubble .b-badge{
 }
 @keyframes popIn{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
-/* Plus (+) Radial 3 Sub-Bubbles (Voice, Photo, Text) — Tap or Press-and-Slide */
+/* Plus (+) Radial 4 Sub-Bubbles (Express on top; Camera, Text, Mic on bottom) — Rendered in WebGL1 Center Lens Glass! */
 #plus-radial-backdrop{
   position:fixed;inset:0;z-index:55;
-  background:rgba(7,9,13,0.46);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  transition:opacity .2s ease;
+  background:transparent;
+  transition:opacity .22s ease;
 }
 #plus-radial-backdrop.hidden{display:none!important}
 .radial-anchor{position:fixed;left:50%;top:50%;width:0;height:0;z-index:56}
 .radial-hub{
-  position:absolute;left:0;top:0;width:72px;height:72px;border-radius:9999px;
+  position:absolute;left:0;top:0;width:108px;height:108px;border-radius:9999px;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 30% 24%, rgba(224,242,254,0.95), rgba(56,189,248,0.9));
-  color:var(--accent-ink);border:1px solid rgba(255,255,255,0.55);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 16px 38px rgba(56,189,248,0.42), inset 0 2px 2px rgba(255,255,255,0.65);
-  font-size:28px;font-weight:900;cursor:pointer;padding:0!important;min-height:0!important;
+  background:transparent!important;border:none!important;box-shadow:none!important;
+  color:transparent!important;cursor:pointer;padding:0!important;min-height:0!important;
 }
 .radial-sub{
-  position:absolute;left:0;top:0;width:82px;height:82px;border-radius:9999px;
+  position:absolute;left:0;top:0;width:96px;height:96px;border-radius:9999px;
   padding:0!important;min-height:0!important;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  background:linear-gradient(155deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 55%, rgba(20,24,34,0.78) 100%);
-  color:var(--ink);border:1px solid rgba(255,255,255,0.28);
-  backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);
-  box-shadow:0 14px 32px rgba(0,0,0,0.48), inset 0 1.5px 1px rgba(255,255,255,0.38);
-  transform:translate(-50%,-50%) scale(0.35);opacity:0;
-  transition:transform .28s cubic-bezier(0.22,1,0.36,1), opacity .2s ease, border-color .15s, background .15s, box-shadow .15s;
+  background:transparent!important;border:none!important;box-shadow:none!important;
+  color:transparent!important;
+  transform:translate(calc(-50% + var(--rx)), calc(-50% + var(--ry)));
   cursor:pointer;user-select:none;
 }
-.radial-sub svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.radial-sub span{font-size:10.5px;font-weight:750;line-height:1}
-#plus-radial-backdrop.is-open .radial-sub{
-  opacity:1;
-  transform:translate(calc(-50% + var(--rx)), calc(-50% + var(--ry))) scale(1);
-}
-#plus-radial-backdrop.is-open .radial-sub.is-hovered,
-#plus-radial-backdrop.is-open .radial-sub:hover{
-  transform:translate(calc(-50% + var(--rx)), calc(-50% + var(--ry))) scale(1.18);
-  border-color:var(--accent-hi);
-  background:linear-gradient(145deg, rgba(186,230,253,0.95), rgba(56,189,248,0.92));
-  color:var(--accent-ink);
-  box-shadow:0 18px 40px rgba(56,189,248,0.45), inset 0 1.5px 2px rgba(255,255,255,0.7);
-}
+.radial-sub svg, .radial-sub span{opacity:0;pointer-events:none}
 .radial-hint{
   position:fixed;bottom:max(calc(env(safe-area-inset-bottom,0px) + 28px), 32px);
   left:0;right:0;text-align:center;pointer-events:none;
@@ -377,7 +356,7 @@ html.is-home-gl .s-bubble .b-badge{
   width:84px;height:84px;border-radius:9999px;margin:8px auto;
   display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:var(--accent-ink);
-  border:0;padding:0!important;box-shadow:0 12px 30px rgba(56,189,248,0.36);
+  border:0;padding:0!important;box-shadow:0 12px 30px rgba(245,158,11,0.36);
 }
 .voice-ring.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
 
@@ -1072,24 +1051,27 @@ html.is-standalone-pwa .sheet-scroll{
   <!-- Expanding Bubble Morph Layer -->
   <div id="morph-bubble" style="display:none"></div>
 
-  <!-- Plus (+) Radial 3 Sub-Bubbles Overlay (Voice, Photo, Text) -->
+  <!-- Plus (+) Radial 4 Sub-Bubbles Overlay: Express (Top) + Camera, Text, Mic (Bottom) -->
   <div id="plus-radial-backdrop" class="hidden">
     <div id="radial-anchor" class="radial-anchor">
-      <button type="button" class="radial-sub" data-radial="voice" style="--rx:-96px;--ry:-62px" aria-label="Voice Idea">
-        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>Voice</span>
+      <button type="button" class="radial-sub" data-radial="express" style="--rx:0px;--ry:-124px" aria-label="Express Create Content">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Express</span>
       </button>
-      <button type="button" class="radial-sub" data-radial="photo" style="--rx:0px;--ry:-112px" aria-label="Snap Photo">
+      <button type="button" class="radial-sub" data-radial="photo" style="--rx:-104px;--ry:84px" aria-label="Camera Idea">
         <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span>Photo</span>
+        <span>Camera</span>
       </button>
-      <button type="button" class="radial-sub" data-radial="text" style="--rx:96px;--ry:-62px" aria-label="Text Idea">
+      <button type="button" class="radial-sub" data-radial="text" style="--rx:0px;--ry:126px" aria-label="Text Idea">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span>Text</span>
       </button>
+      <button type="button" class="radial-sub" data-radial="voice" style="--rx:104px;--ry:84px" aria-label="Mic Idea">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>Mic</span>
+      </button>
       <button type="button" id="radial-hub-btn" class="radial-hub" aria-label="Close">✕</button>
     </div>
-    <div class="radial-hint"><span class="glass-pill" style="font-size:11.5px;color:var(--muted)">Slide or tap Voice · Photo · Text</span></div>
   </div>
   <input type="file" id="plus-photo-input" accept="image/*" capture="environment" style="display:none">
 
@@ -1454,6 +1436,8 @@ let curHomeLensR = HOME_CFG.lensSz * 0.5;
 let plusPopupOpen = false;
 let homeEditMode = false;
 let homeAutoHideTimer = null;
+let homeRadialOpen = false, homeRadialMix = 0, homeRadialHub = { x: 0, y: 0 };
+let plusSingleTapTimer = null;
 const HOME_ICON_IMGS = {};
 
 function getEditSlots(){
@@ -1493,17 +1477,26 @@ function ring2OrderKey(x, y){
 }
 
 function preloadHomeIcons(){
+  const regSvg = (key, svgStr) => {
+    const img = new Image();
+    img.onload = () => { if(typeof scheduleHoneycomb === 'function') scheduleHoneycomb(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    HOME_ICON_IMGS[key] = img;
+  };
   BUBBLE_CATALOG.forEach(item => {
     const isSolid = item.icon.includes('is-solid');
     const inner = item.icon.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>$/i, '');
     const svgStr = isSolid
       ? `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="#ffffff">${inner}</svg>`
       : `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="${item.accent ? 2.4 : 1.9}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
-    const img = new Image();
-    img.onload = () => { if(typeof scheduleHoneycomb === 'function') scheduleHoneycomb(); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-    HOME_ICON_IMGS[item.id] = img;
+    regSvg(item.id, svgStr);
   });
+  // Dark ink '+' when center hub turns accent gold, plus 4 radial menu icons (Express, Camera, Text, Mic)
+  regSvg('add_dark', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`);
+  regSvg('rad_express', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`);
+  regSvg('rad_photo', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`);
+  regSvg('rad_text', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`);
+  regSvg('rad_voice', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`);
 }
 preloadHomeIcons();
 
@@ -1547,6 +1540,7 @@ function initHomeBubbleOptics(){
     uniform float uBRim;
     uniform float uBSpec;
     uniform float uBShd;
+    uniform float uRadialMix;
     uniform int uCount;
     uniform vec4 uBubbles[${MAX_BUBBLES}];
 
@@ -1619,7 +1613,8 @@ function initHomeBubbleOptics(){
       vec2 nrm = grad / max(length(grad), 1e-4);
 
       float distToCenter = length(p - uCenter);
-      float lw = 1.0 - smoothstep(uLensR * 0.65, uLensR + uMergeK * 1.15, distToCenter);
+      float centerLw = 1.0 - smoothstep(uLensR * 0.65, uLensR + uMergeK * 1.15, distToCenter);
+      float lw = clamp(max(centerLw, uRadialMix), 0.0, 1.0);
 
       float kMix    = mix(uBK,    uLensK,    lw);
       float rgbMix  = mix(uBRgb,  uLensRgb,  lw);
@@ -1629,13 +1624,13 @@ function initHomeBubbleOptics(){
       float rimMix  = mix(uBRim,  uLensRim,  lw);
       float specMix = mix(uBSpec, uLensSpec, lw);
 
-      float bevPx = max(4.5, mix(uBRad, uLensR, lw) * bevFrac);
+      float bevPx = max(4.5, mix(uBRad, max(uLensR, 70.0), lw) * bevFrac);
       float distIn = max(0.0, -d);
       float edgeT = clamp(1.0 - distIn / bevPx, 0.0, 1.0);
       float bevelPow = pow(edgeT, 2.15);
 
       float magPull = max(0.0, uLensMag - 1.0) / max(1.0, uLensMag);
-      vec2 magShift = -(p - uCenter) * magPull * lw * (1.0 - edgeT * 0.45);
+      vec2 magShift = -(p - uCenter) * magPull * centerLw * (1.0 - uRadialMix) * (1.0 - edgeT * 0.45);
 
       float invShift = -bevelPow * kMix * bevPx * 0.50;
       float rgbShift = bevelPow * rgbMix * 0.50;
@@ -1691,7 +1686,7 @@ function initHomeBubbleOptics(){
   ['uScene','uRes','uCenter','uLensR','uMergeK','uMergeDist',
    'uLensMag','uLensK','uLensRgb','uLensBev','uLensBlur','uLensTint','uLensRim','uLensSpec',
    'uBRad','uBK','uBRgb','uBBev','uBBlur','uBTint','uBRim','uBSpec','uBShd',
-   'uCount','uBubbles'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+   'uRadialMix','uCount','uBubbles'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 
   const sceneTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, sceneTex);
@@ -1790,10 +1785,66 @@ function initHomeBubbleOptics(){
         const b = list[i];
         if(b.op < 0.02) continue;
         const x = cx + b.x, y = cy + b.y;
-        const img = HOME_ICON_IMGS[b.item.id];
+        const img = HOME_ICON_IMGS[b.iconKey || b.item.id];
         const isPlus = !!b.isMainZero;
+        const isRadialSub = !!b.isRadialSub;
+        const isRadialHub = !!b.isRadialHub;
+
+        if(isRadialHub && homeRadialMix > 0.01){
+          // Active (+) Hub turns into Storyteller Amber Gold accent + smoothly rotates '+' -> '×'!
+          sctx.save();
+          sctx.translate(x, y);
+          const hubR = Math.max(48, b.rad * 1.04);
+          const hg = sctx.createRadialGradient(-hubR * 0.3, -hubR * 0.35, 2, 0, 0, hubR);
+          hg.addColorStop(0, '#fde68a');
+          hg.addColorStop(0.55, '#f59e0b');
+          hg.addColorStop(1, '#b45309');
+          sctx.globalAlpha = b.op * homeRadialMix;
+          sctx.fillStyle = hg;
+          sctx.beginPath(); sctx.arc(0, 0, hubR, 0, Math.PI * 2); sctx.fill();
+          sctx.rotate(homeRadialMix * Math.PI * 0.25);
+          const pSz = HOME_CFG.icoSz * 1.42 * b.sc;
+          const imgW = HOME_ICON_IMGS['add'];
+          const imgD = HOME_ICON_IMGS['add_dark'];
+          if(imgW && imgW.complete && (1 - homeRadialMix) > 0.01){
+            sctx.globalAlpha = b.op * (1 - homeRadialMix);
+            sctx.drawImage(imgW, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+          }
+          if(imgD && imgD.complete){
+            sctx.globalAlpha = b.op * homeRadialMix;
+            sctx.drawImage(imgD, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+          }
+          sctx.restore();
+          continue;
+        }
+
+        if(isRadialSub){
+          const subIco = 24 * b.sc;
+          sctx.save();
+          sctx.translate(x, y);
+          if(b.hovered){
+            const gg = sctx.createRadialGradient(0, 0, 2, 0, 0, b.rad * 1.05);
+            gg.addColorStop(0, 'rgba(245,158,11,0.44)');
+            gg.addColorStop(0.68, 'rgba(245,158,11,0.16)');
+            gg.addColorStop(1, 'rgba(245,158,11,0)');
+            sctx.globalAlpha = b.op;
+            sctx.fillStyle = gg;
+            sctx.beginPath(); sctx.arc(0, 0, b.rad * 1.05, 0, Math.PI * 2); sctx.fill();
+          }
+          if(img && img.complete && img.naturalWidth > 0){
+            sctx.globalAlpha = b.op;
+            sctx.drawImage(img, -subIco * 0.5, -subIco * 0.78, subIco, subIco);
+          }
+          sctx.globalAlpha = b.op * 0.94;
+          sctx.font = `700 ${(10.5 * b.sc).toFixed(1)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif`;
+          sctx.fillStyle = '#ffffff';
+          sctx.fillText(b.label || '', 0, subIco * 0.34);
+          sctx.restore();
+          continue;
+        }
+
         const dimFactor = (plusPopupOpen && !isPlus) ? 0.25 : 1.0;
-        // Smooth Selected (138%) vs Unselected (34%) Logo Brightness blend!
+        // Smooth Selected (138%) vs Unselected (90%) Logo Brightness blend!
         const dist = Math.hypot(b.x, b.y);
         const smT = Math.max(0, Math.min(1, (dist - 12) / Math.max(1, DX * 0.72 - 12)));
         const selMix = 1 - (smT * smT * (3 - 2 * smT));
@@ -1826,9 +1877,9 @@ function initHomeBubbleOptics(){
           const bx = 22 * b.sc, by = -22 * b.sc, br = 8 * b.sc;
           sctx.shadowBlur = 0;
           sctx.globalAlpha = b.op * dimFactor;
-          sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
+          sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
           sctx.beginPath(); sctx.arc(bx, by, br, 0, Math.PI * 2); sctx.fill();
-          sctx.fillStyle = '#041019';
+          sctx.fillStyle = '#1a1004';
           sctx.font = `800 ${(9 * b.sc).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
           sctx.textBaseline = 'middle';
           sctx.fillText(String(space.items.length), bx, by + 0.5);
@@ -1877,6 +1928,7 @@ function initHomeBubbleOptics(){
       gl.uniform1f(U.uBRim, HOME_CFG.bRim);
       gl.uniform1f(U.uBSpec, HOME_CFG.bSpec);
       gl.uniform1f(U.uBShd, HOME_CFG.bShd);
+      gl.uniform1f(U.uRadialMix, homeRadialMix);
 
       gl.uniform1i(U.uCount, count);
       gl.uniform4fv(U.uBubbles, bubbleArr);
@@ -2127,35 +2179,43 @@ function buildHoneycomb(){
 
   layer.querySelectorAll('.s-bubble').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      if(movedDist > 8 || plusPopupOpen || homeEditMode) return;
+      if(movedDist > 16 || plusPopupOpen || homeEditMode) return;
       const cell = cells[Number(btn.dataset.cidx)];
       if(!cell || !cell.item) return;
       const isCentered = cell.lastRank === 0;
-      // 0. If collapsed, 1 tap on the centered bubble reveals Ring 2 (firework)!
-      if(isCentered && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
-        triggerHomeReveal();
-        lastPlusTapT = performance.now();
-        return;
-      }
       // 1. (+) Bubble:
-      //    - When UNSELECTED (not in center): 1 tap immediately opens its contents (Voice · Photo · Text)!
-      //    - When SELECTED (in center & already open): double-tap opens Voice · Photo · Text!
+      //    - Unselected (rank > 0): 1 tap immediately opens Express + Camera/Text/Mic radial!
+      //    - Centered (rank === 0): reliable Double-Tap (420ms) works in BOTH collapsed & open Ring-2 states!
       if(cell.isMainZero){
         if(!isCentered){
           openPlusRadial(cell);
           return;
         }
         const now = performance.now();
-        if(now - lastPlusTapT < 310){
+        if(now - lastPlusTapT < 420){
+          if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
           lastPlusTapT = 0;
           openPlusRadial(cell);
           return;
         }
         lastPlusTapT = now;
-        resetHomeAutoHide();
+        if(homeRing2State === 'collapsed' || homeRing2State === 'disappearing'){
+          if(plusSingleTapTimer) clearTimeout(plusSingleTapTimer);
+          plusSingleTapTimer = setTimeout(()=>{
+            plusSingleTapTimer = null;
+            if(!plusPopupOpen && !homeRadialOpen) triggerHomeReveal();
+          }, 230);
+        } else {
+          resetHomeAutoHide();
+        }
         return;
       }
-      // 2. Social Media Bubbles: Direct App Launcher
+      // 2. Non-(+) centered bubble when collapsed: 1 tap reveals Ring 2 (firework)
+      if(isCentered && (homeRing2State === 'collapsed' || homeRing2State === 'disappearing')){
+        triggerHomeReveal();
+        return;
+      }
+      // 3. Social Media Bubbles: Direct App Launcher
       if(cell.item.group === 'platform' && cell.item.url){
         btn.classList.remove('is-launch-pop');
         void btn.offsetWidth;
@@ -2164,7 +2224,7 @@ function buildHoneycomb(){
         window.open(cell.item.url, '_blank', 'noopener,noreferrer');
         return;
       }
-      // 3. Other workspace bubbles: Expand-to-Dominate Page Morph
+      // 4. Other workspace bubbles: Expand-to-Dominate Page Morph
       clearHomeAutoHide();
       expandBubble(cell);
     });
@@ -2269,6 +2329,15 @@ function animateHoneycomb(now){
     else keepGoing = true;
   }
 
+  const targetRadial = homeRadialOpen ? 1 : 0;
+  if(Math.abs(targetRadial - homeRadialMix) > 0.005){
+    homeRadialMix += (targetRadial - homeRadialMix) * (homeRadialOpen ? 0.18 : 0.22);
+    if(Math.abs(targetRadial - homeRadialMix) <= 0.006) homeRadialMix = targetRadial;
+    else keepGoing = true;
+  } else {
+    homeRadialMix = targetRadial;
+  }
+
   const els = document.querySelectorAll('#sphere-layer .s-bubble');
   const metrics = cells.map((c, idx) => {
     const fx = wrapCoord(c.bx + panX, PERIOD_X);
@@ -2285,6 +2354,13 @@ function animateHoneycomb(now){
   const smoothstep = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0))); return t * t * (3 - 2 * t); };
   const glList = [];
   let totalAbsorb = 0;
+
+  // Base screen coords of (+) hub for outward ricochet vector
+  const plusMetric = metrics[0] || { fx: 0, fy: 0, flatR: 0 };
+  const plusAng = Math.min(Math.PI * 0.49, plusMetric.flatR / DOME_R);
+  const plusProjR = Math.sin(plusAng) * DOME_R;
+  const plusBaseX = plusMetric.flatR > 0.001 ? (plusMetric.fx / plusMetric.flatR) * plusProjR : 0;
+  const plusBaseY = plusMetric.flatR > 0.001 ? (plusMetric.fy / plusMetric.flatR) * plusProjR : 0;
 
   for(let r = 0; r < ranked.length; r++){
     const m = ranked[r];
@@ -2306,7 +2382,7 @@ function animateHoneycomb(now){
     let op = Math.max(0, Math.min(1, Math.pow(cosA, 1.85) * 1.15));
 
     c.lastRank = r;
-    if(homeRing2State === 'collapsed'){
+    if(homeRing2State === 'collapsed' && !(c.isMainZero && homeRadialMix > 0.01)){
       // ONLY the bubble currently lying at the middle (r === 0) remains shown; + in other rings disappears like the rest!
       if(r !== 0){
         if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
@@ -2355,6 +2431,28 @@ function animateHoneycomb(now){
       }
     }
 
+    // Ricochet Ring 2+ outward away from (+) when radial menu opens, and pull (+) to Amber Gold hub!
+    let isRadialHub = false;
+    if(homeRadialMix > 0.005){
+      if(c.isMainZero){
+        isRadialHub = true;
+        sx += (homeRadialHub.x - sx) * homeRadialMix;
+        sy += (homeRadialHub.y - sy) * homeRadialMix;
+        sc = Math.max(sc, 1.0);
+        op = 1.0;
+      } else {
+        const dxR = sx - plusBaseX, dyR = sy - plusBaseY;
+        const dR = Math.hypot(dxR, dyR);
+        const uxR = dR > 1 ? dxR / dR : Math.cos(c.idx * 1.1);
+        const uyR = dR > 1 ? dyR / dR : Math.sin(c.idx * 1.1);
+        const pushOut = easeOutBack(Math.min(1, homeRadialMix)) * 185;
+        sx += uxR * pushOut;
+        sy += uyR * pushOut;
+        sc *= Math.max(0.45, 1 - homeRadialMix * 0.30);
+        op *= Math.max(0, 1 - homeRadialMix * 1.15);
+      }
+    }
+
     c.scale = sc; c.sx = sx; c.sy = sy;
     if(op < 0.015){
       if(el){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; }
@@ -2365,7 +2463,9 @@ function animateHoneycomb(now){
     const mergeInner = HOME_CFG.lensSz * 0.36;
     const absorb = (1 - smoothstep(mergeInner, HOME_CFG.mergeDist, screenDist)) * op;
     if(absorb > 0.01) totalAbsorb += absorb;
-    const rad = (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
+    const rad = isRadialHub
+      ? Math.max(BASE_SIZE * 0.5, curHomeLensR * 0.78)
+      : (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
 
     if(el){
       el.style.pointerEvents = (!plusPopupOpen && !homeEditMode && op > 0.12) ? 'auto' : 'none';
@@ -2373,12 +2473,41 @@ function animateHoneycomb(now){
       el.style.opacity = op.toFixed(3);
       el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
     }
-    if(glList.length < 24){
-      glList.push({ item: c.item, isMainZero: c.isMainZero, rank: r, x: sx, y: sy, sc, op, rad });
+    if(glList.length < 20){
+      glList.push({ item: c.item, isMainZero: c.isMainZero, isRadialHub, rank: r, x: sx, y: sy, sc, op, rad });
     }
   }
 
-  // Smooth Center Lens swell (+0px locked)
+  // Emerge 4 Center-Lens Liquid Glass Sub-Bubbles from (+) Hub: Express on Top; Camera, Text, Mic on Bottom!
+  if(homeRadialMix > 0.01){
+    const p = easeOutBack(Math.min(1, homeRadialMix));
+    const scBase = 0.42 + 0.58 * easeOutCubic(homeRadialMix);
+    const opR = easeOutCubic(Math.min(1, homeRadialMix * 1.35));
+    const subSpecs = [
+      { id:'express', iconKey:'rad_express', label:'Express', dx:0,    dy:-124, r:48 },
+      { id:'photo',   iconKey:'rad_photo',   label:'Camera',  dx:-104, dy:84,   r:45 },
+      { id:'text',    iconKey:'rad_text',    label:'Text',    dx:0,    dy:126,  r:45 },
+      { id:'voice',   iconKey:'rad_voice',   label:'Mic',     dx:104,  dy:84,   r:45 }
+    ];
+    for(const sp of subSpecs){
+      if(glList.length >= 24) break;
+      const hovered = radialHoveredChoice === sp.id;
+      const scR = scBase * (hovered ? 1.14 : 1.0);
+      glList.push({
+        isRadialSub: true,
+        hovered,
+        iconKey: sp.iconKey,
+        label: sp.label,
+        x: homeRadialHub.x + sp.dx * p,
+        y: homeRadialHub.y + sp.dy * p,
+        sc: scR,
+        op: opR,
+        rad: sp.r * scR
+      });
+    }
+  }
+
+  // Smooth Center Lens swell (+2px) — hands off seamlessly to Amber Gold (+) hub while radial is open
   const targetLensR = (HOME_CFG.lensSz * 0.5) + (HOME_CFG.lensSwell * 0.5) * Math.min(1.15, totalAbsorb);
   if(Math.abs(targetLensR - curHomeLensR) > 0.08){
     curHomeLensR += (targetLensR - curHomeLensR) * 0.20;
@@ -2387,7 +2516,8 @@ function animateHoneycomb(now){
     curHomeLensR = targetLensR;
   }
 
-  if(homeGL) homeGL.render(glList, curHomeLensR, tNow);
+  const renderLensR = curHomeLensR * (1 - homeRadialMix);
+  if(homeGL) homeGL.render(glList, renderLensR, tNow);
   if(keepGoing || (!activeSheet && !document.hidden)) scheduleHoneycomb();
 }
 
@@ -2427,6 +2557,7 @@ window.addEventListener('pointerup', endHomePointer);
 window.addEventListener('pointercancel', endHomePointer);
 
 const doRecenterHome = () => {
+  if(homeRadialOpen){ closePlusRadial(); return; }
   if(homeEditMode){ exitHomeEditMode(); return; }
   const ro = $('#read-overlay');
   if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
@@ -2526,6 +2657,40 @@ function openVoiceQuickPopup(){
   $('#plus-popup-backdrop').classList.remove('hidden');
   setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
+function openExpressPopup(){
+  const hp = space.humbaprint || {};
+  const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
+  const defDur = hp.defaultDuration || '30s';
+  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'On Camera');
+  plusPopupOpen = true;
+  document.documentElement.classList.add('is-plus-open');
+  scheduleHoneycomb();
+  syncViewportHeight();
+  $('#plus-popup-card').innerHTML = `
+    <div class="row-between">
+      <div>
+        <p class="eyebrow">+HUMBA · EXPRESS</p>
+        <h3 style="margin:3px 0 0;font-size:17px;font-weight:800">Create Content Now</h3>
+      </div>
+      <button type="button" class="close-circle" data-act="close-plus-popup" aria-label="Close">✕</button>
+    </div>
+    <p class="sub" style="margin:6px 0 10px">Skip saving for later — drop your topic or story and generate a ready-to-shoot script immediately.</p>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <textarea id="exp-raw" rows="3" placeholder="What content are we creating right now? Topic, story, or product…" style="flex:1"></textarea>
+      <button type="button" id="exp-mic-btn" class="close-circle" style="width:42px!important;height:42px!important;flex-shrink:0" data-act="toggle-express-mic" aria-label="Speak topic">
+        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </button>
+    </div>
+    <div class="grid-3" style="margin:10px 0">
+      <select id="exp-platform" style="min-height:38px;padding:7px 8px;font-size:12px">${SOCIAL_PLATFORMS.map(pl=>`<option value="${pl}" ${pl===defPlat?'selected':''}>${pl}</option>`).join('')}</select>
+      <select id="exp-dur" style="min-height:38px;padding:7px 8px;font-size:12px">${['15s','30s','60s','90s+'].map(d=>`<option value="${d}" ${d===defDur?'selected':''}>${d}</option>`).join('')}</select>
+      <select id="exp-style" style="min-height:38px;padding:7px 8px;font-size:12px">${['On Camera','Voiceovers','Visual + Text'].map(s=>`<option value="${s}" ${s===defStyle?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <label class="review-check-pill"><input type="checkbox" id="exp-review"><span>Product / Service Review</span></label>
+    <button type="button" class="primary" style="width:100%;margin-top:10px" data-act="run-express-create">⚡ Create Content Now</button>
+  `;
+  $('#plus-popup-backdrop').classList.remove('hidden');
+}
 function closePlusPopup(){
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
   $('#plus-popup-backdrop').classList.add('hidden');
@@ -2537,41 +2702,49 @@ $('#plus-popup-backdrop').addEventListener('click', e=>{
   if(e.target.id === 'plus-popup-backdrop') closePlusPopup();
 });
 
-/* === Plus (+) Radial 3 Sub-Bubbles (Tap or Slide-to-Select) === */
+/* === Plus (+) Radial 4 Sub-Bubbles: Express (Top) + Camera, Text, Mic (Bottom) === */
 let radialHoveredChoice = null;
 let radialSliding = false;
 
 function openPlusRadial(cell){
+  if(plusSingleTapTimer){ clearTimeout(plusSingleTapTimer); plusSingleTapTimer = null; }
+  clearHomeAutoHide();
   plusPopupOpen = true;
+  homeRadialOpen = true;
   document.documentElement.classList.add('is-plus-open');
-  scheduleHoneycomb();
   const bd = $('#plus-radial-backdrop');
   const anchor = $('#radial-anchor');
-  // Clamp anchor comfortably inside screen so all 3 orbiting bubbles (Voice, Photo, Text) never clip!
+  // Clamp anchor comfortably inside screen so top Express (-124px) and bottom Camera/Text/Mic (+126px) never clip!
   const rawX = window.innerWidth / 2 + (cell?.sx || 0);
   const rawY = window.innerHeight / 2 + (cell?.sy || 0);
-  const ax = Math.max(148, Math.min(window.innerWidth - 148, rawX));
-  const ay = Math.max(185, Math.min(window.innerHeight - 130, rawY));
+  const ax = Math.max(152, Math.min(window.innerWidth - 152, rawX));
+  const ay = Math.max(190, Math.min(window.innerHeight - 190, rawY));
+  homeRadialHub = { x: ax - window.innerWidth * 0.5, y: ay - window.innerHeight * 0.5 };
   anchor.style.left = `${ax}px`;
   anchor.style.top = `${ay}px`;
   radialHoveredChoice = null;
   bd.querySelectorAll('.radial-sub').forEach(el=>el.classList.remove('is-hovered'));
   bd.classList.remove('hidden');
   requestAnimationFrame(()=>bd.classList.add('is-open'));
+  scheduleHoneycomb();
 }
 function closePlusRadial(){
   const bd = $('#plus-radial-backdrop');
   bd.classList.remove('is-open');
   radialSliding = false;
   radialHoveredChoice = null;
+  homeRadialOpen = false;
   plusPopupOpen = false;
   document.documentElement.classList.remove('is-plus-open');
+  resetHomeAutoHide();
   scheduleHoneycomb();
-  setTimeout(()=>bd.classList.add('hidden'), 180);
+  setTimeout(()=>{ if(!homeRadialOpen) bd.classList.add('hidden'); }, 220);
 }
 function triggerRadialChoice(choice){
   closePlusRadial();
-  if(choice === 'text'){
+  if(choice === 'express'){
+    openExpressPopup();
+  } else if(choice === 'text'){
     openPlusPopup('idea');
   } else if(choice === 'voice'){
     openVoiceQuickPopup();
@@ -2588,11 +2761,13 @@ radialBd.addEventListener('pointerdown', e=>{
     radialSliding = true;
     radialHoveredChoice = sub.dataset.radial;
     radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===sub));
+    scheduleHoneycomb();
     return;
   }
   if(e.target.id === 'radial-hub-btn'){
     radialSliding = true;
     radialHoveredChoice = null;
+    scheduleHoneycomb();
     return;
   }
   if(e.target.id === 'plus-radial-backdrop') closePlusRadial();
@@ -2600,8 +2775,12 @@ radialBd.addEventListener('pointerdown', e=>{
 radialBd.addEventListener('pointermove', e=>{
   if(!radialSliding) return;
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.radial-sub');
-  radialHoveredChoice = hit ? hit.dataset.radial : null;
-  radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===hit));
+  const next = hit ? hit.dataset.radial : null;
+  if(next !== radialHoveredChoice){
+    radialHoveredChoice = next;
+    radialBd.querySelectorAll('.radial-sub').forEach(el=>el.classList.toggle('is-hovered', el===hit));
+    scheduleHoneycomb();
+  }
 });
 radialBd.addEventListener('pointerup', ()=>{
   if(!radialSliding) return;
@@ -6487,6 +6666,43 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='toggle-mic'){ toggleMicCapture('#cap-raw','#mic-capture-btn'); return; }
+  if(act==='toggle-express-mic'){ toggleMicCapture('#exp-raw','#exp-mic-btn'); return; }
+  if(act==='run-express-create'){
+    const raw = $('#exp-raw')?.value.trim();
+    if(!raw){ toast('Type or speak what content you want to create.'); return; }
+    if(aiBusy){ toast('AI is currently generating…'); return; }
+    const platform = $('#exp-platform')?.value || 'TikTok';
+    const targetDuration = $('#exp-dur')?.value || '30s';
+    const videoStyle = $('#exp-style')?.value || 'On Camera';
+    const isReview = Boolean($('#exp-review')?.checked);
+    const item = createItem({ raw, mode:'idea', platform, isReview });
+    item.targetDuration = targetDuration;
+    item.videoStyle = videoStyle;
+    space.items.unshift(item);
+    selectedIdeaId = item.id;
+    saveSpace(space);
+    closePlusPopup();
+    buildHoneycomb();
+    activeMorphCell = cells[0] || null;
+    activeSheet = 'idea-detail';
+    ideaStageTab = 'script';
+    document.documentElement.classList.add('is-in-menu');
+    const sheet = $('#sheet-backdrop');
+    sheet.classList.remove('hidden');
+    sheet.style.opacity = '1';
+    aiBusy = true;
+    renderSheet();
+    try{
+      await expandIdeaWithAI(item);
+      toast('⚡ Script ready to shoot!');
+    }catch(err){
+      toast(`AI error: ${err.message}`);
+    }finally{
+      aiBusy = false;
+      renderSheet();
+    }
+    return;
+  }
   if(act==='toggle-story-mic'){ toggleMicCapture('#story-dump-box','#story-mic-btn'); return; }
   if(act==='filter-ideas'){ ideaListFilter = el.dataset.val || 'all'; renderSheet(); return; }
   if(act==='quick-read-idea'){
