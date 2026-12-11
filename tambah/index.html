@@ -1706,13 +1706,18 @@ function initHomeBubbleOptics(){
   let stageW = 1, stageH = 1, dpr = 1;
 
   const resizeGL = () => {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    stageW = Math.max(1, window.innerWidth);
-    stageH = Math.max(1, window.innerHeight);
-    canvas.width = Math.round(stageW * dpr);
-    canvas.height = Math.round(stageH * dpr);
-    sceneCanvas.width = canvas.width;
-    sceneCanvas.height = canvas.height;
+    const cw = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+    const ch = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+    const curDpr = Math.min(2, window.devicePixelRatio || 1);
+    if(cw !== stageW || ch !== stageH || curDpr !== dpr){
+      dpr = curDpr;
+      stageW = cw;
+      stageH = ch;
+      canvas.width = Math.round(stageW * dpr);
+      canvas.height = Math.round(stageH * dpr);
+      sceneCanvas.width = canvas.width;
+      sceneCanvas.height = canvas.height;
+    }
   };
   resizeGL();
   window.addEventListener('resize', () => { resizeGL(); scheduleHoneycomb(); });
@@ -1729,6 +1734,7 @@ function initHomeBubbleOptics(){
   homeGL = {
     render(list, lensR, tNow){
       if(activeSheet) return;
+      resizeGL();
       const W = stageW, H = stageH, cx = W * 0.5, cy = H * 0.5;
       // 1. Paint Warm Obsidian base (Warmth=95%) + Lens Menu Color (Intensity=25%, Spread=58%) + +humbaprint motif (10%, Drift=40%)
       sctx.save();
