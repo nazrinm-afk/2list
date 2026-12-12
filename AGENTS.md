@@ -119,3 +119,33 @@ Whenever designing or modifying `+humba`'s AI prompts, `+humbaprint` fields, `Va
   1. **9 Hidden Sub-Stats** (`#2`),
   2. **Gene Pool Weights** (`#4`),
   3. **Hook Vibe & Duration/Pacing** (`#8–#9`).
+
+---
+
+## `+humba` Blueprint v2.0 (Module Learning, 4-Step Vault/Express & Zero-Friction `+humbaprint`)
+
+Strictly **builds on top of** (never overrides) the 4-Tier Master Priority List and the `3×3` 9 Hidden Sub-Stats locked above:
+
+1. **Silent Ever-Learning Engine (`A + B`)**:
+   - **A (Silent Edit Diff)**: Compares AI output (`aiSnapshot`) against user edits in `hook`, `body`, `cta`, `caption` and stores lightweight style/brevity preference lessons.
+   - **B (Hook Selection & Script Retention)**: Learns from which of the 5 Hooks the user picks, which `Content Depth` is kept, and which active `Gene Pool` words stay associated with crafted scripts.
+   - Tunes clamped deltas (`±15`) on top of the base **9 Hidden Sub-Stats** (or `Company Owner|Staff` tone), **Gene Pool Weights**, **Hook Vibe & Duration/Point-Pacing**, and **Content Depth & Platform-Native Preference**.
+2. **Voice Anchor vs. Inspo Separation**:
+   - **`Your Account` (`Your ID`)**: Used strictly for the creator's own voice, phrasing, and delivery (even on low-view accounts).
+   - **`Inspo Account` & `Inspo Video` (Upload, 0 KB stored)**: Gemini Video studies pacing, hook timing, and shot breakdown cleanly as structural inspiration, fused with the creator's own voice.
+3. **Platform-Native Playbook (`TikTok · Instagram · Threads · Facebook`)**:
+   - Scripts and copywriting captions work hand-in-hand with distinct per-platform treatment (TikTok = ultra-fast 1.5s visual/spoken hook + crisp straight-to-point caption; Instagram = save/share-worthy structure + scannable micro-story; Threads = raw conversational thought-starter, non-ad voice; Facebook = fuller narrative context + clear direct action).
+4. **Content DNA, Fact Grounding & Point-Budgeting**:
+   - **3 Content Depths**: `Straightforward` (fast benefits), `Breakdown` (explain each ingredient/feature one-by-one), `Holistic` (whole-life benefit & comparison vs. alternatives).
+   - **3 Fact Sources**: `Snap Pamphlet` (0 KB Gemini Vision OCR), user quick story/product highlights, and `AI Product Research` (Search Grounding + high-performing staple angles in that niche).
+   - **Duration Point Budgets**: `15s` (`1–2` core pts), `30s` (`3–4` pts), `60s` (`5–6` pts, enriching sparse feature lists with holistic/comparison value instead of filler), `90s+` (`6–8` layered pts).
+5. **Unified 4-Step Dot-Only `Vault` & `Express` Engine**:
+   - **4 Dots Only (No text step labels `1. Story / 2. Setup / 3. Script`)**: Both Vault cards and inside `idea-detail` show 4 dots (`●○○○` → `●●●●` = Story · Setup · 5 Hooks · Script).
+   - After Step 1 (`Story`), user gets two frictionless choices (no repeated `Skip` buttons): **`Express Script`** (jumps straight to **Step 3: 5 Hooks**) or **`Input More Data`** (**Step 2: Setup** → Platform, Depth, Duration, Style, Pamphlet / Inspo Video → **Step 3: 5 Hooks**).
+   - **Hook-First Workflow**: Both `Vault` and Home radial **`Express`** generate **5 distinct Hooks** (`Curiosity · Story · Fact · Bold · Value`) first so the selected hook locks the script trajectory and trains Module Learning before crafting Step 4 (`Script`).
+6. **Zero-Friction `+humbaprint` & `1/4 → 4/4` Indicator**:
+   - Onboarding & `+humbaprint` replace `Max 5 words` with **1 sentence** (*"I create content about..."*) and **remove manual `Brand / Topic / Story` buttons**.
+   - AI uses live Google Search Grounding to auto-detect real-world brands (e.g. `Public Gold`); ONLY if an unlisted/new business name (e.g. `Dinding Putih`) is not found online does AI ask **1 polite inline clarifying question** instead of guessing.
+   - Replaces `Not really ↻` with **`More Angles +`** (keeps already-selected angles and replaces only unselected chips, up to 10 max).
+   - Non-compulsory `1/4 → 4/4` completion state renders as a subtle **4-segment Amber Gold arc** around the Home `+humbaprint` bubble and a soft clickable **`+humbaprint not complete`** note below the Home top `+` logo (automatically hides once `4/4` is reached, including naturally after 3+ scripts via Module Learning).
+

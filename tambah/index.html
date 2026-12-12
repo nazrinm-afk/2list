@@ -62,14 +62,31 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .floating-top{
   position:fixed;
   top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
-  left:0;right:0;height:36px;
+  left:0;right:0;
   z-index:90;
-  display:flex;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
   pointer-events:none;
 }
 html.is-standalone-pwa .floating-top{
   top:calc(max(env(safe-area-inset-top,0px),54px) + 22px);
 }
+.hp-incomplete-note{
+  pointer-events:auto;
+  border:none!important;background:rgba(15,11,12,0.52)!important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:999px!important;
+  padding:3px 10px!important;min-height:0!important;
+  font-size:10.5px!important;font-weight:700!important;letter-spacing:0.01em;
+  color:rgba(253,230,138,0.84)!important;
+  box-shadow:0 2px 10px rgba(0,0,0,0.45);
+  cursor:pointer;white-space:nowrap;
+  transition:opacity .2s ease, transform .15s ease;
+}
+.hp-incomplete-note:active{transform:scale(0.95)}
+.hp-incomplete-note.hidden,
+html.is-in-menu .hp-incomplete-note,
+html.is-plus-open .hp-incomplete-note,
+html.is-edit-mode .hp-incomplete-note{opacity:0;pointer-events:none;visibility:hidden}
 .top-logo-btn{
   pointer-events:auto;
   width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
@@ -476,6 +493,31 @@ html.is-standalone-pwa .sheet-scroll{
 .t2-steps{display:flex;gap:6px;margin-bottom:4px}
 .t2-step-btn{flex:1;min-height:34px!important;padding:6px 8px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--line)}
 .t2-step-btn.is-active{background:var(--accent-soft)!important;color:var(--accent-hi)!important;border-color:var(--accent-border)!important}
+.vault-dots-bar{display:flex;align-items:center;gap:7px}
+.vault-dot{
+  width:9px!important;height:9px!important;min-width:9px!important;min-height:9px!important;
+  padding:0!important;border-radius:999px!important;
+  border:1px solid rgba(255,255,255,0.28)!important;
+  background:rgba(255,255,255,0.08)!important;
+  cursor:pointer;transition:all .22s cubic-bezier(0.22,1,0.36,1);
+}
+.vault-dot.is-done{background:rgba(245,158,11,0.52)!important;border-color:rgba(245,158,11,0.68)!important}
+.vault-dot.is-active{width:22px!important;background:var(--accent)!important;border-color:transparent!important;box-shadow:0 0 12px rgba(245,158,11,0.45)}
+.hook-pick-card{
+  width:100%;text-align:left;padding:12px 14px!important;border-radius:14px!important;
+  background:rgba(255,255,255,0.04)!important;border:1px solid var(--line)!important;
+  display:flex;flex-direction:column;gap:5px;transition:border-color .16s ease, background .16s ease, transform .14s ease;
+}
+.hook-pick-card.is-picked{
+  background:var(--accent-soft)!important;border-color:var(--accent-border)!important;
+  box-shadow:0 0 18px rgba(245,158,11,0.16);
+}
+.hook-pick-card:active{transform:scale(0.985)}
+.dna-mini-pill{
+  font-size:10.5px;font-weight:750;padding:4px 9px;border-radius:999px;
+  background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);color:var(--accent-hi);
+  white-space:nowrap;
+}
 
 /* Sliding Liquid Glass Segmented Toggle (2List Tab Bar Feel — Tap or Slide Left/Right) */
 .lg-seg{
@@ -1024,6 +1066,7 @@ html.is-standalone-pwa .sheet-scroll{
         <path class="top-logo-plus" d="M256 126v260M126 256h260" stroke="#0c1218" stroke-width="58" stroke-linecap="round"/>
       </svg>
     </button>
+    <button type="button" id="hp-incomplete-note" class="hp-incomplete-note hidden">+humbaprint not complete</button>
   </div>
 
   <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
@@ -1074,6 +1117,8 @@ html.is-standalone-pwa .sheet-scroll{
     </div>
   </div>
   <input type="file" id="plus-photo-input" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="vault-pamphlet-input" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="vault-inspo-video-input" accept="video/*" style="display:none">
 
   <!-- Floating Center Liquid Glass Popup for Plus (+) -->
   <div id="plus-popup-backdrop" class="hidden">
@@ -1244,6 +1289,43 @@ PERSONAL_PERSONAS.forEach(p => {
   p.stats = { Story: p.shownStory ?? pAvg(p.hidden.Story), Value: pAvg(p.hidden.Value), Sell: pAvg(p.hidden.Sell) };
 });
 
+/* === Blueprint v2.0 Platform Playbooks, Duration Point Budgets & Silent Learning Schema === */
+const PLATFORM_PLAYBOOKS = {
+  TikTok: {
+    script: 'TikTok Script Style: Punchy visual/spoken hook in the first 1.5s, natural spoken conversational rhythm, short sentences, immediate proof or demo beats.',
+    copy: 'TikTok Caption Style: Ultra-simple & straight to the point (1-2 punchy lines + key search phrase), only expand with bullet specs if product details matter.'
+  },
+  Instagram: {
+    script: 'Instagram Reels Script Style: Clean aesthetic pacing and crisp structured takeaways viewers want to Save or Share.',
+    copy: 'Instagram Caption Style: Clean scannable micro-story or 3 takeaway lines that earn Saves & Shares, paired with a natural CTA.'
+  },
+  Threads: {
+    script: 'Threads Delivery Style: Raw, honest, conversational friend-to-friend talk or candid opinionated POV (never stiff or salesy).',
+    copy: 'Threads Post Style: Casual thought-starter or candid one-liner that sparks replies & dialogue — very different from a TikTok caption, zero hashtag stuffing.'
+  },
+  Facebook: {
+    script: 'Facebook Script Style: Relatable everyday storytelling with warmer context and clear practical takeaways for broad local audiences.',
+    copy: 'Facebook Caption Style: Easy-to-read mini story with warm explanation, clear product/service value, and direct response CTA (Comment / WhatsApp).'
+  }
+};
+const POINT_BUDGETS = {
+  '15s':  '15s Point Budget (1–2 core points): Hook (0–2s) -> 1 crisp key point/benefit -> short CTA. Keep tightly focused (~30–42 words).',
+  '30s':  '30s Point Budget (3–4 points): Hook -> 3 concrete product features or tips + 1 whole-life takeaway -> CTA (~65–85 words).',
+  '60s':  '60s Point Budget (5–6 points): Hook -> 4–5 distinct points/ingredients/features + 1 holistic life-impact or comparison vs old way -> CTA (~120–155 words). Never repeat fluff if user gave fewer features; enrich with real everyday benefits or comparisons.',
+  '90s+': '90s+ Point Budget (6–8 layered points): Hook -> personal relatable setup -> step-by-step feature/ingredient breakdown -> holistic transformation & comparison -> natural CTA (~190–250 words).'
+};
+function createDefaultLearning(){
+  return {
+    subStatDeltas: { selfPresence:0, relatability:0, narrativeFlow:0, authority:0, trust:0, practicality:0, urgency:0, brandStructure:0, ctaDirectness:0 },
+    poolWeights: {},
+    hookVibeScores: { curiosity:0, story:0, fact:0, bold:0, value:0 },
+    depthScores: { straightforward:0, breakdown:0, holistic:0 },
+    editLessons: [],
+    completedScripts: 0,
+    totalHooksPicked: 0
+  };
+}
+
 /* === Isolated Per-Space Storage === */
 function createSpace(name='Personal Space'){
   return {
@@ -1290,6 +1372,7 @@ function createSpace(name='Personal Space'){
       weeklyRhythm: 3,
       defaultCta: ''
     },
+    learning: createDefaultLearning(),
     calendarPlan: {}, // { 'YYYY-MM-DD': { idea: '1 sentence', linkedItemId: null } }
     radarTopics: [],
     notes: [],
@@ -1308,10 +1391,29 @@ function listSpaces(){
   }
   return out.sort((a,b)=>a.name.localeCompare(b.name));
 }
+function getHumbaprintProgress(sp = space){
+  const hp = sp?.humbaprint || {};
+  const lr = sp?.learning || {};
+  const hasHandle = Boolean(hp.ownHandle?.trim() || (Array.isArray(hp.accounts) && hp.accounts.some(a => a?.handle?.trim())));
+  const hasIdentity = Boolean(hasHandle || hp.brandName?.trim() || hp.niche?.trim());
+  const hasSoul = Boolean((hp.coreTopics?.trim() || hp.niche?.trim()) && Array.isArray(hp.pool) && hp.pool.length >= 2);
+  const hasTarget = Boolean(hp.guardrails?.trim() || hp.defaultCta?.trim() || (hp.location?.trim() && (hp.outputLanguage?.trim() || hp.targetScope === 'global')));
+  const hasDna = Boolean(hp.voiceDNA?.trim() || (lr.completedScripts || 0) >= 3);
+  const pillars = [hasIdentity, hasSoul, hasTarget, hasDna];
+  return { done: pillars.filter(Boolean).length, total: 4, pillars };
+}
+function syncHomeIncompleteNote(){
+  const btn = document.getElementById('hp-incomplete-note');
+  if(!btn || typeof space === 'undefined' || !space) return;
+  const { done, total } = getHumbaprintProgress(space);
+  btn.classList.toggle('hidden', done >= total);
+}
 function saveSpace(sp){
   sp.updatedAt = new Date().toISOString();
   localStorage.setItem(STORE_PREFIX + sp.id, JSON.stringify(sp));
   localStorage.setItem(ACTIVE_SPACE_KEY, sp.id);
+  syncHomeIncompleteNote();
+  if(typeof scheduleHoneycomb === 'function' && typeof activeSheet !== 'undefined' && !activeSheet) scheduleHoneycomb();
 }
 function loadSpace(){
   let all = listSpaces();
@@ -1330,6 +1432,19 @@ function loadSpace(){
   if(!Array.isArray(found.humbaprint.customPool)) found.humbaprint.customPool = [];
   if(!Array.isArray(found.humbaprint.personas) || !found.humbaprint.personas.length) found.humbaprint.personas = ['creator'];
   if(typeof found.humbaprint.activePersonaIdx !== 'number') found.humbaprint.activePersonaIdx = 2;
+  const defLr = createDefaultLearning();
+  if(!found.learning || typeof found.learning !== 'object') found.learning = defLr;
+  else {
+    found.learning = {
+      ...defLr,
+      ...found.learning,
+      subStatDeltas: { ...defLr.subStatDeltas, ...(found.learning.subStatDeltas || {}) },
+      hookVibeScores: { ...defLr.hookVibeScores, ...(found.learning.hookVibeScores || {}) },
+      depthScores: { ...defLr.depthScores, ...(found.learning.depthScores || {}) },
+      poolWeights: found.learning.poolWeights || {},
+      editLessons: Array.isArray(found.learning.editLessons) ? found.learning.editLessons : []
+    };
+  }
   if(!found.calendarPlan || typeof found.calendarPlan !== 'object') found.calendarPlan = {};
   if(!Array.isArray(found.items)) found.items = [];
   if(!Array.isArray(found.radarTopics)) found.radarTopics = [];
@@ -1374,7 +1489,15 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     customNature: '',
     customCta: '',
     customReviewPlacement: '',
-    tier: 1, // Invisible internal maturity (1=Seed, 2=Shaped, 3=Ready)
+    tier: 1, // 4-step dots: 1=Story, 2=Setup, 3=5 Hooks, 4=Script
+    contentDepth: 'breakdown', // 'straightforward' | 'breakdown' | 'holistic'
+    hookOptions: [], // 5 generated hook options [{vibe, label, text}]
+    selectedHook: '',
+    selectedHookVibe: '',
+    pamphletFacts: '',
+    inspoStructure: '',
+    aiSnapshot: null,
+    learningCounted: false,
     depth: 'detailed',
     isReview: Boolean(isReview),
     hasProduct: Boolean(isReview),
@@ -1884,6 +2007,26 @@ function initHomeBubbleOptics(){
           sctx.textBaseline = 'middle';
           sctx.fillText(String(space.items.length), bx, by + 0.5);
           sctx.textBaseline = 'top';
+        }
+        if(b.item.id === 'humbaprint' && b.sc > 0.45){
+          const prog = getHumbaprintProgress(space);
+          const arcR = BASE_SIZE * 0.44 * b.sc;
+          const gap = 0.22;
+          const segSpan = (Math.PI * 2) / 4 - gap;
+          sctx.save();
+          sctx.shadowBlur = 0;
+          sctx.lineWidth = Math.max(1.8, 2.4 * b.sc);
+          sctx.lineCap = 'round';
+          for(let k = 0; k < 4; k++){
+            const a0 = -Math.PI / 2 + k * ((Math.PI * 2) / 4) + gap * 0.5;
+            const a1 = a0 + segSpan;
+            sctx.globalAlpha = b.op * dimFactor * (k < prog.done ? 0.92 : 0.28);
+            sctx.strokeStyle = k < prog.done ? '#f59e0b' : 'rgba(255,255,255,0.65)';
+            sctx.beginPath();
+            sctx.arc(0, 0, arcR, a0, a1);
+            sctx.stroke();
+          }
+          sctx.restore();
         }
         sctx.restore();
       }
@@ -2955,10 +3098,14 @@ function closeSheet(){
   morph.style.transition = 'transform 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease';
   morph.style.transform = `translate(-50%,-50%) scale(${c?.scale || 1})`;
 
-  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; buildHoneycomb(); }, 220);
+  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
   setTimeout(()=>{ morph.style.display = 'none'; }, 370);
 }
 $('#sheet-close-btn')?.addEventListener('click', closeSheet);
+$('#hp-incomplete-note')?.addEventListener('click', ()=>{
+  const hpCell = cells.find(c => c.item?.id === 'humbaprint') || cells[0];
+  if(hpCell) expandBubble(hpCell);
+});
 
 /* === Real Gemini API Engine (Audio, Zero-Storage Video DNA, Search Grounding, Adaptive Language) === */
 function getApiKey(){
@@ -3003,18 +3150,206 @@ function buildIsolatedMemory(excludeId){
   return past.map((x,i)=>`${i+1}. [${x.platform}] ${x.raw}${x.hook?` | Hook: ${x.hook}`:''}`).join('\n');
 }
 
+function clampStat(v, lo = 0, hi = 100){ return Math.max(lo, Math.min(hi, Math.round(v))); }
+function ensureLearning(){
+  const def = createDefaultLearning();
+  if(!space.learning || typeof space.learning !== 'object') space.learning = def;
+  const lr = space.learning;
+  lr.subStatDeltas = { ...def.subStatDeltas, ...(lr.subStatDeltas || {}) };
+  lr.hookVibeScores = { ...def.hookVibeScores, ...(lr.hookVibeScores || {}) };
+  lr.depthScores = { ...def.depthScores, ...(lr.depthScores || {}) };
+  if(!lr.poolWeights || typeof lr.poolWeights !== 'object') lr.poolWeights = {};
+  if(!Array.isArray(lr.editLessons)) lr.editLessons = [];
+  return lr;
+}
+function bumpSubStatDelta(key, amt){
+  const lr = ensureLearning();
+  lr.subStatDeltas[key] = Math.max(-15, Math.min(15, (Number(lr.subStatDeltas[key]) || 0) + amt));
+}
+function recordHookPickLearning(vibe){
+  const lr = ensureLearning();
+  const vk = String(vibe || 'curiosity').toLowerCase();
+  lr.hookVibeScores[vk] = (Number(lr.hookVibeScores[vk]) || 0) + 1;
+  lr.totalHooksPicked = (Number(lr.totalHooksPicked) || 0) + 1;
+  if(vk === 'story'){ bumpSubStatDelta('narrativeFlow', 2); bumpSubStatDelta('relatability', 1); }
+  else if(vk === 'curiosity'){ bumpSubStatDelta('narrativeFlow', 1); bumpSubStatDelta('authority', 1); }
+  else if(vk === 'fact'){ bumpSubStatDelta('authority', 2); bumpSubStatDelta('trust', 1); }
+  else if(vk === 'bold'){ bumpSubStatDelta('urgency', 2); bumpSubStatDelta('ctaDirectness', 1); }
+  else { bumpSubStatDelta('practicality', 2); bumpSubStatDelta('trust', 1); }
+  (space.humbaprint?.pool || []).forEach(tag => {
+    lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag]) || 0) + 0.5);
+  });
+  saveSpace(space);
+}
+function recordScriptKeptLearning(item){
+  const lr = ensureLearning();
+  const dp = item?.contentDepth || 'breakdown';
+  lr.depthScores[dp] = (Number(lr.depthScores[dp]) || 0) + 1;
+  (space.humbaprint?.pool || []).forEach(tag => {
+    lr.poolWeights[tag] = Math.min(20, (Number(lr.poolWeights[tag]) || 0) + 0.5);
+  });
+  if(item && !item.learningCounted){
+    lr.completedScripts = (Number(lr.completedScripts) || 0) + 1;
+    item.learningCounted = true;
+  }
+  saveSpace(space);
+}
+let editDiffTimers = {};
+function recordSilentEditDiff(item, field){
+  if(!item || !item.aiSnapshot || !['hook','body','cta','caption'].includes(field)) return;
+  const orig = String(item.aiSnapshot[field] || '').trim();
+  const cur = String(item[field] || '').trim();
+  if(!orig || orig === cur || Math.abs(orig.length - cur.length) < 8) return;
+  const timerKey = `${item.id}:${field}`;
+  clearTimeout(editDiffTimers[timerKey]);
+  editDiffTimers[timerKey] = setTimeout(()=>{
+    const lr = ensureLearning();
+    let lesson = '';
+    if(cur.length < orig.length * 0.78){
+      lesson = `Prefers tighter, punchier ${field} (cut ~${Math.round((1 - cur.length/orig.length)*100)}% length)`;
+      if(field === 'body') bumpSubStatDelta('practicality', 1);
+      if(field === 'cta') bumpSubStatDelta('ctaDirectness', 1);
+    } else if(cur.length > orig.length * 1.25){
+      lesson = `Prefers richer, more detailed ${field} (+context/examples)`;
+      if(field === 'body') bumpSubStatDelta('narrativeFlow', 1);
+    } else {
+      const sample = cur.split(/\n/)[0].slice(0, 70);
+      lesson = `Edited ${field} phrasing style: "${sample}"`;
+    }
+    lr.editLessons = [lesson, ...lr.editLessons.filter(x => x !== lesson)].slice(0, 6);
+    saveSpace(space);
+  }, 900);
+}
+function buildModuleLearningPromptBlock(){
+  const lr = ensureLearning();
+  const topPool = Object.entries(lr.poolWeights || {}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k);
+  const topHook = Object.entries(lr.hookVibeScores || {}).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  const topDepth = Object.entries(lr.depthScores || {}).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+  if(!lr.completedScripts && !lr.totalHooksPicked && !lr.editLessons.length) return 'New space — still learning from upcoming hook choices & silent edits.';
+  const lines = [];
+  lines.push(`- Matured Scripts: ${lr.completedScripts || 0} | Hooks Picked: ${lr.totalHooksPicked || 0}`);
+  if(topHook) lines.push(`- Learned Favorite Hook Vibe: ${topHook[0]} (${topHook[1]} picks)`);
+  if(topDepth) lines.push(`- Learned Content Depth Preference: ${topDepth[0]}`);
+  if(topPool.length) lines.push(`- Strongest Gene Pool Weights: ${topPool.join(', ')}`);
+  if(lr.editLessons.length) lines.push(`- Silent User Edit Lessons (respect closely!): ${lr.editLessons.join(' | ')}`);
+  return lines.join('\n');
+}
+
 function buildPersonaPromptBlock(hp, itemPersonaId){
   if(hp.accountType === 'company') return '';
   const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
   const pid = (itemPersonaId && eq.includes(itemPersonaId)) ? itemPersonaId : eq[0];
   const p = PERSONAL_PERSONAS.find(x=>x.id===pid) || PERSONAL_PERSONAS[2];
   const h = p.hidden;
+  const d = ensureLearning().subStatDeltas;
+  const sp = clampStat(h.Story.selfPresence + (d.selfPresence||0));
+  const rl = clampStat(h.Story.relatability + (d.relatability||0));
+  const nf = clampStat(h.Story.narrativeFlow + (d.narrativeFlow||0));
+  const au = clampStat(h.Value.authority + (d.authority||0));
+  const tr = clampStat(h.Value.trust + (d.trust||0));
+  const pr = clampStat(h.Value.practicality + (d.practicality||0));
+  const ur = clampStat(h.Sell.urgency + (d.urgency||0));
+  const bs = clampStat(h.Sell.brandStructure + (d.brandStructure||0));
+  const cd = clampStat(h.Sell.ctaDirectness + (d.ctaDirectness||0));
+  const sAvg = Math.round((sp + rl + nf) / 3);
+  const vAvg = Math.round((au + tr + pr) / 3);
+  const lAvg = Math.round((ur + bs + cd) / 3);
   return `- Active Personal Persona: ${p.name} (${p.sub})
-- Persona Stat Vector (0-100, shape voice, structure & pacing to match EXACTLY):
-  · Story=${p.stats.Story} [Self-Presence:${h.Story.selfPresence}, Relatability:${h.Story.relatability}, NarrativeFlow:${h.Story.narrativeFlow}]
-  · Value=${p.stats.Value} [Authority:${h.Value.authority}, Trust:${h.Value.trust}, Practicality:${h.Value.practicality}]
-  · Sell=${p.stats.Sell} [Urgency:${h.Sell.urgency}, BrandStructure:${h.Sell.brandStructure}, CTADirectness:${h.Sell.ctaDirectness}]
+- Effective 9 Hidden Sub-Stats (0-100, base + Module Learning deltas — shape voice, structure & pacing EXACTLY):
+  · Story=${sAvg} [Self-Presence:${sp}, Relatability:${rl}, NarrativeFlow:${nf}]
+  · Value=${vAvg} [Authority:${au}, Trust:${tr}, Practicality:${pr}]
+  · Sell=${lAvg} [Urgency:${ur}, BrandStructure:${bs}, CTADirectness:${cd}]
 - Persona CTA Signature: ${p.ctaStyle}`;
+}
+
+async function generateHooksWithAI(item){
+  const hp = space.humbaprint;
+  const isCo = hp.accountType === 'company';
+  const povRule = isCo
+    ? `COMPANY ACCOUNT (${hp.brandName || space.name}, Role: ${hp.position === 'staff' ? 'Staff / Team' : 'Owner / Founder'})`
+    : 'PERSONAL ACCOUNT (first-person solo creator POV)';
+  const pb = PLATFORM_PLAYBOOKS[item.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  const langRule = hp.outputLanguage?.trim()
+    ? `Write STRICTLY in "${hp.outputLanguage.trim()}" with authentic everyday rhythm.`
+    : `Match the user's natural language/dialect from their input & +humbaprint.`;
+  const depthMap = {
+    straightforward: 'Straightforward & snappy benefits',
+    breakdown: 'Feature-by-feature / ingredient breakdown',
+    holistic: 'Holistic life transformation & comparison'
+  };
+  const prompt = `You are +humba's Hook Architect. Before writing the full script, craft 5 DISTINCT scroll-stopping opening hooks (0–3s) so the creator chooses the exact direction they want.
+${langRule}
+
+TIER 1–2 DNA:
+- ${povRule}
+${buildPersonaPromptBlock(hp, item.persona)}
+- Gene Pool: ${(hp.pool||[]).join(', ') || 'Warm, Casual'}
+- Voice Anchor (${hp.ownHandle||'own style'}): ${hp.voiceDNA || 'Conversational, natural, non-robotic'}
+- Niche / USP: ${hp.niche || space.name}${hp.usp ? ` | USP: ${hp.usp}` : ''}
+${hp.guardrails ? `- GUARDRAILS (DO NOT SAY): ${hp.guardrails}` : ''}
+
+MODULE LEARNING INSIGHTS:
+${buildModuleLearningPromptBlock()}
+
+CURRENT VIDEO BRIEF:
+- Platform Playbook: ${pb.script}
+- Topic / Keyword: "${item.raw}"
+- Story / Context: "${item.story || item.notes || 'None yet'}"
+- Content Depth: ${depthMap[item.contentDepth || 'breakdown'] || depthMap.breakdown}
+${item.productName ? `- Product / Brand: "${item.productName}" (Use Search Grounding for real facts & staple high-performing angles)` : ''}
+${item.pamphletFacts ? `- Pamphlet / Spec Sheet Facts: ${item.pamphletFacts}` : ''}
+${item.inspoStructure ? `- Inspo Video Pacing Reference (borrow structure, keep USER voice): ${item.inspoStructure}` : ''}
+
+Return ONLY valid JSON array of 5 distinct hooks covering these exact 5 vibes:
+[
+  {"vibe":"curiosity","label":"Curiosity Question","text":"..."},
+  {"vibe":"story","label":"POV / Story Scene","text":"..."},
+  {"vibe":"fact","label":"Punchy Fact / Proof","text":"..."},
+  {"vibe":"bold","label":"Hot Take / Myth Bust","text":"..."},
+  {"vibe":"value","label":"Direct Solution","text":"..."}
+]`;
+
+  const useSearch = Boolean(item.productName?.trim() || item.isReview || item.hasProduct || (item.raw||'').length > 4);
+  const {text, sources} = await geminiGenerate([{text:prompt}], {useSearch, jsonMode:true, maxTokens:900});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const m = clean.match(/\[[\s\S]*\]/);
+  if(!m) throw new Error('Could not parse 5 hooks. Please try again.');
+  const arr = JSON.parse(m[0]);
+  if(!Array.isArray(arr) || !arr.length) throw new Error('No hooks returned.');
+  item.hookOptions = arr.slice(0,5).map((h, i)=>({
+    vibe: String(h?.vibe || ['curiosity','story','fact','bold','value'][i] || 'curiosity').toLowerCase(),
+    label: String(h?.label || `Option ${i+1}`).trim(),
+    text: String(h?.text || h || '').trim()
+  })).filter(h=>h.text);
+  if(item.hookOptions.length && !item.selectedHook){
+    item.selectedHook = item.hookOptions[0].text;
+    item.selectedHookVibe = item.hookOptions[0].vibe;
+    item.hook = item.selectedHook;
+  }
+  if(sources?.length) item.aiSources = sources;
+  item.tier = Math.max(Number(item.tier)||1, 3);
+  ideaStageTab = 'hooks';
+  saveSpace(space);
+}
+
+async function analyzePamphletZeroStorage(file){
+  if(file.size > 15 * 1024 * 1024) throw new Error('Please choose a photo under 15 MB.');
+  const b64 = await fileToBase64(file);
+  const {text} = await geminiGenerate([
+    {inlineData:{mimeType:file.type || 'image/jpeg', data:b64}},
+    {text:'Extract the exact product name, ingredients/features/specs, prices/promos, and key selling points from this pamphlet/packaging photo into crisp bullet facts (no fluff). Write concisely so a scriptwriter can cite accurate features.'}
+  ], {useSearch:false, maxTokens:650});
+  return text.trim();
+}
+
+async function analyzeInspoVideoZeroStorage(file){
+  if(file.size > 20 * 1024 * 1024) throw new Error('Please pick a clip under 20 MB for instant zero-storage study.');
+  const b64 = await fileToBase64(file);
+  const {text} = await geminiGenerate([
+    {inlineData:{mimeType:file.type || 'video/mp4', data:b64}},
+    {text:'Analyze ONLY the video structure, pacing, hook style, visual shot cuts, and storytelling flow of this inspo video (ignore copying the speaker’s exact personal brand name). Summarize in 4–6 crisp bullets so +humba can adapt this exact rhythm in the user’s own voice.'}
+  ], {useSearch:false, maxTokens:700});
+  return text.trim();
 }
 
 async function expandIdeaWithAI(item){
@@ -3034,6 +3369,11 @@ async function expandIdeaWithAI(item){
     problem: 'Problem / Pain Point (call out a relatable frustration in the first 3 seconds)',
     curiosity: 'Curiosity / Question (open a loop or intriguing question immediately)',
     story: 'Story / POV (drop viewers straight into a real moment or scene)'
+  };
+  const depthMap = {
+    straightforward: 'CONTENT DEPTH — STRAIGHTFORWARD: Name the key ingredients/features cleanly + state immediate benefit fast without long technical detours.',
+    breakdown: 'CONTENT DEPTH — DETAIL / BREAKDOWN: Break down each notable ingredient, spec, or feature one-by-one clearly so viewers truly understand WHY each part matters.',
+    holistic: 'CONTENT DEPTH — HOLISTIC & COMPARISON: Translate features into whole-life benefits ("how it fits your whole day/body") + contrast against ordinary/older options.'
   };
   const effectiveDuration = item.targetDuration || hp.defaultDuration || '60s';
   const effectiveStyle = item.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (item.videoStyle || hp.defaultStyle || 'Visual + Text');
@@ -3063,7 +3403,9 @@ async function expandIdeaWithAI(item){
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
       ? 'NON-LINEAR MODE (RAW CLIPS ALREADY FILMED): Organize the creator’s filmed clips into a gripping story sequence + script.'
-      : `IDEA EVOLUTION: Target duration ${effectiveDuration}, delivery style "${effectiveStyle}". Use Google Search for real facts/products/news (no surface-level fluff) and weave in the creator's personal story if provided.`;
+      : `IDEA EVOLUTION: Target duration ${effectiveDuration}, delivery style "${effectiveStyle}". Use Google Search for real facts/products/staple angles (no surface-level AI fluff) and weave in the creator's personal story if provided.`;
+  const pb = PLATFORM_PLAYBOOKS[item.platform] || PLATFORM_PLAYBOOKS.TikTok;
+  const ptBudget = POINT_BUDGETS[effectiveDuration] || POINT_BUDGETS['60s'];
   const langRule = hp.outputLanguage?.trim()
     ? `LANGUAGE RULE (CRITICAL): Write ALL outputs strictly in "${hp.outputLanguage.trim()}" with authentic local phrasing and natural speaking rhythm.`
     : `LANGUAGE RULE (CRITICAL): Detect the user's natural language/dialect from their DNA and input below and write ALL outputs strictly in THAT language & natural speaking voice.`;
@@ -3071,7 +3413,7 @@ async function expandIdeaWithAI(item){
   const prompt = `You are +humba's creative research & scripting partner.
 ${langRule}
 
-LAYER 1 — PERMANENT CREATOR / BRAND DNA (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
+TIER 1 — HARD CONSTRAINTS & VOICE ANCHOR (ALWAYS ACTIVE, EVEN IN CUSTOM MODE):
 - ${povRule}
 ${buildPersonaPromptBlock(hp, item.persona)}
 ${isCompany && hp.brandName ? `- Brand Name: ${hp.brandName}` : ''}
@@ -3080,12 +3422,17 @@ ${isCompany && hp.usp ? `- Brand USP / Edge: ${hp.usp}` : ''}
 - Identity & Niche: ${hp.niche || space.name}
 - Product / Services: ${hp.coreTopics || 'N/A'}
 - Target Audience: Age ${hp.ageMin || 18}–${hp.ageMax || 45}, Gender: ${hp.gender === 'women' ? 'Women' : hp.gender === 'men' ? 'Men' : 'All'}, Reach: ${hp.targetScope === 'global' ? 'Global' : `Local (${detectDefaultLocation()})`}
-- Flavor Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
+- Gene Pool (tone, personality, angles, interests): ${(hp.pool||[]).length ? hp.pool.join(', ') : 'Natural, conversational, non-robotic'}
 ${hp.guardrails ? `- GUARDRAILS (STRICTLY DO NOT SAY / AVOID): ${hp.guardrails}` : ''}
-- Voice DNA Summary: ${hp.voiceDNA || 'N/A'}
-- Account: ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'N/A'} | Inspo: ${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'}
+- Voice Anchor (Your Account ${hp.ownHandle ? `${hp.ownPlatform||'TikTok'} ${hp.ownHandle}` : 'own speech style'} — voice & rhythm ONLY): ${hp.voiceDNA || 'N/A'}
+- Inspo Structural Reference (${hp.inspoHandles ? `${hp.inspoPlatform||'TikTok'} ${hp.inspoHandles}` : 'N/A'} — format/ideas ONLY): ${item.inspoStructure || 'N/A'}
 
-LAYER 2 — CONTENT SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
+SILENT MODULE LEARNING PROFILE (ADAPTIVE SIGNALS):
+${buildModuleLearningPromptBlock()}
+
+TIER 3 — CONTENT SETTINGS, DEPTH & POINT BUDGET (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
+- ${depthMap[item.contentDepth || 'breakdown'] || depthMap.breakdown}
+- ${ptBudget}
 - Selling Style / Angle: ${effectiveNature}
 - Hook Vibe: ${effectiveHook}
 - Target Duration: ${effectiveDuration}
@@ -3093,24 +3440,30 @@ LAYER 2 — CONTENT SETTINGS (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFA
 - ${styleFormatRule}
 ${effectiveCta ? `- Preferred CTA style: ${effectiveCta}` : ''}
 
+PLATFORM-NATIVE PLAYBOOK (${item.platform}):
+- ${pb.script}
+- ${pb.copy}
+
 PAST CONTENT IN THIS SPACE ONLY:
 ${buildIsolatedMemory(item.id)}
 
 CURRENT VIDEO:
 - Platform: ${item.platform}
-- Keyword / Spark (T1): "${item.raw}"
+- Keyword / Spark: "${item.raw}"
 - Title: "${item.title || item.raw}"
-${item.story ? `- Creator's Story / Context Dump (T2a):\n"""\n${item.story}\n"""` : '- No personal story dump provided (use Google Search + DNA to enrich with real value).'}
+${item.selectedHook ? `- LOCKED CHOSEN HOOK (MUST open seamlessly with this exact hook & match its direction!): "${item.selectedHook}" [${item.selectedHookVibe||''}]` : ''}
+${item.story ? `- Creator's Story / Context Dump:\n"""\n${item.story}\n"""` : '- No personal story dump provided (use Google Search + DNA + staple high-performing niche angles for real substance).'}
+${item.pamphletFacts ? `- VERIFIED PAMPHLET / SPEC SHEET FACTS (prioritize accurate facts here):\n${item.pamphletFacts}` : ''}
 ${item.notes ? `- Extra Direction: "${item.notes}"` : ''}
 - ${modeRule}
 - ${prodRule}
 
 Return ONLY valid JSON (no extra text outside JSON):
 {
-  "hook": "Strong 0-3s opening hook",
-  "body": "Main script / beats / voiceover (use \\n\\n between beats)",
+  "hook": "${item.selectedHook ? 'Use the LOCKED CHOSEN HOOK verbatim or ultra-tightly polished' : 'Strong 0-3s opening hook'}",
+  "body": "Main script / beats / voiceover following the exact Point Budget & Content Depth (use \\n\\n between beats)",
   "cta": "Natural closing call-to-action",
-  "caption": "Ready-to-post caption + 5 relevant hashtags",
+  "caption": "Platform-native ready-to-post ${item.platform} caption following ${item.platform} copy playbook",
   "shots": ["Clip 1...", "Clip 2...", "Clip 3...", "Clip 4..."]
 }`;
 
@@ -3119,17 +3472,18 @@ Return ONLY valid JSON (no extra text outside JSON):
   const match = clean.match(/\{[\s\S]*\}/);
   if(!match) throw new Error('AI returned unexpected format. Please try again.');
   const p = JSON.parse(match[0]);
-  item.hook = String(p.hook||'').trim();
+  item.hook = String(p.hook || item.selectedHook || '').trim();
   item.body = Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim();
   item.cta = String(p.cta||'').trim();
   item.caption = String(p.caption||'').trim();
+  item.aiSnapshot = { hook: item.hook, body: item.body, cta: item.cta, caption: item.caption };
   if(item.mode !== 'vo' && Array.isArray(p.shots) && p.shots.length){
     item.shots = p.shots.map(t=>({id:uid(), text:String(t).trim(), done:false})).filter(s=>s.text);
   }
   item.aiSources = sources;
-  item.tier = 3;
+  item.tier = 4;
   ideaStageTab = 'script';
-  saveSpace(space);
+  recordScriptKeptLearning(item);
 }
 
 function getMonthTargetDates(){
@@ -3780,6 +4134,8 @@ function applySegAction(act, val){
   const it = space.items.find(x=>x.id===selectedIdeaId);
   if(!it) return;
   if(act==='set-preset-mode'){ it.presetMode = val==='custom'?'custom':'humbaprint'; saveSpace(space); renderSheet(); }
+  else if(act==='set-item-platform'){ it.platform = val; saveSpace(space); renderSheet(); }
+  else if(act==='set-content-depth'){ it.contentDepth = val; saveSpace(space); renderSheet(); }
   else if(act==='set-duration'){ it.targetDuration = val; saveSpace(space); renderSheet(); }
   else if(act==='set-vstyle'){ it.videoStyle = val; saveSpace(space); renderSheet(); }
   else if(act==='set-oncam-format'){ it.onCameraFormat = val==='bullets'?'bullets':'full'; saveSpace(space); renderSheet(); }
@@ -4956,7 +5312,7 @@ function resetObTest(){
   obTest = {
     started: false, slide: 0, booting: false, bootPlayed: false,
     platIdx: 0, platform: '', platPopup: false, handle: '', handleDone: false, handleSkipped: false, acct: '', pos: 'owner', brand: '',
-    activeIdx: 2, equipped: ['creator'], topic: '', topicKind: '',
+    activeIdx: 2, equipped: ['creator'], topic: '', topicClarify: '', needsClarify: false, clarifyQuestion: '',
     aiAngles: [], aiAngleHistory: [], pickedAngles: new Set(), busyAngles: false, scanStatus: '',
     traits: ['Warm','Casual','Story','Funny','Bold','Direct','Kampung','Craft'],
     pickedTraits: new Set(), sell: '', dur: '',
@@ -4975,7 +5331,8 @@ function buildObTermLines(s){
     const role = s.acct==='company' ? `Company · ${s.pos}${s.brand?` · ${s.brand}`:''}` : `Personal · ${s.equipped.join(', ')}`;
     lines.push(`identity: <span class="ob-term-v">"${esc(role)}"</span>`);
   }
-  if(s.topic.trim()) lines.push(`topic: <span class="ob-term-v">"${esc(s.topic.trim())}"</span>${s.topicKind?` [${esc(s.topicKind)}]`:''}`);
+  if(s.topic.trim()) lines.push(`topic: <span class="ob-term-v">"${esc(s.topic.trim())}"</span>`);
+  if(s.topicClarify?.trim()) lines.push(`context: <span class="ob-term-v">"${esc(s.topicClarify.trim())}"</span>`);
   if(s.scanStatus) lines.push(s.scanStatus);
   if(s.pickedTraits.size) lines.push(`pool: <span class="ob-term-v">[${[...s.pickedTraits].map(t=>`"${esc(t)}"`).join(', ')}]</span>`);
   if(s.sell || s.dur) lines.push(`style: <span class="ob-term-v">"${esc(s.sell||'…')} / ${esc(s.dur||'…')}"</span>`);
@@ -5132,7 +5489,6 @@ function renderTestingOnboarding(body){
   }
   if(inlineHead) inlineHead.style.display = '';
   const langs = getLocalLangSuggestions(s.loc);
-  const wordCnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
 
   let slideHtml = '';
   if(s.slide === 0){
@@ -5197,26 +5553,28 @@ function renderTestingOnboarding(body){
       <div class="ob-q show" style="border-top:1px solid var(--line);padding-top:12px">
         <div class="row-between">
           <span class="eyebrow">I create content about…</span>
-          <span id="ob-wcnt" class="sub" style="font-size:10.5px;color:var(--accent)">${wordCnt} / 5 words</span>
+          <span class="sub" style="font-size:10.5px;color:var(--muted)">1 sentence</span>
         </div>
-        <input id="ob-in-topic" type="text" value="${esc(s.topic)}" placeholder="Max 5 words (e.g. Public Gold, Ghost stories)">
-        <div class="ob-chip-row" style="margin-top:2px">
-          ${[['brand','Brand / Product'],['topic','Topic / Niche'],['story','Story / Lifestyle']].map(([k,lbl])=>`<button type="button" class="ob-chip ${s.topicKind===k?'on':''}" data-ob-kind="${k}">${lbl}</button>`).join('')}
-        </div>
+        <input id="ob-in-topic" type="text" value="${esc(s.topic)}" placeholder="One sentence about your content (e.g. Public Gold agent, Dinding Putih studio…)">
       </div>
     `;
   } else if(s.slide === 2){
-    // SLIDE 3: Personalized AI Search Findings (terminal lives persistently at the top!)
+    // SLIDE 3: Personalized AI Search Findings (Zero-Friction Auto-Detect + Clarify ONLY if unlisted brand + More Angles up to 10)
     slideHtml = `
       <div>
-        <h3 class="ob-h">${s.busyAngles ? 'Researching your topic…' : 'Are these your kind of content?'}</h3>
-        <p class="ob-s">${s.busyAngles ? 'Sorting live findings from your +humbaprint.' : 'Tap any that match your style, or refresh.'}</p>
+        <h3 class="ob-h">${s.busyAngles ? 'Researching your topic…' : (s.needsClarify ? 'Tell me a little more' : 'Are these your kind of content?')}</h3>
+        <p class="ob-s">${s.busyAngles ? 'Auto-detecting real context from your +humbaprint.' : (s.needsClarify ? esc(s.clarifyQuestion || 'Is this a new brand, company, or product?') : 'Tap any that fit your style, or load more angles.')}</p>
       </div>
-      ${(!s.busyAngles && s.aiAngles.length) ? `
+      ${(!s.busyAngles && s.needsClarify) ? `
+        <div class="ob-q show">
+          <input id="ob-in-clarify" type="text" value="${esc(s.topicClarify||'')}" placeholder="1 quick line: what is it or what do you offer?">
+          <button type="button" class="primary" id="ob-clarify-go" style="width:100%">Continue →</button>
+        </div>
+      ` : (!s.busyAngles && s.aiAngles.length) ? `
         <div class="ob-q show">
           <div class="row-between">
-            <span class="eyebrow">Suggested Content Angles</span>
-            <button type="button" class="text-btn" id="ob-not-really" style="color:var(--warning);font-size:11px;padding:0">Not really ↻</button>
+            <span class="eyebrow">Suggested Content Angles (${s.pickedAngles.size} picked)</span>
+            ${s.aiAngles.length < 10 ? `<button type="button" class="text-btn" id="ob-more-angles" style="color:var(--accent);font-size:11px;padding:0">More Angles +</button>` : `<span class="sub" style="font-size:10px">Max 10</span>`}
           </div>
           <div class="ob-chip-row">
             ${s.aiAngles.map(a=>`<button type="button" class="ob-chip ${s.pickedAngles.has(a)?'on':''}" data-ob-ang="${esc(a)}">${esc(a)}</button>`).join('')}
@@ -5318,8 +5676,8 @@ function renderTestingOnboarding(body){
   }
 
   const canNext = (s.slide===0 && s.acct)
-    || (s.slide===1 && s.topic.trim() && s.topicKind)
-    || (s.slide===2 && !s.busyAngles && s.aiAngles.length)
+    || (s.slide===1 && s.topic.trim().length >= 3)
+    || (s.slide===2 && !s.busyAngles && !s.needsClarify && s.aiAngles.length)
     || (s.slide===3 && s.pickedTraits.size>=2 && s.sell && s.dur)
     || (s.slide===4 && s.scope && s.gender && s.lang)
     || (s.slide===5 && s.abPick);
@@ -5548,7 +5906,7 @@ function renderTestingOnboarding(body){
     renderTestingOnboarding(body);
   });
 
-  // Slide 2: Real TYPE A Persona Deck + 5-word topic
+  // Slide 2: Real TYPE A Persona Deck + 1-sentence topic (Zero-Friction Auto-Detect)
   if(s.slide === 1 && s.acct === 'personal') initObPersonaDeck();
   body.querySelectorAll('[data-ob-pos]').forEach(b=>b.onclick=()=>{ s.pos = b.dataset.obPos; renderTestingOnboarding(body); });
   const inBrand = document.getElementById('ob-in-brand');
@@ -5556,43 +5914,57 @@ function renderTestingOnboarding(body){
   const inTopic = document.getElementById('ob-in-topic');
   if(inTopic){
     inTopic.oninput = () => {
-      const words = inTopic.value.trim().split(/\s+/).filter(Boolean);
-      if(words.length > 5) inTopic.value = words.slice(0,5).join(' ');
-      const hadNext = Boolean(s.topic.trim() && s.topicKind);
+      const hadNext = s.topic.trim().length >= 3;
       s.topic = inTopic.value;
-      const nowNext = Boolean(s.topic.trim() && s.topicKind);
-      const cnt = s.topic.trim() ? s.topic.trim().split(/\s+/).length : 0;
-      const wc = document.getElementById('ob-wcnt'); if(wc) wc.textContent = `${cnt} / 5 words`;
+      s.needsClarify = false;
+      s.topicClarify = '';
+      const nowNext = s.topic.trim().length >= 3;
       if(hadNext !== nowNext) renderTestingOnboarding(body);
     };
   }
-  body.querySelectorAll('[data-ob-kind]').forEach(b=>b.onclick=()=>{ s.topicKind = b.dataset.obKind; renderTestingOnboarding(body); });
 
-  // Slide 3: Real Gemini AI Research (updates persistent top terminal live!)
-  const runSlide3Scan = async (avoidPrev=false) => {
+  // Slide 3: Real Gemini AI Research with Search Grounding + New-Brand Clarify + More Angles (max 10)
+  const runSlide3Scan = async (moreMode=false) => {
     s.busyAngles = true;
-    s.scanStatus = `grounding: <span class="ob-term-v">${s.topicKind==='brand'?'live_web_search':'ai_graph'}</span>`;
+    s.needsClarify = false;
+    s.scanStatus = `grounding: <span class="ob-term-v">live_auto_detect</span>`;
     renderTestingOnboarding(body);
     try{
       const roleStr = s.acct==='company' ? `Company · ${s.pos}` : `Personal · ${s.equipped.join(', ')}`;
-      const avoidLine = avoidPrev && s.aiAngleHistory.length ? `Do NOT repeat any of these: ${s.aiAngleHistory.join(', ')}.` : '';
+      const kept = moreMode ? s.aiAngles.filter(a => s.pickedAngles.has(a)) : [];
+      const needCount = moreMode ? Math.max(2, Math.min(4, 10 - kept.length)) : 4;
+      const avoidLine = moreMode && s.aiAngleHistory.length ? `Do NOT repeat any of these: ${s.aiAngleHistory.join(', ')}.` : '';
+      const clarifyCtx = s.topicClarify?.trim() ? `\nUser clarified: "${s.topicClarify.trim()}"` : '';
       const prompt = `You are +humba AI onboarding researcher.
 User Identity: ${roleStr}${s.acct==='company'&&s.brand?`, Brand: ${s.brand}`:''}
 Platform: ${s.platform || 'TikTok'} | Handle: ${s.handle || 'N/A'} | Region: ${s.loc}
-User's 5-word topic: "${s.topic.trim()}"
-Category: ${s.topicKind === 'brand' ? 'Brand / Product (research what this brand/product offers & what creators/agents actually post about it on social media!)' : (s.topicKind === 'topic' ? 'Topic / Niche (education, tips, audience pain points)' : 'Story / Lifestyle (narrative, POV, series, storytelling)')}
+User's 1-sentence topic: "${s.topic.trim()}"${clarifyCtx}
+TASK:
+1) Use live Google Search to check if any specific brand, company, or product name in the topic exists publicly (e.g. "Public Gold" -> Malaysian gold savings brand).
+2) ONLY if the topic names a brand/business that has ZERO real-world search presence AND you cannot tell what they sell/do (and user hasn't clarified yet), set "needsClarify": true with 1 short friendly question asking what that brand/product is (leave "angles": []).
+3) Otherwise, auto-detect the mix of brand/product/niche/story and generate ${needCount} short, super-relatable social media content angles (each 3 to 6 words) matching real-world creators in this niche.
 ${avoidLine}
-Return ONLY a pure JSON array of 4 short, super-relatable, real-world social media content angles (each 3 to 6 words) that creators in this exact niche/brand actually make. Example for Public Gold (brand, Agent): ["Why save gold vs cash","GAP account step-by-step tutorial","Gold savings myths debunked","Client gold milestone stories"]. No markdown, no extra text.`;
-      const res = await geminiGenerate([{text: prompt}], { useSearch: s.topicKind==='brand', jsonMode: s.topicKind!=='brand', maxTokens: 450 });
+Return ONLY valid JSON: {"needsClarify": false, "question": "", "angles": ["...", "..."]}`;
+      const res = await geminiGenerate([{text: prompt}], { useSearch: true, jsonMode: true, maxTokens: 520 });
       const rawText = String(res?.text || '');
-      const m = rawText.match(/\[[\s\S]*\]/);
-      const arr = m ? JSON.parse(m[0]) : [];
-      if(Array.isArray(arr) && arr.length){
-        s.aiAngles = arr.slice(0, 4).map(x=>String(x).trim()).filter(Boolean);
-        s.aiAngleHistory.push(...s.aiAngles);
-        s.pickedAngles.clear();
-        s.scanStatus = `<span class="ob-term-ok">matched ${s.aiAngles.length} personalized angles ✓</span>`;
-      } else throw new Error('AI returned unexpected format');
+      const objM = rawText.match(/\{[\s\S]*\}/);
+      const arrM = rawText.match(/\[[\s\S]*\]/);
+      let parsed = null;
+      if(objM){ try{ parsed = JSON.parse(objM[0]); }catch(_){} }
+      if(parsed && parsed.needsClarify && !s.topicClarify?.trim()){
+        s.needsClarify = true;
+        s.clarifyQuestion = String(parsed.question || 'Is this a new brand, company, or product? Tell us 1 line about what it offers.');
+        s.aiAngles = [];
+        s.scanStatus = `<span class="ob-term-v">needs_1_line_context</span>`;
+      } else {
+        const arr = Array.isArray(parsed?.angles) ? parsed.angles : (arrM ? JSON.parse(arrM[0]) : []);
+        const fresh = arr.map(x=>String(x).trim()).filter(x=>x && !kept.includes(x)).slice(0, needCount);
+        if(fresh.length || kept.length){
+          s.aiAngles = [...kept, ...fresh].slice(0, 10);
+          s.aiAngleHistory.push(...fresh);
+          s.scanStatus = `<span class="ob-term-ok">matched ${s.aiAngles.length} personalized angles ✓</span>`;
+        } else throw new Error('AI returned unexpected format');
+      }
     } catch(err){
       s.scanStatus = `<span style="color:#f87171">error: ${esc(err.message)}</span>`;
       toast(`AI Research error: ${err.message}`);
@@ -5601,8 +5973,15 @@ Return ONLY a pure JSON array of 4 short, super-relatable, real-world social med
       renderTestingOnboarding(body);
     }
   };
-  const notRel = document.getElementById('ob-not-really');
-  if(notRel) notRel.onclick = () => runSlide3Scan(true);
+  const clarifyInp = document.getElementById('ob-in-clarify');
+  if(clarifyInp) clarifyInp.oninput = () => { s.topicClarify = clarifyInp.value; };
+  const clarifyGo = document.getElementById('ob-clarify-go');
+  if(clarifyGo) clarifyGo.onclick = () => {
+    if(!s.topicClarify?.trim()){ toast('Tell us 1 short line about what it offers.'); return; }
+    runSlide3Scan(false);
+  };
+  const moreAng = document.getElementById('ob-more-angles');
+  if(moreAng) moreAng.onclick = () => runSlide3Scan(true);
   const retrySc = document.getElementById('ob-retry-scan');
   if(retrySc) retrySc.onclick = () => runSlide3Scan(false);
   body.querySelectorAll('[data-ob-ang]').forEach(b=>b.onclick=()=>{
@@ -5669,7 +6048,7 @@ Return ONLY a pure JSON array of 4 short, super-relatable, real-world social med
       const angles = [...s.pickedAngles].length ? [...s.pickedAngles].join(', ') : s.aiAngles.join(', ');
       const prompt = `Write 2 short, ultra-natural 1-sentence opening video hooks (Option A = Warm Story style, Option B = Punchy Direct style) for this creator:
 - Identity/Brand: ${brandCtx}
-- Topic (${s.topicKind}): ${s.topic}
+- Topic: ${s.topic}${s.topicClarify ? ` (${s.topicClarify})` : ''}
 - Relatable Angles: ${angles}
 - Gene Pool Traits: ${[...s.pickedTraits].join(', ')}
 - Language / Everyday Register: ${s.lang} (MUST sound 100% authentic everyday spoken ${s.lang}, NEVER stiff textbook!)
@@ -5865,7 +6244,8 @@ function renderSheet(){
       </div>
       ${list.length ? list.map(it=>{
         const hasScript = Boolean(it.hook || it.body);
-        const dots = hasScript ? '●●●' : (it.story ? '●●○' : '●○○');
+        const hasHooks = Array.isArray(it.hookOptions) && it.hookOptions.length > 0;
+        const dots = hasScript ? '●●●●' : (hasHooks ? '●●●○' : (it.story ? '●●○○' : '●○○○'));
         return `<div class="vault-swipe-row" data-id="${esc(it.id)}">
           <div class="vault-action-bg">
             <button type="button" class="vault-act-btn vault-act-read" data-act="quick-read-idea" data-id="${esc(it.id)}" ${hasScript?'':'disabled'} aria-label="Read Mode" title="${hasScript?'Read Mode':'Generate script first'}">
@@ -5891,19 +6271,22 @@ function renderSheet(){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it){ activeSheet='ideas'; renderSheet(); return; }
     const hasScript = Boolean(it.hook || it.body);
+    const hasHooks = Array.isArray(it.hookOptions) && it.hookOptions.length > 0;
     const curStyle = it.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (it.videoStyle || 'Visual + Text');
     const isRev = Boolean(it.isReview || it.hasProduct);
     const activeRp = (it.presetMode==='custom' && it.customReviewPlacement) ? it.customReviewPlacement : (space.humbaprint?.reviewPlacement || 'middle');
+    const hpProg = getHumbaprintProgress(space);
+    const stepKeys = ['story','direction','hooks','script'];
+    const curStepIdx = Math.max(0, stepKeys.indexOf(ideaStageTab));
     ey.textContent = `${it.platform} · ${it.presetMode==='custom'?'CUSTOM':'+HUMBAPRINT'}`;
     ti.textContent = it.title || it.raw;
     if(hasScript) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">Read</button>`;
+    else right.innerHTML = `<button type="button" class="dna-mini-pill" data-act="open-hp-dna" title="View +humbaprint completeness">DNA ${hpProg.done}/4</button>`;
     body.innerHTML = `
       <div class="row-between">
         <button type="button" class="pill-btn" data-act="back-ideas">← Vault</button>
-        <div class="t2-steps" style="flex:1;max-width:260px;margin:0">
-          <button type="button" class="t2-step-btn ${ideaStageTab==='story'?'is-active':''}" data-act="idea-stage" data-val="story">1. Story</button>
-          <button type="button" class="t2-step-btn ${ideaStageTab==='direction'?'is-active':''}" data-act="idea-stage" data-val="direction">2. Setup</button>
-          <button type="button" class="t2-step-btn ${ideaStageTab==='script'?'is-active':''}" data-act="idea-stage" data-val="script">3. Script</button>
+        <div class="vault-dots-bar" role="tablist" aria-label="Content steps">
+          ${stepKeys.map((sk, idx)=>`<button type="button" class="vault-dot ${idx===curStepIdx?'is-active':(idx<curStepIdx || (sk==='hooks'&&hasHooks) || (sk==='script'&&hasScript) ? 'is-done':'')}" data-act="idea-stage" data-val="${sk}" aria-label="Step ${idx+1}"></button>`).join('')}
         </div>
       </div>
 
@@ -5915,19 +6298,25 @@ function renderSheet(){
           </label>
           <label>Story Dump
             <div class="capture-box-wrap">
-              <textarea id="story-dump-box" data-item-field="story" rows="6" placeholder="Write or speak your story here…">${esc(it.story||'')}</textarea>
+              <textarea id="story-dump-box" data-item-field="story" rows="6" placeholder="Write or speak your story, product notes, or vibe here…">${esc(it.story||'')}</textarea>
               <button type="button" id="story-mic-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-story-mic" title="Speak story">
                 <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               </button>
             </div>
           </label>
           <div class="row" style="margin-top:4px">
-            <button type="button" class="btn-danger-soft" style="flex:1" data-act="delete-item">Delete</button>
-            <button type="button" class="primary" style="flex:1" data-act="idea-stage" data-val="direction">Next</button>
+            <button type="button" class="btn-danger-soft" style="flex:0 0 auto;padding:9px 12px" data-act="delete-item" aria-label="Delete idea">Delete</button>
+            <button type="button" style="flex:1" data-act="idea-stage" data-val="direction">Input More Data</button>
+            <button type="button" class="primary" style="flex:1" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'⚡ Express Script'}</button>
           </div>
         </div>
       ` : ideaStageTab==='direction' ? `
         <div class="card" style="display:flex;flex-direction:column;gap:16px">
+          <div>
+            <span class="sub" style="display:block;margin-bottom:7px">Platform</span>
+            ${renderSlidingToggle(SOCIAL_PLATFORMS.map(p=>({val:p,label:p})), SOCIAL_PLATFORMS.includes(it.platform)?it.platform:'TikTok', 'set-item-platform')}
+          </div>
+
           <div>
             <span class="eyebrow" style="display:block;margin-bottom:8px">Content DNA</span>
             ${renderSlidingToggle([{val:'humbaprint',label:'+humbaprint'},{val:'custom',label:'Custom'}], it.presetMode==='custom'?'custom':'humbaprint', 'set-preset-mode')}
@@ -5955,6 +6344,11 @@ function renderSheet(){
           ` : ''}
 
           <div>
+            <span class="sub" style="display:block;margin-bottom:7px">Content Depth</span>
+            ${renderSlidingToggle([{val:'straightforward',label:'Fast'},{val:'breakdown',label:'Breakdown'},{val:'holistic',label:'Holistic'}], it.contentDepth||'breakdown', 'set-content-depth')}
+          </div>
+
+          <div>
             <span class="sub" style="display:block;margin-bottom:7px">Target Duration</span>
             ${renderSlidingToggle([{val:'15s',label:'15s'},{val:'30s',label:'30s'},{val:'60s',label:'60s'},{val:'90s+',label:'90s+'}], it.targetDuration||'60s', 'set-duration')}
           </div>
@@ -5971,20 +6365,49 @@ function renderSheet(){
             </div>
           ` : ''}
 
-          ${isRev ? `
-            <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
-              <div class="row-between">
-                <span class="eyebrow">REVIEW PLACEMENT</span>
-                <span class="sub" style="text-transform:capitalize;color:var(--ink)">${esc(activeRp)} ${it.presetMode==='custom'?'(Custom)':'(+humbaprint)'}</span>
-              </div>
-              <label>Product / Brand Name
-                <input type="text" data-item-field="productName" value="${esc(it.productName||'')}" placeholder="e.g. Glad2Glow Retinol, Kapal Api Coffee">
-              </label>
-              ${it.presetMode==='custom' ? renderReviewPlacementGraphs('customRp', activeRp, true) : ''}
+          <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+            <label class="review-check-pill"><input type="checkbox" id="prod-toggle" ${isRev?'checked':''}><span>Product / Brand Review</span></label>
+            <label>Product / Brand Name (optional — triggers AI research &amp; staple topics)
+              <input type="text" data-item-field="productName" value="${esc(it.productName||'')}" placeholder="e.g. Glad2Glow Retinol, Office Chair">
+            </label>
+            <div class="row">
+              <button type="button" style="flex:1;font-size:12px" data-act="pick-pamphlet" ${aiBusy?'disabled':''}>📷 ${it.pamphletFacts?'Pamphlet ✓':'Snap Pamphlet'}</button>
+              <button type="button" style="flex:1;font-size:12px" data-act="pick-inspo-video" ${aiBusy?'disabled':''}>🎬 ${it.inspoStructure?'Inspo ✓':'Inspo Video'}</button>
             </div>
-          ` : ''}
+            ${it.pamphletFacts ? `<p class="sub" style="font-size:11.5px;color:var(--accent-hi)"><strong>Pamphlet:</strong> ${esc(it.pamphletFacts.slice(0,140))}${it.pamphletFacts.length>140?'…':''}</p>` : ''}
+            ${it.inspoStructure ? `<p class="sub" style="font-size:11.5px;color:var(--accent-hi)"><strong>Inspo Structure:</strong> ${esc(it.inspoStructure.slice(0,140))}${it.inspoStructure.length>140?'…':''}</p>` : ''}
+            ${(isRev && it.presetMode==='custom') ? renderReviewPlacementGraphs('customRp', activeRp, true) : ''}
+          </div>
 
-          <button type="button" class="primary" style="width:100%" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting…':'✨ Craft Script'}</button>
+          <button type="button" class="primary" style="width:100%" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating 5 Hooks…':'✨ Generate 5 Hooks'}</button>
+        </div>
+      ` : ideaStageTab==='hooks' ? `
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="row-between">
+            <div>
+              <span class="eyebrow">CHOOSE YOUR HOOK</span>
+              <p class="sub" style="margin-top:2px">Pick 1 angle to lock the storyline &amp; train your AI brain.</p>
+            </div>
+            <button type="button" class="pill-btn" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ 5 More'}</button>
+          </div>
+          ${hasHooks ? `
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${it.hookOptions.map((h, i)=>{
+                const picked = it.selectedHook === h.text;
+                return `<button type="button" class="hook-pick-card ${picked?'is-picked':''}" data-act="pick-hook" data-hidx="${i}">
+                  <div class="row-between">
+                    <span class="eyebrow" style="color:${picked?'var(--accent-hi)':'var(--muted)'}">${esc(h.label || h.vibe)}</span>
+                    ${picked?`<span style="font-size:11px;font-weight:800;color:var(--accent)">✓ Selected</span>`:''}
+                  </div>
+                  <div style="font-size:13.5px;font-weight:650;line-height:1.45;color:var(--ink)">${esc(h.text)}</div>
+                </button>`;
+              }).join('')}
+            </div>
+            <button type="button" class="primary" style="width:100%;margin-top:4px" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Researching & Crafting Script…':'✨ Craft Full Script'}</button>
+          ` : `<div style="text-align:center;padding:24px 8px">
+            <p class="sub" style="margin-bottom:14px">Generate 5 distinct hooks first so your full script hits the exact vibe you want.</p>
+            <button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'✨ Generate 5 Hooks'}</button>
+          </div>`}
         </div>
       ` : `
         ${hasScript ? `
@@ -5997,12 +6420,12 @@ function renderSheet(){
             <textarea data-item-field="body" rows="8">${esc(it.body)}</textarea>
           </div>
           <div class="card">
-            <div class="card-head"><span class="eyebrow">3. Closing CTA &amp; Caption</span><button type="button" class="pill-btn is-active" data-act="copy-caption">📋 Copy</button></div>
+            <div class="card-head"><span class="eyebrow">3. Closing CTA &amp; ${esc(it.platform)} Copy</span><button type="button" class="pill-btn is-active" data-act="copy-caption">📋 Copy</button></div>
             <input type="text" data-item-field="cta" value="${esc(it.cta)}" placeholder="Closing CTA" style="margin-bottom:10px">
             <textarea data-item-field="caption" rows="3">${esc(it.caption)}</textarea>
           </div>
           ${it.aiSources?.length?`<details class="card"><summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--accent)">🔍 Web Research Sources (${it.aiSources.length})</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.7">${it.aiSources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${esc(s.title||s.url)} ↗</a></li>`).join('')}</ul></details>`:''}
-        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">No script crafted yet.</p><button type="button" class="primary" data-act="run-ai" ${aiBusy?'disabled':''}>${aiBusy?'Crafting…':'✨ Craft Script'}</button></div>`}
+        ` : `<div class="card" style="text-align:center;padding:28px 16px"><p class="sub" style="margin-bottom:14px">Pick a hook or craft your script directly.</p><button type="button" class="primary" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'✨ Generate 5 Hooks'}</button></div>`}
       `}
     `;
     if(ideaStageTab==='direction') initSlidingToggles();
@@ -6084,9 +6507,17 @@ function renderSheet(){
     const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
     const activePool = new Set(hp.pool || []);
 
+    const hpProg = getHumbaprintProgress(space);
+    const lr = ensureLearning();
+    const topHook = Object.entries(lr.hookVibeScores || {}).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
     ey.textContent = '';
     ti.textContent = '+humbaprint';
+    right.innerHTML = `<span class="dna-mini-pill">DNA ${hpProg.done}/4</span>`;
     body.innerHTML = `
+      <div class="row-between" style="padding:2px 0 4px">
+        <span class="sub" style="font-size:11.5px">Module Learning: <strong style="color:var(--ink)">${lr.completedScripts||0} scripts · ${lr.totalHooksPicked||0} hooks</strong>${topHook?` · Top: ${esc(topHook[0])}`:''}</span>
+        ${(lr.completedScripts || lr.totalHooksPicked || lr.editLessons.length) ? `<button type="button" class="text-btn" data-act="reset-learning" style="font-size:11px;padding:0;min-height:0;color:var(--muted)">Reset AI</button>` : ''}
+      </div>
       <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:16px;padding-bottom:92px">
         <div id="hp-panel-dna" class="hp-frameless-sec" style="display:${hpTab==='dna'?'flex':'none'}">
           ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
@@ -6759,7 +7190,7 @@ document.addEventListener('click', async e=>{
     buildHoneycomb();
     activeMorphCell = cells[0] || null;
     activeSheet = 'idea-detail';
-    ideaStageTab = 'script';
+    ideaStageTab = 'hooks';
     document.documentElement.classList.add('is-in-menu');
     const sheet = $('#sheet-backdrop');
     sheet.classList.remove('hidden');
@@ -6767,8 +7198,8 @@ document.addEventListener('click', async e=>{
     aiBusy = true;
     renderSheet();
     try{
-      await expandIdeaWithAI(item);
-      toast('⚡ Script ready to shoot!');
+      await generateHooksWithAI(item);
+      toast('⚡ Pick 1 of the 5 hooks to lock your script!');
     }catch(err){
       toast(`AI error: ${err.message}`);
     }finally{
@@ -6796,7 +7227,32 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='idea-stage'){ ideaStageTab = el.dataset.val || 'story'; renderSheet(); return; }
-  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-scope','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format','set-item-persona'].includes(act)){ applySegAction(act, el.dataset.val); return; }
+  if(act==='open-hp-dna'){ activeSheet = 'humbaprint'; hpTab = 'dna'; renderSheet(); return; }
+  if(act==='reset-learning'){
+    if(!confirm('Reset learned AI preferences back to your base +humbaprint?')) return;
+    space.learning = createDefaultLearning();
+    saveSpace(space);
+    renderSheet();
+    toast('Module Learning reset.');
+    return;
+  }
+  if(act==='pick-pamphlet'){ $('#vault-pamphlet-input')?.click(); return; }
+  if(act==='pick-inspo-video'){ $('#vault-inspo-video-input')?.click(); return; }
+  if(act==='pick-hook'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    const idx = Number(el.dataset.hidx);
+    const h = it?.hookOptions?.[idx];
+    if(it && h){
+      it.selectedHook = h.text;
+      it.selectedHookVibe = h.vibe || 'curiosity';
+      it.hook = h.text;
+      recordHookPickLearning(it.selectedHookVibe);
+      renderSheet();
+      toast('Hook selected — tap Craft Full Script!');
+    }
+    return;
+  }
+  if(['set-hp-tab','set-hp-acct','set-hp-pos','set-hp-scope','set-hp-gender','set-hp-sell','set-hp-hook','set-hp-dur','set-hp-style','set-hp-oncam','set-oncam-format','set-item-persona','set-item-platform','set-content-depth'].includes(act)){ applySegAction(act, el.dataset.val); return; }
   if(act==='toggle-persona-equip'){
     e.stopPropagation();
     const pid = el.dataset.pid;
@@ -6863,7 +7319,13 @@ document.addEventListener('click', async e=>{
   if(act==='open-add'){ openPlusPopup('idea'); return; }
   if(act==='back-ideas'){ activeSheet='ideas'; renderSheet(); return; }
   if(act==='open-read'){ openReadMode(); return; }
-  if(act==='open-idea'){ if(suppressVaultClick) return; selectedIdeaId = el.dataset.id; const foundIt = space.items.find(x=>x.id===selectedIdeaId); ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : 'story'; activeSheet = 'idea-detail'; renderSheet(); return; }
+  if(act==='open-idea'){
+    if(suppressVaultClick) return;
+    selectedIdeaId = el.dataset.id;
+    const foundIt = space.items.find(x=>x.id===selectedIdeaId);
+    ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : ((foundIt?.hookOptions?.length) ? 'hooks' : 'story');
+    activeSheet = 'idea-detail'; renderSheet(); return;
+  }
   if(act==='new-note'){
     if(!Array.isArray(space.notes)) space.notes = [];
     const n = {id:uid(), title:'', body:'', updatedLabel:new Date().toLocaleDateString()};
@@ -6918,6 +7380,19 @@ document.addEventListener('click', async e=>{
     space.items = space.items.filter(x=>x.id!==selectedIdeaId);
     selectedIdeaId = space.items[0]?.id || null;
     saveSpace(space); activeSheet = 'ideas'; renderSheet(); toast('Idea deleted.');
+    return;
+  }
+  if(act==='run-hooks'){
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it || aiBusy) return;
+    aiBusy = true;
+    ideaStageTab = 'hooks';
+    renderSheet();
+    try{
+      await generateHooksWithAI(it);
+      toast('✨ 5 hooks ready — pick your direction!');
+    }catch(err){ toast(`Hook AI error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
     return;
   }
   if(act==='run-ai'){
@@ -7003,16 +7478,21 @@ document.addEventListener('click', async e=>{
     aiBusy = true; renderSheet();
     try{
       const hp = space.humbaprint;
+      const pb = PLATFORM_PLAYBOOKS[cd.platform] || PLATFORM_PLAYBOOKS.TikTok;
       const prompt = `You are +humba's social media copywriter. Write engaging, ready-to-post copy for ${cd.platform} in the creator's exact natural language & tone from their +humbaprint (or match the language of their brief).
+PLATFORM COPY PLAYBOOK (${cd.platform}):
+- ${pb.copy}
 +humbaprint Niche: ${hp.niche || space.name}
 +humbaprint Voice DNA: ${hp.voiceDNA || 'Warm, natural, non-robotic'}
+Gene Pool: ${(hp.pool||[]).join(', ') || 'Warm, Casual'}
+${buildModuleLearningPromptBlock()}
 Video / Post Brief: "${cd.brief}"
 
 Include:
-1) Opening hook line (stops the scroll in the caption)
-2) Clean body copy (conversational, no stiff corporate jargon)
+1) Opening hook line tailored for ${cd.platform}
+2) Clean body copy matching ${cd.platform} reading habits
 3) Clear CTA
-4) 5 relevant hashtags.
+4) Relevant hashtags (omit hashtags if Threads).
 Return ONLY the ready-to-paste copy.`;
       const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, maxTokens:900});
       cd.output = text.trim();
@@ -7096,9 +7576,10 @@ document.addEventListener('change', async e=>{
       const b64 = await fileToBase64(file);
       const cd = space.copyDraft || (space.copyDraft = {platform:'Instagram', brief:'', output:''});
       const hp = space.humbaprint;
+      const pb = PLATFORM_PLAYBOOKS[cd.platform] || PLATFORM_PLAYBOOKS.TikTok;
       const {text} = await geminiGenerate([
         {inlineData:{mimeType:file.type||'video/mp4', data:b64}},
-        {text:`Watch/view this finished content and write ready-to-post ${cd.platform} copywriting (hook line + engaging body + CTA + 5 hashtags) in the creator's natural voice/language (+humbaprint: ${hp.voiceDNA||hp.niche||space.name}). Return ONLY ready-to-paste copy.`}
+        {text:`Watch/view this finished content and write ready-to-post ${cd.platform} copywriting in the creator's natural voice/language (+humbaprint: ${hp.voiceDNA||hp.niche||space.name}). Playbook: ${pb.copy} Return ONLY ready-to-paste copy.`}
       ], {useSearch:false, maxTokens:900});
       cd.output = text.trim();
       saveSpace(space);
@@ -7114,6 +7595,31 @@ document.addEventListener('change', async e=>{
       toast('🎥 Clip studied & discarded (0 KB stored)!');
     }catch(err){ toast(`Analysis failed: ${err.message}`); }
     finally{ aiBusy = false; renderSheet(); }
+  }
+  if(e.target.id==='vault-pamphlet-input' && e.target.files?.[0]){
+    const file = e.target.files[0];
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it || aiBusy){ e.target.value=''; return; }
+    aiBusy = true; renderSheet();
+    try{
+      it.pamphletFacts = await analyzePamphletZeroStorage(file);
+      it.isReview = true; it.hasProduct = true;
+      saveSpace(space);
+      toast('📷 Pamphlet facts extracted (0 KB stored)!');
+    }catch(err){ toast(`Pamphlet error: ${err.message}`); }
+    finally{ aiBusy = false; e.target.value=''; renderSheet(); }
+  }
+  if(e.target.id==='vault-inspo-video-input' && e.target.files?.[0]){
+    const file = e.target.files[0];
+    const it = space.items.find(x=>x.id===selectedIdeaId);
+    if(!it || aiBusy){ e.target.value=''; return; }
+    aiBusy = true; renderSheet();
+    try{
+      it.inspoStructure = await analyzeInspoVideoZeroStorage(file);
+      saveSpace(space);
+      toast('🎬 Inspo pacing studied (0 KB stored)!');
+    }catch(err){ toast(`Inspo video error: ${err.message}`); }
+    finally{ aiBusy = false; e.target.value=''; renderSheet(); }
   }
 });
 
@@ -7163,7 +7669,12 @@ document.addEventListener('input', e=>{
   }
   if(e.target.dataset.itemField){
     const it = space.items.find(x=>x.id===selectedIdeaId);
-    if(it){ it[e.target.dataset.itemField] = e.target.value; saveSpace(space); }
+    if(it){
+      const fld = e.target.dataset.itemField;
+      it[fld] = e.target.value;
+      saveSpace(space);
+      recordSilentEditDiff(it, fld);
+    }
   }
   if(e.target.dataset.noteField){
     const n = (space.notes||[]).find(x=>x.id===selectedNoteId);
@@ -7222,6 +7733,7 @@ document.addEventListener('submit', e=>{
   }
 });
 
+syncHomeIncompleteNote();
 buildHoneycomb();
 animateHoneycomb();
 </script>
