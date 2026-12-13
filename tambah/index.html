@@ -3524,8 +3524,7 @@ Return ONLY a JSON array of shot strings: ["Shot 1: ...", "Shot 2: ...", ...]`;
   const arr = JSON.parse(match[0]);
   if(!Array.isArray(arr) || !arr.length) throw new Error('No shots returned.');
   item.shots = arr.map(t => ({id:uid(), text:String(t||'').trim(), done:false})).filter(s => s.text);
-  item.shootSaved = true;
-  saveSpace(space);
+  item.shootSaved = false;
 }
 
 function getMonthTargetDates(){
@@ -6514,7 +6513,7 @@ function renderSheet(){
         <div class="row-between" style="gap:8px;flex-wrap:wrap">
           <span class="sub">Drag <strong>⋮⋮</strong> to reorder shots · <strong style="color:var(--accent)">${done}/${(it.shots||[]).length}</strong></span>
           <div class="row" style="gap:6px">
-            <button type="button" class="pill-btn ${it.shootSaved?'is-active':''}" data-act="shoot-save" ${aiBusy?'disabled':''}>${it.shootSaved?'✓ Saved':'Save'}</button>
+            <button type="button" class="${it.shootSaved?'pill-btn is-active':'primary'}" style="${it.shootSaved?'':'min-height:34px;padding:6px 14px;font-size:12px'}" data-act="shoot-save" ${aiBusy?'disabled':''}>${it.shootSaved?'✓ Saved':'Save'}</button>
             <button type="button" class="pill-btn" data-act="shoot-regen" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ Regenerate'}</button>
           </div>
         </div>
@@ -7503,7 +7502,7 @@ document.addEventListener('click', async e=>{
     aiBusy = true; renderSheet();
     try{
       await generateShootPlanAI(it);
-      toast('🎬 Shotlist ready & saved!');
+      toast('🎬 Shotlist ready — tap Save to keep it!');
     }catch(err){ toast(`Shoot AI error: ${err.message}`); }
     finally{ aiBusy = false; renderSheet(); }
     return;
@@ -7530,7 +7529,7 @@ document.addEventListener('click', async e=>{
     aiBusy = true; renderSheet();
     try{
       await generateShootPlanAI(it);
-      toast('↻ Shotlist regenerated & saved!');
+      toast('↻ Shotlist regenerated — tap Save to keep it!');
     }catch(err){ toast(`Shoot AI error: ${err.message}`); }
     finally{ aiBusy = false; renderSheet(); }
     return;
