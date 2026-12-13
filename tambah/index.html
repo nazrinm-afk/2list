@@ -3392,12 +3392,13 @@ async function expandIdeaWithAI(item){
   const prodRule = isRev
     ? `REVIEW / PROMO CONTENT (${revPlace.toUpperCase()}): ${revMap[revPlace] || revMap.middle}${item.productName?.trim() ? ` Product: "${item.productName.trim()}".` : ''}`
     : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
+  const isBullets = (effectiveStyle === 'On Camera' && effectiveOnCamFmt === 'bullets');
   const styleFormatRule = effectiveStyle === 'Visual + Text'
     ? 'FORMAT (AUTO FOR VISUAL + TEXT): Write concise Visual Beats paired with punchy On-Screen Text Overlays (do NOT write a long spoken monologue).'
     : effectiveStyle === 'Voiceovers'
       ? 'FORMAT (AUTO FOR VOICEOVERS): Write a full word-for-word timed voiceover script ready to read aloud.'
-      : (effectiveOnCamFmt === 'bullets'
-          ? 'FORMAT (ON CAMERA — BULLET POINTS): Write structured, punchy bullet-point talking beats so the speaker sounds natural and spontaneous on camera.'
+      : (isBullets
+          ? 'FORMAT (ON CAMERA — BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs or a teleprompter monologue. Write ONLY concise, scannable talking-cue bullet points where EVERY point starts with "• " on a new line (1 short cue phrase per bullet matching the Duration Point Budget) so the speaker speaks spontaneously in their own words.'
           : 'FORMAT (ON CAMERA — FULL SCRIPT): Write a full word-for-word teleprompter script ready to speak naturally on camera.');
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
@@ -3461,7 +3462,7 @@ ${item.notes ? `- Extra Direction: "${item.notes}"` : ''}
 Return ONLY valid JSON (no extra text outside JSON):
 {
   "hook": "${item.selectedHook ? 'Use the LOCKED CHOSEN HOOK verbatim or ultra-tightly polished' : 'Strong 0-3s opening hook'}",
-  "body": "Main script / beats / voiceover following the exact Point Budget & Content Depth (use \\n\\n between beats)",
+  "body": "${isBullets ? "ONLY concise talking-cue bullet points separated by \\n, every single line MUST start with '• ' (NO full spoken paragraphs!)" : 'Main script / beats / voiceover following the exact Point Budget & Content Depth (use \\n\\n between beats)'}",
   "cta": "Natural closing call-to-action",
   "caption": "Platform-native ready-to-post ${item.platform} caption following ${item.platform} copy playbook",
   "shots": ["Clip 1...", "Clip 2...", "Clip 3...", "Clip 4..."]
@@ -3473,7 +3474,16 @@ Return ONLY valid JSON (no extra text outside JSON):
   if(!match) throw new Error('AI returned unexpected format. Please try again.');
   const p = JSON.parse(match[0]);
   item.hook = String(p.hook || item.selectedHook || '').trim();
-  item.body = Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim();
+  if(isBullets){
+    const rawParts = Array.isArray(p.body) ? p.body.map(s=>String(s||'').trim()) : String(p.body||'').split(/\n+/);
+    const cleaned = rawParts.map(l => l.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim()).filter(Boolean);
+    const lines = (cleaned.length === 1 && !Array.isArray(p.body))
+      ? cleaned[0].split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean)
+      : cleaned;
+    item.body = lines.map(s => `• ${s}`).join('\n');
+  } else {
+    item.body = Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim();
+  }
   item.cta = String(p.cta||'').trim();
   item.caption = String(p.caption||'').trim();
   item.aiSnapshot = { hook: item.hook, body: item.body, cta: item.cta, caption: item.caption };
@@ -6416,7 +6426,7 @@ function renderSheet(){
             <textarea data-item-field="hook" rows="2">${esc(it.hook)}</textarea>
           </div>
           <div class="card">
-            <div class="card-head"><span class="eyebrow">2. ${it.mode==='vo'?'Timed Voiceover':'Main Script'}</span></div>
+            <div class="card-head"><span class="eyebrow">2. ${it.mode==='vo'?'Timed Voiceover':((curStyle==='On Camera' && (it.onCameraFormat || space.humbaprint?.onCameraFormat)==='bullets')?'Talking Bullet Points':'Main Script')}</span></div>
             <textarea data-item-field="body" rows="8">${esc(it.body)}</textarea>
           </div>
           <div class="card">
