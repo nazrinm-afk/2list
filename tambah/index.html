@@ -1511,6 +1511,7 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     caption: '',
     aiSources: [],
     shots: [],
+    shootSaved: false,
     createdAt: new Date().toISOString()
   };
 }
@@ -1519,6 +1520,7 @@ let space = loadSpace();
 let activeSheet = null;
 let activePlatform = 'All';
 let selectedIdeaId = null;
+let shootSelectedId = null;
 let selectedNoteId = null;
 let ideaListFilter = 'all'; // 'all' | 'ready'
 let ideaStageTab = 'story'; // 'story' (T2a) | 'direction' (T2b) | 'script' (T3)
@@ -3098,7 +3100,7 @@ function closeSheet(){
   morph.style.transition = 'transform 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease';
   morph.style.transform = `translate(-50%,-50%) scale(${c?.scale || 1})`;
 
-  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
+  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; shootSelectedId = null; syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
   setTimeout(()=>{ morph.style.display = 'none'; }, 370);
 }
 $('#sheet-close-btn')?.addEventListener('click', closeSheet);
@@ -3464,8 +3466,7 @@ Return ONLY valid JSON (no extra text outside JSON):
   "hook": "${item.selectedHook ? 'Use the LOCKED CHOSEN HOOK verbatim or ultra-tightly polished' : 'Strong 0-3s opening hook'}",
   "body": "${isBullets ? "ONLY concise talking-cue bullet points separated by \\n, every single line MUST start with '• ' (NO full spoken paragraphs!)" : 'Main script / beats / voiceover following the exact Point Budget & Content Depth (use \\n\\n between beats)'}",
   "cta": "Natural closing call-to-action",
-  "caption": "Platform-native ready-to-post ${item.platform} caption following ${item.platform} copy playbook",
-  "shots": ["Clip 1...", "Clip 2...", "Clip 3...", "Clip 4..."]
+  "caption": "Platform-native ready-to-post ${item.platform} caption following ${item.platform} copy playbook"
 }`;
 
   const {text, sources} = await geminiGenerate([{text:prompt}], {useSearch:true, jsonMode:true, maxTokens:2800});
@@ -3487,13 +3488,44 @@ Return ONLY valid JSON (no extra text outside JSON):
   item.cta = String(p.cta||'').trim();
   item.caption = String(p.caption||'').trim();
   item.aiSnapshot = { hook: item.hook, body: item.body, cta: item.cta, caption: item.caption };
-  if(item.mode !== 'vo' && Array.isArray(p.shots) && p.shots.length){
-    item.shots = p.shots.map(t=>({id:uid(), text:String(t).trim(), done:false})).filter(s=>s.text);
-  }
   item.aiSources = sources;
   item.tier = 4;
   ideaStageTab = 'script';
   recordScriptKeptLearning(item);
+}
+
+async function generateShootPlanAI(item){
+  if(!item || !(item.hook || item.body)){
+    throw new Error('Finish crafting the script in Vault first.');
+  }
+  const hp = space.humbaprint || {};
+  const prompt = `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Vault script:
+- Title / Topic: "${item.title || item.raw}"
+- Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'}
+- Style: ${item.videoStyle || 'On Camera'}
+- Hook (0–3s): "${item.hook || ''}"
+- Script / Beats:
+"""
+${item.body || ''}
+"""
+${item.cta ? `- Closing CTA: "${item.cta}"` : ''}
+${item.productName ? `- Featured Product / Brand: "${item.productName}"` : ''}
+${item.pamphletFacts ? `- Key Product Facts to show: ${item.pamphletFacts}` : ''}
+${item.inspoStructure ? `- Pacing / Cut Reference: ${item.inspoStructure}` : ''}
+${hp.outputLanguage ? `- Language for shot cues: ${hp.outputLanguage}` : ''}
+
+Break the script into 4 to 8 clear, actionable camera shots in filming/story order (specify framing/angle + what is shown or spoken on that shot).
+Return ONLY a JSON array of shot strings: ["Shot 1: ...", "Shot 2: ...", ...]`;
+
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, jsonMode:true, maxTokens:900});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = clean.match(/\[[\s\S]*\]/);
+  if(!match) throw new Error('Could not build shotlist. Please try again.');
+  const arr = JSON.parse(match[0]);
+  if(!Array.isArray(arr) || !arr.length) throw new Error('No shots returned.');
+  item.shots = arr.map(t => ({id:uid(), text:String(t||'').trim(), done:false})).filter(s => s.text);
+  item.shootSaved = true;
+  saveSpace(space);
 }
 
 function getMonthTargetDates(){
@@ -6440,29 +6472,67 @@ function renderSheet(){
     `;
     if(ideaStageTab==='direction') initSlidingToggles();
   } else if(activeSheet === 'shoot'){
-    ey.textContent = 'ON-SET CHECKLIST';
-    ti.textContent = 'Shoot';
-    const it = space.items.find(x=>x.id===selectedIdeaId) || space.items[0];
-    if(it) selectedIdeaId = it.id;
-    if(it && (it.hook || it.body)) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+    const backBtn = $('#sheet-back-btn');
+    const it = shootSelectedId ? space.items.find(x=>x.id===shootSelectedId) : null;
+    if(shootSelectedId && !it){ shootSelectedId = null; }
     if(!it){
-      body.innerHTML = `<div class="card" style="text-align:center;padding:28px"><p class="sub">Add an idea first to build your solo shot checklist.</p></div>`;
+      if(backBtn){ backBtn.classList.add('hidden'); backBtn.onclick = null; }
+      ey.textContent = 'ON-SET SHOTLIST';
+      ti.textContent = 'Shoot';
+      if(!space.items.length){
+        body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Vault yet. Create &amp; finish a script in <strong>Vault</strong> or <strong>Express</strong> first.</p></div>`;
+      } else {
+        body.innerHTML = space.items.map((x, idx) => {
+          const isReady = Boolean(x.hook || x.body);
+          const isSaved = Boolean(isReady && x.shootSaved && Array.isArray(x.shots) && x.shots.length);
+          const doneCnt = Array.isArray(x.shots) ? x.shots.filter(s=>s.done).length : 0;
+          const badge = !isReady
+            ? `<span class="sub" style="font-size:11px;color:var(--muted)">Complete in Vault first</span>`
+            : (isSaved
+                ? `<span style="font-size:11px;font-weight:750;color:#4ade80">✓ Saved · ${doneCnt}/${x.shots.length} shots</span>`
+                : `<span style="font-size:11px;font-weight:750;color:var(--accent)">✨ Tap to generate shots</span>`);
+          return `<button type="button" class="idea-card" data-act="${isReady?'shoot-select-video':'shoot-open-incomplete'}" data-id="${esc(x.id)}" style="width:100%;text-align:left;${isReady?'':'opacity:0.58'}">
+            <div class="row-between">
+              <span class="eyebrow" style="color:var(--muted)">Video ${idx+1} · ${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
+              ${badge}
+            </div>
+            <div class="idea-title">${esc(x.title || x.raw)}</div>
+          </button>`;
+        }).join('');
+      }
     } else {
-      const done = it.shots.filter(s=>s.done).length;
+      selectedIdeaId = it.id;
+      if(backBtn){
+        backBtn.classList.remove('hidden');
+        backBtn.onclick = () => { shootSelectedId = null; renderSheet(); };
+      }
+      ey.textContent = `${it.platform} · ${it.targetDuration||'60s'} · ON-SET`;
+      ti.textContent = it.title || it.raw;
+      if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
+      const done = (it.shots||[]).filter(s=>s.done).length;
       body.innerHTML = `
-        <select id="shoot-item-select">${space.items.map(x=>`<option value="${esc(x.id)}" ${x.id===it.id?'selected':''}>${esc(x.raw)}</option>`).join('')}</select>
-        <div class="row-between"><span class="sub">Drag <strong>⋮⋮</strong> to reorder shots by location or flow.</span><strong style="color:var(--accent)">${done}/${it.shots.length}</strong></div>
-        <div class="shot-list" id="shot-list">
-          ${it.shots.map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-sidx="${idx}">
-            <span class="drag-handle">⋮⋮</span>
-            <input type="checkbox" class="shot-check" data-act="toggle-shot" data-sid="${esc(s.id)}" ${s.done?'checked':''}>
-            <span class="shot-text">${esc(s.text)}</span>
-            <button type="button" class="mini-icon" data-act="del-shot" data-sid="${esc(s.id)}">✕</button>
-          </div>`).join('') || `<div class="card"><p class="sub">No shots yet. Add below or expand this idea with AI.</p></div>`}
+        <div class="row-between" style="gap:8px;flex-wrap:wrap">
+          <span class="sub">Drag <strong>⋮⋮</strong> to reorder shots · <strong style="color:var(--accent)">${done}/${(it.shots||[]).length}</strong></span>
+          <div class="row" style="gap:6px">
+            <button type="button" class="pill-btn ${it.shootSaved?'is-active':''}" data-act="shoot-save" ${aiBusy?'disabled':''}>${it.shootSaved?'✓ Saved':'Save'}</button>
+            <button type="button" class="pill-btn" data-act="shoot-regen" ${aiBusy?'disabled':''}>${aiBusy?'…':'↻ Regenerate'}</button>
+          </div>
         </div>
-        <form id="add-shot-form" class="row"><input type="text" name="shotText" placeholder="Add a shot / angle…" required><button type="submit" class="primary" style="flex-shrink:0">+ Shot</button></form>
+        ${aiBusy ? `
+          <div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Building camera shotlist from your finished Vault script…</p></div>
+        ` : `
+          <div class="shot-list" id="shot-list">
+            ${(it.shots||[]).map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-sidx="${idx}">
+              <span class="drag-handle">⋮⋮</span>
+              <input type="checkbox" class="shot-check" data-act="toggle-shot" data-sid="${esc(s.id)}" ${s.done?'checked':''}>
+              <span class="shot-text">${esc(s.text)}</span>
+              <button type="button" class="mini-icon" data-act="del-shot" data-sid="${esc(s.id)}">✕</button>
+            </div>`).join('') || `<div class="card"><p class="sub">No shots yet. Tap <strong>↻ Regenerate</strong> or add one below.</p></div>`}
+          </div>
+          <form id="add-shot-form" class="row"><input type="text" name="shotText" placeholder="Add a shot / angle…" required><button type="submit" class="primary" style="flex-shrink:0">+ Shot</button></form>
+        `}
       `;
-      initShotDrag();
+      if(!aiBusy) initShotDrag();
     }
   } else if(activeSheet === 'plan'){
     const now = new Date();
@@ -7097,7 +7167,7 @@ function initShotDrag(){
   const it = space.items.find(x=>x.id===selectedIdeaId);
   if(!list || !it) return;
   let fromIdx = null;
-  const move = (a,b)=>{ if(a===b||a<0||b<0||a>=it.shots.length||b>=it.shots.length)return; const [m]=it.shots.splice(a,1); it.shots.splice(b,0,m); saveSpace(space); renderSheet(); };
+  const move = (a,b)=>{ if(a===b||a<0||b<0||a>=it.shots.length||b>=it.shots.length)return; const [m]=it.shots.splice(a,1); it.shots.splice(b,0,m); it.shootSaved = true; saveSpace(space); renderSheet(); };
   list.querySelectorAll('.shot-item').forEach(el=>{
     el.addEventListener('dragstart', ()=>{ fromIdx = Number(el.dataset.sidx); el.classList.add('is-dragging'); });
     el.addEventListener('dragover', e=>{ e.preventDefault(); el.classList.add('is-drag-over'); });
@@ -7416,15 +7486,64 @@ document.addEventListener('click', async e=>{
     finally{ aiBusy = false; renderSheet(); }
     return;
   }
+  if(act==='shoot-select-video'){
+    const it = space.items.find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    if(!(it.hook || it.body)){
+      toast('Finish the script in Vault first.');
+      return;
+    }
+    shootSelectedId = it.id;
+    selectedIdeaId = it.id;
+    if(it.shootSaved && Array.isArray(it.shots) && it.shots.length){
+      renderSheet();
+      return;
+    }
+    if(aiBusy){ renderSheet(); return; }
+    aiBusy = true; renderSheet();
+    try{
+      await generateShootPlanAI(it);
+      toast('🎬 Shotlist ready & saved!');
+    }catch(err){ toast(`Shoot AI error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
+  if(act==='shoot-open-incomplete'){
+    const it = space.items.find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    shootSelectedId = null;
+    selectedIdeaId = it.id;
+    activeSheet = 'idea-detail';
+    ideaStageTab = (it.hookOptions?.length) ? 'hooks' : 'story';
+    renderSheet();
+    toast('Finish the script in Vault first before generating shots.');
+    return;
+  }
+  if(act==='shoot-save'){
+    const it = space.items.find(x=>x.id===shootSelectedId);
+    if(it){ it.shootSaved = true; saveSpace(space); renderSheet(); toast('Shotlist saved!'); }
+    return;
+  }
+  if(act==='shoot-regen'){
+    const it = space.items.find(x=>x.id===shootSelectedId);
+    if(!it || aiBusy) return;
+    aiBusy = true; renderSheet();
+    try{
+      await generateShootPlanAI(it);
+      toast('↻ Shotlist regenerated & saved!');
+    }catch(err){ toast(`Shoot AI error: ${err.message}`); }
+    finally{ aiBusy = false; renderSheet(); }
+    return;
+  }
   if(act==='toggle-shot'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     const s = it?.shots.find(x=>x.id===el.dataset.sid);
-    if(s){ s.done = !s.done; saveSpace(space); renderSheet(); }
+    if(s){ s.done = !s.done; it.shootSaved = true; saveSpace(space); renderSheet(); }
     return;
   }
   if(act==='del-shot'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
-    if(it){ it.shots = it.shots.filter(x=>x.id!==el.dataset.sid); saveSpace(space); renderSheet(); }
+    if(it){ it.shots = it.shots.filter(x=>x.id!==el.dataset.sid); it.shootSaved = true; saveSpace(space); renderSheet(); }
     return;
   }
   if(act==='pick-dna-file'){ $('#dna-file-input')?.click(); return; }
@@ -7701,7 +7820,7 @@ document.addEventListener('submit', e=>{
   const f = e.target, d = Object.fromEntries(new FormData(f));
   if(f.id==='add-shot-form'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
-    if(it && d.shotText?.trim()){ it.shots.push({id:uid(), text:d.shotText.trim(), done:false}); saveSpace(space); renderSheet(); }
+    if(it && d.shotText?.trim()){ it.shots.push({id:uid(), text:d.shotText.trim(), done:false}); it.shootSaved = true; saveSpace(space); renderSheet(); }
   }
   if(f.id==='humbaprint-form'){
     const hp = space.humbaprint;
