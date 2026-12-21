@@ -439,6 +439,18 @@ html.is-kb-open .plus-popup-card.is-blank-canvas{
     inset 0 -1.4px 3px rgba(245,158,11,0.18),
     0 0 56px rgba(245,158,11,0.10);
 }
+html.is-home-gl #plus-popup-backdrop.is-glass-orb{
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html.is-home-gl .plus-popup-card.is-glass-orb{
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+  border:none!important;
+}
 .kw-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .kw-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
 .kw-rev{
@@ -1828,6 +1840,14 @@ function initHomeBubbleOptics(){
     uniform float uRadialMix;
     uniform int uCount;
     uniform vec4 uBubbles[${MAX_BUBBLES}];
+    uniform vec4 uPopRect;
+    uniform vec2 uPopMeta;
+
+    float sdRoundedBox(vec2 q, vec2 b, float r){
+      float rr = min(r, min(b.x, b.y));
+      vec2 d = abs(q) - b + vec2(rr);
+      return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - rr;
+    }
 
     float smin(float a, float b, float k){
       float h = max(k - abs(a - b), 0.0) / max(k, 0.0001);
@@ -1885,72 +1905,116 @@ function initHomeBubbleOptics(){
       float d = res.x;
       float effOp = res.y;
 
+      vec3 finalCol;
       if(d > 1.2){
         float sh = exp(-d * 0.068) * 0.52 * uBShd * effOp;
-        gl_FragColor = vec4(bgCol * (1.0 - sh), 1.0);
-        return;
-      }
-
-      vec2 grad = vec2(
-        mapSDF(p + vec2(1.25, 0.0)) - mapSDF(p - vec2(1.25, 0.0)),
-        mapSDF(p + vec2(0.0, 1.25)) - mapSDF(p - vec2(0.0, 1.25))
-      );
-      vec2 nrm = grad / max(length(grad), 1e-4);
-
-      float distToCenter = length(p - uCenter);
-      float centerLw = 1.0 - smoothstep(uLensR * 0.65, uLensR + uMergeK * 1.15, distToCenter);
-      float lw = clamp(max(centerLw, uRadialMix), 0.0, 1.0);
-
-      float kMix    = mix(uBK,    uLensK,    lw);
-      float rgbMix  = mix(uBRgb,  uLensRgb,  lw);
-      float bevFrac = mix(uBBev,  uLensBev,  lw);
-      float blurMix = mix(uBBlur, uLensBlur, lw);
-      float tintMix = mix(uBTint, uLensTint, lw);
-      float rimMix  = mix(uBRim,  uLensRim,  lw);
-      float specMix = mix(uBSpec, uLensSpec, lw);
-
-      float bevPx = max(4.5, mix(uBRad, max(uLensR, 70.0), lw) * bevFrac);
-      float distIn = max(0.0, -d);
-      float edgeT = clamp(1.0 - distIn / bevPx, 0.0, 1.0);
-      float bevelPow = pow(edgeT, 2.15);
-
-      float magPull = max(0.0, uLensMag - 1.0) / max(1.0, uLensMag);
-      vec2 magShift = -(p - uCenter) * magPull * centerLw * (1.0 - uRadialMix) * (1.0 - edgeT * 0.45);
-
-      float invShift = -bevelPow * kMix * bevPx * 0.50;
-      float rgbShift = bevelPow * rgbMix * 0.50;
-
-      vec2 uvR = clamp((p + magShift + nrm * (invShift + rgbShift)) / uRes, 0.001, 0.999);
-      vec2 uvG = clamp((p + magShift + nrm * (invShift)) / uRes, 0.001, 0.999);
-      vec2 uvB = clamp((p + magShift + nrm * (invShift - rgbShift)) / uRes, 0.001, 0.999);
-
-      vec3 glassCol;
-      if(blurMix > 0.08){
-        glassCol.r = sampleBlur(uvR, blurMix).r;
-        glassCol.g = sampleBlur(uvG, blurMix).g;
-        glassCol.b = sampleBlur(uvB, blurMix).b;
+        finalCol = bgCol * (1.0 - sh);
       } else {
-        glassCol.r = texture2D(uScene, uvR).r;
-        glassCol.g = texture2D(uScene, uvG).g;
-        glassCol.b = texture2D(uScene, uvB).b;
+        vec2 grad = vec2(
+          mapSDF(p + vec2(1.25, 0.0)) - mapSDF(p - vec2(1.25, 0.0)),
+          mapSDF(p + vec2(0.0, 1.25)) - mapSDF(p - vec2(0.0, 1.25))
+        );
+        vec2 nrm = grad / max(length(grad), 1e-4);
+
+        float distToCenter = length(p - uCenter);
+        float centerLw = 1.0 - smoothstep(uLensR * 0.65, uLensR + uMergeK * 1.15, distToCenter);
+        float lw = clamp(max(centerLw, uRadialMix), 0.0, 1.0);
+
+        float kMix    = mix(uBK,    uLensK,    lw);
+        float rgbMix  = mix(uBRgb,  uLensRgb,  lw);
+        float bevFrac = mix(uBBev,  uLensBev,  lw);
+        float blurMix = mix(uBBlur, uLensBlur, lw);
+        float tintMix = mix(uBTint, uLensTint, lw);
+        float rimMix  = mix(uBRim,  uLensRim,  lw);
+        float specMix = mix(uBSpec, uLensSpec, lw);
+
+        float bevPx = max(4.5, mix(uBRad, max(uLensR, 70.0), lw) * bevFrac);
+        float distIn = max(0.0, -d);
+        float edgeT = clamp(1.0 - distIn / bevPx, 0.0, 1.0);
+        float bevelPow = pow(edgeT, 2.15);
+
+        float magPull = max(0.0, uLensMag - 1.0) / max(1.0, uLensMag);
+        vec2 magShift = -(p - uCenter) * magPull * centerLw * (1.0 - uRadialMix) * (1.0 - edgeT * 0.45);
+
+        float invShift = -bevelPow * kMix * bevPx * 0.50;
+        float rgbShift = bevelPow * rgbMix * 0.50;
+
+        vec2 uvR = clamp((p + magShift + nrm * (invShift + rgbShift)) / uRes, 0.001, 0.999);
+        vec2 uvG = clamp((p + magShift + nrm * (invShift)) / uRes, 0.001, 0.999);
+        vec2 uvB = clamp((p + magShift + nrm * (invShift - rgbShift)) / uRes, 0.001, 0.999);
+
+        vec3 glassCol;
+        if(blurMix > 0.08){
+          glassCol.r = sampleBlur(uvR, blurMix).r;
+          glassCol.g = sampleBlur(uvG, blurMix).g;
+          glassCol.b = sampleBlur(uvB, blurMix).b;
+        } else {
+          glassCol.r = texture2D(uScene, uvR).r;
+          glassCol.g = texture2D(uScene, uvG).g;
+          glassCol.b = texture2D(uScene, uvB).b;
+        }
+
+        float topLight = clamp(-nrm.y * 0.60 - nrm.x * 0.35 + 0.52, 0.14, 1.0);
+        glassCol += vec3(1.0) * (tintMix * (0.28 + 0.55 * edgeT * topLight));
+
+        float rim = smoothstep(0.76, 0.99, edgeT) * rimMix * (0.38 + 0.72 * topLight);
+        glassCol += vec3(0.92, 0.96, 1.0) * rim;
+
+        if(specMix > 0.005){
+          float specBand = smoothstep(0.30, 0.85, edgeT) * (1.0 - smoothstep(0.85, 0.99, edgeT));
+          float specDir = pow(clamp(-nrm.y * 0.78 - nrm.x * 0.62, 0.0, 1.0), 3.0);
+          glassCol += vec3(1.0) * specBand * specDir * specMix * 0.85;
+        }
+
+        float sh = exp(-max(0.0, d) * 0.068) * 0.52 * uBShd * effOp;
+        vec3 outerCol = bgCol * (1.0 - sh);
+        float alpha = smoothstep(1.2, -0.9, d) * effOp;
+        finalCol = mix(outerCol, glassCol, alpha);
       }
 
-      float topLight = clamp(-nrm.y * 0.60 - nrm.x * 0.35 + 0.52, 0.14, 1.0);
-      glassCol += vec3(1.0) * (tintMix * (0.28 + 0.55 * edgeT * topLight));
+      if(uPopMeta.y > 0.005 && uPopRect.z > 1.0 && uPopRect.w > 1.0){
+        float popOp = clamp(uPopMeta.y, 0.0, 1.0);
+        vec2 pq = p - uPopRect.xy;
+        float dp = sdRoundedBox(pq, uPopRect.zw, uPopMeta.x);
+        float popSh = exp(-max(0.0, dp) * 0.042) * 0.56 * popOp;
+        vec3 dimCol = finalCol * mix(1.0, 0.68, popOp) * (1.0 - popSh);
+        if(dp <= 1.5){
+          vec2 pGrad = vec2(
+            sdRoundedBox(pq + vec2(1.25, 0.0), uPopRect.zw, uPopMeta.x) - sdRoundedBox(pq - vec2(1.25, 0.0), uPopRect.zw, uPopMeta.x),
+            sdRoundedBox(pq + vec2(0.0, 1.25), uPopRect.zw, uPopMeta.x) - sdRoundedBox(pq - vec2(0.0, 1.25), uPopRect.zw, uPopMeta.x)
+          );
+          vec2 pnrm = pGrad / max(length(pGrad), 1e-4);
+          float pBevPx = clamp(min(uPopRect.z, uPopRect.w) * 0.22, 18.0, 28.0);
+          float pDistIn = max(0.0, -dp);
+          float pEdgeT = clamp(1.0 - pDistIn / pBevPx, 0.0, 1.0);
+          float pBevelPow = pow(pEdgeT, 2.15);
 
-      float rim = smoothstep(0.76, 0.99, edgeT) * rimMix * (0.38 + 0.72 * topLight);
-      glassCol += vec3(0.92, 0.96, 1.0) * rim;
+          float pInvShift = -pBevelPow * 1.75 * pBevPx * 0.50;
+          float pRgbShift = pBevelPow * 5.8 * 0.50;
 
-      if(specMix > 0.005){
-        float specBand = smoothstep(0.30, 0.85, edgeT) * (1.0 - smoothstep(0.85, 0.99, edgeT));
-        float specDir = pow(clamp(-nrm.y * 0.78 - nrm.x * 0.62, 0.0, 1.0), 3.0);
-        glassCol += vec3(1.0) * specBand * specDir * specMix * 0.85;
+          vec2 pUvR = clamp((p + pnrm * (pInvShift + pRgbShift)) / uRes, 0.001, 0.999);
+          vec2 pUvG = clamp((p + pnrm * pInvShift) / uRes, 0.001, 0.999);
+          vec2 pUvB = clamp((p + pnrm * (pInvShift - pRgbShift)) / uRes, 0.001, 0.999);
+
+          vec3 popCol;
+          popCol.r = sampleBlur(pUvR, 0.85).r;
+          popCol.g = sampleBlur(pUvG, 0.85).g;
+          popCol.b = sampleBlur(pUvB, 0.85).b;
+
+          popCol = mix(popCol, vec3(22.0 / 255.0, 24.0 / 255.0, 30.0 / 255.0), 0.35);
+
+          float pTopLight = clamp(-pnrm.y * 0.62 - pnrm.x * 0.34 + 0.52, 0.14, 1.0);
+          popCol += vec3(0.93, 0.96, 1.0) * (smoothstep(0.76, 0.99, pEdgeT) * 0.085 * (0.40 + 0.75 * pTopLight));
+          popCol += vec3(0.96, 0.62, 0.04) * (smoothstep(0.72, 0.99, pEdgeT) * clamp(pnrm.y * 0.75 + 0.25, 0.0, 1.0) * 0.045);
+
+          float pAlpha = smoothstep(1.2, -0.9, dp) * popOp;
+          finalCol = mix(dimCol, popCol, pAlpha);
+        } else {
+          finalCol = dimCol;
+        }
       }
 
-      float sh = exp(-max(0.0, d) * 0.068) * 0.52 * uBShd * effOp;
-      vec3 outerCol = bgCol * (1.0 - sh);
-      float alpha = smoothstep(1.2, -0.9, d) * effOp;
-      gl_FragColor = vec4(mix(outerCol, glassCol, alpha), 1.0);
+      gl_FragColor = vec4(finalCol, 1.0);
     }`;
 
   const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
@@ -1971,7 +2035,7 @@ function initHomeBubbleOptics(){
   ['uScene','uRes','uCenter','uLensR','uMergeK','uMergeDist',
    'uLensMag','uLensK','uLensRgb','uLensBev','uLensBlur','uLensTint','uLensRim','uLensSpec',
    'uBRad','uBK','uBRgb','uBBev','uBBlur','uBTint','uBRim','uBSpec','uBShd',
-   'uRadialMix','uCount','uBubbles'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+   'uRadialMix','uCount','uBubbles','uPopRect','uPopMeta'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 
   const sceneTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, sceneTex);
@@ -2065,6 +2129,9 @@ function initHomeBubbleOptics(){
 
       sctx.textAlign = 'center';
       sctx.textBaseline = 'top';
+      const popBd = document.getElementById('plus-popup-backdrop');
+      const popCard = document.getElementById('plus-popup-card');
+      const isGlassOrbOpen = Boolean(plusPopupOpen && popBd && !popBd.classList.contains('hidden') && popCard && popCard.classList.contains('is-glass-orb'));
       const count = Math.min(MAX_BUBBLES, list.length);
       for(let i = count - 1; i >= 0; i--){
         const b = list[i];
@@ -2128,7 +2195,7 @@ function initHomeBubbleOptics(){
           continue;
         }
 
-        const dimFactor = (plusPopupOpen && !isPlus) ? 0.25 : 1.0;
+        const dimFactor = isGlassOrbOpen ? 0.68 : ((plusPopupOpen && !isPlus) ? 0.25 : 1.0);
         // Smooth Selected (138%) vs Unselected (90%) Logo Brightness blend!
         const dist = Math.hypot(b.x, b.y);
         const smT = Math.max(0, Math.min(1, (dist - 12) / Math.max(1, DX * 0.72 - 12)));
@@ -2237,6 +2304,21 @@ function initHomeBubbleOptics(){
 
       gl.uniform1i(U.uCount, count);
       gl.uniform4fv(U.uBubbles, bubbleArr);
+
+      if(isGlassOrbOpen){
+        const cr = popCard.getBoundingClientRect();
+        const sr = canvas.getBoundingClientRect();
+        const popCx = cr.left - sr.left + cr.width * 0.5;
+        const popCy = cr.top - sr.top + cr.height * 0.5;
+        const popHw = cr.width * 0.5;
+        const popHh = cr.height * 0.5;
+        const popCssOp = parseFloat(getComputedStyle(popCard).opacity);
+        gl.uniform4f(U.uPopRect, popCx, popCy, popHw, popHh);
+        gl.uniform2f(U.uPopMeta, 36.0, isNaN(popCssOp) ? 1.0 : popCssOp);
+      } else {
+        gl.uniform4f(U.uPopRect, 0, 0, 0, 0);
+        gl.uniform2f(U.uPopMeta, 36.0, 0.0);
+      }
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -2962,6 +3044,7 @@ function syncViewportHeight(){
   if(plusPopupOpen && (window.scrollY > 0 || (vv && vv.offsetTop > 0))){
     window.scrollTo(0, 0);
   }
+  if(plusPopupOpen) scheduleHoneycomb();
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', syncViewportHeight);
