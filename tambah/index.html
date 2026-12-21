@@ -340,11 +340,11 @@ html.is-popup-gl #plus-popup-backdrop.is-glass-orb #popup-gl{
   border-radius:0;border:none;background:transparent;box-shadow:none;
   backdrop-filter:none;-webkit-backdrop-filter:none;
   justify-content:space-between;gap:14px;overflow-y:auto;
-  padding:calc(max(env(safe-area-inset-top,0px),14px) + 22px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 68px);
+  padding:calc(max(env(safe-area-inset-top,0px),14px) + 46px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 68px);
   animation:bcFade .22s ease both;
 }
 html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
-  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 20px);
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 42px);
 }
 @keyframes bcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .bc-kicker{
@@ -358,7 +358,7 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
   width:100%;border:none!important;background:transparent!important;outline:none!important;
   resize:none;padding:0!important;border-radius:0!important;
   color:var(--ink);font-family:inherit;font-size:26px;font-weight:750;line-height:1.24;letter-spacing:-0.03em;
-  min-height:132px;caret-color:var(--accent);
+  min-height:76px;overflow:hidden;transition:font-size .14s ease;caret-color:var(--accent);
 }
 .bc-prompt:focus{outline:none!important;border:none!important;box-shadow:none!important}
 .bc-prompt::placeholder{color:rgba(255,255,255,0.22);font-weight:650}
@@ -3277,6 +3277,8 @@ function syncViewportHeight(){
     window.scrollTo(0, 0);
   }
   if(plusPopupOpen) scheduleHoneycomb();
+  const expTa = $('#exp-raw');
+  if(expTa && plusPopupOpen) autoSizeCreatePrompt(expTa);
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', syncViewportHeight);
@@ -3362,6 +3364,21 @@ function openVoiceQuickPopup(){
   setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
 let bcState = { plat:'TikTok', dur:'30s', style:'On Camera', isReview:false };
+function autoSizeCreatePrompt(ta){
+  if(!ta) return;
+  const card = $('#plus-popup-card');
+  const maxH = Math.max(120, (card?.clientHeight || window.innerHeight) - 240);
+  const sizes = [26, 22, 19, 16, 14];
+  let chosen = sizes[sizes.length - 1];
+  for(const sz of sizes){
+    ta.style.fontSize = sz + 'px';
+    ta.style.height = 'auto';
+    if(ta.scrollHeight <= maxH){ chosen = sz; break; }
+  }
+  ta.style.fontSize = chosen + 'px';
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
 function openExpressPopup(){
   const hp = space.humbaprint || {};
   const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
@@ -3381,7 +3398,7 @@ function openExpressPopup(){
   card.innerHTML = `
     <p class="bc-kicker">Create</p>
     <div class="bc-canvas">
-      <textarea id="exp-raw" class="bc-prompt" placeholder="What are we creating today?"></textarea>
+      <textarea id="exp-raw" class="bc-prompt" rows="2" placeholder="What are we creating today?"></textarea>
       <div class="bc-whisper">
         <span>for</span>
         <button type="button" data-act="bc-cycle" data-k="plat">${esc(bcState.plat)}</button>
@@ -3406,6 +3423,11 @@ function openExpressPopup(){
     </div>
   `;
   bd.classList.remove('hidden');
+  const ta = $('#exp-raw');
+  if(ta){
+    ta.addEventListener('input', () => autoSizeCreatePrompt(ta));
+    requestAnimationFrame(() => autoSizeCreatePrompt(ta));
+  }
 }
 function closePlusPopup(){
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
