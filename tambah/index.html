@@ -3154,6 +3154,14 @@ function closePlusRadial(){
   setTimeout(()=>{ if(!homeRadialOpen) bd.classList.add('hidden'); }, 220);
 }
 function triggerRadialChoice(choice){
+  if(choice === 'photo'){
+    radialHoveredChoice = null;
+    $('#plus-radial-backdrop')?.querySelectorAll('.radial-sub').forEach(el=>el.classList.remove('is-hovered'));
+    scheduleHoneycomb();
+    const inp = $('#plus-photo-input');
+    if(inp){ inp.value = ''; inp.click(); }
+    return;
+  }
   closePlusRadial();
   if(choice === 'express'){
     openExpressPopup();
@@ -3161,9 +3169,6 @@ function triggerRadialChoice(choice){
     openPlusPopup('idea');
   } else if(choice === 'voice'){
     openVoiceQuickPopup();
-  } else if(choice === 'photo'){
-    const inp = $('#plus-photo-input');
-    if(inp){ inp.value = ''; inp.click(); }
   }
 }
 
@@ -3232,6 +3237,7 @@ $('#plus-photo-input').addEventListener('change', async e=>{
   toast('📷 Analyzing photo with Gemini Vision (0 KB stored)…');
   try{
     const ideaText = await analyzePhotoIdeaZeroStorage(file);
+    if(homeRadialOpen) closePlusRadial();
     openPlusPopup('idea', ideaText);
     toast('Photo studied & discarded (0 KB stored)!');
   }catch(err){
