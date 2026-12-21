@@ -3775,7 +3775,7 @@ function fileToBase64(fileOrBlob){
 function buildIsolatedMemory(excludeId){
   const past = space.items.filter(x=>x.id!==excludeId).slice(0,10);
   if(!past.length) return 'No past items yet in this space.';
-  return past.map((x,i)=>`${i+1}. [${x.platform}] ${x.raw}${x.hook?` | Hook: ${x.hook}`:''}`).join('\n');
+  return past.map((x,i)=>`${i+1}. [${x.platform}] ${x.title || x.raw || (x.story||'').slice(0,60)}${x.hook?` | Hook: ${x.hook}`:''}`).join('\n');
 }
 
 function clampStat(v, lo = 0, hi = 100){ return Math.max(lo, Math.min(hi, Math.round(v))); }
@@ -3921,7 +3921,7 @@ ${buildModuleLearningPromptBlock()}
 
 CURRENT VIDEO BRIEF:
 - Platform Playbook: ${pb.script}
-- Topic / Keyword: "${item.raw}"
+- Topic / Keyword: "${item.raw || item.title || item.story}"
 - Story / Context: "${item.story || item.notes || 'None yet'}"
 - Content Depth: ${depthMap[item.contentDepth || 'breakdown'] || depthMap.breakdown}
 ${item.productName ? `- Product / Brand: "${item.productName}" (Use Search Grounding for real facts & staple high-performing angles)` : ''}
@@ -3937,7 +3937,7 @@ Return ONLY valid JSON array of 5 distinct hooks covering these exact 5 vibes:
   {"vibe":"value","label":"Direct Solution","text":"..."}
 ]`;
 
-  const useSearch = Boolean(item.productName?.trim() || item.isReview || item.hasProduct || (item.raw||'').length > 4);
+  const useSearch = Boolean(item.productName?.trim() || item.isReview || item.hasProduct || (item.raw || item.story || '').length > 4);
   const {text, sources} = await geminiGenerate([{text:prompt}], {useSearch, jsonMode:true, maxTokens:900});
   const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
   const m = clean.match(/\[[\s\S]*\]/);
@@ -4078,8 +4078,8 @@ ${buildIsolatedMemory(item.id)}
 
 CURRENT VIDEO:
 - Platform: ${item.platform}
-- Keyword / Spark: "${item.raw}"
-- Title: "${item.title || item.raw}"
+- Keyword / Spark: "${item.raw || 'None (created via blank canvas)'}"
+- Title: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 ${item.selectedHook ? `- LOCKED CHOSEN HOOK (MUST open seamlessly with this exact hook & match its direction!): "${item.selectedHook}" [${item.selectedHookVibe||''}]` : ''}
 ${item.story ? `- Creator's Story / Context Dump:\n"""\n${item.story}\n"""` : '- No personal story dump provided (use Google Search + DNA + staple high-performing niche angles for real substance).'}
 ${item.pamphletFacts ? `- VERIFIED PAMPHLET / SPEC SHEET FACTS (prioritize accurate facts here):\n${item.pamphletFacts}` : ''}
@@ -4126,7 +4126,7 @@ async function generateShootPlanAI(item){
   }
   const hp = space.humbaprint || {};
   const prompt = `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Vault script:
-- Title / Topic: "${item.title || item.raw}"
+- Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 - Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'}
 - Style: ${item.videoStyle || 'On Camera'}
 - Hook (0–3s): "${item.hook || ''}"
@@ -6927,8 +6927,10 @@ function renderSheet(){
               <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}${(it.isReview||it.hasProduct)?' · REVIEW':''}</span>
               <span class="maturity-dots">${dots}</span>
             </div>
-            <div class="idea-title">${esc(it.title || it.raw)}</div>
-            ${it.title && it.title !== it.raw ? `<p class="sub" style="margin-top:3px;font-size:11.5px">${esc(it.raw)}</p>` : ''}
+            <div class="idea-title">${esc(it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled')}</div>
+            ${it.raw && it.raw !== it.title
+              ? `<p class="sub" style="margin-top:3px;font-size:11.5px">${esc(it.raw)}</p>`
+              : (!it.raw && it.story && it.story !== it.title ? `<p class="sub" style="margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.story)}</p>` : '')}
           </div>
         </div>`;
       }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Vault yet. Tap <strong>+</strong> to add one.</p></div>`}
@@ -6946,7 +6948,7 @@ function renderSheet(){
     const stepKeys = ['story','direction','hooks','script'];
     const curStepIdx = Math.max(0, stepKeys.indexOf(ideaStageTab));
     ey.textContent = `${it.platform} · ${it.presetMode==='custom'?'CUSTOM':'+HUMBAPRINT'}`;
-    ti.textContent = it.title || it.raw;
+    ti.textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled';
     if(hasScript) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">Read</button>`;
     else right.innerHTML = `<button type="button" class="dna-mini-pill" data-act="open-hp-dna" title="View +humbaprint completeness">DNA ${hpProg.done}/4</button>`;
     body.innerHTML = `
@@ -6959,9 +6961,9 @@ function renderSheet(){
 
       ${ideaStageTab==='story' ? `
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
-          <span class="sub">Keyword: <strong style="color:var(--ink)">${esc(it.raw)}</strong></span>
+          <span class="sub">Keyword: ${it.raw ? `<strong style="color:var(--ink)">${esc(it.raw)}</strong>` : `<span style="color:var(--muted)">N/A</span>`}</span>
           <label>Title
-            <input type="text" data-item-field="title" value="${esc(it.title || it.raw)}" placeholder="e.g. Day 1 in Langkawi">
+            <input type="text" data-item-field="title" value="${esc(it.title || it.raw || '')}" placeholder="e.g. Day 1 in Langkawi">
           </label>
           <label>Story Dump
             <div class="capture-box-wrap">
@@ -7121,7 +7123,7 @@ function renderSheet(){
               <span class="eyebrow" style="color:var(--muted)">Video ${idx+1} · ${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
               ${badge}
             </div>
-            <div class="idea-title">${esc(x.title || x.raw)}</div>
+            <div class="idea-title">${esc(x.title || x.raw || (x.story||'').slice(0,60) || 'Untitled')}</div>
           </button>`;
         }).join('');
       }
@@ -7132,7 +7134,7 @@ function renderSheet(){
         backBtn.onclick = () => { shootSelectedId = null; renderSheet(); };
       }
       ey.textContent = `${it.platform} · ${it.targetDuration||'60s'} · ON-SET`;
-      ti.textContent = it.title || it.raw;
+      ti.textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled';
       if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
       const done = (it.shots||[]).filter(s=>s.done).length;
       body.innerHTML = `
@@ -7830,7 +7832,7 @@ function initShotDrag(){
 function openReadMode(){
   const it = space.items.find(x=>x.id===selectedIdeaId);
   if(!it) return;
-  $('#read-title').textContent = it.raw;
+  $('#read-title').textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Script';
   $('#read-body').className = `read-body sz-${readSize}`;
   $('#read-body').innerHTML = `
     ${it.hook?`<div class="card"><span class="eyebrow">1. Hook (0–3s)</span><div class="read-text" style="font-weight:750">${esc(it.hook)}</div></div>`:''}
@@ -7921,7 +7923,8 @@ document.addEventListener('click', async e=>{
     const targetDuration = $('#exp-dur')?.value || bcState.dur || '30s';
     const videoStyle = $('#exp-style')?.value || bcState.style || 'On Camera';
     const isReview = $('#exp-review') ? Boolean($('#exp-review').checked) : Boolean(bcState.isReview);
-    const item = createItem({ raw: raw || title, title, story: raw, mode:'idea', platform, isReview });
+    const fallbackTitle = raw ? (raw.length > 64 ? raw.slice(0, 64) + '…' : raw) : title;
+    const item = createItem({ raw: '', title: title || fallbackTitle, story: raw, mode:'idea', platform, isReview });
     item.targetDuration = targetDuration;
     item.videoStyle = videoStyle;
     space.items.unshift(item);
@@ -7939,7 +7942,7 @@ document.addEventListener('click', async e=>{
     renderSheet();
     if(!title && raw.length >= 10){
       generateAutoTitle(raw).then(t => {
-        if(t && item.title === item.raw){
+        if(t && item.title === fallbackTitle){
           item.title = t;
           saveSpace(space);
           if(activeSheet === 'idea-detail' && selectedIdeaId === item.id) renderSheet();
@@ -7957,7 +7960,8 @@ document.addEventListener('click', async e=>{
     const targetDuration = $('#exp-dur')?.value || bcState.dur || '30s';
     const videoStyle = $('#exp-style')?.value || bcState.style || 'On Camera';
     const isReview = $('#exp-review') ? Boolean($('#exp-review').checked) : Boolean(bcState.isReview);
-    const item = createItem({ raw: raw || title, title, story: raw, mode:'idea', platform, isReview });
+    const fallbackTitle = raw ? (raw.length > 64 ? raw.slice(0, 64) + '…' : raw) : title;
+    const item = createItem({ raw: '', title: title || fallbackTitle, story: raw, mode:'idea', platform, isReview });
     item.targetDuration = targetDuration;
     item.videoStyle = videoStyle;
     space.items.unshift(item);
@@ -7974,7 +7978,7 @@ document.addEventListener('click', async e=>{
     sheet.style.opacity = '1';
     if(!title && raw.length >= 10){
       generateAutoTitle(raw).then(t => {
-        if(t && item.title === item.raw){
+        if(t && item.title === fallbackTitle){
           item.title = t;
           saveSpace(space);
           if(activeSheet === 'idea-detail' && selectedIdeaId === item.id) renderSheet();
