@@ -340,38 +340,28 @@ html.is-popup-gl #plus-popup-backdrop.is-glass-orb #popup-gl{
   border-radius:0;border:none;background:transparent;box-shadow:none;
   backdrop-filter:none;-webkit-backdrop-filter:none;
   justify-content:space-between;gap:14px;overflow-y:auto;
-  padding:calc(max(env(safe-area-inset-top,0px),14px) + 44px) 38px max(calc(env(safe-area-inset-bottom,0px) + 64px), 86px);
+  padding:calc(max(env(safe-area-inset-top,0px),14px) + 22px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 68px);
   animation:bcFade .22s ease both;
 }
 html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
-  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 44px);
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 20px);
 }
 @keyframes bcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .bc-kicker{
   font-size:10.5px;font-weight:750;letter-spacing:0.14em;text-transform:uppercase;
   color:rgba(255,255,255,0.42);margin:0;
 }
-.bc-top{display:flex;flex-direction:column;gap:28px}
-.bc-title{
-  width:100%;border:none!important;background:transparent!important;outline:none!important;
-  box-shadow:none!important;padding:0!important;border-radius:0!important;
-  color:var(--ink);font-family:inherit;font-size:31px;font-weight:850;line-height:1.15;letter-spacing:-0.03em;
-  caret-color:var(--accent);
-}
-.bc-title:focus{outline:none!important;border:none!important;box-shadow:none!important}
-.bc-title::placeholder{color:rgba(255,255,255,0.24);font-weight:750}
 .bc-canvas{
-  flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:4px 0 12px;min-height:180px;
+  flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0;min-height:180px;
 }
-.bc-prompt-row{display:flex;align-items:flex-end;gap:10px}
 .bc-prompt{
-  flex:1;width:100%;border:none!important;background:transparent!important;outline:none!important;
+  width:100%;border:none!important;background:transparent!important;outline:none!important;
   resize:none;padding:0!important;border-radius:0!important;
-  color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;line-height:1.38;letter-spacing:-0.02em;
-  min-height:148px;caret-color:var(--accent);
+  color:var(--ink);font-family:inherit;font-size:26px;font-weight:750;line-height:1.24;letter-spacing:-0.03em;
+  min-height:132px;caret-color:var(--accent);
 }
 .bc-prompt:focus{outline:none!important;border:none!important;box-shadow:none!important}
-.bc-prompt::placeholder{color:rgba(255,255,255,0.24);font-weight:550}
+.bc-prompt::placeholder{color:rgba(255,255,255,0.22);font-weight:650}
 .bc-whisper{
   display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
   font-size:13px;font-weight:600;color:rgba(255,255,255,0.50);
@@ -386,22 +376,21 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
 .bc-whisper .bc-dot{opacity:0.30;user-select:none}
 .bc-dock-wrap{display:flex;flex-direction:column;gap:8px}
 .bc-dock{
-  display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;
   border-top:1px solid rgba(255,255,255,0.08);
 }
+.bc-dock-actions{display:flex;align-items:center;gap:8px}
 .bc-mic{
-  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
-  margin-top:0;flex-shrink:0;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   padding:0!important;border-radius:9999px!important;
-  border:none!important;
-  background:rgba(255,255,255,0.08)!important;color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.32);
+  border:1px solid rgba(255,255,255,0.14)!important;
+  background:rgba(255,255,255,0.05)!important;color:#fff!important;
   display:inline-flex;align-items:center;justify-content:center;
 }
-.bc-mic svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.95;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bc-mic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.95;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .bc-mic.is-recording{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
 .bc-next{
-  min-height:38px!important;padding:9px 18px!important;border-radius:9999px!important;
+  min-height:38px!important;padding:9px 15px!important;border-radius:9999px!important;
   border:1px solid rgba(255,255,255,0.16)!important;background:rgba(255,255,255,0.06)!important;
   color:rgba(255,255,255,0.90)!important;font-size:12.5px!important;font-weight:750!important;
 }
@@ -3390,17 +3379,9 @@ function openExpressPopup(){
   bd.classList.add('is-blank-canvas');
   card.classList.add('is-blank-canvas');
   card.innerHTML = `
-    <div class="bc-top">
-      <p class="bc-kicker">Create</p>
-      <input type="text" id="exp-title" class="bc-title" placeholder="Title" autocomplete="off">
-    </div>
+    <p class="bc-kicker">Create</p>
     <div class="bc-canvas">
-      <div class="bc-prompt-row">
-        <textarea id="exp-raw" class="bc-prompt" placeholder="What are we creating today?"></textarea>
-        <button type="button" id="exp-mic-btn" class="bc-mic ${isRecording?'is-recording':''}" data-act="toggle-express-mic" aria-label="Speak topic">
-          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </button>
-      </div>
+      <textarea id="exp-raw" class="bc-prompt" placeholder="What are we creating today?"></textarea>
       <div class="bc-whisper">
         <span>for</span>
         <button type="button" data-act="bc-cycle" data-k="plat">${esc(bcState.plat)}</button>
@@ -3414,8 +3395,13 @@ function openExpressPopup(){
     </div>
     <div class="bc-dock-wrap">
       <div class="bc-dock">
-        <button type="button" class="bc-next" data-act="run-express-next">Next</button>
-        <button type="button" class="primary bc-go" data-act="run-express-create">Generate Hooks →</button>
+        <button type="button" id="exp-mic-btn" class="bc-mic ${isRecording?'is-recording':''}" data-act="toggle-express-mic" aria-label="Speak topic">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <div class="bc-dock-actions">
+          <button type="button" class="bc-next" data-act="run-express-next">Next</button>
+          <button type="button" class="primary bc-go" data-act="run-express-create">Generate Hooks →</button>
+        </div>
       </div>
     </div>
   `;
