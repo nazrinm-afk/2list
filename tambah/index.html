@@ -354,6 +354,21 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
 .bc-canvas{
   flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0;min-height:180px;
 }
+.bc-auto-title-wrap{
+  max-height:0;opacity:0;overflow:hidden;pointer-events:none;
+  transform:translateY(6px);
+  transition:max-height .28s ease, opacity .26s ease, transform .28s cubic-bezier(0.22,1,0.36,1);
+}
+.bc-auto-title-wrap.is-shown{
+  max-height:56px;opacity:1;pointer-events:auto;transform:translateY(0);
+}
+.bc-auto-title{
+  width:100%;border:none!important;background:transparent!important;outline:none!important;
+  box-shadow:none!important;padding:0!important;border-radius:0!important;
+  color:rgba(253,230,138,0.92);font-family:inherit;font-size:14px;font-weight:750;
+  line-height:1.35;letter-spacing:-0.01em;caret-color:var(--accent);
+}
+.bc-auto-title:focus{outline:none!important;border:none!important;box-shadow:none!important}
 .bc-prompt{
   width:100%;border:none!important;background:transparent!important;outline:none!important;
   resize:none;padding:0!important;border-radius:0!important;
@@ -3364,6 +3379,48 @@ function openVoiceQuickPopup(){
   setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
 let bcState = { plat:'TikTok', dur:'30s', style:'On Camera', isReview:false };
+let bcTitleTimer = null, bcTitleReqSeq = 0, bcTitleLastText = '', bcTitleManual = false;
+async function generateAutoTitle(rawText){
+  const clean = String(rawText || '').trim();
+  if(clean.length < 10) return '';
+  try{
+    const {text} = await geminiGenerate([{
+      text:`Summarize this short-form video idea into ONE crisp, natural title (max 8-9 words) in the EXACT same language/register the user wrote (Malay, Manglish, or English). Keep specific brand or product names exact (e.g. Head & Shoulders). Return ONLY the plain title text — no quotes, no markdown, no "Title:" prefix.\n\nIDEA:\n${clean}`
+    }], {useSearch:false, maxTokens:48});
+    return String(text || '').replace(/^["'“”*#\s]+|["'“”*\s]+$/g, '').replace(/^title\s*:\s*/i, '').split('\n')[0].trim();
+  }catch{
+    return '';
+  }
+}
+function scheduleCreateAutoTitle(rawText){
+  if(bcTitleTimer){ clearTimeout(bcTitleTimer); bcTitleTimer = null; }
+  const raw = String(rawText || '').trim();
+  const wrap = $('#exp-title-wrap');
+  const inp = $('#exp-title');
+  if(!raw){
+    if(!bcTitleManual){
+      if(inp) inp.value = '';
+      if(wrap) wrap.classList.remove('is-shown');
+      bcTitleLastText = '';
+      autoSizeCreatePrompt($('#exp-raw'));
+    }
+    return;
+  }
+  if(bcTitleManual || raw.length < 10 || raw === bcTitleLastText) return;
+  bcTitleTimer = setTimeout(async () => {
+    const seq = ++bcTitleReqSeq;
+    const title = await generateAutoTitle(raw);
+    if(seq !== bcTitleReqSeq || !plusPopupOpen || bcTitleManual) return;
+    if(title){
+      bcTitleLastText = raw;
+      const tInp = $('#exp-title');
+      const tWrap = $('#exp-title-wrap');
+      if(tInp) tInp.value = title;
+      if(tWrap) tWrap.classList.add('is-shown');
+      autoSizeCreatePrompt($('#exp-raw'));
+    }
+  }, 950);
+}
 function autoSizeCreatePrompt(ta){
   if(!ta) return;
   const card = $('#plus-popup-card');
@@ -3380,6 +3437,10 @@ function autoSizeCreatePrompt(ta){
   ta.style.height = ta.scrollHeight + 'px';
 }
 function openExpressPopup(){
+  if(bcTitleTimer){ clearTimeout(bcTitleTimer); bcTitleTimer = null; }
+  bcTitleReqSeq++;
+  bcTitleLastText = '';
+  bcTitleManual = false;
   const hp = space.humbaprint || {};
   const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
   const defDur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
@@ -3398,6 +3459,9 @@ function openExpressPopup(){
   card.innerHTML = `
     <p class="bc-kicker">Create</p>
     <div class="bc-canvas">
+      <div id="exp-title-wrap" class="bc-auto-title-wrap">
+        <input type="text" id="exp-title" class="bc-auto-title" autocomplete="off" aria-label="Auto-generated title">
+      </div>
       <textarea id="exp-raw" class="bc-prompt" rows="2" placeholder="What are we creating today?"></textarea>
       <div class="bc-whisper">
         <span>for</span>
@@ -3424,12 +3488,18 @@ function openExpressPopup(){
   `;
   bd.classList.remove('hidden');
   const ta = $('#exp-raw');
+  const titleEl = $('#exp-title');
   if(ta){
-    ta.addEventListener('input', () => autoSizeCreatePrompt(ta));
+    ta.addEventListener('input', () => { autoSizeCreatePrompt(ta); scheduleCreateAutoTitle(ta.value); });
     requestAnimationFrame(() => autoSizeCreatePrompt(ta));
+  }
+  if(titleEl){
+    titleEl.addEventListener('input', () => { bcTitleManual = Boolean(titleEl.value.trim()); });
   }
 }
 function closePlusPopup(){
+  if(bcTitleTimer){ clearTimeout(bcTitleTimer); bcTitleTimer = null; }
+  bcTitleReqSeq++;
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
   const bd = $('#plus-popup-backdrop');
   const card = $('#plus-popup-card');
@@ -7867,6 +7937,15 @@ document.addEventListener('click', async e=>{
     sheet.classList.remove('hidden');
     sheet.style.opacity = '1';
     renderSheet();
+    if(!title && raw.length >= 10){
+      generateAutoTitle(raw).then(t => {
+        if(t && item.title === item.raw){
+          item.title = t;
+          saveSpace(space);
+          if(activeSheet === 'idea-detail' && selectedIdeaId === item.id) renderSheet();
+        }
+      });
+    }
     return;
   }
   if(act==='run-express-create'){
@@ -7893,6 +7972,15 @@ document.addEventListener('click', async e=>{
     const sheet = $('#sheet-backdrop');
     sheet.classList.remove('hidden');
     sheet.style.opacity = '1';
+    if(!title && raw.length >= 10){
+      generateAutoTitle(raw).then(t => {
+        if(t && item.title === item.raw){
+          item.title = t;
+          saveSpace(space);
+          if(activeSheet === 'idea-detail' && selectedIdeaId === item.id) renderSheet();
+        }
+      });
+    }
     aiBusy = true;
     renderSheet();
     try{
