@@ -351,6 +351,15 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
   font-size:10.5px;font-weight:750;letter-spacing:0.14em;text-transform:uppercase;
   color:rgba(255,255,255,0.42);margin:0;
 }
+.bc-top{display:flex;flex-direction:column;gap:6px}
+.bc-title{
+  width:100%;border:none!important;background:transparent!important;outline:none!important;
+  box-shadow:none!important;padding:0!important;border-radius:0!important;
+  color:var(--ink);font-family:inherit;font-size:20px;font-weight:750;letter-spacing:-0.02em;
+  caret-color:var(--accent);
+}
+.bc-title:focus{outline:none!important;border:none!important;box-shadow:none!important}
+.bc-title::placeholder{color:rgba(255,255,255,0.28);font-weight:650}
 .bc-canvas{
   flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0;min-height:180px;
 }
@@ -394,7 +403,6 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
   display:inline-flex;align-items:center;gap:6px;
   box-shadow:0 8px 22px rgba(245,158,11,0.28);
 }
-.bc-hint{font-size:10.5px;color:rgba(255,255,255,0.34);text-align:center;margin:0}
 
 /* Concept 02 — Living Glass Orb (Add Keyword: Text & Mic Popups) */
 #plus-popup-backdrop.is-glass-orb{
@@ -3374,7 +3382,10 @@ function openExpressPopup(){
   bd.classList.add('is-blank-canvas');
   card.classList.add('is-blank-canvas');
   card.innerHTML = `
-    <p class="bc-kicker">Create · 5 Hooks First</p>
+    <div class="bc-top">
+      <p class="bc-kicker">Create</p>
+      <input type="text" id="exp-title" class="bc-title" placeholder="Title" autocomplete="off">
+    </div>
     <div class="bc-canvas">
       <textarea id="exp-raw" class="bc-prompt" placeholder="What are we creating today?"></textarea>
       <div class="bc-whisper">
@@ -3395,7 +3406,6 @@ function openExpressPopup(){
         </button>
         <button type="button" class="primary bc-go" data-act="run-express-create">Generate Hooks →</button>
       </div>
-      <p class="bc-hint">Tap any underlined word above to switch</p>
     </div>
   `;
   bd.classList.remove('hidden');
@@ -7816,13 +7826,14 @@ document.addEventListener('click', async e=>{
   }
   if(act==='run-express-create'){
     const raw = $('#exp-raw')?.value.trim();
+    const title = $('#exp-title')?.value.trim() || '';
     if(!raw){ toast('Type or speak what content you want to create.'); return; }
     if(aiBusy){ toast('AI is currently generating…'); return; }
     const platform = $('#exp-platform')?.value || bcState.plat || 'TikTok';
     const targetDuration = $('#exp-dur')?.value || bcState.dur || '30s';
     const videoStyle = $('#exp-style')?.value || bcState.style || 'On Camera';
     const isReview = $('#exp-review') ? Boolean($('#exp-review').checked) : Boolean(bcState.isReview);
-    const item = createItem({ raw, mode:'idea', platform, isReview });
+    const item = createItem({ raw, title, mode:'idea', platform, isReview });
     item.targetDuration = targetDuration;
     item.videoStyle = videoStyle;
     space.items.unshift(item);
