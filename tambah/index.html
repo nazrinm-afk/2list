@@ -412,6 +412,86 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
 }
 .bc-hint{font-size:10.5px;color:rgba(255,255,255,0.34);text-align:center;margin:0}
 
+/* Concept 02 — Living Glass Orb (Add Keyword: Text & Mic Popups) */
+#plus-popup-backdrop.is-glass-orb{
+  background:rgba(6,7,8,0.44);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.plus-popup-card.is-glass-orb{
+  max-width:368px;border-radius:36px;padding:24px 22px 20px;border:none;gap:16px;
+  background:linear-gradient(155deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.03) 50%, rgba(245,158,11,0.06) 100%);
+  backdrop-filter:blur(34px) saturate(190%);
+  -webkit-backdrop-filter:blur(34px) saturate(190%);
+  box-shadow:
+    0 30px 64px rgba(0,0,0,0.68),
+    inset 0 1.2px 0.8px rgba(255,255,255,0.34),
+    inset 0 -1.4px 3px rgba(245,158,11,0.18),
+    0 0 56px rgba(245,158,11,0.10);
+}
+.kw-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kw-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
+.kw-rev{
+  border:none!important;background:transparent!important;padding:4px 0!important;min-height:0!important;
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  color:rgba(255,255,255,0.58)!important;font-size:12.5px;font-weight:700;
+  transition:color .16s ease;
+}
+.kw-rev-dot{
+  width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,0.16);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:8.5px;font-weight:900;color:var(--accent-ink);transition:background .16s ease, box-shadow .16s ease;
+}
+.kw-rev.is-on{color:var(--accent)!important}
+.kw-rev.is-on .kw-rev-dot{background:var(--accent);box-shadow:0 0 10px rgba(245,158,11,0.52)}
+.kw-input-row{display:flex;align-items:flex-start;gap:10px}
+.kw-input{
+  flex:1;width:100%;border:none!important;background:transparent!important;outline:none!important;
+  box-shadow:none!important;resize:none;padding:0!important;border-radius:0!important;
+  color:var(--ink);font-family:inherit;font-size:20px;font-weight:650;line-height:1.36;
+  min-height:84px;caret-color:var(--accent);
+}
+.kw-input:focus{outline:none!important;border:none!important;box-shadow:none!important}
+.kw-input::placeholder{color:rgba(255,255,255,0.34)}
+.kw-input.is-voice{font-size:17px;min-height:68px;text-align:center}
+.kw-mic-inline{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  padding:0!important;border-radius:50%!important;border:none!important;flex-shrink:0;
+  background:rgba(255,255,255,0.10)!important;color:#fff!important;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 14px rgba(0,0,0,0.32);
+}
+.kw-mic-inline svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kw-mic-inline.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
+.kw-mic-center{display:flex;justify-content:center;padding:6px 0 2px}
+.kw-mic-hero{
+  width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;
+  padding:0!important;border-radius:50%!important;border:none!important;
+  background:linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06))!important;
+  color:var(--accent-hi)!important;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:
+    inset 0 1.2px 0.8px rgba(255,255,255,0.34),
+    inset 0 -1.5px 3px rgba(245,158,11,0.24),
+    0 12px 30px rgba(0,0,0,0.48),
+    0 0 28px rgba(245,158,11,0.16);
+}
+.kw-mic-hero svg{width:30px;height:30px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kw-mic-hero.is-recording{background:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
+.kw-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.kw-plat-wrap{font-size:13px;font-weight:600;color:rgba(255,255,255,0.52);display:inline-flex;align-items:center;gap:6px}
+.kw-plat-btn{
+  border:none!important;border-bottom:1px solid rgba(255,255,255,0.26)!important;border-radius:0!important;
+  background:transparent!important;padding:2px 0!important;min-height:0!important;
+  color:rgba(255,255,255,0.92)!important;font-size:13px;font-weight:750;cursor:pointer;
+}
+.kw-plat-btn:active{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+.kw-save{
+  min-height:36px!important;padding:8px 18px!important;border-radius:9999px!important;
+  font-size:12px!important;font-weight:850!important;
+  box-shadow:0 10px 24px rgba(245,158,11,0.32), inset 0 1px 1px rgba(255,255,255,0.52);
+}
+
 /* Plus (+) Radial 4 Sub-Bubbles (Express on top; Camera, Text, Mic on bottom) — Rendered in WebGL1 Center Lens Glass! */
 #plus-radial-backdrop{
   position:fixed;inset:0;z-index:55;
@@ -2867,80 +2947,80 @@ if(window.visualViewport){
 window.addEventListener('resize', syncViewportHeight);
 syncViewportHeight();
 
+let kwState = { plat:'TikTok', isReview:false };
+function initKwState(){
+  const hp = space.humbaprint || {};
+  const def = SOCIAL_PLATFORMS.includes(capturePlatform)
+    ? capturePlatform
+    : (SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok');
+  kwState = { plat: def, isReview: false };
+}
 function renderPlusPopup(initialText=''){
-  const hints = {
-    idea: 'Type a quick spark or tap the mic — keyboard only opens when you tap the box.',
-    raw: 'Describe clips you already filmed — AI shapes the storyline.',
-    vo: 'Already edited? Set duration & summary — AI writes a timed VO.'
-  };
+  const revOn = Boolean(kwState.isReview);
   $('#plus-popup-card').innerHTML = `
-    <div class="row-between">
-      <div>
-        <p class="eyebrow">+HUMBA · QUICK CAPTURE</p>
-        <h3 style="margin:3px 0 0;font-size:17px;font-weight:800">Add Idea</h3>
-      </div>
-      <button type="button" class="close-circle" data-act="close-plus-popup" aria-label="Close">✕</button>
+    <div class="kw-head">
+      <h3>Add Keyword</h3>
+      <button type="button" class="kw-rev ${revOn?'is-on':''}" data-act="kw-toggle-rev"><span class="kw-rev-dot">${revOn?'✓':''}</span>Review</button>
     </div>
-    <div class="grid-3">
-      ${[['idea','💡 Idea'],['raw','🎞️ Raw Clips'],['vo','🎙️ VO Only']].map(([k,lbl])=>`
-        <button type="button" class="pill-btn ${captureMode===k?'is-active':''}" data-act="popup-cap-mode" data-val="${k}">${lbl}</button>
-      `).join('')}
-    </div>
-    <p class="sub">${hints[captureMode]}</p>
-    <div class="capture-box-wrap">
-      <textarea id="cap-raw" rows="3" placeholder="Tap here to type, or tap the mic to speak…">${esc(initialText)}</textarea>
-      <button type="button" id="mic-capture-btn" class="primary mic-btn ${isRecording?'is-recording':''}" data-act="toggle-mic" title="Speak with Gemini Audio">
-        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    <div class="kw-input-row">
+      <textarea id="cap-raw" class="kw-input" rows="3" placeholder="Drop a keyword or quick spark…">${esc(initialText)}</textarea>
+      <button type="button" id="mic-capture-btn" class="kw-mic-inline ${isRecording?'is-recording':''}" data-act="toggle-mic" aria-label="Speak keyword">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </button>
     </div>
-    ${captureMode==='vo'?`<label>Edited video duration (seconds)<input id="cap-dur" type="number" value="35" min="5" max="600"></label>`:''}
-    <label class="review-check-pill"><input type="checkbox" id="cap-review"><span>Review</span></label>
-    <div class="row">
-      <select id="cap-platform" style="flex:1;min-height:40px;padding:8px 10px;font-size:13px">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
-      <button type="button" class="primary" style="flex:1" data-act="save-popup-capture">+ Save Idea</button>
+    <div class="kw-foot">
+      <span class="kw-plat-wrap">for <button type="button" class="kw-plat-btn" data-act="kw-cycle-plat">${esc(kwState.plat)}</button></span>
+      <button type="button" class="primary kw-save" data-act="save-popup-capture">Save Idea</button>
     </div>
   `;
 }
 function openPlusPopup(mode='idea', initialText=''){
   captureMode = mode;
+  initKwState();
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
-  $('#plus-popup-backdrop').classList.remove('is-blank-canvas');
-  $('#plus-popup-card').classList.remove('is-blank-canvas');
+  const bd = $('#plus-popup-backdrop');
+  const card = $('#plus-popup-card');
+  bd.classList.remove('is-blank-canvas');
+  card.classList.remove('is-blank-canvas');
+  bd.classList.add('is-glass-orb');
+  card.classList.add('is-glass-orb');
   scheduleHoneycomb();
   syncViewportHeight();
   renderPlusPopup(initialText);
-  $('#plus-popup-backdrop').classList.remove('hidden');
+  bd.classList.remove('hidden');
   // Deliberately NO auto-focus so keyboard does NOT pop up until user taps the text field!
 }
 function openVoiceQuickPopup(){
   captureMode = 'idea';
+  initKwState();
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
-  $('#plus-popup-backdrop').classList.remove('is-blank-canvas');
-  $('#plus-popup-card').classList.remove('is-blank-canvas');
+  const bd = $('#plus-popup-backdrop');
+  const card = $('#plus-popup-card');
+  bd.classList.remove('is-blank-canvas');
+  card.classList.remove('is-blank-canvas');
+  bd.classList.add('is-glass-orb');
+  card.classList.add('is-glass-orb');
   scheduleHoneycomb();
   syncViewportHeight();
-  $('#plus-popup-card').innerHTML = `
-    <div class="row-between">
-      <div>
-        <p class="eyebrow">+HUMBA · VOICE CAPTURE</p>
-        <h3 style="margin:3px 0 0;font-size:17px;font-weight:800">Speak Your Idea</h3>
-      </div>
-      <button type="button" class="close-circle" data-act="close-plus-popup" aria-label="Close">✕</button>
+  card.innerHTML = `
+    <div class="kw-head">
+      <h3>Add Keyword</h3>
+      <button type="button" class="kw-rev" data-act="kw-toggle-rev"><span class="kw-rev-dot"></span>Review</button>
     </div>
-    <p class="sub" style="text-align:center">Speak freely in any language. Gemini Audio transcribes cleanly &amp; discards the recording (0 KB stored).</p>
-    <button type="button" id="mic-capture-btn" class="voice-ring ${isRecording?'is-recording':''}" data-act="toggle-mic" aria-label="Record voice">
-      <svg style="width:34px;height:34px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-    </button>
-    <textarea id="cap-raw" rows="3" placeholder="Your spoken idea will appear here…"></textarea>
-    <label class="review-check-pill"><input type="checkbox" id="cap-review"><span>Review</span></label>
-    <div class="row">
-      <select id="cap-platform" style="flex:1;min-height:40px;padding:8px 10px;font-size:13px">${PLATFORMS.slice(1).map(pl=>`<option value="${pl}" ${pl===capturePlatform?'selected':''}>${pl}</option>`).join('')}</select>
-      <button type="button" class="primary" style="flex:1" data-act="save-popup-capture">+ Save Idea</button>
+    <div class="kw-mic-center">
+      <button type="button" id="mic-capture-btn" class="kw-mic-hero ${isRecording?'is-recording':''}" data-act="toggle-mic" aria-label="Record voice">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </button>
+    </div>
+    <textarea id="cap-raw" class="kw-input is-voice" rows="2" placeholder="Your spoken keyword will appear here…"></textarea>
+    <div class="kw-foot">
+      <span class="kw-plat-wrap">for <button type="button" class="kw-plat-btn" data-act="kw-cycle-plat">${esc(kwState.plat)}</button></span>
+      <button type="button" class="primary kw-save" data-act="save-popup-capture">Save Idea</button>
     </div>
   `;
-  $('#plus-popup-backdrop').classList.remove('hidden');
+  bd.classList.remove('hidden');
   setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
 let bcState = { plat:'TikTok', dur:'30s', style:'On Camera', isReview:false };
@@ -2956,6 +3036,8 @@ function openExpressPopup(){
   syncViewportHeight();
   const bd = $('#plus-popup-backdrop');
   const card = $('#plus-popup-card');
+  bd.classList.remove('is-glass-orb');
+  card.classList.remove('is-glass-orb');
   bd.classList.add('is-blank-canvas');
   card.classList.add('is-blank-canvas');
   card.innerHTML = `
@@ -2990,8 +3072,8 @@ function closePlusPopup(){
   const bd = $('#plus-popup-backdrop');
   const card = $('#plus-popup-card');
   bd.classList.add('hidden');
-  bd.classList.remove('is-blank-canvas');
-  card.classList.remove('is-blank-canvas');
+  bd.classList.remove('is-blank-canvas', 'is-glass-orb');
+  card.classList.remove('is-blank-canvas', 'is-glass-orb');
   plusPopupOpen = false;
   document.documentElement.classList.remove('is-plus-open');
   scheduleHoneycomb();
@@ -7318,15 +7400,29 @@ document.addEventListener('click', async e=>{
   if(act==='cap-mode'){ captureMode = el.dataset.val; renderSheet(); return; }
   if(act==='popup-cap-mode'){ captureMode = el.dataset.val; renderPlusPopup(); return; }
   if(act==='close-plus-popup'){ closePlusPopup(); return; }
+  if(act==='kw-cycle-plat'){
+    const curIdx = Math.max(0, SOCIAL_PLATFORMS.indexOf(kwState.plat));
+    kwState.plat = SOCIAL_PLATFORMS[(curIdx + 1) % SOCIAL_PLATFORMS.length];
+    capturePlatform = kwState.plat;
+    el.textContent = kwState.plat;
+    return;
+  }
+  if(act==='kw-toggle-rev'){
+    kwState.isReview = !kwState.isReview;
+    el.classList.toggle('is-on', kwState.isReview);
+    const dot = el.querySelector('.kw-rev-dot');
+    if(dot) dot.textContent = kwState.isReview ? '✓' : '';
+    return;
+  }
   if(act==='save-popup-capture'){
     const raw = $('#cap-raw')?.value.trim();
-    if(!raw){ toast('Type or speak an idea first.'); return; }
+    if(!raw){ toast('Type or speak a keyword first.'); return; }
     const item = createItem({
       raw,
       mode:captureMode,
-      platform:$('#cap-platform')?.value||'TikTok',
+      platform:$('#cap-platform')?.value || kwState.plat || 'TikTok',
       duration:$('#cap-dur')?.value||35,
-      isReview: Boolean($('#cap-review')?.checked)
+      isReview: $('#cap-review') ? Boolean($('#cap-review').checked) : Boolean(kwState.isReview)
     });
     space.items.unshift(item);
     selectedIdeaId = item.id;
