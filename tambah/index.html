@@ -58,18 +58,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
   background-size:38px 38px;background-repeat:repeat;background-position:center center;
 }
 
-/* Constant Top-Center Logo Header (stays fixed in exact same spot across main page & every sub-page) */
-.floating-top{
-  position:fixed;
-  top:max(calc(env(safe-area-inset-top,0px) + 12px), 14px);
-  left:0;right:0;
-  z-index:90;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  pointer-events:none;
-}
-html.is-standalone-pwa .floating-top{
-  top:calc(max(env(safe-area-inset-top,0px),54px) + 22px);
-}
+/* Constant Bottom-Center Logo & Optional +humbaprint Incomplete Note */
 .hp-incomplete-note{
   pointer-events:auto;
   border:none!important;background:rgba(15,11,12,0.52)!important;
@@ -89,47 +78,28 @@ html.is-plus-open .hp-incomplete-note,
 html.is-edit-mode .hp-incomplete-note{opacity:0;pointer-events:none;visibility:hidden}
 .top-logo-btn{
   pointer-events:auto;
-  width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
-  padding:0!important;border:none!important;background:transparent!important;border-radius:9px!important;
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;border:none!important;background:transparent!important;border-radius:10px!important;
   display:inline-flex;align-items:center;justify-content:center;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .18s cubic-bezier(0.22,1.3,0.36,1);
 }
 .top-logo-btn:active{transform:scale(0.86)}
 .top-logo-btn svg{
-  width:32px;height:32px;display:block;border-radius:8.5px;
-  box-shadow:0 3px 10px rgba(0,0,0,0.42);
+  width:34px;height:34px;display:block;border-radius:9px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.48);
 }
 .top-logo-btn .top-logo-plus{
   transform-box:view-box;
   transform-origin:256px 256px;
   transition:transform .34s cubic-bezier(0.22,1.25,0.36,1);
 }
-html.is-in-menu .top-logo-btn .top-logo-plus{
+html.is-in-menu .top-logo-btn .top-logo-plus,
+html.is-edit-mode .top-logo-btn .top-logo-plus,
+html.is-plus-open .top-logo-btn .top-logo-plus{
   transform:rotate(45deg);
 }
-.main-reset-btn{
-  pointer-events:auto;
-  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
-  padding:0!important;border-radius:9999px!important;
-  display:inline-flex;align-items:center;justify-content:center;
-  background:rgba(24,28,38,0.58)!important;
-  border:1px solid rgba(255,255,255,0.14)!important;
-  backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  color:rgba(243,246,251,0.86)!important;
-  box-shadow:0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.20);
-  cursor:pointer;
-  transition:transform .18s ease, opacity .2s ease;
-}
-.main-reset-btn:active{transform:scale(0.88)}
-html.is-in-menu .bottom-hint,
-html.is-plus-open .bottom-hint,
-html.is-edit-mode .bottom-hint{opacity:0;pointer-events:none}
 html.is-plus-open #sphere-stage{pointer-events:none!important}
-html.is-edit-mode .top-logo-btn .top-logo-plus,
-html.is-plus-open .top-logo-btn .top-logo-plus{transform:rotate(45deg)}
-.main-reset-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Edit Mode: 6 Symmetric Dashed Circular Slots on Ring 2 */
 .edit-slots-layer{
@@ -307,11 +277,15 @@ html.is-home-gl .s-bubble .b-badge{
 .b-label{font-size:9.5px;font-weight:700;line-height:1.05;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3f6fb;opacity:1}
 .b-badge{position:absolute;top:7px;right:9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:9.5px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
 
-/* Subtle Bottom Readout Pill (NOT a tab bar) */
+/* Constant Bottom-Center Logo Dock (NOT a tab bar) */
 .bottom-hint{
   position:fixed;bottom:max(calc(env(safe-area-inset-bottom,0px) + 14px), 18px);
-  left:0;right:0;z-index:25;text-align:center;pointer-events:none;padding:0 16px;
+  left:0;right:0;z-index:90;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  pointer-events:none;padding:0 16px;
+  transition:opacity .18s ease;
 }
+html.is-kb-open .bottom-hint{opacity:0;pointer-events:none}
 
 /* Expand-to-Dominate Bubble Morph */
 #morph-bubble{position:fixed;border-radius:9999px;pointer-events:none;z-index:45;transform:translate(-50%,-50%) scale(1);will-change:transform,opacity}
@@ -366,11 +340,11 @@ html.is-popup-gl #plus-popup-backdrop.is-glass-orb #popup-gl{
   border-radius:0;border:none;background:transparent;box-shadow:none;
   backdrop-filter:none;-webkit-backdrop-filter:none;
   justify-content:space-between;gap:14px;overflow-y:auto;
-  padding:calc(max(env(safe-area-inset-top,0px),14px) + 64px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 18px);
+  padding:calc(max(env(safe-area-inset-top,0px),14px) + 22px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 68px);
   animation:bcFade .22s ease both;
 }
 html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
-  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 74px);
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 20px);
 }
 @keyframes bcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .bc-kicker{
@@ -567,10 +541,10 @@ html.is-popup-gl .plus-popup-card.is-glass-orb{
   transition:opacity .22s ease;
 }
 #sheet-backdrop.hidden{display:none!important}
-/* Borderless Progressive-Fade Top Gradient Layer (iOS black-translucent style scroll dissolve) */
+/* Borderless Progressive-Fade Top & Bottom Gradient Layers (iOS black-translucent style scroll dissolve) */
 .sheet-top-fade{
   position:absolute;top:0;left:0;right:0;z-index:40;pointer-events:none;
-  height:calc(max(env(safe-area-inset-top,0px),14px) + 78px);
+  height:calc(max(env(safe-area-inset-top,0px),14px) + 40px);
   background:linear-gradient(to bottom,
     rgba(11,13,17,0.98) 0%,
     rgba(11,13,17,0.88) 54%,
@@ -581,15 +555,27 @@ html.is-popup-gl .plus-popup-card.is-glass-orb{
   mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 100%);
 }
 html.is-standalone-pwa .sheet-top-fade{
-  height:calc(max(env(safe-area-inset-top,0px),54px) + 88px);
+  height:calc(max(env(safe-area-inset-top,0px),54px) + 42px);
+}
+.sheet-bottom-fade{
+  position:absolute;bottom:0;left:0;right:0;z-index:40;pointer-events:none;
+  height:calc(max(env(safe-area-inset-bottom,0px),14px) + 64px);
+  background:linear-gradient(to top,
+    rgba(11,13,17,0.96) 0%,
+    rgba(11,13,17,0.82) 52%,
+    rgba(11,13,17,0.36) 78%,
+    rgba(11,13,17,0) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
 }
 .sheet-scroll{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
-  padding-top:calc(max(env(safe-area-inset-top,0px),14px) + 64px);
+  padding-top:calc(max(env(safe-area-inset-top,0px),14px) + 18px);
 }
 html.is-standalone-pwa .sheet-scroll{
-  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 74px);
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 16px);
 }
 .sheet-inline-head{
   max-width:680px;width:100%;margin:0 auto;
@@ -599,13 +585,13 @@ html.is-standalone-pwa .sheet-scroll{
 .sheet-inline-head .eyebrow{font-size:10px;letter-spacing:.08em}
 .sheet-inline-head h2{margin:3px 0 0;font-size:24px;font-weight:850;letter-spacing:-0.025em;line-height:1.15}
 .sheet-body{
-  padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px);
+  padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 76px);
   max-width:680px;width:100%;margin:0 auto;
   display:flex;flex-direction:column;gap:14px;
 }
 @media(max-width:760px){
   .sheet-inline-head,.sheet-body{max-width:100%}
-  .sheet-body{padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 32px)}
+  .sheet-body{padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),16px) + 76px)}
 }
 
 /* Frameless Global Theme (No bulky 'kotak' boxes across the entire +humba app) */
@@ -1232,24 +1218,6 @@ html.is-standalone-pwa .sheet-scroll{
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs id="home-bubble-defs"></defs></svg>
 <div id="app">
   <div class="temp-plus-bg" aria-hidden="true"></div>
-  <!-- Constant Top-Center Logo (crisp inline SVG vector, fixed across main page & every sub-page) -->
-  <div class="floating-top">
-    <button type="button" id="home-logo-btn" class="top-logo-btn" aria-label="+humba Home">
-      <svg viewBox="0 0 512 512" aria-hidden="true">
-        <defs>
-          <radialGradient id="top-brand-g" cx="32%" cy="28%" r="75%">
-            <stop offset="0%" stop-color="#fde68a"/>
-            <stop offset="55%" stop-color="#f59e0b"/>
-            <stop offset="100%" stop-color="#b45309"/>
-          </radialGradient>
-        </defs>
-        <rect width="512" height="512" rx="124" fill="url(#top-brand-g)"/>
-        <path class="top-logo-plus" d="M256 126v260M126 256h260" stroke="#0c1218" stroke-width="58" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <button type="button" id="hp-incomplete-note" class="hp-incomplete-note hidden">+humbaprint not complete</button>
-  </div>
-
   <!-- 3:1 Spherical Dome Apple Watch Honeycomb Stage -->
   <div id="sphere-stage">
     <canvas id="sphere-gl" aria-hidden="true"></canvas>
@@ -1265,10 +1233,21 @@ html.is-standalone-pwa .sheet-scroll{
   </div>
   <div class="edit-drag-ghost" id="edit-drag-ghost"></div>
 
-  <!-- Bottom Center Reset Icon (replaces bottom description) -->
+  <!-- Constant Bottom-Center Logo (replaces Reset icon; resets to Titik Nol on Home, exits/closes inside any bubble/menu) -->
   <div class="bottom-hint">
-    <button type="button" id="recenter-btn" class="main-reset-btn" aria-label="Reset Position">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    <button type="button" id="hp-incomplete-note" class="hp-incomplete-note hidden">+humbaprint not complete</button>
+    <button type="button" id="home-logo-btn" class="top-logo-btn" aria-label="+humba Home / Reset">
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <radialGradient id="top-brand-g" cx="32%" cy="28%" r="75%">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="124" fill="url(#top-brand-g)"/>
+        <path class="top-logo-plus" d="M256 126v260M126 256h260" stroke="#0c1218" stroke-width="58" stroke-linecap="round"/>
+      </svg>
     </button>
   </div>
 
@@ -1310,6 +1289,7 @@ html.is-standalone-pwa .sheet-scroll{
   <!-- Active Bubble Fullscreen Sheet (Borderless Progressive Fade + Title Inside Body, No X button) -->
   <div id="sheet-backdrop" class="hidden" style="opacity:0">
     <div class="sheet-top-fade" aria-hidden="true"></div>
+    <div class="sheet-bottom-fade" aria-hidden="true"></div>
     <div id="sheet-scroll" class="sheet-scroll">
       <div id="sheet-inline-head" class="sheet-inline-head">
         <div style="min-width:0;flex:1">
@@ -3272,7 +3252,6 @@ const doRecenterHome = () => {
   resetHomeAutoHide();
   scheduleHoneycomb();
 };
-$('#recenter-btn').addEventListener('click', doRecenterHome);
 $('#home-logo-btn')?.addEventListener('click', doRecenterHome);
 
 /* === Keyboard-Safe Visual Viewport Sync for Floating Center Popup === */
