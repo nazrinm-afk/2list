@@ -127,7 +127,8 @@ html.is-in-menu .bottom-hint,
 html.is-plus-open .bottom-hint,
 html.is-edit-mode .bottom-hint{opacity:0;pointer-events:none}
 html.is-plus-open #sphere-stage{pointer-events:none!important}
-html.is-edit-mode .top-logo-btn .top-logo-plus{transform:rotate(45deg)}
+html.is-edit-mode .top-logo-btn .top-logo-plus,
+html.is-plus-open .top-logo-btn .top-logo-plus{transform:rotate(45deg)}
 .main-reset-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Edit Mode: 6 Symmetric Dashed Circular Slots on Ring 2 */
@@ -341,6 +342,75 @@ html.is-home-gl .s-bubble .b-badge{
   animation:popIn .24s cubic-bezier(0.22,1,0.36,1) both;
 }
 @keyframes popIn{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* Concept 01 — The Blank Canvas (Editorial Zero-Box Create Screen) */
+#plus-popup-backdrop.is-blank-canvas{
+  padding:0;
+  align-items:stretch;
+  background:linear-gradient(180deg, rgba(11,9,10,0.88) 0%, rgba(11,9,10,0.96) 55%, rgba(11,9,10,0.99) 100%);
+  backdrop-filter:blur(26px) saturate(140%);
+  -webkit-backdrop-filter:blur(26px) saturate(140%);
+}
+.plus-popup-card.is-blank-canvas{
+  width:100%;max-width:560px;height:100%;max-height:100%;margin:0 auto;
+  border-radius:0;border:none;background:transparent;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  justify-content:space-between;gap:14px;overflow-y:auto;
+  padding:calc(max(env(safe-area-inset-top,0px),14px) + 64px) 26px calc(max(env(safe-area-inset-bottom,0px),16px) + 18px);
+  animation:bcFade .22s ease both;
+}
+html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
+  padding-top:calc(max(env(safe-area-inset-top,0px),54px) + 74px);
+}
+@keyframes bcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bc-kicker{
+  font-size:10.5px;font-weight:750;letter-spacing:0.14em;text-transform:uppercase;
+  color:rgba(255,255,255,0.42);margin:0;
+}
+.bc-canvas{
+  flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0;min-height:180px;
+}
+.bc-prompt{
+  width:100%;border:none!important;background:transparent!important;outline:none!important;
+  resize:none;padding:0!important;border-radius:0!important;
+  color:var(--ink);font-family:inherit;font-size:26px;font-weight:750;line-height:1.24;letter-spacing:-0.03em;
+  min-height:132px;caret-color:var(--accent);
+}
+.bc-prompt:focus{outline:none!important;border:none!important;box-shadow:none!important}
+.bc-prompt::placeholder{color:rgba(255,255,255,0.22);font-weight:650}
+.bc-whisper{
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+  font-size:13px;font-weight:600;color:rgba(255,255,255,0.50);
+}
+.bc-whisper button{
+  border:none!important;border-bottom:1px solid rgba(255,255,255,0.22)!important;border-radius:0!important;
+  background:transparent!important;padding:3px 0!important;min-height:0!important;
+  color:rgba(255,255,255,0.90);font-size:13px;font-weight:700;cursor:pointer;
+  transition:color .16s ease, border-color .16s ease;
+}
+.bc-whisper button.is-on{color:var(--accent);border-bottom-color:var(--accent)!important}
+.bc-whisper .bc-dot{opacity:0.30;user-select:none}
+.bc-dock-wrap{display:flex;flex-direction:column;gap:8px}
+.bc-dock{
+  display:flex;align-items:center;justify-content:space-between;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.bc-mic{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;border-radius:9999px!important;
+  border:1px solid rgba(255,255,255,0.14)!important;
+  background:rgba(255,255,255,0.05)!important;color:#fff!important;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.bc-mic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.95;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bc-mic.is-recording{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important;animation:recPulse 1s infinite}
+.bc-go{
+  min-height:38px!important;padding:9px 16px!important;border-radius:9999px!important;
+  font-size:12.5px!important;font-weight:800!important;letter-spacing:-0.01em;
+  display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 8px 22px rgba(245,158,11,0.28);
+}
+.bc-hint{font-size:10.5px;color:rgba(255,255,255,0.34);text-align:center;margin:0}
 
 /* Plus (+) Radial 4 Sub-Bubbles (Express on top; Camera, Text, Mic on bottom) — Rendered in WebGL1 Center Lens Glass! */
 #plus-radial-backdrop{
@@ -1097,9 +1167,9 @@ html.is-standalone-pwa .sheet-scroll{
   <!-- Plus (+) Radial 4 Sub-Bubbles Overlay: Express (Top) + Camera, Text, Mic (Bottom) -->
   <div id="plus-radial-backdrop" class="hidden">
     <div id="radial-anchor" class="radial-anchor">
-      <button type="button" class="radial-sub" data-radial="express" style="--rx:0px;--ry:-124px" aria-label="Express Create Content">
+      <button type="button" class="radial-sub" data-radial="express" style="--rx:0px;--ry:-124px" aria-label="Create Content">
         <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Express</span>
+        <span>Create</span>
       </button>
       <button type="button" class="radial-sub" data-radial="photo" style="--rx:-104px;--ry:84px" aria-label="Camera Idea">
         <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -2664,7 +2734,7 @@ function animateHoneycomb(now){
     const scBase = 0.42 + 0.58 * easeOutCubic(homeRadialMix);
     const opR = easeOutCubic(Math.min(1, homeRadialMix * 1.35));
     const subSpecs = [
-      { id:'express', iconKey:'rad_express', label:'Express', dx:0,    dy:-124, r:48 },
+      { id:'express', iconKey:'rad_express', label:'Create',  dx:0,    dy:-124, r:48 },
       { id:'photo',   iconKey:'rad_photo',   label:'Camera',  dx:-104, dy:84,   r:45 },
       { id:'text',    iconKey:'rad_text',    label:'Text',    dx:0,    dy:126,  r:45 },
       { id:'voice',   iconKey:'rad_voice',   label:'Mic',     dx:104,  dy:84,   r:45 }
@@ -2769,6 +2839,7 @@ window.addEventListener('pointercancel', endHomePointer);
 
 const doRecenterHome = () => {
   if(homeRadialOpen){ closePlusRadial(); return; }
+  if(plusPopupOpen){ closePlusPopup(); return; }
   if(homeEditMode){ exitHomeEditMode(); return; }
   const ro = $('#read-overlay');
   if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
@@ -2834,6 +2905,8 @@ function openPlusPopup(mode='idea', initialText=''){
   captureMode = mode;
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
+  $('#plus-popup-backdrop').classList.remove('is-blank-canvas');
+  $('#plus-popup-card').classList.remove('is-blank-canvas');
   scheduleHoneycomb();
   syncViewportHeight();
   renderPlusPopup(initialText);
@@ -2844,6 +2917,8 @@ function openVoiceQuickPopup(){
   captureMode = 'idea';
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
+  $('#plus-popup-backdrop').classList.remove('is-blank-canvas');
+  $('#plus-popup-card').classList.remove('is-blank-canvas');
   scheduleHoneycomb();
   syncViewportHeight();
   $('#plus-popup-card').innerHTML = `
@@ -2868,43 +2943,55 @@ function openVoiceQuickPopup(){
   $('#plus-popup-backdrop').classList.remove('hidden');
   setTimeout(()=>{ if(!isRecording) toggleMicCapture(); }, 180);
 }
+let bcState = { plat:'TikTok', dur:'30s', style:'On Camera', isReview:false };
 function openExpressPopup(){
   const hp = space.humbaprint || {};
   const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
-  const defDur = hp.defaultDuration || '30s';
-  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'On Camera');
+  const defDur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
+  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
+  bcState = { plat: defPlat, dur: defDur, style: defStyle, isReview: false };
   plusPopupOpen = true;
   document.documentElement.classList.add('is-plus-open');
   scheduleHoneycomb();
   syncViewportHeight();
-  $('#plus-popup-card').innerHTML = `
-    <div class="row-between">
-      <div>
-        <p class="eyebrow">+HUMBA · EXPRESS</p>
-        <h3 style="margin:3px 0 0;font-size:17px;font-weight:800">Create Content Now</h3>
+  const bd = $('#plus-popup-backdrop');
+  const card = $('#plus-popup-card');
+  bd.classList.add('is-blank-canvas');
+  card.classList.add('is-blank-canvas');
+  card.innerHTML = `
+    <p class="bc-kicker">Create · 5 Hooks First</p>
+    <div class="bc-canvas">
+      <textarea id="exp-raw" class="bc-prompt" placeholder="What are we creating today?"></textarea>
+      <div class="bc-whisper">
+        <span>for</span>
+        <button type="button" data-act="bc-cycle" data-k="plat">${esc(bcState.plat)}</button>
+        <span class="bc-dot">·</span>
+        <button type="button" data-act="bc-cycle" data-k="dur">${esc(bcState.dur)}</button>
+        <span class="bc-dot">·</span>
+        <button type="button" data-act="bc-cycle" data-k="style">${esc(bcState.style)}</button>
+        <span class="bc-dot">·</span>
+        <button type="button" data-act="bc-toggle-rev">Story</button>
       </div>
-      <button type="button" class="close-circle" data-act="close-plus-popup" aria-label="Close">✕</button>
     </div>
-    <p class="sub" style="margin:6px 0 10px">Skip saving for later — drop your topic or story and generate a ready-to-shoot script immediately.</p>
-    <div style="display:flex;gap:8px;align-items:flex-start">
-      <textarea id="exp-raw" rows="3" placeholder="What content are we creating right now? Topic, story, or product…" style="flex:1"></textarea>
-      <button type="button" id="exp-mic-btn" class="close-circle" style="width:42px!important;height:42px!important;flex-shrink:0" data-act="toggle-express-mic" aria-label="Speak topic">
-        <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-      </button>
+    <div class="bc-dock-wrap">
+      <div class="bc-dock">
+        <button type="button" id="exp-mic-btn" class="bc-mic ${isRecording?'is-recording':''}" data-act="toggle-express-mic" aria-label="Speak topic">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button type="button" class="primary bc-go" data-act="run-express-create">Generate Hooks →</button>
+      </div>
+      <p class="bc-hint">Tap any underlined word above to switch</p>
     </div>
-    <div class="grid-3" style="margin:10px 0">
-      <select id="exp-platform" style="min-height:38px;padding:7px 8px;font-size:12px">${SOCIAL_PLATFORMS.map(pl=>`<option value="${pl}" ${pl===defPlat?'selected':''}>${pl}</option>`).join('')}</select>
-      <select id="exp-dur" style="min-height:38px;padding:7px 8px;font-size:12px">${['15s','30s','60s','90s+'].map(d=>`<option value="${d}" ${d===defDur?'selected':''}>${d}</option>`).join('')}</select>
-      <select id="exp-style" style="min-height:38px;padding:7px 8px;font-size:12px">${['On Camera','Voiceovers','Visual + Text'].map(s=>`<option value="${s}" ${s===defStyle?'selected':''}>${s}</option>`).join('')}</select>
-    </div>
-    <label class="review-check-pill"><input type="checkbox" id="exp-review"><span>Product / Service Review</span></label>
-    <button type="button" class="primary" style="width:100%;margin-top:10px" data-act="run-express-create">⚡ Create Content Now</button>
   `;
-  $('#plus-popup-backdrop').classList.remove('hidden');
+  bd.classList.remove('hidden');
 }
 function closePlusPopup(){
   if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
-  $('#plus-popup-backdrop').classList.add('hidden');
+  const bd = $('#plus-popup-backdrop');
+  const card = $('#plus-popup-card');
+  bd.classList.add('hidden');
+  bd.classList.remove('is-blank-canvas');
+  card.classList.remove('is-blank-canvas');
   plusPopupOpen = false;
   document.documentElement.classList.remove('is-plus-open');
   scheduleHoneycomb();
@@ -6348,7 +6435,7 @@ function renderSheet(){
           <div class="row" style="margin-top:4px">
             <button type="button" class="btn-danger-soft" style="flex:0 0 auto;padding:9px 12px" data-act="delete-item" aria-label="Delete idea">Delete</button>
             <button type="button" style="flex:1" data-act="idea-stage" data-val="direction">Input More Data</button>
-            <button type="button" class="primary" style="flex:1" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'⚡ Express Script'}</button>
+            <button type="button" class="primary" style="flex:1" data-act="run-hooks" ${aiBusy?'disabled':''}>${aiBusy?'Generating…':'⚡ Create Script'}</button>
           </div>
         </div>
       ` : ideaStageTab==='direction' ? `
@@ -6479,7 +6566,7 @@ function renderSheet(){
       ey.textContent = 'ON-SET SHOTLIST';
       ti.textContent = 'Shoot';
       if(!space.items.length){
-        body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Vault yet. Create &amp; finish a script in <strong>Vault</strong> or <strong>Express</strong> first.</p></div>`;
+        body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Vault yet. Create &amp; finish a script in <strong>Vault</strong> or <strong>Create</strong> first.</p></div>`;
       } else {
         body.innerHTML = space.items.map((x, idx) => {
           const isReady = Boolean(x.hook || x.body);
@@ -7251,14 +7338,35 @@ document.addEventListener('click', async e=>{
   }
   if(act==='toggle-mic'){ toggleMicCapture('#cap-raw','#mic-capture-btn'); return; }
   if(act==='toggle-express-mic'){ toggleMicCapture('#exp-raw','#exp-mic-btn'); return; }
+  if(act==='bc-cycle'){
+    const k = el.dataset.k;
+    const maps = {
+      plat:  SOCIAL_PLATFORMS,
+      dur:   ['15s','30s','60s','90s+'],
+      style: ['On Camera','Voiceovers','Visual + Text']
+    };
+    const arr = maps[k];
+    if(arr){
+      const curIdx = Math.max(0, arr.indexOf(bcState[k]));
+      bcState[k] = arr[(curIdx + 1) % arr.length];
+      el.textContent = bcState[k];
+    }
+    return;
+  }
+  if(act==='bc-toggle-rev'){
+    bcState.isReview = !bcState.isReview;
+    el.classList.toggle('is-on', bcState.isReview);
+    el.textContent = bcState.isReview ? 'Review ✓' : 'Story';
+    return;
+  }
   if(act==='run-express-create'){
     const raw = $('#exp-raw')?.value.trim();
     if(!raw){ toast('Type or speak what content you want to create.'); return; }
     if(aiBusy){ toast('AI is currently generating…'); return; }
-    const platform = $('#exp-platform')?.value || 'TikTok';
-    const targetDuration = $('#exp-dur')?.value || '30s';
-    const videoStyle = $('#exp-style')?.value || 'On Camera';
-    const isReview = Boolean($('#exp-review')?.checked);
+    const platform = $('#exp-platform')?.value || bcState.plat || 'TikTok';
+    const targetDuration = $('#exp-dur')?.value || bcState.dur || '30s';
+    const videoStyle = $('#exp-style')?.value || bcState.style || 'On Camera';
+    const isReview = $('#exp-review') ? Boolean($('#exp-review').checked) : Boolean(bcState.isReview);
     const item = createItem({ raw, mode:'idea', platform, isReview });
     item.targetDuration = targetDuration;
     item.videoStyle = videoStyle;
