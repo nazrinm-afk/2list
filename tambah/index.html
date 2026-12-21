@@ -320,14 +320,15 @@ html.is-home-gl .s-bubble .b-badge{
 
 /* Floating Center Liquid Glass Popup for Plus (+) — No Auto-Keyboard, Keyboard-Safe */
 #plus-popup-backdrop{
-  position:fixed;top:0;left:0;right:0;height:var(--vv-h,100dvh);
+  position:fixed;inset:0;width:100%;height:100dvh;min-height:100vh;
   z-index:60;
   display:flex;align-items:center;justify-content:center;
   padding:max(calc(env(safe-area-inset-top,0px) + 14px), 16px) 16px max(calc(env(safe-area-inset-bottom,0px) + 14px), 16px);
   background:rgba(7,9,13,0.58);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
-  transition:opacity .2s ease, height .16s ease;
+  overscroll-behavior:none;
+  transition:opacity .2s ease, padding-bottom .22s cubic-bezier(0.22,1,0.36,1);
 }
 #plus-popup-backdrop.hidden{display:none!important}
 .plus-popup-card{
@@ -418,7 +419,16 @@ html.is-standalone-pwa .plus-popup-card.is-blank-canvas{
   backdrop-filter:blur(6px);
   -webkit-backdrop-filter:blur(6px);
 }
+html.is-kb-open #plus-popup-backdrop.is-glass-orb{
+  align-items:flex-end;
+  padding-top:calc(max(env(safe-area-inset-top,0px), 54px) + 56px);
+  padding-bottom:calc(var(--kb-h, 0px) + 18px);
+}
+html.is-kb-open .plus-popup-card.is-blank-canvas{
+  padding-bottom:calc(var(--kb-h, 0px) + 14px);
+}
 .plus-popup-card.is-glass-orb{
+  transition:transform .22s cubic-bezier(0.22,1,0.36,1);
   max-width:368px;border-radius:36px;padding:24px 22px 20px;border:none;gap:16px;
   background:linear-gradient(155deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.03) 50%, rgba(245,158,11,0.06) 100%);
   backdrop-filter:blur(34px) saturate(190%);
@@ -2936,9 +2946,22 @@ $('#recenter-btn').addEventListener('click', doRecenterHome);
 $('#home-logo-btn')?.addEventListener('click', doRecenterHome);
 
 /* === Keyboard-Safe Visual Viewport Sync for Floating Center Popup === */
+let fullViewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 function syncViewportHeight(){
-  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  document.documentElement.style.setProperty('--vv-h', `${Math.round(h)}px`);
+  const vv = window.visualViewport;
+  const winH = window.innerHeight || document.documentElement.clientHeight || 0;
+  const visH = vv ? vv.height : winH;
+  if(Math.max(winH, visH) > fullViewportH || (vv && Math.abs(winH - visH) < 40)){
+    fullViewportH = Math.max(winH, visH);
+  }
+  const rawKb = Math.max(0, Math.round(Math.max(winH, fullViewportH) - visH));
+  const kbH = rawKb > 90 ? rawKb : 0;
+  document.documentElement.style.setProperty('--vv-h', `${Math.round(visH)}px`);
+  document.documentElement.style.setProperty('--kb-h', `${kbH}px`);
+  document.documentElement.classList.toggle('is-kb-open', kbH > 0);
+  if(plusPopupOpen && (window.scrollY > 0 || (vv && vv.offsetTop > 0))){
+    window.scrollTo(0, 0);
+  }
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', syncViewportHeight);
@@ -3075,11 +3098,16 @@ function closePlusPopup(){
   bd.classList.remove('is-blank-canvas', 'is-glass-orb');
   card.classList.remove('is-blank-canvas', 'is-glass-orb');
   plusPopupOpen = false;
-  document.documentElement.classList.remove('is-plus-open');
+  document.documentElement.classList.remove('is-plus-open', 'is-kb-open');
+  document.documentElement.style.setProperty('--kb-h', '0px');
   scheduleHoneycomb();
 }
 $('#plus-popup-backdrop').addEventListener('click', e=>{
   if(e.target.id === 'plus-popup-backdrop') closePlusPopup();
+});
+$('#plus-popup-backdrop').addEventListener('focusin', ()=>{
+  setTimeout(()=>{ if(plusPopupOpen){ window.scrollTo(0, 0); syncViewportHeight(); } }, 60);
+  setTimeout(()=>{ if(plusPopupOpen){ window.scrollTo(0, 0); syncViewportHeight(); } }, 300);
 });
 
 /* === Plus (+) Radial 4 Sub-Bubbles: Express (Top) + Camera, Text, Mic (Bottom) === */
