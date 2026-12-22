@@ -75,6 +75,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 .hp-incomplete-note.hidden,
 html.is-in-menu .hp-incomplete-note,
 html.is-plus-open .hp-incomplete-note,
+html.is-cue-deck-open .hp-incomplete-note,
 html.is-edit-mode .hp-incomplete-note{opacity:0;pointer-events:none;visibility:hidden}
 .top-logo-btn{
   pointer-events:auto;
@@ -96,6 +97,7 @@ html.is-edit-mode .hp-incomplete-note{opacity:0;pointer-events:none;visibility:h
 }
 html.is-in-menu .top-logo-btn .top-logo-plus,
 html.is-edit-mode .top-logo-btn .top-logo-plus,
+html.is-cue-deck-open .top-logo-btn .top-logo-plus,
 html.is-plus-open .top-logo-btn .top-logo-plus{
   transform:rotate(45deg);
 }
@@ -667,7 +669,7 @@ html.is-standalone-pwa .sheet-scroll{
 .read-body.sz-normal .read-text{font-size:17px}
 .read-body.sz-large .read-text{font-size:22px}
 .read-body.sz-xl .read-text{font-size:28px;line-height:1.5}
-.read-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+.read-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 18px max(calc(env(safe-area-inset-bottom,0px) + 66px), 70px);border-top:1px solid var(--line);background:var(--paper)}
 
 /* 30-Day AI Content Calendar inside Plan */
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -1232,6 +1234,463 @@ html.is-standalone-pwa .sheet-scroll{
 
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* === 4-Tier Swipeable Solid-Amber Cue Card Deck (Locked CARD_SIZE: 332×468, Rad 28, Y -8, Pad 24) === */
+#cue-deck-overlay{
+  --cd-w:min(332px, calc(100vw - 36px));
+  --cd-h:min(468px, calc(100dvh - 220px));
+  --cd-rad:28px;
+  --cd-y:-8px;
+  --cd-pad:24px;
+  position:fixed;inset:0;width:100%;height:100dvh;min-height:100vh;
+  z-index:65;background:#090708;overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  transition:background .36s ease;
+}
+#cue-deck-overlay.hidden{display:none!important}
+#cue-deck-overlay.is-home-visible{background:transparent!important}
+#cue-deck-overlay::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 24%, rgba(245,158,11,0.12) 0%, rgba(12,9,10,0) 60%);
+  opacity:1;transition:opacity .52s ease;
+}
+#cue-deck-overlay.is-frameless::before,
+#cue-deck-overlay.is-shrinking::before,
+#cue-deck-overlay.is-tracing::before,
+#cue-deck-overlay.is-home-visible::before{opacity:0}
+.cd-emerge-flash{
+  position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 62%, rgba(245,158,11,0.46) 0%, rgba(245,158,11,0.15) 36%, rgba(9,7,8,0) 72%);
+}
+.cd-emerge-flash.is-flashing{animation:cdEmergeFlash .76s cubic-bezier(0.18,1,0.32,1) forwards}
+@keyframes cdEmergeFlash{
+  0%{opacity:0;transform:scale(0.68)}
+  28%{opacity:1;transform:scale(1.04)}
+  100%{opacity:0;transform:scale(1.22)}
+}
+.cd-chrome-top{
+  position:absolute;top:max(calc(env(safe-area-inset-top,0px) + 12px), 16px);left:0;right:0;height:40px;z-index:26;
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+  pointer-events:none;
+  transition:opacity .38s ease, transform .38s cubic-bezier(0.22,1,0.36,1);
+}
+#cue-deck-overlay.is-frameless .cd-chrome-top,
+#cue-deck-overlay.is-shrinking .cd-chrome-top,
+#cue-deck-overlay.is-tracing .cd-chrome-top,
+#cue-deck-overlay.is-saving .cd-chrome-top,
+#cue-deck-overlay.is-home-visible .cd-chrome-top{
+  opacity:0;transform:translateY(-8px);pointer-events:none;
+}
+.cd-back-lbl{
+  font-size:11px;font-weight:750;letter-spacing:0.06em;text-transform:uppercase;
+  color:rgba(255,255,255,0.44);max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cd-dots-bar{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.cd-dot{
+  width:7px!important;height:7px!important;min-width:7px!important;min-height:7px!important;
+  border-radius:999px!important;border:none!important;padding:0!important;cursor:pointer;
+  background:rgba(255,255,255,0.20)!important;transition:all .24s cubic-bezier(0.22,1,0.36,1);
+}
+.cd-dot.is-done{background:rgba(245,158,11,0.55)!important}
+.cd-dot.is-active{width:22px!important;background:var(--accent)!important;box-shadow:0 0 12px rgba(245,158,11,0.45)}
+.cd-read-chip{
+  pointer-events:none;border:none!important;border-radius:999px!important;padding:5px 12px!important;min-height:28px!important;
+  cursor:pointer;background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;color:var(--accent-ink)!important;
+  font-family:inherit;font-size:11px;font-weight:800;opacity:0;transition:opacity .22s ease;
+}
+.cd-read-chip.is-shown{opacity:1;pointer-events:auto}
+
+.cd-viewport{
+  position:absolute;top:max(calc(env(safe-area-inset-top,0px) + 56px), 60px);left:0;right:0;
+  bottom:max(calc(env(safe-area-inset-bottom,0px) + 64px), 68px);z-index:10;
+  touch-action:pan-y;overflow:hidden;perspective:1200px;
+}
+#cue-deck-overlay.is-frameless .cd-viewport,
+#cue-deck-overlay.is-home-visible .cd-viewport{overflow:visible}
+#cue-deck-overlay.is-frameless .cd-tier-card:not(#cd-card-0),
+#cue-deck-overlay.is-shrinking .cd-tier-card:not(#cd-card-0),
+#cue-deck-overlay.is-tracing .cd-tier-card:not(#cd-card-0){opacity:0!important;pointer-events:none!important}
+.cd-stack{
+  position:absolute;inset:0;transform-origin:50% calc(50% + var(--cd-y));
+}
+.cd-stack.is-flip-active{
+  transform-style:preserve-3d;
+  transition:transform .54s cubic-bezier(0.22,1,0.36,1);
+}
+.cd-stack.is-flip-active .cd-tier-card{
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.cd-stack.is-flipped{transform:rotateY(180deg)}
+.cd-stack.is-collapsed-stack .cd-tier-card{
+  opacity:0!important;transition:opacity .20s ease!important;
+}
+.cd-stack.is-flying{
+  transition:transform .49s cubic-bezier(0.32,0,0.22,1), opacity .46s ease!important;
+}
+.cd-tier-card{
+  position:absolute;
+  top:calc(50% + var(--cd-y));left:50%;
+  width:var(--cd-w);height:var(--cd-h);
+  margin-left:calc(var(--cd-w) * -0.5);
+  margin-top:calc(var(--cd-h) * -0.5);
+  border-radius:var(--cd-rad);
+  background:var(--accent);
+  border:1px solid rgba(253,230,138,0.45);
+  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
+  display:flex;flex-direction:column;overflow:hidden;
+  will-change:transform, opacity;
+  transform-origin:50% 88%;
+}
+.cd-tier-card.is-anim{
+  transition:transform .38s cubic-bezier(0.22,1,0.36,1), opacity .34s ease, filter .34s ease;
+}
+.cd-tier-card.is-rush-back{
+  opacity:1!important;pointer-events:none!important;
+  animation:cdRushWobble .42s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes cdRushWobble{
+  0%{transform:translate3d(-112%, 0, 0) rotate(-9deg);opacity:0.92}
+  52%{transform:translate3d(16px, -3px, 0) rotate(3.6deg);opacity:1}
+  76%{transform:translate3d(-8px, 2px, 0) rotate(-2.2deg);opacity:1}
+  100%{transform:translate3d(var(--settle-x, 0px), 0, 0) rotate(var(--settle-rot, 0deg));opacity:1}
+}
+
+/* Back Face Card (Simultaneous Flip + Collapse to ~1/5 height) */
+.cd-back-card{
+  --mini-h:max(104px, calc(var(--cd-h) * 0.22));
+  position:absolute;
+  top:calc(50% + var(--cd-y));left:50%;
+  width:var(--cd-w);height:var(--cd-h);
+  margin-left:calc(var(--cd-w) * -0.5);
+  margin-top:calc(var(--cd-h) * -0.5);
+  border-radius:var(--cd-rad);
+  background:var(--accent);
+  border:1px solid rgba(253,230,138,0.45);
+  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
+  transform:rotateY(180deg);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow:hidden;pointer-events:none;opacity:0;
+  transition:
+    height .54s cubic-bezier(0.22,1,0.36,1),
+    margin-top .54s cubic-bezier(0.22,1,0.36,1),
+    border-radius .54s cubic-bezier(0.22,1,0.36,1);
+}
+.cd-stack.is-flip-active .cd-back-card{opacity:1}
+.cd-back-card.is-collapsed{
+  height:var(--mini-h);
+  margin-top:calc(var(--mini-h) * -0.5);
+  border-radius:22px;
+}
+.cd-save-msg-view{
+  position:absolute;inset:0;padding:16px 20px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  color:#ffffff;text-align:center;opacity:0;transform:scale(0.92);
+  transition:opacity .22s ease, transform .24s ease;
+}
+.cd-back-card.is-show-saved .cd-save-msg-view{opacity:1;transform:scale(1)}
+.cd-save-check-ring{
+  width:34px;height:34px;border-radius:999px;flex-shrink:0;
+  background:rgba(26,16,4,0.16);
+  display:flex;align-items:center;justify-content:center;
+}
+.cd-save-check-ring svg{width:18px;height:18px;stroke:#ffffff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cd-save-msg-title{font-size:17px;font-weight:850;letter-spacing:-0.02em;margin:0;text-shadow:0 1px 2px rgba(26,16,4,0.16)}
+.cd-mini-view{
+  position:absolute;inset:0;padding:18px 20px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .24s ease, transform .26s cubic-bezier(0.22,1,0.36,1);
+}
+.cd-back-card.is-show-mini .cd-mini-view{opacity:1;transform:translateY(0)}
+.cd-vm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cd-vm-title{margin:0;font-size:17px;font-weight:850;line-height:1.15;letter-spacing:-0.02em;color:#ffffff;text-shadow:0 1px 2px rgba(26,16,4,0.16);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd-vm-date{flex-shrink:0;font-size:11px;font-weight:750;color:rgba(26,16,4,0.68);padding-top:3px;white-space:nowrap}
+.cd-vm-meta{margin:0;font-size:12.5px;font-weight:700;color:#140c03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Card 1 (Pixel-locked frameless input -> traced solid amber card) */
+#cd-card-0{
+  background:transparent;border:none;box-shadow:none;overflow:visible;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.cd-c1-compact{
+  position:relative;width:100%;height:100%;
+  padding:calc(var(--cd-pad) + 56px) var(--cd-pad) 44px;
+  border-radius:var(--cd-rad);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.cd-c1-inner{
+  position:relative;z-index:2;width:100%;max-height:100%;
+  display:flex;flex-direction:column;gap:0;
+}
+.cd-emerge-bg{
+  position:absolute;inset:0;border-radius:var(--cd-rad);z-index:0;pointer-events:none;
+  background:var(--accent);
+  border:1px solid rgba(253,230,138,0.45);
+  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
+  opacity:0;clip-path:circle(0% at 50% 0%);
+  transition:clip-path .54s cubic-bezier(0.22,1,0.36,1), opacity .26s ease;
+  will-change:clip-path, opacity;
+}
+#cue-deck-overlay.is-card-filled .cd-emerge-bg{opacity:1;clip-path:circle(155% at 50% 0%)}
+.cd-trace-svg{
+  position:absolute;inset:0;width:100%;height:100%;z-index:4;
+  pointer-events:none;overflow:visible;
+  opacity:0;transition:opacity .32s ease;
+}
+#cue-deck-overlay.is-tracing .cd-trace-svg{opacity:1}
+
+.cd-auto-title-wrap{
+  position:absolute;top:var(--cd-pad);left:var(--cd-pad);right:var(--cd-pad);z-index:3;
+  height:48px;opacity:0;overflow:hidden;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.cd-auto-title-wrap.is-shown{opacity:1;pointer-events:auto}
+.cd-auto-title{
+  width:100%!important;height:48px!important;min-height:48px!important;
+  border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
+  resize:none!important;padding:0!important;margin:0!important;border-radius:0!important;
+  color:#ffffff!important;font-family:inherit;font-size:20px!important;font-weight:850!important;
+  line-height:1.18!important;letter-spacing:-0.025em;caret-color:#140c03;overflow:hidden;
+  text-shadow:0 1px 2px rgba(26,16,4,0.16);
+  user-select:text;-webkit-user-select:text;
+}
+.cd-auto-title:focus{outline:none!important;border:none!important}
+.cd-prompt{
+  width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
+  resize:none!important;padding:0!important;margin:0!important;border-radius:0!important;
+  color:#f7f4f0;font-family:inherit;font-size:25px;font-weight:750;line-height:1.25;
+  letter-spacing:-0.03em;min-height:84px;
+  overflow-x:hidden;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  caret-color:var(--accent);
+  user-select:text;-webkit-user-select:text;transition:font-size .14s ease, color .32s ease;
+}
+.cd-prompt:focus{outline:none!important;border:none!important}
+.cd-prompt::-webkit-scrollbar{width:0;height:0;display:none}
+.cd-prompt.is-scrollable{overflow-y:auto}
+.cd-prompt::placeholder{color:rgba(255,255,255,0.24);font-weight:650}
+.cd-whisper{
+  flex-shrink:0;margin-top:10px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,0.12);
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+  font-size:13px;font-weight:600;color:rgba(255,255,255,0.50);
+  transition:color .32s ease, border-color .32s ease;
+}
+.cd-whisper button{
+  border:none!important;border-bottom:1px solid rgba(255,255,255,0.24)!important;border-radius:0!important;
+  background:transparent!important;padding:2px 0!important;min-height:0!important;
+  color:rgba(255,255,255,0.92)!important;font-family:inherit;font-size:13px!important;font-weight:700!important;cursor:pointer;
+}
+.cd-whisper button.is-on{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+.cd-whisper .cd-dot-sep{opacity:0.32}
+
+/* Dark high-contrast ink once solid amber fills Card 1 */
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt{color:#140c03;caret-color:#140c03}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt::placeholder{color:rgba(26,16,4,0.42)}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper{color:rgba(26,16,4,0.62);border-top-color:rgba(26,16,4,0.16)}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper button{color:#140c03!important;border-bottom-color:rgba(26,16,4,0.38)!important}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper .cd-dot-sep{opacity:0.45}
+
+/* Uniform Headers & 40px Flush Footers across all 4 cards */
+.cd-kicker-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-shrink:0;
+  padding:var(--cd-pad) var(--cd-pad) 0;
+  min-height:calc(var(--cd-pad) + 46px);
+}
+.cd-hdr-title{
+  width:100%;margin:0;padding:0;
+  font-size:20px;font-weight:850;line-height:1.18;letter-spacing:-0.025em;
+  color:#ffffff;text-shadow:0 1px 2px rgba(26,16,4,0.16);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cd-hdr-icon-btn{
+  flex-shrink:0;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+  border-radius:999px!important;padding:0!important;
+  border:1px solid rgba(26,16,4,0.20)!important;background:rgba(26,16,4,0.10)!important;color:#140c03!important;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.cd-hdr-icon-btn:active{transform:scale(0.9) rotate(45deg);background:rgba(26,16,4,0.22)!important}
+.cd-hdr-icon-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cd-card-scroll{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:14px var(--cd-pad) 16px;
+  display:flex;flex-direction:column;gap:13px;
+  -webkit-overflow-scrolling:touch;
+}
+.cd-card-scroll::-webkit-scrollbar{width:0;height:0}
+.cd-card-foot{
+  position:relative;flex-shrink:0;z-index:5;
+  height:40px;padding:0 var(--cd-pad);
+  border-top:1px solid rgba(26,16,4,0.12);
+  background:rgba(26,16,4,0.08);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#cd-card-0 .cd-c1-foot{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  height:40px;padding:0 var(--cd-pad);
+  border-bottom-left-radius:var(--cd-rad);
+  border-bottom-right-radius:var(--cd-rad);
+  border-top:1px solid rgba(26,16,4,0.12);
+  background:rgba(26,16,4,0.08);
+  display:flex;align-items:center;justify-content:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-c1-foot{opacity:1;pointer-events:auto}
+.cd-swipe-cue{
+  font-size:11.5px;font-weight:750;color:rgba(26,16,4,0.62);
+  display:inline-flex;align-items:center;gap:5px;pointer-events:none;
+  transition:color .2s ease, opacity .22s ease;
+}
+.cd-swipe-cue.is-ready{color:#140c03;animation:cdNudgeLeft 1.9s ease-in-out infinite}
+#cd-cue-1{opacity:0;pointer-events:none}
+#cd-cue-1.is-revealed{opacity:1}
+@keyframes cdNudgeLeft{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+
+/* Outer Card 1 Dock (Mic + Round Bullet Toggle + Start) */
+.cd-outer-foot{
+  position:absolute;left:0;right:0;bottom:max(calc(env(safe-area-inset-bottom,0px) + 64px), 68px);z-index:25;
+  padding:12px 24px 6px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  pointer-events:none;transition:opacity .22s ease;
+}
+.cd-outer-foot > *{pointer-events:auto}
+#cue-deck-overlay.is-not-c1 .cd-outer-foot{opacity:0;pointer-events:none}
+#cue-deck-overlay.is-not-c1 .cd-outer-foot > *{pointer-events:none}
+#cue-deck-overlay.is-frameless .cd-outer-foot{border-top:1px solid rgba(255,255,255,0.08)}
+.cd-tool-group{display:inline-flex;align-items:center;gap:8px}
+.cd-tool-btn{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  border-radius:999px!important;padding:0!important;
+  border:1px solid rgba(255,255,255,0.16)!important;background:rgba(255,255,255,0.06)!important;color:#fff!important;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:opacity .22s ease, transform .22s cubic-bezier(0.22,1,0.36,1), background .18s ease, border-color .18s ease, color .18s ease;
+}
+.cd-tool-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cd-tool-btn.is-on{
+  background:rgba(245,158,11,0.20)!important;border-color:rgba(245,158,11,0.72)!important;color:var(--accent-hi)!important;
+  box-shadow:0 0 14px rgba(245,158,11,0.28);
+}
+.cd-tool-btn.is-recording{
+  background:rgba(248,113,113,0.22)!important;border-color:#fca5a5!important;color:#fecaca!important;
+  animation:cdMicPulse 1.1s ease-in-out infinite;
+}
+@keyframes cdMicPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+#cue-deck-overlay.is-shrinking .cd-tool-btn,
+#cue-deck-overlay.is-tracing .cd-tool-btn,
+#cue-deck-overlay.is-card-filled .cd-tool-btn{opacity:0;transform:scale(0.82);pointer-events:none}
+#cue-deck-overlay.is-editing-prompt .cd-tool-btn{opacity:1;transform:scale(1);pointer-events:auto}
+.cd-start-btn{
+  border:none!important;border-radius:9999px!important;padding:10px 22px!important;min-height:42px!important;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;color:var(--accent-ink)!important;
+  font-family:inherit;font-size:13.5px!important;font-weight:850!important;letter-spacing:-0.01em;
+  box-shadow:0 10px 24px rgba(245,158,11,0.32);
+  display:none;align-items:center;gap:6px;
+}
+#cue-deck-overlay.is-frameless .cd-start-btn{display:inline-flex}
+#cue-deck-overlay.is-saving .cd-outer-foot,
+#cue-deck-overlay.is-home-visible .cd-outer-foot{opacity:0;pointer-events:none}
+
+/* Card 2 — Controls Inside Solid Amber Card */
+.cd-field-lbl{
+  font-size:10.5px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;
+  color:rgba(26,16,4,0.62);margin:0 0 6px;display:block;
+}
+.cd-pill-seg{
+  display:flex;background:rgba(26,16,4,0.11);border-radius:12px;padding:3px;gap:3px;flex-wrap:nowrap;
+}
+.cd-pill-seg button{
+  flex:1;min-width:0;border:none!important;border-radius:9px!important;padding:8px 4px!important;min-height:34px!important;
+  background:transparent!important;color:rgba(26,16,4,0.78)!important;
+  font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s ease;
+}
+.cd-pill-seg button.is-on{
+  background:#1a1004!important;color:#fde68a!important;box-shadow:0 2px 8px rgba(0,0,0,0.24);
+}
+.cd-review-sec{
+  display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(26,16,4,0.14);
+}
+.cd-clean-input{
+  width:100%!important;border:1px solid rgba(26,16,4,0.18)!important;border-radius:12px!important;
+  background:rgba(26,16,4,0.09)!important;color:#140c03!important;font-family:inherit;font-size:13.5px!important;
+  padding:9px 12px!important;outline:none;user-select:text;-webkit-user-select:text;
+}
+.cd-clean-input::placeholder{color:rgba(26,16,4,0.45)}
+.cd-clean-input:focus{border-color:#1a1004!important;outline:none!important}
+.cd-chip-pair{display:flex;gap:8px}
+.cd-chip-btn{
+  flex:1;border:1px solid rgba(26,16,4,0.18)!important;border-radius:12px!important;padding:8px 6px!important;min-height:36px!important;
+  background:rgba(26,16,4,0.09)!important;color:#1a1004!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
+}
+.cd-chip-btn.is-on{background:#1a1004!important;border-color:#1a1004!important;color:#fde68a!important}
+
+/* Card 3 — 5 Hooks */
+.cd-hook-card{
+  width:100%;text-align:left;border:1px solid rgba(26,16,4,0.16)!important;border-radius:16px!important;
+  background:rgba(26,16,4,0.09)!important;padding:11px 13px!important;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;gap:4px;transition:all .16s ease;
+}
+.cd-hook-card:active{transform:scale(0.985)}
+.cd-hook-card.is-picked{
+  background:#1a1004!important;border-color:#1a1004!important;box-shadow:0 8px 18px rgba(26,16,4,0.24);
+}
+.cd-hook-meta{display:flex;justify-content:space-between;align-items:center}
+.cd-hook-vibe{font-size:9.5px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;color:rgba(26,16,4,0.58)}
+.cd-hook-card.is-picked .cd-hook-vibe{color:#fde68a}
+.cd-hook-check{font-size:10.5px;font-weight:800;color:#fde68a}
+.cd-hook-txt{font-size:13px;font-weight:650;line-height:1.4;color:#140c03}
+.cd-hook-card.is-picked .cd-hook-txt{color:#fffbeb}
+
+/* Card 4 — Borderless Main Script + Borderless Left Padlocks */
+.cd-script-sec{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid rgba(26,16,4,0.14)}
+.cd-script-sec:last-child{border-bottom:none}
+.cd-script-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.cd-script-hdr .cd-field-lbl{margin:0}
+.cd-script-ta{
+  width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
+  resize:none!important;padding:0!important;margin:0!important;border-radius:0!important;
+  color:#140c03!important;font-family:inherit;font-size:14.5px!important;font-weight:750!important;line-height:1.4!important;
+  user-select:text;-webkit-user-select:text;scrollbar-width:none;overflow:hidden;
+}
+.cd-script-ta::-webkit-scrollbar{display:none}
+.cd-script-line-list{display:flex;flex-direction:column;gap:8px}
+.cd-script-line-row{
+  display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;
+  padding:2px 0;border-radius:0;background:transparent;border:none;
+}
+.cd-script-line-row.is-regen-pulse{animation:cdLinePulse .32s ease}
+@keyframes cdLinePulse{0%{opacity:0.35;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
+.cd-lock-btn{
+  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+  border-radius:0!important;padding:0!important;margin-top:2px;cursor:pointer;
+  border:none!important;background:transparent!important;box-shadow:none!important;
+  color:rgba(26,16,4,0.36)!important;display:inline-flex;align-items:center;justify-content:center;
+}
+.cd-lock-btn.is-locked{color:#140c03!important}
+.cd-lock-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cd-script-line-ta{
+  width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
+  resize:none!important;padding:2px 0 0!important;margin:0!important;border-radius:0!important;
+  color:#140c03!important;font-family:inherit;font-size:13px!important;font-weight:550!important;line-height:1.45!important;
+  scrollbar-width:none;overflow:hidden;user-select:text;-webkit-user-select:text;
+}
+.cd-script-line-ta::-webkit-scrollbar{display:none}
+.cd-save-btn{
+  border:none!important;border-radius:999px!important;padding:5px 16px!important;min-height:28px!important;cursor:pointer;
+  background:#1a1004!important;color:#fde68a!important;font-family:inherit;
+  font-size:11.5px!important;font-weight:850!important;letter-spacing:-0.01em;
+  box-shadow:0 2px 8px rgba(26,16,4,0.22);
+}
+.cd-save-btn:active{transform:scale(0.94)}
+.cd-shimmer-wrap{display:flex;flex-direction:column;gap:11px;padding-top:10px}
+.cd-shimmer-line{
+  height:14px;border-radius:8px;
+  background:linear-gradient(90deg, rgba(26,16,4,0.08) 25%, rgba(26,16,4,0.22) 50%, rgba(26,16,4,0.08) 75%);
+  background-size:200% 100%;animation:cdShimmer 1.1s linear infinite;
+}
+@keyframes cdShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.cd-shimmer-lbl{font-size:12px;font-weight:750;color:#1a1004;margin:2px 0 0}
+.cd-error-box{font-size:12.5px;font-weight:650;color:#450a0a;background:rgba(255,255,255,0.24);border-radius:12px;padding:12px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1327,6 +1786,127 @@ html.is-standalone-pwa .sheet-scroll{
     </div>
   </div>
 
+  <!-- 4-Tier Swipeable Solid-Amber Cue Card Deck (Create & Deck) -->
+  <div id="cue-deck-overlay" class="hidden is-frameless" aria-hidden="true">
+    <div class="cd-emerge-flash" id="cd-emerge-flash" aria-hidden="true"></div>
+    <div class="cd-chrome-top">
+      <span class="cd-back-lbl" id="cd-top-label">Create</span>
+      <div class="cd-dots-bar" id="cd-dots-bar">
+        <button type="button" class="cd-dot is-active" data-cd-go="0" aria-label="Story"></button>
+        <button type="button" class="cd-dot" data-cd-go="1" aria-label="Setup"></button>
+        <button type="button" class="cd-dot" data-cd-go="2" aria-label="Hooks"></button>
+        <button type="button" class="cd-dot" data-cd-go="3" aria-label="Script"></button>
+      </div>
+      <button type="button" class="cd-read-chip" id="cd-read-btn">Read</button>
+    </div>
+
+    <div class="cd-viewport" id="cd-viewport">
+      <div class="cd-stack" id="cd-deck-stack">
+        <!-- Card 1: Frameless input -> traced solid amber card -->
+        <article class="cd-tier-card" data-cd-idx="0" id="cd-card-0">
+          <div class="cd-c1-compact" id="cd-c1-compact">
+            <div class="cd-emerge-bg" aria-hidden="true"></div>
+            <svg class="cd-trace-svg" id="cd-trace-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="cdTraceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fde68a"/>
+                </linearGradient>
+                <filter id="cdDotGlow" x="-120%" y="-120%" width="340%" height="340%">
+                  <feGaussianBlur stdDeviation="3.5" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <path id="cd-trace-glow" fill="none" stroke="rgba(245,158,11,0.45)" stroke-width="4.5" stroke-linecap="round" filter="url(#cdDotGlow)"/>
+              <path id="cd-trace-path" fill="none" stroke="url(#cdTraceGrad)" stroke-width="1.8" stroke-linecap="round"/>
+              <circle id="cd-trace-halo" r="0" fill="rgba(245,158,11,0.34)" filter="url(#cdDotGlow)"/>
+              <circle id="cd-trace-dot" r="0" fill="#fffbeb" filter="url(#cdDotGlow)"/>
+            </svg>
+            <div class="cd-auto-title-wrap" id="cd-title-wrap">
+              <textarea class="cd-auto-title" id="cd-title-in" rows="2" spellcheck="false" aria-label="Card title"></textarea>
+            </div>
+            <div class="cd-c1-inner">
+              <textarea class="cd-prompt" id="cd-story-in" rows="2" spellcheck="false" placeholder="What are we creating today?"></textarea>
+              <div class="cd-whisper" id="cd-c1-whisper"></div>
+            </div>
+            <div class="cd-card-foot cd-c1-foot">
+              <span class="cd-swipe-cue" id="cd-cue-0">Swipe left for Setup ←</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Setup -->
+        <article class="cd-tier-card" data-cd-idx="1" id="cd-card-1">
+          <div class="cd-kicker-row">
+            <p class="cd-hdr-title" data-cd-title></p>
+          </div>
+          <div class="cd-card-scroll" id="cd-c2-body"></div>
+          <div class="cd-card-foot">
+            <span class="cd-swipe-cue">→ Story</span>
+            <span class="cd-swipe-cue" id="cd-cue-1">Next ←</span>
+          </div>
+        </article>
+
+        <!-- Card 3: 5 Hooks -->
+        <article class="cd-tier-card" data-cd-idx="2" id="cd-card-2">
+          <div class="cd-kicker-row">
+            <p class="cd-hdr-title" data-cd-title></p>
+            <button type="button" class="cd-hdr-icon-btn" id="cd-regen-hooks-btn" aria-label="Generate 5 more hooks" title="5 More Hooks">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </button>
+          </div>
+          <div class="cd-card-scroll" id="cd-c3-body"></div>
+          <div class="cd-card-foot">
+            <span class="cd-swipe-cue">→ Setup</span>
+            <span class="cd-swipe-cue" id="cd-cue-2">Pick 1 hook to swipe ←</span>
+          </div>
+        </article>
+
+        <!-- Card 4: Ready Script -->
+        <article class="cd-tier-card" data-cd-idx="3" id="cd-card-3">
+          <div class="cd-kicker-row">
+            <p class="cd-hdr-title" data-cd-title></p>
+          </div>
+          <div class="cd-card-scroll" id="cd-c4-body"></div>
+          <div class="cd-card-foot">
+            <span class="cd-swipe-cue">→ Hooks</span>
+            <button type="button" class="cd-save-btn" id="cd-save-deck-btn">Save</button>
+          </div>
+        </article>
+
+        <!-- Back Face Card for Simultaneous Flip + Collapse Save Animation -->
+        <div class="cd-back-card" id="cd-back-card" aria-hidden="true">
+          <div class="cd-save-msg-view">
+            <span class="cd-save-check-ring">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <p class="cd-save-msg-title">Cue Card Saved</p>
+          </div>
+          <div class="cd-mini-view">
+            <div class="cd-vm-top">
+              <p class="cd-vm-title" id="cd-vm-title"></p>
+              <span class="cd-vm-date" id="cd-vm-date"></span>
+            </div>
+            <p class="cd-vm-meta" id="cd-vm-meta"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-outer-foot">
+      <div class="cd-tool-group">
+        <button type="button" class="cd-tool-btn" id="cd-mic-btn" aria-label="Speak idea">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button type="button" class="cd-tool-btn" id="cd-bullet-btn" aria-label="Bullet points mode" title="Bullet Points">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.4" fill="currentColor" stroke="none"/><line x1="10" y1="7" x2="20" y2="7"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+      <button type="button" class="cd-start-btn" id="cd-start-btn">Start</button>
+    </div>
+  </div>
+
   <!-- Fullscreen Read Mode (Borderless Progressive Fade + Title Inside Body) -->
   <div id="read-overlay" class="hidden">
     <div class="sheet-top-fade" aria-hidden="true"></div>
@@ -1372,7 +1952,7 @@ const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
 
 const BUBBLE_CATALOG = [
   { id:'add',        label:'Add',         group:'core',     pinned:true,  accent:true,  icon:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>` },
-  { id:'ideas',      label:'Vault',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
+  { id:'ideas',      label:'Deck',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>` },
   { id:'shoot',      label:'Shoot',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>` },
   { id:'plan',       label:'Plan',        group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
   { id:'humbaprint', label:'+humbaprint', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>` },
@@ -1584,18 +2164,19 @@ function getHumbaprintProgress(sp = space){
   const pillars = [hasIdentity, hasSoul, hasTarget, hasDna];
   return { done: pillars.filter(Boolean).length, total: 4, pillars };
 }
-function syncHomeIncompleteNote(){
+function syncHomeIncompleteNote(sp){
   const btn = document.getElementById('hp-incomplete-note');
-  if(!btn || typeof space === 'undefined' || !space) return;
-  const { done, total } = getHumbaprintProgress(space);
+  const cur = sp || (typeof window !== 'undefined' && window.__thumbaSpaceReady ? space : null);
+  if(!btn || !cur) return;
+  const { done, total } = getHumbaprintProgress(cur);
   btn.classList.toggle('hidden', done >= total);
 }
 function saveSpace(sp){
   sp.updatedAt = new Date().toISOString();
   localStorage.setItem(STORE_PREFIX + sp.id, JSON.stringify(sp));
   localStorage.setItem(ACTIVE_SPACE_KEY, sp.id);
-  syncHomeIncompleteNote();
-  if(typeof scheduleHoneycomb === 'function' && typeof activeSheet !== 'undefined' && !activeSheet) scheduleHoneycomb();
+  syncHomeIncompleteNote(sp);
+  if(typeof scheduleHoneycomb === 'function' && window.__thumbaSpaceReady && !activeSheet) scheduleHoneycomb();
 }
 function loadSpace(){
   let all = listSpaces();
@@ -1673,6 +2254,8 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
     customReviewPlacement: '',
     tier: 1, // 4-step dots: 1=Story, 2=Setup, 3=5 Hooks, 4=Script
     contentDepth: 'breakdown', // 'straightforward' | 'breakdown' | 'holistic'
+    pointCount: 3,
+    scriptLines: [],
     hookOptions: [], // 5 generated hook options [{vibe, label, text}]
     selectedHook: '',
     selectedHookVibe: '',
@@ -1700,6 +2283,7 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
 
 let space = loadSpace();
 let activeSheet = null;
+window.__thumbaSpaceReady = true;
 let activePlatform = 'All';
 let selectedIdeaId = null;
 let shootSelectedId = null;
@@ -2812,6 +3396,19 @@ function buildHoneycomb(){
     </button>
   ` : `<button type="button" data-cidx="${c.idx}" class="s-bubble" style="opacity:0;pointer-events:none" aria-hidden="true"></button>`).join('');
 
+  layer.querySelectorAll('.s-bubble').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(performance.now() - lastHandledTapT < 600 || movedDist > HOME_DRAG_DEADZONE || plusPopupOpen || homeEditMode || activeSheet) return;
+      const cell = cells[Number(btn.dataset.cidx)];
+      handleHomeBubbleTap(cell);
+    });
+  });
+  const spaceLbl = $('#space-label');
+  if(spaceLbl) spaceLbl.textContent = `· ${space.name}`;
+  if(homeEditMode) renderHomeEditUI();
+  scheduleHoneycomb();
+}
+
 function hitTestHomeBubble(clientX, clientY){
   const stageEl = $('#sphere-stage');
   if(!stageEl) return null;
@@ -2885,19 +3482,6 @@ function handleHomeBubbleTap(cell){
   // 4. Other workspace bubbles: Expand-to-Dominate Page Morph
   clearHomeAutoHide();
   expandBubble(cell);
-}
-
-  layer.querySelectorAll('.s-bubble').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      if(performance.now() - lastHandledTapT < 600 || movedDist > HOME_DRAG_DEADZONE || plusPopupOpen || homeEditMode || activeSheet) return;
-      const cell = cells[Number(btn.dataset.cidx)];
-      handleHomeBubbleTap(cell);
-    });
-  });
-  const spaceLbl = $('#space-label');
-  if(spaceLbl) spaceLbl.textContent = `· ${space.name}`;
-  if(homeEditMode) renderHomeEditUI();
-  scheduleHoneycomb();
 }
 
 let homeRaf = 0;
@@ -3256,13 +3840,14 @@ window.addEventListener('pointerup', endHomePointer);
 window.addEventListener('pointercancel', endHomePointer);
 
 const doRecenterHome = () => {
+  const ro = $('#read-overlay');
+  if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
+  if(typeof cueDeckOpen !== 'undefined' && cueDeckOpen){ closeCueDeck(); return; }
   const popBdEl = $('#plus-popup-backdrop');
   if(popBdEl && !popBdEl.classList.contains('hidden')){ closePlusPopup(); return; }
   if(homeRadialOpen){ closePlusRadial(); return; }
   if(plusPopupOpen){ closePlusPopup(); return; }
   if(homeEditMode){ exitHomeEditMode(); return; }
-  const ro = $('#read-overlay');
-  if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
   if(activeSheet){ closeSheet(); }
   // Wrap to shortest spherical path back to Titik Nol (0, 0 = Main '+' Bubble)
   panX = wrapCoord(panX, PERIOD_X);
@@ -3437,6 +4022,10 @@ function autoSizeCreatePrompt(ta){
   ta.style.height = ta.scrollHeight + 'px';
 }
 function openExpressPopup(){
+  if(typeof openCueDeckCreate === 'function'){
+    openCueDeckCreate();
+    return;
+  }
   if(bcTitleTimer){ clearTimeout(bcTitleTimer); bcTitleTimer = null; }
   bcTitleReqSeq++;
   bcTitleLastText = '';
@@ -3518,6 +4107,1018 @@ function closePlusPopup(){
   }
   scheduleHoneycomb();
 }
+
+/* === 4-Tier Swipeable Solid-Amber Cue Card Deck Controller (Create & Deck) === */
+let cueDeckOpen = false;
+let cdItem = null;
+let cdEntry = 'create'; // 'create' | 'deck'
+let cdCur = 0;
+let cdStarted = false;
+let cdTitleRevealed = false;
+let cdTitleManual = false;
+let cdBulletMode = false;
+let cdDraft = { platform:'TikTok', dur:'30s', style:'On Camera', isReview:false, story:'', title:'' };
+let cdHooksBusy = false, cdScriptBusy = false, cdRegenBusy = false;
+let cdHooksErr = '', cdScriptErr = '';
+let cdTraceRaf = null, cdShrinkTimer = null, cdTitleTimer = null, cdTypeTimer = null, cdAutoAdvTimer = null;
+let cdSaveTimers = [], cdRoRaf = null, cdLastRoW = 0, cdAutoTitleSeq = 0, cdAutoTitleDeb = null;
+
+function cdEls(){
+  return {
+    ov: $('#cue-deck-overlay'),
+    stack: $('#cd-deck-stack'),
+    vp: $('#cd-viewport'),
+    back: $('#cd-back-card'),
+    flash: $('#cd-emerge-flash'),
+    storyIn: $('#cd-story-in'),
+    titleIn: $('#cd-title-in'),
+    titleWrap: $('#cd-title-wrap'),
+    whisper: $('#cd-c1-whisper'),
+    bulletBtn: $('#cd-bullet-btn'),
+    micBtn: $('#cd-mic-btn'),
+    readBtn: $('#cd-read-btn'),
+    topLbl: $('#cd-top-label'),
+    cards: [$('#cd-card-0'), $('#cd-card-1'), $('#cd-card-2'), $('#cd-card-3')],
+    traceSvg: $('#cd-trace-svg'),
+    tracePath: $('#cd-trace-path'),
+    traceGlow: $('#cd-trace-glow'),
+    traceDot: $('#cd-trace-dot'),
+    traceHalo: $('#cd-trace-halo')
+  };
+}
+function cdClearTimers(){
+  if(cdTraceRaf){ cancelAnimationFrame(cdTraceRaf); cdTraceRaf = null; }
+  if(cdShrinkTimer){ clearTimeout(cdShrinkTimer); cdShrinkTimer = null; }
+  if(cdTitleTimer){ clearTimeout(cdTitleTimer); cdTitleTimer = null; }
+  if(cdTypeTimer){ clearTimeout(cdTypeTimer); cdTypeTimer = null; }
+  if(cdAutoAdvTimer){ clearTimeout(cdAutoAdvTimer); cdAutoAdvTimer = null; }
+  if(cdAutoTitleDeb){ clearTimeout(cdAutoTitleDeb); cdAutoTitleDeb = null; }
+  cdSaveTimers.forEach(t => clearTimeout(t));
+  cdSaveTimers = [];
+  cdAutoTitleSeq++;
+}
+function cdGetCardSpec(){
+  const c0 = $('#cd-card-0');
+  const w = c0?.offsetWidth || Math.min(332, window.innerWidth - 36);
+  const h = c0?.offsetHeight || Math.min(468, window.innerHeight - 220);
+  return { w, h, r: 28, pad: 24 };
+}
+function cdBuildRoundedRectPath(w, h, r, pad=1){
+  const cr = Math.max(0, r - pad);
+  const x0 = pad, y0 = pad, x1 = w - pad, y1 = h - pad, mx = w / 2;
+  return [
+    `M ${mx} ${y0}`,
+    `L ${x1 - cr} ${y0}`,
+    `A ${cr} ${cr} 0 0 1 ${x1} ${y0 + cr}`,
+    `L ${x1} ${y1 - cr}`,
+    `A ${cr} ${cr} 0 0 1 ${x1 - cr} ${y1}`,
+    `L ${x0 + cr} ${y1}`,
+    `A ${cr} ${cr} 0 0 1 ${x0} ${y1 - cr}`,
+    `L ${x0} ${y0 + cr}`,
+    `A ${cr} ${cr} 0 0 1 ${x0 + cr} ${y0}`,
+    `L ${mx} ${y0}`
+  ].join(' ');
+}
+function cdEaseInOutCubic(t){
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+}
+function extractSmartTitle(text){
+  const raw = String(text || '').replace(/\r/g, '').trim();
+  if(!raw) return '';
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if(lines.length >= 2){
+    const firstClean = lines[0].replace(/^[•\-*]\s+/, '').trim();
+    const words = firstClean.split(/\s+/).filter(Boolean);
+    if(firstClean && words.length <= 7 && firstClean.length <= 50 && !/[.!?]$/.test(firstClean)){
+      return firstClean;
+    }
+  }
+  const intent = raw.match(/(?:make a video about|video about|talk about|content about|cerita pasal|buat video pasal|video pasal|tentang|pasal)\s+([^.!?\n,]{2,44})/i);
+  if(intent && intent[1]) return intent[1].replace(/\s+/g, ' ').trim();
+  const cleaned = raw.replace(/^[•\-*]\s+/, '')
+    .replace(/^(?:okay|ok|so|um|uh|eh|actually|basically|i want to|i wanna|aku nak|saya nak)[,\s]+/i, '')
+    .trim();
+  return cleaned.split(/\s+/).slice(0, 5).join(' ');
+}
+function cdGetEquippedPersonas(){
+  const hp = space?.humbaprint || {};
+  if(hp.accountType === 'company') return [];
+  const raw = Array.isArray(hp.personas) ? hp.personas : [];
+  return raw.map(pid => PERSONAL_PERSONAS.find(x => x.id === pid)).filter(Boolean);
+}
+function cdAutoFitPrompt(){
+  const { storyIn, whisper } = cdEls();
+  if(!storyIn) return;
+  const spec = cdGetCardSpec();
+  const whisperH = (whisper && whisper.offsetHeight) ? whisper.offsetHeight : 33;
+  const maxH = Math.max(88, spec.h - (spec.pad + 56) - 44 - whisperH - 12);
+  const sizes = [25, 22, 19, 16, 14];
+  for(const sz of sizes){
+    storyIn.style.fontSize = sz + 'px';
+    storyIn.style.height = 'auto';
+    if(storyIn.scrollHeight <= maxH){
+      storyIn.style.height = Math.max(40, storyIn.scrollHeight) + 'px';
+      storyIn.style.overflowY = 'hidden';
+      storyIn.classList.remove('is-scrollable');
+      return;
+    }
+  }
+  storyIn.style.fontSize = '14px';
+  storyIn.style.height = maxH + 'px';
+  storyIn.style.overflowY = 'auto';
+  storyIn.classList.add('is-scrollable');
+}
+function cdSyncTitles(){
+  const label = (cdItem?.title || cdDraft.title || cdItem?.raw || '').trim() || 'Untitled Idea';
+  document.querySelectorAll('[data-cd-title]').forEach(el => { el.textContent = label; });
+}
+function cdStopTitleTyping(fillFull){
+  if(cdTypeTimer){ clearTimeout(cdTypeTimer); cdTypeTimer = null; }
+  const { titleIn } = cdEls();
+  if(fillFull && titleIn) titleIn.value = (cdItem?.title || cdDraft.title || '').trim();
+}
+function cdStartTitleTypewriter(text, thenAutoSwipe){
+  cdStopTitleTyping(false);
+  const { titleWrap, titleIn } = cdEls();
+  const full = String(text || '').trim();
+  if(!full || !titleWrap || !titleIn){
+    if(titleWrap) titleWrap.classList.remove('is-shown');
+    if(thenAutoSwipe) cdScheduleAutoSwipe();
+    return;
+  }
+  titleWrap.classList.add('is-shown');
+  let idx = 0;
+  titleIn.value = '|';
+  const tick = () => {
+    if(!cueDeckOpen || !cdStarted){ cdStopTitleTyping(false); return; }
+    idx++;
+    if(idx >= full.length){
+      titleIn.value = full;
+      cdStopTitleTyping(false);
+      if(thenAutoSwipe) cdScheduleAutoSwipe();
+      return;
+    }
+    titleIn.value = full.slice(0, idx) + '|';
+    cdTypeTimer = setTimeout(tick, 28);
+  };
+  cdTypeTimer = setTimeout(tick, 45);
+}
+function cdScheduleAutoSwipe(){
+  if(cdAutoAdvTimer){ clearTimeout(cdAutoAdvTimer); cdAutoAdvTimer = null; }
+  cdAutoAdvTimer = setTimeout(() => {
+    if(cueDeckOpen && cdStarted && cdCur === 0 && cdEntry === 'create'){
+      cdGoTo(1);
+    }
+  }, 2000);
+}
+function cdRenderWhisper(){
+  const { whisper } = cdEls();
+  if(!whisper) return;
+  const plat = cdItem ? cdItem.platform : cdDraft.platform;
+  const dur = cdItem ? (cdItem.targetDuration || '30s') : cdDraft.dur;
+  const style = cdItem ? (cdItem.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (cdItem.videoStyle || 'On Camera')) : cdDraft.style;
+  const isRev = cdItem ? Boolean(cdItem.isReview || cdItem.hasProduct) : Boolean(cdDraft.isReview);
+  whisper.innerHTML = `
+    <span>for</span>
+    <button type="button" data-cd-cyc="platform">${esc(plat)}</button>
+    <span class="cd-dot-sep">·</span>
+    <button type="button" data-cd-cyc="duration">${esc(dur)}</button>
+    <span class="cd-dot-sep">·</span>
+    <button type="button" data-cd-cyc="style">${esc(style)}</button>
+    <span class="cd-dot-sep">·</span>
+    <button type="button" id="cd-rev-btn" class="${isRev ? 'is-on' : ''}">${isRev ? 'Review ✓' : 'Story'}</button>`;
+  whisper.querySelectorAll('[data-cd-cyc]').forEach(b => {
+    b.addEventListener('click', () => {
+      const k = b.dataset.cdCyc;
+      const maps = {
+        platform: SOCIAL_PLATFORMS,
+        duration: ['15s','30s','60s','90s+'],
+        style: ['On Camera','Voiceovers','Visual + Text']
+      };
+      const arr = maps[k];
+      if(k === 'platform'){
+        const cur = cdItem ? cdItem.platform : cdDraft.platform;
+        const nxt = arr[(arr.indexOf(cur) + 1) % arr.length];
+        if(cdItem){ cdItem.platform = nxt; saveSpace(space); } else cdDraft.platform = nxt;
+      } else if(k === 'duration'){
+        const cur = cdItem ? (cdItem.targetDuration || '30s') : cdDraft.dur;
+        const nxt = arr[(arr.indexOf(cur) + 1) % arr.length];
+        if(cdItem){ cdItem.targetDuration = nxt; saveSpace(space); } else cdDraft.dur = nxt;
+      } else if(k === 'style'){
+        const cur = cdItem ? (cdItem.videoStyle === 'Faceless + VO' ? 'Voiceovers' : (cdItem.videoStyle || 'On Camera')) : cdDraft.style;
+        const nxt = arr[(arr.indexOf(cur) + 1) % arr.length];
+        if(cdItem){ cdItem.videoStyle = nxt; saveSpace(space); } else cdDraft.style = nxt;
+      }
+      cdRenderWhisper();
+      renderCueDeckCard2();
+    });
+  });
+  whisper.querySelector('#cd-rev-btn')?.addEventListener('click', () => {
+    if(cdItem){
+      const nxt = !Boolean(cdItem.isReview || cdItem.hasProduct);
+      cdItem.isReview = nxt; cdItem.hasProduct = nxt; saveSpace(space);
+    } else {
+      cdDraft.isReview = !cdDraft.isReview;
+    }
+    cdRenderWhisper();
+    renderCueDeckCard2();
+  });
+  cdAutoFitPrompt();
+}
+function cdRenderCard1Meta(){
+  const { topLbl, titleWrap, titleIn } = cdEls();
+  if(topLbl){
+    topLbl.textContent = cdEntry === 'create'
+      ? 'Create'
+      : ('Deck' + (cdItem?.raw ? ' · ' + cdItem.raw.slice(0, 18) : ''));
+  }
+  cdSyncTitles();
+  const titleTxt = (cdItem?.title || cdDraft.title || '').trim();
+  if(cdStarted && cdTitleRevealed && titleTxt){
+    if(!cdTypeTimer && titleIn) titleIn.value = titleTxt;
+    if(titleWrap) titleWrap.classList.add('is-shown');
+  } else {
+    cdStopTitleTyping(false);
+    if(titleIn) titleIn.value = '';
+    if(titleWrap) titleWrap.classList.remove('is-shown');
+  }
+  const cue0 = $('#cd-cue-0');
+  const ok = cdCanAdvance(0);
+  if(cue0){
+    cue0.textContent = ok ? 'Swipe left for Setup ←' : 'Write idea to swipe ←';
+    cue0.classList.toggle('is-ready', ok);
+  }
+}
+function cdCanAdvance(idx){
+  if(idx === 0){
+    const s = cdItem ? (cdItem.story || cdItem.raw || '') : cdDraft.story;
+    return Boolean(String(s).trim());
+  }
+  if(idx === 1){
+    if(!cdItem) return false;
+    const eq = cdGetEquippedPersonas();
+    const pOk = eq.length === 0 || Boolean(cdItem.persona);
+    return Boolean(cdItem.contentDepth) && pOk;
+  }
+  if(idx === 2){
+    return Boolean(cdItem && cdItem.selectedHook);
+  }
+  return false;
+}
+function cdSyncCard2Cue(){
+  const cue1 = $('#cd-cue-1');
+  if(!cue1) return;
+  const ready = cdCanAdvance(1);
+  cue1.textContent = 'Next ←';
+  cue1.classList.toggle('is-revealed', ready);
+  cue1.classList.toggle('is-ready', ready);
+}
+function cdRenderSeg(opts, active, attr){
+  return `<div class="cd-pill-seg">${opts.map(([v, l]) =>
+    `<button type="button" class="${String(active) === String(v) ? 'is-on' : ''}" data-${attr}="${esc(v)}">${esc(l)}</button>`
+  ).join('')}</div>`;
+}
+function renderCueDeckCard2(){
+  const body = $('#cd-c2-body');
+  if(!body) return;
+  const it = cdItem || { contentDepth:'breakdown', pointCount:3, onCameraFormat:'full', persona:'', isReview:cdDraft.isReview, productName:'', pamphletFacts:'', inspoStructure:'' };
+  const eq = cdGetEquippedPersonas();
+  if(cdItem && eq.length && (!cdItem.persona || !eq.some(x => x.id === cdItem.persona))){
+    cdItem.persona = eq[0].id;
+  }
+  const depth = it.contentDepth || 'breakdown';
+  const showPts = (depth === 'breakdown' || depth === 'holistic');
+  const ptCount = Math.max(1, Math.min(5, Number(it.pointCount) || 3));
+  const fmt = it.onCameraFormat === 'bullets' ? 'bullets' : 'full';
+  const isRev = Boolean(it.isReview || it.hasProduct);
+
+  const personaSec = eq.length > 0
+    ? `<div><span class="cd-field-lbl">Persona</span>${cdRenderSeg(eq.map(p => [p.id, p.name]), it.persona, 'cd2-per')}</div>`
+    : '';
+  const ptsSec = showPts
+    ? `<div><span class="cd-field-lbl">Number of Points</span>${cdRenderSeg([1,2,3,4,5].map(n => [n, String(n)]), ptCount, 'cd2-pts')}</div>`
+    : '';
+  const revSec = isRev ? `
+    <div class="cd-review-sec">
+      <span class="cd-field-lbl">Product / Brand Review</span>
+      <input type="text" class="cd-clean-input" id="cd-c2-prod" value="${esc(it.productName||'')}" placeholder="Product / Brand Name (optional)">
+      <div class="cd-chip-pair">
+        <button type="button" class="cd-chip-btn ${it.pamphletFacts?'is-on':''}" id="cd-c2-pam" ${aiBusy?'disabled':''}>📷 ${it.pamphletFacts?'Pamphlet ✓':'Snap Pamphlet'}</button>
+        <button type="button" class="cd-chip-btn ${it.inspoStructure?'is-on':''}" id="cd-c2-ins" ${aiBusy?'disabled':''}>🎬 ${it.inspoStructure?'Inspo ✓':'Inspo Video'}</button>
+      </div>
+    </div>` : '';
+
+  body.innerHTML = `
+    ${personaSec}
+    <div><span class="cd-field-lbl">Content Depth</span>${cdRenderSeg([['straightforward','Fast'],['breakdown','Breakdown'],['holistic','Holistic']], depth, 'cd2-d')}</div>
+    ${ptsSec}
+    <div><span class="cd-field-lbl">Script Format</span>${cdRenderSeg([['full','Full'],['bullets','Bullet Points']], fmt, 'cd2-f')}</div>
+    ${revSec}
+  `;
+  body.querySelectorAll('[data-cd2-per]').forEach(b => b.addEventListener('click', () => {
+    if(cdItem){ cdItem.persona = b.dataset.cd2Per; saveSpace(space); }
+    renderCueDeckCard2();
+  }));
+  body.querySelectorAll('[data-cd2-d]').forEach(b => b.addEventListener('click', () => {
+    if(cdItem){
+      cdItem.contentDepth = b.dataset.cd2D;
+      if((cdItem.contentDepth === 'breakdown' || cdItem.contentDepth === 'holistic') && !cdItem.pointCount) cdItem.pointCount = 3;
+      saveSpace(space);
+    }
+    renderCueDeckCard2();
+  }));
+  body.querySelectorAll('[data-cd2-pts]').forEach(b => b.addEventListener('click', () => {
+    if(cdItem){ cdItem.pointCount = Number(b.dataset.cd2Pts) || 3; saveSpace(space); }
+    renderCueDeckCard2();
+  }));
+  body.querySelectorAll('[data-cd2-f]').forEach(b => b.addEventListener('click', () => {
+    if(cdItem){ cdItem.onCameraFormat = b.dataset.cd2F; saveSpace(space); }
+    renderCueDeckCard2();
+  }));
+  if(isRev){
+    body.querySelector('#cd-c2-prod')?.addEventListener('input', e => {
+      if(cdItem){ cdItem.productName = e.target.value; saveSpace(space); }
+    });
+    body.querySelector('#cd-c2-pam')?.addEventListener('click', () => $('#vault-pamphlet-input')?.click());
+    body.querySelector('#cd-c2-ins')?.addEventListener('click', () => $('#vault-inspo-video-input')?.click());
+  }
+  cdSyncCard2Cue();
+}
+function renderCueDeckCard3(){
+  const body = $('#cd-c3-body');
+  const cue2 = $('#cd-cue-2');
+  if(!body) return;
+  if(cdHooksBusy){
+    body.innerHTML = `<div class="cd-shimmer-wrap">
+      <p class="cd-shimmer-lbl">✨ Crafting 5 hooks for ${esc(cdItem?.platform || 'TikTok')}…</p>
+      <div class="cd-shimmer-line" style="width:94%"></div>
+      <div class="cd-shimmer-line" style="width:76%"></div>
+      <div class="cd-shimmer-line" style="width:88%;margin-top:8px"></div>
+      <div class="cd-shimmer-line" style="width:68%"></div>
+      <div class="cd-shimmer-line" style="width:90%;margin-top:8px"></div>
+    </div>`;
+    if(cue2){ cue2.textContent = 'Generating hooks…'; cue2.classList.remove('is-ready'); }
+    return;
+  }
+  if(cdHooksErr){
+    body.innerHTML = `<div class="cd-error-box">${esc(cdHooksErr)}<br><br><button type="button" class="cd-save-btn" id="cd-retry-hooks">Try Again</button></div>`;
+    body.querySelector('#cd-retry-hooks')?.addEventListener('click', () => cdGenerateHooks(true));
+    if(cue2){ cue2.textContent = 'Tap refresh to retry'; cue2.classList.remove('is-ready'); }
+    return;
+  }
+  const opts = Array.isArray(cdItem?.hookOptions) ? cdItem.hookOptions : [];
+  if(!opts.length){
+    body.innerHTML = `<div class="cd-shimmer-wrap"><p class="cd-shimmer-lbl">Tap ↻ above to generate 5 scroll-stopping hooks.</p></div>`;
+    if(cue2){ cue2.textContent = 'Tap ↻ for hooks'; cue2.classList.remove('is-ready'); }
+    return;
+  }
+  body.innerHTML = opts.map((h, i) => {
+    const picked = cdItem.selectedHook === h.text;
+    return `<button type="button" class="cd-hook-card ${picked?'is-picked':''}" data-cd-hi="${i}">
+      <span class="cd-hook-meta"><span class="cd-hook-vibe">${esc(h.vibe || h.label || `Hook ${i+1}`)}</span>${picked?'<span class="cd-hook-check">✓ Locked</span>':''}</span>
+      <span class="cd-hook-txt">${esc(h.text)}</span>
+    </button>`;
+  }).join('');
+  body.querySelectorAll('[data-cd-hi]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const h = opts[Number(btn.dataset.cdHi)];
+      if(!h || !cdItem) return;
+      cdItem.selectedHook = h.text;
+      cdItem.selectedHookVibe = h.vibe || '';
+      cdItem.hook = h.text;
+      if(typeof recordHookChoiceLearning === 'function') recordHookChoiceLearning(cdItem, h.vibe || '');
+      saveSpace(space);
+      renderCueDeckCard3();
+    });
+  });
+  const ok = Boolean(cdItem?.selectedHook);
+  if(cue2){
+    cue2.textContent = ok ? 'Swipe left for Script ←' : 'Pick 1 hook to swipe ←';
+    cue2.classList.toggle('is-ready', ok);
+  }
+}
+function renderCueDeckCard4(pulsedIdxs){
+  const body = $('#cd-c4-body');
+  const readBtn = $('#cd-read-btn');
+  if(!body) return;
+  if(cdScriptBusy){
+    readBtn?.classList.remove('is-shown');
+    body.innerHTML = `<div class="cd-shimmer-wrap">
+      <p class="cd-shimmer-lbl">✨ Writing ${esc(cdItem?.targetDuration||'30s')} ${esc(cdItem?.platform||'TikTok')} script…</p>
+      <div class="cd-shimmer-line" style="width:92%"></div>
+      <div class="cd-shimmer-line" style="width:82%"></div>
+      <div class="cd-shimmer-line" style="width:95%"></div>
+      <div class="cd-shimmer-line" style="width:72%"></div>
+      <div class="cd-shimmer-line" style="width:88%;margin-top:8px"></div>
+    </div>`;
+    return;
+  }
+  if(cdScriptErr){
+    body.innerHTML = `<div class="cd-error-box">${esc(cdScriptErr)}<br><br><button type="button" class="cd-save-btn" id="cd-retry-script">Try Again</button></div>`;
+    body.querySelector('#cd-retry-script')?.addEventListener('click', () => cdGenerateScript(true));
+    return;
+  }
+  if(!cdItem) return;
+  const isBullets = cdItem.onCameraFormat === 'bullets';
+  if(!Array.isArray(cdItem.scriptLines) || (!cdItem.scriptLines.length && cdItem.body)){
+    cdItem.scriptLines = splitScriptToLines(cdItem.body, isBullets);
+  }
+  const lines = cdItem.scriptLines || [];
+  const lockOpenSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
+  const lockClosedSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="currentColor"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+  const linesHtml = lines.map((ln, i) => {
+    const pulse = Array.isArray(pulsedIdxs) && pulsedIdxs.includes(i) ? ' is-regen-pulse' : '';
+    return `<div class="cd-script-line-row${pulse}">
+      <button type="button" class="cd-lock-btn${ln.locked?' is-locked':''}" data-cd-lock="${i}" aria-label="${ln.locked?'Unlock line':'Lock line'}" title="${ln.locked?'Locked':'Keep on regenerate'}">
+        ${ln.locked ? lockClosedSvg : lockOpenSvg}
+      </button>
+      <textarea class="cd-script-line-ta" data-cd-slta="${i}" rows="2" spellcheck="false"></textarea>
+    </div>`;
+  }).join('');
+  body.innerHTML = `
+    <div class="cd-script-sec">
+      <span class="cd-field-lbl">1. Hook (0–3s)</span>
+      <textarea class="cd-script-ta" id="cd-hook-ta" rows="2" spellcheck="false"></textarea>
+    </div>
+    <div class="cd-script-sec">
+      <div class="cd-script-hdr">
+        <span class="cd-field-lbl">2. Main Script</span>
+        <button type="button" class="cd-hdr-icon-btn" id="cd-regen-script-btn" ${cdRegenBusy?'disabled':''} aria-label="Regenerate unlocked sentences" title="Regenerate unlocked lines">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+      <div class="cd-script-line-list">${linesHtml || '<p class="cd-shimmer-lbl" style="opacity:0.7">No script yet. Swipe back to pick a hook.</p>'}</div>
+    </div>
+  `;
+  const hTa = body.querySelector('#cd-hook-ta');
+  if(hTa){
+    hTa.value = cdItem.hook || cdItem.selectedHook || '';
+    hTa.style.height = 'auto'; hTa.style.height = hTa.scrollHeight + 'px';
+    hTa.addEventListener('input', () => {
+      cdItem.hook = hTa.value;
+      hTa.style.height = 'auto'; hTa.style.height = hTa.scrollHeight + 'px';
+      saveSpace(space);
+    });
+  }
+  lines.forEach((ln, i) => {
+    const ta = body.querySelector(`[data-cd-slta="${i}"]`);
+    if(!ta) return;
+    ta.value = ln.text;
+    ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+    ta.addEventListener('input', () => {
+      cdItem.scriptLines[i].text = ta.value;
+      cdItem.body = cdItem.scriptLines.map(x => x.text).join(isBullets ? '\n' : '\n\n');
+      ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+      saveSpace(space);
+    });
+  });
+  body.querySelectorAll('[data-cd-lock]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.cdLock);
+      if(!cdItem.scriptLines?.[i]) return;
+      cdItem.scriptLines[i].locked = !cdItem.scriptLines[i].locked;
+      saveSpace(space);
+      renderCueDeckCard4();
+    });
+  });
+  body.querySelector('#cd-regen-script-btn')?.addEventListener('click', async () => {
+    if(cdRegenBusy) return;
+    const anyUnlocked = (cdItem.scriptLines || []).some(l => !l.locked);
+    if(!anyUnlocked){ toast('All lines are locked'); return; }
+    cdRegenBusy = true;
+    renderCueDeckCard4();
+    try{
+      const changed = await regenerateUnlockedScriptLines(cdItem);
+      toast(changed.length ? `Refreshed ${changed.length} unlocked line${changed.length>1?'s':''}` : 'No changes returned');
+      cdRegenBusy = false;
+      renderCueDeckCard4(changed);
+    }catch(err){
+      cdRegenBusy = false;
+      toast(`Regenerate error: ${err.message}`);
+      renderCueDeckCard4();
+    }
+  });
+  if(readBtn && cdCur === 3) readBtn.classList.add('is-shown');
+}
+async function cdGenerateHooks(force=false){
+  if(!cdItem || cdHooksBusy) return;
+  if(!force && Array.isArray(cdItem.hookOptions) && cdItem.hookOptions.length) return;
+  cdHooksBusy = true; cdHooksErr = '';
+  renderCueDeckCard3();
+  try{
+    if(force){ cdItem.selectedHook = ''; cdItem.selectedHookVibe = ''; }
+    await generateHooksWithAI(cdItem);
+    cdHooksBusy = false;
+    renderCueDeckCard3();
+  }catch(err){
+    cdHooksBusy = false; cdHooksErr = err.message || 'Could not generate hooks.';
+    renderCueDeckCard3();
+  }
+}
+async function cdGenerateScript(force=false){
+  if(!cdItem || cdScriptBusy) return;
+  if(!force && cdItem.body && Array.isArray(cdItem.scriptLines) && cdItem.scriptLines.length) return;
+  if(!force && cdItem.body){
+    cdItem.scriptLines = splitScriptToLines(cdItem.body, cdItem.onCameraFormat === 'bullets');
+    renderCueDeckCard4();
+    return;
+  }
+  cdScriptBusy = true; cdScriptErr = '';
+  renderCueDeckCard4();
+  try{
+    await expandIdeaWithAI(cdItem);
+    saveSpace(space);
+    cdScriptBusy = false;
+    renderCueDeckCard4();
+  }catch(err){
+    cdScriptBusy = false; cdScriptErr = err.message || 'Could not craft script.';
+    renderCueDeckCard4();
+  }
+}
+function cdUpdateTransforms(dragDx=0, animate=true){
+  const { ov, vp, cards, readBtn } = cdEls();
+  if(!ov || !vp) return;
+  const W = vp.clientWidth || window.innerWidth || 390;
+  const p = dragDx / W;
+  cards.forEach((card, i) => {
+    if(!card) return;
+    card.classList.toggle('is-anim', animate);
+    const diff = i - cdCur;
+    if(diff < 0){
+      if(diff === -1 && p > 0){
+        const tx = -108 + p * 108;
+        const rot = -4.2 * (1 - Math.min(1, p));
+        card.style.transform = `translate3d(${tx}%, 0, 0) rotate(${rot}deg)`;
+        card.style.opacity = '1';
+      } else {
+        card.style.transform = 'translate3d(-112%, 0, 0) rotate(-4.2deg)';
+        card.style.opacity = '0';
+      }
+      card.style.zIndex = String(20 + i);
+      card.style.pointerEvents = 'none';
+    } else if(diff === 0){
+      const rot = p < 0 ? p * 4.2 : p * 1.47;
+      card.style.transform = `translate3d(${p * 104}%, 0, 0) rotate(${rot}deg)`;
+      card.style.opacity = '1';
+      card.style.zIndex = '15';
+      card.style.pointerEvents = 'auto';
+    } else if(diff === 1){
+      const prog = p < 0 ? Math.min(1, -p) : 0;
+      const sc = 0.94 + prog * 0.06;
+      const ty = (1 - prog) * 14;
+      card.style.transform = `translate3d(0, ${ty}px, 0) scale(${sc})`;
+      card.style.opacity = cdCur === 0 ? (prog > 0 ? String(Math.min(1, prog * 2.2)) : '0') : String(0.55 + prog * 0.45);
+      card.style.zIndex = '10';
+      card.style.pointerEvents = 'none';
+    } else {
+      card.style.transform = 'translate3d(0, 26px, 0) scale(0.89)';
+      card.style.opacity = '0';
+      card.style.zIndex = '5';
+      card.style.pointerEvents = 'none';
+    }
+  });
+  document.querySelectorAll('.cd-dot').forEach((d, i) => {
+    d.classList.toggle('is-active', i === cdCur);
+    d.classList.toggle('is-done', i < cdCur);
+  });
+  readBtn?.classList.toggle('is-shown', cdCur === 3 && !cdScriptBusy && Boolean(cdItem?.body || cdItem?.hook));
+  ov.classList.toggle('is-not-c1', cdCur !== 0);
+}
+function cdGoTo(idx){
+  if(cdAutoAdvTimer){ clearTimeout(cdAutoAdvTimer); cdAutoAdvTimer = null; }
+  if(!cdStarted){
+    if(idx > 0) cdTriggerStartMorph();
+    return;
+  }
+  const clamped = Math.max(0, Math.min(3, idx));
+  if(clamped > cdCur){
+    if(cdCur === 0 && !cdCanAdvance(0)){ toast('Write or speak your idea first'); return; }
+    if(cdCur === 1 && !cdCanAdvance(1)){ toast('Pick Content Depth first'); return; }
+    if(cdCur === 2 && !cdCanAdvance(2)){ toast('Tap 1 hook to unlock Script ←'); return; }
+    if(clamped === 2) cdGenerateHooks(false);
+    if(clamped === 3) cdGenerateScript(false);
+  }
+  cdCur = clamped;
+  cdUpdateTransforms(0, true);
+}
+function cdTriggerStartMorph(){
+  const storyTxt = String(cdItem ? (cdItem.story || cdItem.raw || '') : cdDraft.story).trim();
+  if(!storyTxt){ toast('Write or speak your idea first'); return; }
+  if(cdStarted) return;
+  document.activeElement?.blur?.();
+  if(cdAutoTitleDeb){ clearTimeout(cdAutoTitleDeb); cdAutoTitleDeb = null; }
+
+  // Commit draft to a real space item (raw stays '' so Create story !== Keyword!)
+  const smartTitle = (cdDraft.title || '').trim() || extractSmartTitle(storyTxt) || 'Untitled Idea';
+  if(!cdItem){
+    cdItem = createItem({
+      raw: '',
+      title: smartTitle,
+      story: storyTxt,
+      mode: 'idea',
+      platform: cdDraft.platform,
+      isReview: cdDraft.isReview
+    });
+    cdItem.targetDuration = cdDraft.dur;
+    cdItem.videoStyle = cdDraft.style;
+    cdItem.contentDepth = 'breakdown';
+    cdItem.pointCount = 3;
+    const eq = cdGetEquippedPersonas();
+    if(eq.length) cdItem.persona = eq[0].id;
+    space.items.unshift(cdItem);
+    selectedIdeaId = cdItem.id;
+    saveSpace(space);
+    buildHoneycomb();
+  }
+  // Background Gemini title polish if user didn't edit manually
+  if(!cdTitleManual && storyTxt.length >= 12){
+    const seq = ++cdAutoTitleSeq;
+    generateAutoTitle(storyTxt).then(aiT => {
+      if(seq !== cdAutoTitleSeq || !cueDeckOpen || cdTitleManual || !aiT || !cdItem) return;
+      cdItem.title = aiT;
+      saveSpace(space);
+      cdSyncTitles();
+      const { titleIn } = cdEls();
+      if(cdTitleRevealed && !cdTypeTimer && titleIn) titleIn.value = aiT;
+    }).catch(()=>{});
+  }
+
+  cdClearTimers();
+  cdStarted = true;
+  cdTitleRevealed = false;
+  const { ov, traceSvg, tracePath, traceGlow, traceDot, traceHalo, flash } = cdEls();
+  ov.classList.remove('is-frameless','is-tracing','is-card-filled','is-editing-prompt');
+  ov.classList.add('is-shrinking');
+  cdRenderCard1Meta();
+  renderCueDeckCard2();
+  cdUpdateTransforms(0, true);
+
+  cdShrinkTimer = setTimeout(() => {
+    if(!cueDeckOpen || !cdStarted) return;
+    const spec = cdGetCardSpec();
+    const d = cdBuildRoundedRectPath(spec.w, spec.h, spec.r, 1);
+    traceSvg.setAttribute('viewBox', `0 0 ${spec.w} ${spec.h}`);
+    tracePath.setAttribute('d', d);
+    traceGlow.setAttribute('d', d);
+    const totalLen = tracePath.getTotalLength();
+    tracePath.style.strokeDasharray = String(totalLen);
+    tracePath.style.strokeDashoffset = String(totalLen);
+    traceGlow.style.strokeDasharray = String(totalLen);
+    traceGlow.style.strokeDashoffset = String(totalLen);
+    traceDot.setAttribute('cx', String(spec.w / 2)); traceDot.setAttribute('cy', '1');
+    traceDot.setAttribute('r', '0'); traceDot.style.opacity = '0';
+    traceHalo.setAttribute('cx', String(spec.w / 2)); traceHalo.setAttribute('cy', '1');
+    traceHalo.setAttribute('r', '0'); traceHalo.style.opacity = '0';
+    ov.classList.remove('is-shrinking');
+    ov.classList.add('is-tracing');
+
+    const traceStart = performance.now();
+    const step = now => {
+      if(!cueDeckOpen || !cdStarted){ cdTraceRaf = null; return; }
+      const elapsed = Math.max(0, now - traceStart);
+      if(elapsed < 130){
+        const dp = Math.max(0, Math.min(1, elapsed / 130));
+        const e = 1 - Math.pow(1 - dp, 3);
+        traceDot.setAttribute('r', Math.max(0, 4.5 * e).toFixed(2));
+        traceDot.style.opacity = String(Math.max(0, e));
+        traceHalo.setAttribute('r', Math.max(0, 13 * e).toFixed(2));
+        traceHalo.style.opacity = String(Math.max(0, e));
+        cdTraceRaf = requestAnimationFrame(step);
+        return;
+      }
+      const tp = Math.max(0, Math.min(1, (elapsed - 130) / 650));
+      const ep = cdEaseInOutCubic(tp);
+      const off = totalLen * (1 - ep);
+      tracePath.style.strokeDashoffset = String(off);
+      traceGlow.style.strokeDashoffset = String(off);
+      const pt = tracePath.getPointAtLength(totalLen * ep);
+      traceDot.setAttribute('cx', pt.x.toFixed(2)); traceDot.setAttribute('cy', pt.y.toFixed(2));
+      traceDot.setAttribute('r', '4.5'); traceDot.style.opacity = '1';
+      traceHalo.setAttribute('cx', pt.x.toFixed(2)); traceHalo.setAttribute('cy', pt.y.toFixed(2));
+      traceHalo.setAttribute('r', '13'); traceHalo.style.opacity = '1';
+      if(tp < 1){ cdTraceRaf = requestAnimationFrame(step); return; }
+      cdTraceRaf = null;
+      traceDot.setAttribute('r', '0'); traceHalo.setAttribute('r', '0');
+      ov.classList.remove('is-tracing');
+      ov.classList.add('is-card-filled');
+      flash.classList.remove('is-flashing'); void flash.offsetWidth; flash.classList.add('is-flashing');
+    };
+    cdTraceRaf = requestAnimationFrame(step);
+  }, 140);
+
+  cdTitleTimer = setTimeout(() => {
+    if(!cueDeckOpen || !cdStarted) return;
+    cdTitleRevealed = true;
+    cdSyncTitles();
+    cdStartTitleTypewriter(cdItem?.title || smartTitle, true);
+  }, 1160);
+}
+function cdTriggerSaveEnding(){
+  const { ov, stack, back, cards } = cdEls();
+  if(!ov || ov.classList.contains('is-saving') || !cdItem) return;
+  cdClearTimers();
+  document.activeElement?.blur?.();
+  saveSpace(space);
+  buildHoneycomb();
+  if(activeSheet) closeSheet();
+  ov.classList.add('is-saving');
+
+  const d = new Date(cdItem.createdAt || Date.now());
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  $('#cd-vm-title').textContent = (cdItem.title || cdItem.raw || 'Untitled Idea').trim();
+  $('#cd-vm-date').textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  $('#cd-vm-meta').textContent = `for ${cdItem.platform} · ${cdItem.targetDuration||'30s'} · ${cdItem.videoStyle||'On Camera'} · ${(cdItem.isReview||cdItem.hasProduct)?'Review':'Story'}`;
+
+  // 0–420ms: Cards 1–3 rush behind Card 4 with wobble
+  const fans = [
+    { x:'-9px', rot:'-3.0deg', z:'12', delay:'0ms' },
+    { x:'8px',  rot:'2.1deg',  z:'13', delay:'55ms' },
+    { x:'-4px', rot:'-1.1deg', z:'14', delay:'110ms' }
+  ];
+  [0,1,2].forEach(i => {
+    const c = cards[i];
+    c.classList.remove('is-anim','is-rush-back');
+    c.style.setProperty('--settle-x', fans[i].x);
+    c.style.setProperty('--settle-rot', fans[i].rot);
+    c.style.animationDelay = fans[i].delay;
+    c.style.zIndex = fans[i].z;
+    c.style.opacity = '1';
+    void c.offsetWidth;
+    c.classList.add('is-rush-back');
+  });
+  cards[3].style.zIndex = '15';
+
+  // 420–960ms: SIMULTANEOUS 3D flip + height collapse to ~1/5 height!
+  cdSaveTimers.push(setTimeout(() => {
+    stack.classList.add('is-flip-active');
+    void stack.offsetWidth;
+    stack.classList.add('is-flipped', 'is-collapsed-stack');
+    back.classList.add('is-collapsed');
+  }, 420));
+
+  // 960–1460ms: Once collapsed, briefly show "Cue Card Saved"
+  cdSaveTimers.push(setTimeout(() => {
+    back.classList.add('is-show-saved');
+  }, 960));
+
+  // 1460–1960ms: Fade "Cue Card Saved" -> show compact Deck card (Title + Date + Meta)
+  cdSaveTimers.push(setTimeout(() => {
+    back.classList.remove('is-show-saved');
+    back.classList.add('is-show-mini');
+  }, 1460));
+
+  // 1960–2450ms: Reveal Home & fly compact card into Home Deck bubble
+  cdSaveTimers.push(setTimeout(() => {
+    ov.classList.add('is-home-visible');
+    if(homeRadialOpen) closePlusRadial();
+    const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
+    const tx = deckCell ? (window.innerWidth/2 + (deckCell.sx||0)) : (window.innerWidth/2 - 96);
+    const ty = deckCell ? (window.innerHeight/2 + (deckCell.sy||0)) : (window.innerHeight/2 - 68);
+    const cRect = back.getBoundingClientRect();
+    const dx = tx - (cRect.left + cRect.width/2);
+    const dy = ty - (cRect.top + cRect.height/2);
+    stack.classList.add('is-flying');
+    stack.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.14) rotateY(180deg)`;
+    stack.style.opacity = '0';
+  }, 1960));
+
+  cdSaveTimers.push(setTimeout(() => {
+    closeCueDeck(true);
+    toast('Cue card saved to Deck!');
+  }, 2450));
+}
+function cdResetDomClasses(){
+  const { ov, stack, back, cards, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
+  cards.forEach(c => {
+    if(!c) return;
+    c.classList.remove('is-morphing','is-rush-back');
+    c.style.animationDelay = '';
+    c.style.removeProperty('--settle-x');
+    c.style.removeProperty('--settle-rot');
+  });
+  stack?.classList.remove('is-flip-active','is-flipped','is-collapsed-stack','is-flying');
+  if(stack){ stack.style.transform = ''; stack.style.opacity = ''; }
+  back?.classList.remove('is-collapsed','is-show-saved','is-show-mini');
+  flash?.classList.remove('is-flashing');
+  traceDot?.setAttribute('r','0'); if(traceDot) traceDot.style.opacity='0';
+  traceHalo?.setAttribute('r','0'); if(traceHalo) traceHalo.style.opacity='0';
+  bulletBtn?.classList.remove('is-on');
+  titleWrap?.classList.remove('is-shown');
+  ov?.classList.remove('is-shrinking','is-tracing','is-card-filled','is-editing-prompt','is-not-c1','is-saving','is-home-visible');
+}
+function openCueDeckCreate(){
+  cdClearTimers();
+  cdResetDomClasses();
+  if(homeRadialOpen) closePlusRadial();
+  const hp = space.humbaprint || {};
+  const defPlat = SOCIAL_PLATFORMS.includes(hp.ownPlatform) ? hp.ownPlatform : 'TikTok';
+  const defDur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
+  const defStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (['On Camera','Voiceovers','Visual + Text'].includes(hp.defaultStyle) ? hp.defaultStyle : 'On Camera');
+  cdEntry = 'create';
+  cdItem = null;
+  cdDraft = { platform: defPlat, dur: defDur, style: defStyle, isReview: false, story: '', title: '' };
+  cdCur = 0; cdStarted = false; cdTitleRevealed = false; cdTitleManual = false; cdBulletMode = false;
+  cdHooksBusy = false; cdScriptBusy = false; cdRegenBusy = false; cdHooksErr = ''; cdScriptErr = '';
+  const { ov, storyIn } = cdEls();
+  ov.classList.add('is-frameless');
+  ov.classList.remove('hidden');
+  ov.setAttribute('aria-hidden', 'false');
+  if(storyIn) storyIn.value = '';
+  cueDeckOpen = true;
+  document.documentElement.classList.add('is-cue-deck-open');
+  cdRenderWhisper();
+  cdRenderCard1Meta();
+  renderCueDeckCard2();
+  renderCueDeckCard3();
+  renderCueDeckCard4();
+  cdUpdateTransforms(0, false);
+  requestAnimationFrame(cdAutoFitPrompt);
+}
+function openCueDeckForItem(item){
+  if(!item) return;
+  cdClearTimers();
+  cdResetDomClasses();
+  cdEntry = 'deck';
+  cdItem = item;
+  selectedIdeaId = item.id;
+  if(!item.pointCount) item.pointCount = 3;
+  if(!item.contentDepth) item.contentDepth = 'breakdown';
+  if(item.body && (!Array.isArray(item.scriptLines) || !item.scriptLines.length)){
+    item.scriptLines = splitScriptToLines(item.body, item.onCameraFormat === 'bullets');
+  }
+  const hasScript = Boolean(item.body || item.hook);
+  const hasHooks = Array.isArray(item.hookOptions) && item.hookOptions.length > 0;
+  cdCur = hasScript ? 3 : (hasHooks ? 2 : (item.story ? 1 : 0));
+  cdStarted = true; cdTitleRevealed = true; cdTitleManual = Boolean(item.title); cdBulletMode = false;
+  cdHooksBusy = false; cdScriptBusy = false; cdRegenBusy = false; cdHooksErr = ''; cdScriptErr = '';
+  const { ov, storyIn } = cdEls();
+  ov.classList.remove('is-frameless','hidden');
+  ov.classList.add('is-card-filled');
+  ov.setAttribute('aria-hidden', 'false');
+  if(storyIn) storyIn.value = item.story || item.raw || '';
+  cueDeckOpen = true;
+  document.documentElement.classList.add('is-cue-deck-open');
+  cdRenderWhisper();
+  cdRenderCard1Meta();
+  renderCueDeckCard2();
+  renderCueDeckCard3();
+  renderCueDeckCard4();
+  cdUpdateTransforms(0, false);
+  requestAnimationFrame(cdAutoFitPrompt);
+}
+function closeCueDeck(returnHome=false){
+  cdClearTimers();
+  if(isRecording && mediaRec){ try{ mediaRec.stop(); }catch{} }
+  cueDeckOpen = false;
+  document.documentElement.classList.remove('is-cue-deck-open');
+  const { ov } = cdEls();
+  ov?.classList.add('hidden');
+  ov?.setAttribute('aria-hidden', 'true');
+  cdResetDomClasses();
+  if(returnHome){
+    plusPopupOpen = false;
+    document.documentElement.classList.remove('is-plus-open');
+    if(activeSheet) closeSheet();
+    resetHomeAutoHide();
+    scheduleHoneycomb();
+  } else if(activeSheet === 'ideas'){
+    renderSheet();
+  }
+}
+(function initCueDeckEvents(){
+  const { vp, storyIn, titleIn, bulletBtn, micBtn } = cdEls();
+  if(!vp || !storyIn) return;
+  if(window.ResizeObserver){
+    new ResizeObserver(entries => {
+      const rw = Math.round(entries[0]?.contentRect?.width || 0);
+      if(!rw || rw === cdLastRoW) return;
+      cdLastRoW = rw;
+      if(cdRoRaf) cancelAnimationFrame(cdRoRaf);
+      cdRoRaf = requestAnimationFrame(() => { cdRoRaf = null; cdAutoFitPrompt(); });
+    }).observe(storyIn);
+  }
+  storyIn.addEventListener('input', () => {
+    const val = storyIn.value;
+    if(cdItem){ cdItem.story = val; saveSpace(space); } else cdDraft.story = val;
+    cdAutoFitPrompt();
+    if(cdAutoTitleDeb) clearTimeout(cdAutoTitleDeb);
+    if(!val.trim()){
+      if(!cdTitleManual){
+        if(cdItem) cdItem.title = ''; else cdDraft.title = '';
+      }
+    } else if(!cdTitleManual && val.trim().length >= 8){
+      cdAutoTitleDeb = setTimeout(() => {
+        if(!cdTitleManual){
+          const t = extractSmartTitle(val);
+          if(cdItem) cdItem.title = t; else cdDraft.title = t;
+          cdRenderCard1Meta();
+        }
+      }, 400);
+    }
+    cdRenderCard1Meta();
+  });
+  storyIn.addEventListener('keydown', e => {
+    if(e.key !== 'Enter') return;
+    const val = storyIn.value, s = storyIn.selectionStart, en = storyIn.selectionEnd;
+    const lineStart = val.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
+    const curLine = val.slice(lineStart, s);
+    if(!cdBulletMode && !curLine.startsWith('• ')) return;
+    e.preventDefault();
+    if(curLine === '• '){
+      storyIn.value = val.slice(0, lineStart) + val.slice(en);
+      storyIn.selectionStart = storyIn.selectionEnd = lineStart;
+      cdBulletMode = false; bulletBtn?.classList.remove('is-on');
+    } else {
+      storyIn.value = val.slice(0, s) + '\n• ' + val.slice(en);
+      storyIn.selectionStart = storyIn.selectionEnd = s + 3;
+    }
+    storyIn.dispatchEvent(new Event('input', { bubbles:true }));
+  });
+  titleIn?.addEventListener('input', () => {
+    cdStopTitleTyping(false);
+    const v = titleIn.value;
+    if(cdItem){ cdItem.title = v; saveSpace(space); } else cdDraft.title = v;
+    cdTitleManual = Boolean(v.trim());
+    cdSyncTitles();
+  });
+  const syncEdit = () => setTimeout(() => {
+    const editing = cdStarted && (document.activeElement === storyIn || document.activeElement === titleIn);
+    $('#cue-deck-overlay')?.classList.toggle('is-editing-prompt', editing);
+  }, 0);
+  storyIn.addEventListener('focus', syncEdit);
+  storyIn.addEventListener('blur', syncEdit);
+  titleIn?.addEventListener('focus', () => { if(cdTypeTimer) cdStopTitleTyping(true); syncEdit(); });
+  titleIn?.addEventListener('blur', syncEdit);
+
+  bulletBtn?.addEventListener('pointerdown', e => { if(cdStarted) e.preventDefault(); });
+  bulletBtn?.addEventListener('click', () => {
+    cdBulletMode = !cdBulletMode;
+    bulletBtn.classList.toggle('is-on', cdBulletMode);
+    if(cdBulletMode){
+      storyIn.focus();
+      const val = storyIn.value;
+      if(!val) storyIn.value = '• ';
+      else {
+        const lastLine = val.slice(val.lastIndexOf('\n') + 1);
+        if(lastLine.trim() === '') storyIn.value = val + '• ';
+        else if(lastLine !== '• ') storyIn.value = val + '\n• ';
+      }
+      storyIn.selectionStart = storyIn.selectionEnd = storyIn.value.length;
+      storyIn.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+  });
+  micBtn?.addEventListener('pointerdown', e => { if(cdStarted) e.preventDefault(); });
+  micBtn?.addEventListener('click', () => toggleMicCapture('#cd-story-in', '#cd-mic-btn'));
+  $('#cd-start-btn')?.addEventListener('click', cdTriggerStartMorph);
+  $('#cd-regen-hooks-btn')?.addEventListener('click', () => cdGenerateHooks(true));
+  $('#cd-read-btn')?.addEventListener('click', openReadMode);
+  $('#cd-save-deck-btn')?.addEventListener('click', cdTriggerSaveEnding);
+  document.querySelectorAll('[data-cd-go]').forEach(d => {
+    d.addEventListener('click', () => cdGoTo(Number(d.dataset.cdGo)));
+  });
+
+  // Swipe gesture with directional lock
+  let pDown = false, pId = null, sx = 0, sy = 0, axis = null, lastDx = 0, startT = 0;
+  vp.addEventListener('pointerdown', e => {
+    if(!cueDeckOpen || !cdStarted || e.target.closest('button, input, select')) return;
+    const ro = $('#read-overlay');
+    if(ro && !ro.classList.contains('hidden')) return;
+    pDown = true; pId = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; lastDx = 0; startT = performance.now();
+  });
+  window.addEventListener('pointermove', e => {
+    if(!pDown || e.pointerId !== pId) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if(!axis){
+      if(Math.hypot(dx, dy) < 12) return;
+      if(Math.abs(dx) > Math.abs(dy) * 1.25){ axis = 'x'; document.activeElement?.blur?.(); }
+      else { axis = 'y'; return; }
+    }
+    if(axis !== 'x') return;
+    const blockedL = dx < 0 && (cdCur >= 3 || !cdCanAdvance(cdCur));
+    const blockedR = dx > 0 && cdCur <= 0;
+    lastDx = (blockedL || blockedR) ? dx * 0.24 : dx;
+    cdUpdateTransforms(lastDx, false);
+  });
+  const endCdDrag = e => {
+    if(!pDown || (e && e.pointerId !== undefined && e.pointerId !== pId)) return;
+    const wasX = axis === 'x', dx = lastDx, dt = Math.max(1, performance.now() - startT), vel = Math.abs(dx)/dt;
+    pDown = false; pId = null; axis = null; lastDx = 0;
+    if(!wasX) return;
+    const W = vp.clientWidth || 390;
+    const flick = Math.abs(dx) > W * 0.24 || (vel > 0.55 && Math.abs(dx) > 48);
+    if(dx < 0 && flick){
+      if(cdCur < 3 && cdCanAdvance(cdCur)){ cdGoTo(cdCur + 1); return; }
+      if(cdCur === 0 && !cdCanAdvance(0)) toast('Write or speak your idea first');
+      else if(cdCur === 1 && !cdCanAdvance(1)) toast('Pick Content Depth first');
+      else if(cdCur === 2 && !cdCanAdvance(2)) toast('Tap 1 hook to unlock Script ←');
+    } else if(dx > 0 && flick && cdCur > 0){
+      cdGoTo(cdCur - 1); return;
+    }
+    cdUpdateTransforms(0, true);
+  };
+  window.addEventListener('pointerup', endCdDrag);
+  window.addEventListener('pointercancel', endCdDrag);
+})();
 $('#plus-popup-backdrop').addEventListener('click', e=>{
   if(e.target.id === 'plus-popup-backdrop') closePlusPopup();
 });
@@ -4020,14 +5621,19 @@ async function expandIdeaWithAI(item){
   const prodRule = isRev
     ? `REVIEW / PROMO CONTENT (${revPlace.toUpperCase()}): ${revMap[revPlace] || revMap.middle}${item.productName?.trim() ? ` Product: "${item.productName.trim()}".` : ''}`
     : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
-  const isBullets = (effectiveStyle === 'On Camera' && effectiveOnCamFmt === 'bullets');
-  const styleFormatRule = effectiveStyle === 'Visual + Text'
-    ? 'FORMAT (AUTO FOR VISUAL + TEXT): Write concise Visual Beats paired with punchy On-Screen Text Overlays (do NOT write a long spoken monologue).'
-    : effectiveStyle === 'Voiceovers'
-      ? 'FORMAT (AUTO FOR VOICEOVERS): Write a full word-for-word timed voiceover script ready to read aloud.'
-      : (isBullets
-          ? 'FORMAT (ON CAMERA — BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs or a teleprompter monologue. Write ONLY concise, scannable talking-cue bullet points where EVERY point starts with "• " on a new line (1 short cue phrase per bullet matching the Duration Point Budget) so the speaker speaks spontaneously in their own words.'
-          : 'FORMAT (ON CAMERA — FULL SCRIPT): Write a full word-for-word teleprompter script ready to speak naturally on camera.');
+  const isBullets = (item.onCameraFormat === 'bullets');
+  const depthKey = item.contentDepth || 'breakdown';
+  const ptCount = (depthKey === 'breakdown' || depthKey === 'holistic') ? Math.max(1, Math.min(5, Number(item.pointCount) || 3)) : 0;
+  const pointCountRule = ptCount
+    ? `EXACT POINT COUNT (CRITICAL): Cover EXACTLY ${ptCount} distinct core ${depthKey === 'holistic' ? 'angles / benefits / comparisons' : 'features / points'} inside the main script body.`
+    : '';
+  const styleFormatRule = isBullets
+    ? 'FORMAT (BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs. Write ONLY ultra-short, punchy talking-cue bullet points (~5 words per line, each starting with "• " on a new line) so the speaker talks naturally.'
+    : (effectiveStyle === 'Visual + Text'
+        ? 'FORMAT (AUTO FOR VISUAL + TEXT): Write concise Visual Beats paired with punchy On-Screen Text Overlays (use \\n\\n between beats).'
+        : (effectiveStyle === 'Voiceovers'
+            ? 'FORMAT (AUTO FOR VOICEOVERS): Write a full word-for-word timed voiceover script ready to read aloud.'
+            : 'FORMAT (ON CAMERA — FULL SCRIPT): Write a full word-for-word teleprompter script ready to speak naturally on camera.'));
   const modeRule = item.mode==='vo'
     ? `NON-LINEAR MODE (ALREADY EDITED VIDEO): Write a timed VOICEOVER script fitting ~${item.duration||35} seconds (~${Math.round((item.duration||35)*2.3)} words) matching the creator's video description.`
     : item.mode==='raw'
@@ -4060,8 +5666,8 @@ SILENT MODULE LEARNING PROFILE (ADAPTIVE SIGNALS):
 ${buildModuleLearningPromptBlock()}
 
 TIER 3 — CONTENT SETTINGS, DEPTH & POINT BUDGET (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
-- ${depthMap[item.contentDepth || 'breakdown'] || depthMap.breakdown}
-- ${ptBudget}
+- ${depthMap[depthKey] || depthMap.breakdown}
+- ${ptCount ? pointCountRule : ptBudget}
 - Selling Style / Angle: ${effectiveNature}
 - Hook Vibe: ${effectiveHook}
 - Target Duration: ${effectiveDuration}
@@ -4101,16 +5707,17 @@ Return ONLY valid JSON (no extra text outside JSON):
   if(!match) throw new Error('AI returned unexpected format. Please try again.');
   const p = JSON.parse(match[0]);
   item.hook = String(p.hook || item.selectedHook || '').trim();
-  if(isBullets){
-    const rawParts = Array.isArray(p.body) ? p.body.map(s=>String(s||'').trim()) : String(p.body||'').split(/\n+/);
-    const cleaned = rawParts.map(l => l.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim()).filter(Boolean);
-    const lines = (cleaned.length === 1 && !Array.isArray(p.body))
-      ? cleaned[0].split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean)
-      : cleaned;
-    item.body = lines.map(s => `• ${s}`).join('\n');
-  } else {
-    item.body = Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim();
-  }
+  item.body = isBullets
+    ? (() => {
+        const rawParts = Array.isArray(p.body) ? p.body.map(s=>String(s||'').trim()) : String(p.body||'').split(/\n+/);
+        const cleaned = rawParts.map(l => l.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim()).filter(Boolean);
+        const lines = (cleaned.length === 1 && !Array.isArray(p.body))
+          ? cleaned[0].split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean)
+          : cleaned;
+        return lines.map(s => `• ${s}`).join('\n');
+      })()
+    : (Array.isArray(p.body) ? p.body.join('\n\n') : String(p.body||'').trim());
+  item.scriptLines = splitScriptToLines(item.body, isBullets);
   item.cta = String(p.cta||'').trim();
   item.caption = String(p.caption||'').trim();
   item.aiSnapshot = { hook: item.hook, body: item.body, cta: item.cta, caption: item.caption };
@@ -4120,12 +5727,73 @@ Return ONLY valid JSON (no extra text outside JSON):
   recordScriptKeptLearning(item);
 }
 
+function splitScriptToLines(bodyText, isBullets=false){
+  const raw = String(bodyText || '').trim();
+  if(!raw) return [];
+  let parts = isBullets
+    ? raw.split(/\n+/).map(s => s.trim()).filter(Boolean)
+    : raw.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+  if(!isBullets && parts.length === 1 && raw.length > 90){
+    const sents = raw.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+    if(sents.length > 1) parts = sents;
+  }
+  return parts.map(t => ({ text: isBullets && !t.startsWith('• ') ? `• ${t.replace(/^\s*[-*•]+\s*/, '')}` : t, locked: false }));
+}
+
+async function regenerateUnlockedScriptLines(item){
+  if(!item) return [];
+  const isBullets = item.onCameraFormat === 'bullets';
+  if(!Array.isArray(item.scriptLines) || !item.scriptLines.length){
+    item.scriptLines = splitScriptToLines(item.body, isBullets);
+  }
+  const unlockedIdxs = item.scriptLines.map((l, i) => l.locked ? -1 : i).filter(i => i >= 0);
+  if(!unlockedIdxs.length) return [];
+  const hp = space.humbaprint || {};
+  const langRule = hp.outputLanguage?.trim()
+    ? `Write STRICTLY in "${hp.outputLanguage.trim()}".`
+    : `Match the exact natural language/dialect of the existing lines.`;
+  const numbered = item.scriptLines.map((l, i) =>
+    `${i}. [${l.locked ? 'LOCKED - DO NOT CHANGE' : 'REWRITE'}] ${l.text}`
+  ).join('\n');
+  const depthKey = item.contentDepth || 'breakdown';
+  const prompt = `You are +humba's Script Editor. Rewrite ONLY the lines marked [REWRITE] to be fresher, more engaging, and natural. Keep every [LOCKED] line verbatim and make the rewritten lines flow seamlessly around them.
+${langRule}
+- Title: "${item.title || item.raw || ''}"
+- Opening Hook: "${item.hook || ''}"
+- Content Depth: ${depthKey}
+- Format: ${isBullets ? 'Ultra-short ~5-word bullet cue starting with "• "' : 'Natural spoken short-form video sentence/beat'}
+
+CURRENT LINES:
+${numbered}
+
+Return ONLY a valid JSON object mapping each rewritten index (as string) to its new text, e.g.:
+{${unlockedIdxs.map(i => `"${i}":"..."`).join(',')}}`;
+  const {text} = await geminiGenerate([{text:prompt}], {useSearch:false, jsonMode:true, maxTokens:950});
+  const clean = text.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+  const match = clean.match(/\{[\s\S]*\}/);
+  if(!match) throw new Error('Could not rewrite lines. Please try again.');
+  const map = JSON.parse(match[0]);
+  const changed = [];
+  unlockedIdxs.forEach(i => {
+    const rawVal = map[String(i)];
+    if(typeof rawVal === 'string' && rawVal.trim()){
+      let nextTxt = rawVal.trim();
+      if(isBullets && !nextTxt.startsWith('• ')) nextTxt = `• ${nextTxt.replace(/^\s*[-*•]+\s*/, '')}`;
+      item.scriptLines[i].text = nextTxt;
+      changed.push(i);
+    }
+  });
+  item.body = item.scriptLines.map(l => l.text).join(isBullets ? '\n' : '\n\n');
+  saveSpace(space);
+  return changed;
+}
+
 async function generateShootPlanAI(item){
   if(!item || !(item.hook || item.body)){
-    throw new Error('Finish crafting the script in Vault first.');
+    throw new Error('Finish crafting the script in Deck first.');
   }
   const hp = space.humbaprint || {};
-  const prompt = `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Vault script:
+  const prompt = `You are +humba's Solo Shoot Director. Build a practical, easy-to-film solo shotlist strictly matching this finished Deck script:
 - Title / Topic: "${item.title || item.raw || (item.story||'').slice(0,60)}"
 - Platform & Duration: ${item.platform} · ${item.targetDuration || '60s'}
 - Style: ${item.videoStyle || 'On Camera'}
@@ -6902,7 +8570,7 @@ function renderSheet(){
     let list = isPlat ? space.items.filter(x=>x.platform===activePlatform) : space.items;
     if(ideaListFilter==='ready') list = list.filter(x=>Boolean(x.hook||x.body));
     ey.textContent = '';
-    ti.textContent = isPlat ? activePlatform : 'Vault';
+    ti.textContent = isPlat ? activePlatform : 'Deck';
     body.innerHTML = `
       <div class="row" style="gap:6px">
         ${[['all','All'],['ready','Ready']].map(([k,lbl])=>`
@@ -6933,7 +8601,7 @@ function renderSheet(){
               : (!it.raw && it.story && it.story !== it.title ? `<p class="sub" style="margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.story)}</p>` : '')}
           </div>
         </div>`;
-      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Vault yet. Tap <strong>+</strong> to add one.</p></div>`}
+      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Deck yet. Tap <strong>+</strong> to add one.</p></div>`}
     `;
     initVaultSwipe();
   } else if(activeSheet === 'idea-detail'){
@@ -6953,7 +8621,7 @@ function renderSheet(){
     else right.innerHTML = `<button type="button" class="dna-mini-pill" data-act="open-hp-dna" title="View +humbaprint completeness">DNA ${hpProg.done}/4</button>`;
     body.innerHTML = `
       <div class="row-between">
-        <button type="button" class="pill-btn" data-act="back-ideas">← Vault</button>
+        <button type="button" class="pill-btn" data-act="back-ideas">← Deck</button>
         <div class="vault-dots-bar" role="tablist" aria-label="Content steps">
           ${stepKeys.map((sk, idx)=>`<button type="button" class="vault-dot ${idx===curStepIdx?'is-active':(idx<curStepIdx || (sk==='hooks'&&hasHooks) || (sk==='script'&&hasScript) ? 'is-done':'')}" data-act="idea-stage" data-val="${sk}" aria-label="Step ${idx+1}"></button>`).join('')}
         </div>
@@ -7107,14 +8775,14 @@ function renderSheet(){
       ey.textContent = 'ON-SET SHOTLIST';
       ti.textContent = 'Shoot';
       if(!space.items.length){
-        body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Vault yet. Create &amp; finish a script in <strong>Vault</strong> or <strong>Create</strong> first.</p></div>`;
+        body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Deck yet. Create &amp; finish a script in <strong>Deck</strong> or <strong>Create</strong> first.</p></div>`;
       } else {
         body.innerHTML = space.items.map((x, idx) => {
           const isReady = Boolean(x.hook || x.body);
           const isSaved = Boolean(isReady && x.shootSaved && Array.isArray(x.shots) && x.shots.length);
           const doneCnt = Array.isArray(x.shots) ? x.shots.filter(s=>s.done).length : 0;
           const badge = !isReady
-            ? `<span class="sub" style="font-size:11px;color:var(--muted)">Complete in Vault first</span>`
+            ? `<span class="sub" style="font-size:11px;color:var(--muted)">Complete in Deck first</span>`
             : (isSaved
                 ? `<span style="font-size:11px;font-weight:750;color:#4ade80">✓ Saved · ${doneCnt}/${x.shots.length} shots</span>`
                 : `<span style="font-size:11px;font-weight:750;color:var(--accent)">✨ Tap to generate shots</span>`);
@@ -7146,7 +8814,7 @@ function renderSheet(){
           </div>
         </div>
         ${aiBusy ? `
-          <div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Building camera shotlist from your finished Vault script…</p></div>
+          <div class="card" style="text-align:center;padding:28px 16px"><p class="sub">Building camera shotlist from your finished Deck script…</p></div>
         ` : `
           <div class="shot-list" id="shot-list">
             ${(it.shots||[]).map((s,idx)=>`<div class="shot-item ${s.done?'is-done':''}" draggable="true" data-sidx="${idx}">
@@ -7196,7 +8864,7 @@ function renderSheet(){
         </div>
         ${selEntry ? `
           <div class="idea-title" style="margin:0">${esc(selEntry.idea)}</div>
-          <button type="button" class="primary" data-act="open-cal-idea" data-date="${esc(selectedCalDate)}">Develop in Vault →</button>
+          <button type="button" class="primary" data-act="open-cal-idea" data-date="${esc(selectedCalDate)}">Develop in Deck →</button>
         ` : `<p class="sub">No content scheduled on this day. Tap <strong>✨ Fill Month</strong> above to generate your month automatically.</p>`}
       </div>` : `<div class="card"><p class="sub">Tap <strong>✨ Fill Month</strong> to populate your calendar using your <strong>+humbaprint</strong> DNA, then tap any highlighted date to develop it into a script.</p></div>`}
     `;
@@ -7462,7 +9130,7 @@ function renderSheet(){
       ${space.radarTopics.map((t,i)=>`<div class="card">
         <div class="card-title">${esc(t.title)}</div>
         <p class="sub" style="margin:6px 0 12px">${esc(t.angle)}</p>
-        <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Vault</button>
+        <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Deck</button>
       </div>`).join('')}
     `;
   } else if(activeSheet === 'testing'){
@@ -7838,6 +9506,7 @@ function openReadMode(){
     ${it.hook?`<div class="card"><span class="eyebrow">1. Hook (0–3s)</span><div class="read-text" style="font-weight:750">${esc(it.hook)}</div></div>`:''}
     ${it.body?`<div class="card"><span class="eyebrow">2. Script / Voiceover</span><div class="read-text">${esc(it.body)}</div></div>`:''}
     ${it.cta?`<div class="card"><span class="eyebrow">3. Closing CTA</span><div class="read-text">${esc(it.cta)}</div></div>`:''}
+    ${it.caption?`<div class="card"><span class="eyebrow">4. ${esc(it.platform||'Platform')} Caption</span><div class="read-text">${esc(it.caption)}</div></div>`:''}
   `;
   $('#read-overlay').classList.remove('hidden');
 }
@@ -7889,7 +9558,7 @@ document.addEventListener('click', async e=>{
     closePlusPopup();
     if(homeRadialOpen) closePlusRadial();
     buildHoneycomb();
-    toast('Saved to Vault!');
+    toast('Saved to Deck!');
     return;
   }
   if(act==='toggle-mic'){ toggleMicCapture('#cap-raw','#mic-capture-btn'); return; }
@@ -8113,6 +9782,10 @@ document.addEventListener('click', async e=>{
     if(suppressVaultClick) return;
     selectedIdeaId = el.dataset.id;
     const foundIt = space.items.find(x=>x.id===selectedIdeaId);
+    if(foundIt && typeof openCueDeckForItem === 'function'){
+      openCueDeckForItem(foundIt);
+      return;
+    }
     ideaStageTab = (foundIt?.hook || foundIt?.body) ? 'script' : ((foundIt?.hookOptions?.length) ? 'hooks' : 'story');
     activeSheet = 'idea-detail'; renderSheet(); return;
   }
@@ -8134,7 +9807,7 @@ document.addEventListener('click', async e=>{
     if(!rawText){ toast('Write something in your note first.'); return; }
     const it = createItem({raw:rawText.slice(0,260), mode:'idea', platform:'TikTok'});
     space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
-    activeSheet = 'idea-detail'; renderSheet(); toast('Promoted note to Vault!'); return;
+    activeSheet = 'idea-detail'; renderSheet(); toast('Promoted note to Deck!'); return;
   }
 
   if(act==='save-capture'){
@@ -8200,7 +9873,7 @@ document.addEventListener('click', async e=>{
     const it = space.items.find(x=>x.id===el.dataset.id);
     if(!it) return;
     if(!(it.hook || it.body)){
-      toast('Finish the script in Vault first.');
+      toast('Finish the script in Deck first.');
       return;
     }
     shootSelectedId = it.id;
@@ -8226,7 +9899,7 @@ document.addEventListener('click', async e=>{
     activeSheet = 'idea-detail';
     ideaStageTab = (it.hookOptions?.length) ? 'hooks' : 'story';
     renderSheet();
-    toast('Finish the script in Vault first before generating shots.');
+    toast('Finish the script in Deck first before generating shots.');
     return;
   }
   if(act==='shoot-save'){
@@ -8354,7 +10027,7 @@ Return ONLY the ready-to-paste copy.`;
     if(!t) return;
     const it = createItem({raw:`${t.title} — ${t.angle}`, mode:'idea', platform:'TikTok'});
     space.items.unshift(it); selectedIdeaId = it.id; saveSpace(space);
-    activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Vault!');
+    activeSheet = 'idea-detail'; renderSheet(); toast('Topic saved to Deck!');
     return;
   }
   if(act==='settings-nav'){
@@ -8439,26 +10112,26 @@ document.addEventListener('change', async e=>{
     const file = e.target.files[0];
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it || aiBusy){ e.target.value=''; return; }
-    aiBusy = true; renderSheet();
+    aiBusy = true; renderSheet(); if(cueDeckOpen) renderCueDeckCard2();
     try{
       it.pamphletFacts = await analyzePamphletZeroStorage(file);
       it.isReview = true; it.hasProduct = true;
       saveSpace(space);
       toast('📷 Pamphlet facts extracted (0 KB stored)!');
     }catch(err){ toast(`Pamphlet error: ${err.message}`); }
-    finally{ aiBusy = false; e.target.value=''; renderSheet(); }
+    finally{ aiBusy = false; e.target.value=''; renderSheet(); if(cueDeckOpen) renderCueDeckCard2(); }
   }
   if(e.target.id==='vault-inspo-video-input' && e.target.files?.[0]){
     const file = e.target.files[0];
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it || aiBusy){ e.target.value=''; return; }
-    aiBusy = true; renderSheet();
+    aiBusy = true; renderSheet(); if(cueDeckOpen) renderCueDeckCard2();
     try{
       it.inspoStructure = await analyzeInspoVideoZeroStorage(file);
       saveSpace(space);
       toast('🎬 Inspo pacing studied (0 KB stored)!');
     }catch(err){ toast(`Inspo video error: ${err.message}`); }
-    finally{ aiBusy = false; e.target.value=''; renderSheet(); }
+    finally{ aiBusy = false; e.target.value=''; renderSheet(); if(cueDeckOpen) renderCueDeckCard2(); }
   }
 });
 
