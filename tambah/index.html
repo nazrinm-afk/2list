@@ -18,6 +18,7 @@
 :root{
   --font-sans:'Google Sans Flex','Google Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --bg:#0f0b0c;
+  --bg-rgb:15,11,12;
   --paper:#181315;
   --paper-2:#221b1e;
   --line:rgba(255,255,255,0.11);
@@ -25,9 +26,35 @@
   --muted:#9f9598;
   --accent:#f59e0b;
   --accent-hi:#fde68a;
+  --accent-lo:#b45309;
   --accent-soft:rgba(245,158,11,0.16);
   --accent-border:rgba(245,158,11,0.44);
   --accent-ink:#1a1004;
+  --accent-2:#fde68a;
+  --accent-2-ink:#1a1004;
+  --cd-ink:#140c03;
+  --cd-title-ink:#ffffff;
+  --cd-ink-78:rgba(26,16,4,0.78);
+  --cd-ink-72:rgba(26,16,4,0.72);
+  --cd-ink-62:rgba(26,16,4,0.62);
+  --cd-ink-58:rgba(26,16,4,0.58);
+  --cd-ink-52:rgba(26,16,4,0.52);
+  --cd-ink-45:rgba(26,16,4,0.45);
+  --cd-ink-38:rgba(26,16,4,0.38);
+  --cd-ink-34:rgba(26,16,4,0.34);
+  --cd-ink-26:rgba(26,16,4,0.26);
+  --cd-ink-22:rgba(26,16,4,0.22);
+  --cd-ink-18:rgba(26,16,4,0.18);
+  --cd-ink-14:rgba(26,16,4,0.14);
+  --cd-ink-11:rgba(26,16,4,0.11);
+  --cd-ink-09:rgba(26,16,4,0.09);
+  --cd-ink-08:rgba(26,16,4,0.08);
+  --cd-ink-06:rgba(26,16,4,0.06);
+  --cd-btn-bg:#1a1004;
+  --cd-btn-ink:#fde68a;
+  --cd-card-border:rgba(253,230,138,0.45);
+  --cd-card-glow:rgba(245,158,11,0.24);
+  --cd-card-top-hi:rgba(255,251,235,0.42);
   --success:#4ade80;
   --warning:#fbbf24;
   --danger:#f87171;
@@ -61,12 +88,12 @@ label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;
 /* Constant Bottom-Center Logo & Optional +humbaprint Incomplete Note */
 .hp-incomplete-note{
   pointer-events:auto;
-  border:none!important;background:rgba(15,11,12,0.52)!important;
+  border:none!important;background:rgba(var(--bg-rgb),0.56)!important;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-radius:999px!important;
   padding:3px 10px!important;min-height:0!important;
   font-size:10.5px!important;font-weight:700!important;letter-spacing:0.01em;
-  color:rgba(253,230,138,0.84)!important;
+  color:var(--accent-hi)!important;
   box-shadow:0 2px 10px rgba(0,0,0,0.45);
   cursor:pointer;white-space:nowrap;
   transition:opacity .2s ease, transform .15s ease;
@@ -171,13 +198,98 @@ html.is-edit-mode .edit-tray{transform:translateY(0);opacity:1;pointer-events:au
 .settings-menu-row:active{transform:scale(0.98);background:rgba(255,255,255,0.08)!important}
 .settings-menu-left{display:flex;align-items:center;gap:12px;min-width:0}
 .settings-menu-ico{
-  width:34px;height:34px;border-radius:10px;background:rgba(56,189,248,0.12);color:var(--accent);
+  width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .settings-menu-ico svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .settings-menu-title{font-size:14.5px;font-weight:700;color:var(--ink);display:block}
 .settings-menu-sub{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.settings-menu-sub-row{display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
 .settings-menu-chev{color:var(--muted);font-size:16px;font-weight:600;flex-shrink:0}
+/* Settings -> Theme Customizer */
+.theme-sec-lbl{
+  font-size:10.5px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;
+  color:var(--muted);margin:14px 0 8px;display:block;
+}
+.theme-sec-lbl:first-child{margin-top:2px}
+.theme-preset-list{display:flex;flex-direction:column;gap:8px}
+.theme-preset-card{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 14px!important;border-radius:16px!important;text-align:left;
+  background:rgba(255,255,255,0.04)!important;border:1.5px solid var(--line)!important;
+  color:var(--ink)!important;cursor:pointer;transition:border-color .16s ease, background .16s ease, transform .14s ease;
+}
+.theme-preset-card:active{transform:scale(0.985)}
+.theme-preset-card.is-on{
+  border-color:var(--accent-border)!important;
+  background:var(--accent-soft)!important;
+}
+.theme-preset-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.theme-preset-name{font-size:13.5px;font-weight:750;color:var(--ink)}
+.theme-preset-sub{font-size:11px;color:var(--muted);line-height:1.3}
+.theme-swatches{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.theme-swatch-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.28);
+  box-shadow:0 1px 4px rgba(0,0,0,0.4);
+  flex-shrink:0;
+}
+.theme-swatch-dot.is-sm{width:9px;height:9px}
+.theme-seg{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:rgba(255,255,255,0.05);border:1px solid var(--line);
+  border-radius:12px;padding:3px;
+}
+.theme-seg button{
+  min-height:36px!important;padding:6px 4px!important;border:none!important;border-radius:9px!important;
+  background:transparent!important;color:var(--muted)!important;font-size:11.5px!important;font-weight:700!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.theme-seg button.is-on{
+  background:var(--accent)!important;color:var(--accent-ink)!important;
+}
+.theme-color-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-color-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,0.045);border:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;flex-direction:row;
+}
+.theme-color-chip input[type=color]{
+  width:30px;height:26px;padding:0;border:1px solid rgba(255,255,255,0.22);
+  border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;
+}
+.theme-swap-btn{
+  width:100%;margin-top:8px;min-height:36px!important;padding:7px 12px!important;
+  border-radius:12px!important;font-size:12px!important;font-weight:700!important;
+  background:rgba(255,255,255,0.045)!important;border:1px solid var(--line)!important;color:var(--ink)!important;
+}
+.theme-ctrl-list{display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.theme-ctrl{display:flex;flex-direction:column;gap:6px}
+.theme-ctrl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:var(--ink)}
+.theme-ctrl-val{font-size:11.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.theme-ctrl input[type=range]{
+  width:100%;height:6px;padding:0;border:none;border-radius:999px;
+  background:rgba(255,255,255,0.14);accent-color:var(--accent);cursor:pointer;outline:none;
+}
+.theme-preview-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-radius:16px;
+  background:var(--accent);color:var(--cd-ink);
+  border:1px solid var(--cd-card-border);
+  box-shadow:0 8px 24px var(--cd-card-glow);
+}
+.theme-preview-strip-title{font-size:13px;font-weight:850;color:var(--cd-title-ink)}
+.theme-preview-strip-sub{font-size:11px;font-weight:650;color:var(--cd-ink-72);margin-top:2px}
+.theme-preview-pill{
+  padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;
+  background:var(--cd-btn-bg);color:var(--cd-btn-ink);white-space:nowrap;flex-shrink:0;
+}
+.theme-reset-btn{
+  width:100%;margin-top:10px;min-height:40px!important;
+  background:transparent!important;border:1px solid var(--line)!important;
+  color:var(--muted)!important;font-size:12.5px!important;font-weight:700!important;
+}
 .sheet-title-row{display:flex;align-items:center;gap:8px;min-width:0}
 .sheet-back-arrow{
   width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
@@ -568,10 +680,10 @@ html.is-popup-gl .plus-popup-card.is-glass-orb{
   position:absolute;top:0;left:0;right:0;z-index:40;pointer-events:none;
   height:calc(max(env(safe-area-inset-top,0px),14px) + 40px);
   background:linear-gradient(to bottom,
-    rgba(11,13,17,0.98) 0%,
-    rgba(11,13,17,0.88) 54%,
-    rgba(11,13,17,0.42) 78%,
-    rgba(11,13,17,0) 100%);
+    rgba(var(--bg-rgb),0.98) 0%,
+    rgba(var(--bg-rgb),0.88) 54%,
+    rgba(var(--bg-rgb),0.42) 78%,
+    rgba(var(--bg-rgb),0) 100%);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 100%);
@@ -583,10 +695,10 @@ html.is-standalone-pwa .sheet-top-fade{
   position:absolute;bottom:0;left:0;right:0;z-index:40;pointer-events:none;
   height:calc(max(env(safe-area-inset-bottom,0px),14px) + 64px);
   background:linear-gradient(to top,
-    rgba(11,13,17,0.96) 0%,
-    rgba(11,13,17,0.82) 52%,
-    rgba(11,13,17,0.36) 78%,
-    rgba(11,13,17,0) 100%);
+    rgba(var(--bg-rgb),0.96) 0%,
+    rgba(var(--bg-rgb),0.82) 52%,
+    rgba(var(--bg-rgb),0.36) 78%,
+    rgba(var(--bg-rgb),0) 100%);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   -webkit-mask-image:linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
   mask-image:linear-gradient(to top,#000 0%,#000 52%,transparent 100%);
@@ -1321,8 +1433,8 @@ html.is-standalone-pwa .sheet-scroll{
   margin-top:calc(var(--cd-h) * -0.5);
   border-radius:var(--cd-rad);
   background:var(--accent);
-  border:1px solid rgba(253,230,138,0.45);
-  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
+  border:1px solid var(--cd-card-border);
+  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px var(--cd-card-glow), inset 0 1px 0 var(--cd-card-top-hi);
   display:flex;flex-direction:column;overflow:hidden;
   will-change:transform, opacity;
   transform-origin:50% 88%;
@@ -1405,8 +1517,8 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-emerge-bg{
   position:absolute;inset:0;border-radius:var(--cd-rad);z-index:0;pointer-events:none;
   background:var(--accent);
-  border:1px solid rgba(253,230,138,0.45);
-  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
+  border:1px solid var(--cd-card-border);
+  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px var(--cd-card-glow), inset 0 1px 0 var(--cd-card-top-hi);
   opacity:0;transform:scale(0.975);
   transition:opacity .38s cubic-bezier(0.16, 1, 0.3, 1), transform .38s cubic-bezier(0.16, 1, 0.3, 1);
   will-change:transform, opacity;
@@ -1430,9 +1542,9 @@ html.is-standalone-pwa .sheet-scroll{
   width:100%!important;height:48px!important;min-height:48px!important;
   border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
   resize:none!important;padding:0!important;margin:0!important;border-radius:0!important;
-  color:#ffffff!important;font-family:inherit;font-size:20px!important;font-weight:850!important;
-  line-height:1.18!important;letter-spacing:-0.025em;caret-color:#140c03;overflow:hidden;
-  text-shadow:0 1px 2px rgba(26,16,4,0.16);
+  color:var(--cd-title-ink)!important;font-family:inherit;font-size:20px!important;font-weight:850!important;
+  line-height:1.18!important;letter-spacing:-0.025em;caret-color:var(--cd-ink);overflow:hidden;
+  text-shadow:0 1px 2px var(--cd-ink-18);
   user-select:text;-webkit-user-select:text;
 }
 .cd-auto-title:focus{outline:none!important;border:none!important}
@@ -1471,11 +1583,11 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-whisper button.is-on{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
 .cd-whisper .cd-dot-sep{opacity:0.32}
 
-/* Dark high-contrast ink once solid amber fills Card 1 */
-#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt{color:#140c03;caret-color:#140c03}
-#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt::placeholder{color:rgba(26,16,4,0.42)}
-#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper{color:rgba(26,16,4,0.62);border-top-color:rgba(26,16,4,0.16)}
-#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper button{color:#140c03!important;border-bottom-color:rgba(26,16,4,0.38)!important}
+/* High-contrast ink once solid accent fills Card 1 */
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt{color:var(--cd-ink);caret-color:var(--cd-ink)}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-prompt::placeholder{color:var(--cd-ink-45)}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper{color:var(--cd-ink-62);border-top-color:var(--cd-ink-18)}
+#cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper button{color:var(--cd-ink)!important;border-bottom-color:var(--cd-ink-38)!important}
 #cue-deck-overlay.is-card-filled #cd-card-0 .cd-whisper .cd-dot-sep{opacity:0.45}
 
 /* Uniform Headers & 40px Flush Footers across all 4 cards */
@@ -1487,16 +1599,16 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-hdr-title{
   width:100%;margin:0;padding:0;
   font-size:20px;font-weight:850;line-height:1.18;letter-spacing:-0.025em;
-  color:#ffffff;text-shadow:0 1px 2px rgba(26,16,4,0.16);
+  color:var(--cd-title-ink);text-shadow:0 1px 2px var(--cd-ink-18);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .cd-hdr-icon-btn{
   flex-shrink:0;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
   border-radius:999px!important;padding:0!important;
-  border:1px solid rgba(26,16,4,0.20)!important;background:rgba(26,16,4,0.10)!important;color:#140c03!important;
+  border:1px solid var(--cd-ink-22)!important;background:var(--cd-ink-11)!important;color:var(--cd-ink)!important;
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
 }
-.cd-hdr-icon-btn:active{transform:scale(0.9) rotate(45deg);background:rgba(26,16,4,0.22)!important}
+.cd-hdr-icon-btn:active{transform:scale(0.9) rotate(45deg);background:var(--cd-ink-22)!important}
 .cd-hdr-icon-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cd-card-scroll{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
@@ -1508,8 +1620,8 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-card-foot{
   position:relative;flex-shrink:0;z-index:5;
   height:40px;padding:0 var(--cd-pad);
-  border-top:1px solid rgba(26,16,4,0.12);
-  background:rgba(26,16,4,0.08);
+  border-top:1px solid var(--cd-ink-11);
+  background:var(--cd-ink-08);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 #cd-card-0 .cd-c1-foot{
@@ -1517,18 +1629,18 @@ html.is-standalone-pwa .sheet-scroll{
   height:40px;padding:0 var(--cd-pad);
   border-bottom-left-radius:var(--cd-rad);
   border-bottom-right-radius:var(--cd-rad);
-  border-top:1px solid rgba(26,16,4,0.12);
-  background:rgba(26,16,4,0.08);
+  border-top:1px solid var(--cd-ink-11);
+  background:var(--cd-ink-08);
   display:flex;align-items:center;justify-content:flex-end;
   opacity:0;pointer-events:none;transition:opacity .28s ease;
 }
 #cue-deck-overlay.is-card-filled #cd-card-0 .cd-c1-foot{opacity:1;pointer-events:auto}
 .cd-swipe-cue{
-  font-size:11.5px;font-weight:750;color:rgba(26,16,4,0.62);
+  font-size:11.5px;font-weight:750;color:var(--cd-ink-62);
   display:inline-flex;align-items:center;gap:5px;pointer-events:none;
   transition:color .2s ease, opacity .22s ease;
 }
-.cd-swipe-cue.is-ready{color:#140c03;animation:cdNudgeLeft 1.9s ease-in-out infinite}
+.cd-swipe-cue.is-ready{color:var(--cd-ink);animation:cdNudgeLeft 1.9s ease-in-out infinite}
 #cd-cue-1{opacity:0;pointer-events:none}
 #cd-cue-1.is-revealed{opacity:1}
 @keyframes cdNudgeLeft{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
@@ -1554,8 +1666,8 @@ html.is-standalone-pwa .sheet-scroll{
 }
 .cd-tool-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cd-tool-btn.is-on{
-  background:rgba(245,158,11,0.20)!important;border-color:rgba(245,158,11,0.72)!important;color:var(--accent-hi)!important;
-  box-shadow:0 0 14px rgba(245,158,11,0.28);
+  background:var(--accent-soft)!important;border-color:var(--accent-border)!important;color:var(--accent-hi)!important;
+  box-shadow:0 0 14px var(--cd-card-glow);
 }
 .cd-tool-btn.is-recording{
   background:rgba(248,113,113,0.22)!important;border-color:#fca5a5!important;color:#fecaca!important;
@@ -1570,49 +1682,49 @@ html.is-standalone-pwa .sheet-scroll{
   border:none!important;border-radius:9999px!important;padding:10px 22px!important;min-height:42px!important;cursor:pointer;
   background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;color:var(--accent-ink)!important;
   font-family:inherit;font-size:13.5px!important;font-weight:850!important;letter-spacing:-0.01em;
-  box-shadow:0 10px 24px rgba(245,158,11,0.32);
+  box-shadow:0 10px 24px var(--cd-card-glow);
   display:none;align-items:center;gap:6px;
 }
 #cue-deck-overlay.is-frameless .cd-start-btn{display:inline-flex}
 #cue-deck-overlay.is-saving .cd-outer-foot,
 #cue-deck-overlay.is-home-visible .cd-outer-foot{opacity:0;pointer-events:none}
 
-/* Card 2 — Controls Inside Solid Amber Card */
+/* Card 2 — Controls Inside Solid Accent Card */
 .cd-field-lbl{
   font-size:10.5px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;
-  color:rgba(26,16,4,0.62);margin:0 0 6px;display:block;
+  color:var(--cd-ink-62);margin:0 0 6px;display:block;
 }
 .cd-pill-seg{
-  display:flex;background:rgba(26,16,4,0.11);border-radius:12px;padding:3px;gap:3px;flex-wrap:nowrap;
+  display:flex;background:var(--cd-ink-11);border-radius:12px;padding:3px;gap:3px;flex-wrap:nowrap;
 }
 .cd-pill-seg button{
   flex:1;min-width:0;border:none!important;border-radius:9px!important;padding:8px 4px!important;min-height:34px!important;
-  background:transparent!important;color:rgba(26,16,4,0.78)!important;
+  background:transparent!important;color:var(--cd-ink-78)!important;
   font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s ease;
 }
 .cd-pill-seg button.is-on{
-  background:#1a1004!important;color:#fde68a!important;box-shadow:0 2px 8px rgba(0,0,0,0.24);
+  background:var(--cd-btn-bg)!important;color:var(--cd-btn-ink)!important;box-shadow:0 2px 8px rgba(0,0,0,0.24);
 }
 .cd-review-sec{
-  display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(26,16,4,0.14);
+  display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--cd-ink-14);
 }
 .cd-clean-input{
-  width:100%!important;border:1px solid rgba(26,16,4,0.18)!important;border-radius:12px!important;
-  background:rgba(26,16,4,0.09)!important;color:#140c03!important;font-family:inherit;font-size:13.5px!important;
+  width:100%!important;border:1px solid var(--cd-ink-18)!important;border-radius:12px!important;
+  background:var(--cd-ink-09)!important;color:var(--cd-ink)!important;font-family:inherit;font-size:13.5px!important;
   padding:9px 12px!important;outline:none;user-select:text;-webkit-user-select:text;
 }
-.cd-clean-input::placeholder{color:rgba(26,16,4,0.45)}
-.cd-clean-input:focus{border-color:#1a1004!important;outline:none!important}
+.cd-clean-input::placeholder{color:var(--cd-ink-45)}
+.cd-clean-input:focus{border-color:var(--cd-btn-bg)!important;outline:none!important}
 .cd-chip-pair{display:flex;gap:8px}
 .cd-chip-btn{
-  flex:1;border:1px solid rgba(26,16,4,0.18)!important;border-radius:12px!important;padding:8px 6px!important;min-height:36px!important;
-  background:rgba(26,16,4,0.09)!important;color:#1a1004!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
+  flex:1;border:1px solid var(--cd-ink-18)!important;border-radius:12px!important;padding:8px 6px!important;min-height:36px!important;
+  background:var(--cd-ink-09)!important;color:var(--cd-ink)!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;cursor:pointer;
 }
-.cd-chip-btn.is-on{background:#1a1004!important;border-color:#1a1004!important;color:#fde68a!important}
+.cd-chip-btn.is-on{background:var(--cd-btn-bg)!important;border-color:var(--cd-btn-bg)!important;color:var(--cd-btn-ink)!important}
 
 .cd-pam-note{
-  font-size:11px;font-weight:700;color:rgba(26,16,4,0.72);margin:0;
+  font-size:11px;font-weight:700;color:var(--cd-ink-72);margin:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
@@ -1645,28 +1757,28 @@ html.is-standalone-pwa .sheet-scroll{
 }
 .cd-hook-eyebrow{
   font-size:10.5px;font-weight:850;letter-spacing:0.12em;text-transform:uppercase;
-  color:rgba(26,16,4,0.58);margin:0;
+  color:var(--cd-ink-58);margin:0;
 }
 .cd-hook-hero{
   font-size:21px;font-weight:800;line-height:1.34;letter-spacing:-0.025em;
-  color:#140c03;margin:0;
+  color:var(--cd-ink);margin:0;
 }
 .cd-hook-dots{
   position:absolute;right:0;top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;
 }
 .cd-hook-dot{
-  width:5px;height:5px;border-radius:999px;background:rgba(26,16,4,0.22);
+  width:5px;height:5px;border-radius:999px;background:var(--cd-ink-22);
   transition:all .24s cubic-bezier(0.19, 1, 0.22, 1);
 }
-.cd-hook-dot.is-on{height:18px;background:#140c03}
+.cd-hook-dot.is-on{height:18px;background:var(--cd-ink)}
 .cd-hook-hint-btn{
   position:absolute;bottom:16px;left:0;right:18px;border:none!important;background:transparent!important;
   padding:6px 0!important;min-height:0!important;cursor:pointer;
-  color:rgba(26,16,4,0.52)!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;
+  color:var(--cd-ink-52)!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;
   display:flex;align-items:center;justify-content:center;gap:5px;
 }
-.cd-hook-hint-btn:active{color:#140c03!important}
+.cd-hook-hint-btn:active{color:var(--cd-ink)!important}
 
 /* Card 4 — Borderless Editable Body + Borderless Left Padlocks + Washed-Out '+' Between Points */
 .cd-script-sec{display:flex;flex-direction:column;gap:8px;border-bottom:none}
@@ -1682,50 +1794,50 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-add-pt-btn{
   width:100%!important;height:22px!important;min-height:22px!important;padding:0!important;
   border:none!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;
-  color:rgba(26,16,4,0.26)!important;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--cd-ink-26)!important;display:flex;align-items:center;justify-content:center;cursor:pointer;
   transition:color .16s ease, background .16s ease, transform .14s ease;
 }
 .cd-add-pt-btn:hover,.cd-add-pt-btn:active{
-  color:rgba(26,16,4,0.72)!important;background:rgba(26,16,4,0.06)!important;
+  color:var(--cd-ink-72)!important;background:var(--cd-ink-06)!important;
 }
 .cd-add-pt-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round}
 .cd-lock-btn{
   width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
   border-radius:0!important;padding:0!important;margin-top:2px;cursor:pointer;
   border:none!important;background:transparent!important;box-shadow:none!important;
-  color:rgba(26,16,4,0.34)!important;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--cd-ink-34)!important;display:inline-flex;align-items:center;justify-content:center;
 }
-.cd-lock-btn.is-locked{color:#140c03!important}
+.cd-lock-btn.is-locked{color:var(--cd-ink)!important}
 .cd-lock-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cd-script-line-ta{
   width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
   resize:none!important;padding:2px 0 0!important;margin:0!important;border-radius:0!important;
-  color:#140c03!important;font-family:inherit;font-size:13.5px!important;font-weight:560!important;line-height:1.48!important;
+  color:var(--cd-ink)!important;font-family:inherit;font-size:13.5px!important;font-weight:560!important;line-height:1.48!important;
   scrollbar-width:none;overflow:hidden;user-select:text;-webkit-user-select:text;
 }
-.cd-script-line-ta::placeholder{color:rgba(26,16,4,0.38)}
+.cd-script-line-ta::placeholder{color:var(--cd-ink-38)}
 .cd-script-line-ta::-webkit-scrollbar{display:none}
 .cd-save-btn{
   border:none!important;border-radius:999px!important;padding:5px 16px!important;min-height:28px!important;cursor:pointer;
-  background:#1a1004!important;color:#fde68a!important;font-family:inherit;
+  background:var(--cd-btn-bg)!important;color:var(--cd-btn-ink)!important;font-family:inherit;
   font-size:11.5px!important;font-weight:850!important;letter-spacing:-0.01em;
-  box-shadow:0 2px 8px rgba(26,16,4,0.22);
+  box-shadow:0 2px 8px var(--cd-ink-22);
 }
 .cd-save-btn:active{transform:scale(0.94)}
 .cd-shimmer-wrap{display:flex;flex-direction:column;gap:11px;padding-top:10px}
 .cd-shimmer-line{
   height:14px;border-radius:8px;
-  background:linear-gradient(90deg, rgba(26,16,4,0.08) 25%, rgba(26,16,4,0.22) 50%, rgba(26,16,4,0.08) 75%);
+  background:linear-gradient(90deg, var(--cd-ink-08) 25%, var(--cd-ink-22) 50%, var(--cd-ink-08) 75%);
   background-size:200% 100%;animation:cdShimmer 1.1s linear infinite;
 }
 @keyframes cdShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-.cd-shimmer-lbl{font-size:12px;font-weight:750;color:#1a1004;margin:2px 0 0}
+.cd-shimmer-lbl{font-size:12px;font-weight:750;color:var(--cd-ink);margin:2px 0 0}
 .cd-error-box{font-size:12.5px;font-weight:650;color:#450a0a;background:rgba(255,255,255,0.24);border-radius:12px;padding:12px;line-height:1.45}
 
 /* === App-Intro Onboarding Fullscreen Overlay (Promoted from Testing Bubble) === */
 #onboard-overlay{
   position:fixed;inset:0;z-index:95;width:100%;height:100dvh;min-height:100vh;
-  background:radial-gradient(circle at 50% 10%, rgba(245,158,11,0.12) 0%, rgba(15,11,12,0) 50%), var(--bg);
+  background:radial-gradient(circle at 50% 10%, var(--accent-soft) 0%, rgba(var(--bg-rgb),0) 50%), var(--bg);
   display:flex;flex-direction:column;overflow:hidden;
 }
 #onboard-overlay.hidden{display:none!important}
@@ -2108,6 +2220,300 @@ const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHV
 const STORE_PREFIX = 'thumba:space:';
 const ACTIVE_SPACE_KEY = 'thumba:active_space';
 const GEMINI_KEY_STORAGE = 'thumba:gemini_api_key';
+const APP_THEME_STORAGE = 'thumba_theme_v1';
+
+/* === App Theme Engine (Ported from theme_ui_atomizer.html) === */
+const APP_THEME_PRESETS = [
+  {
+    id:'storyteller',
+    name:'Storyteller Obsidian',
+    sub:'Warm Obsidian · Amber Gold (Default)',
+    bg:'#0f0b0c', darker:'#181315', dark:'#221b1e', ink:'#f7f4f0', muted:'#9f9598',
+    acc:'#f59e0b', hi:'#fde68a', lo:'#b45309', accInk:'#1a1004',
+    acc2:'#fde68a', acc2Ink:'#1a1004',
+    balance:'studio', greyLift:16, neonHue:111, intensity:25, motifOp:10, subGlow:0,
+    swatches:['#0f0b0c','#221b1e','#f59e0b','#fde68a']
+  },
+  {
+    id:'billie',
+    name:'Billie Eilish (Neon + Greys)',
+    sub:'Neon Green · Dark & Darker Grey · Black & White',
+    bg:'#080909', darker:'#151616', dark:'#262827', ink:'#ffffff', muted:'#9ca3af',
+    acc:'#39ff14', hi:'#b8ff9e', lo:'#18b800', accInk:'#041002',
+    acc2:'#ffffff', acc2Ink:'#080909',
+    balance:'studio', greyLift:18, neonHue:111, intensity:30, motifOp:12, subGlow:20,
+    swatches:['#39ff14','#262827','#151616','#080909','#ffffff']
+  },
+  {
+    id:'graphite_coral',
+    name:'Graphite · Coral & Marigold',
+    sub:'#2A2B2A Graphite · #FCFCFC · #E1515F · #F5A614',
+    bg:'#1c1d1c', darker:'#2a2b2a', dark:'#383938', ink:'#fcfcfc', muted:'#a8aaa8',
+    acc:'#e1515f', hi:'#ff8a95', lo:'#b32b39', accInk:'#fcfcfc',
+    acc2:'#f5a614', acc2Ink:'#1a1102',
+    balance:'studio', greyLift:58, neonHue:111, intensity:30, motifOp:12, subGlow:22,
+    swatches:['#2a2b2a','#fcfcfc','#e1515f','#f5a614']
+  }
+];
+
+function thmValidHex(v, fb){
+  return (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) ? v.trim().toLowerCase() : fb;
+}
+function thmHexToRgb(h){
+  const v = thmValidHex(h, '#f59e0b').replace('#','');
+  return [parseInt(v.slice(0,2),16), parseInt(v.slice(2,4),16), parseInt(v.slice(4,6),16)];
+}
+function thmRgbToHex(r,g,b){
+  return '#' + [r,g,b].map(x => Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+}
+function thmLerp(a,b,t){ return a + (b - a) * t; }
+function thmMixHex(h1,h2,t){
+  const a = thmHexToRgb(h1), b = thmHexToRgb(h2);
+  return thmRgbToHex(thmLerp(a[0],b[0],t), thmLerp(a[1],b[1],t), thmLerp(a[2],b[2],t));
+}
+function thmHslToHex(h,s,l){
+  s/=100; l/=100;
+  const k = n => (n + h/30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return thmRgbToHex(f(0)*255, f(8)*255, f(4)*255);
+}
+function thmWcagLum(hex){
+  const [r,g,b] = thmHexToRgb(hex).map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function thmLuminance(hex){
+  const [r,g,b] = thmHexToRgb(hex);
+  return r * 0.299 + g * 0.587 + b * 0.114;
+}
+function thmContrastInk(hex){
+  return thmLuminance(hex) > 152 ? '#080909' : '#fcfcfc';
+}
+function thmClamp(n, lo, hi, fb){
+  const v = Number(n);
+  return Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : fb;
+}
+function clonePresetTheme(presetId){
+  const p = APP_THEME_PRESETS.find(x => x.id === presetId) || APP_THEME_PRESETS[0];
+  return {
+    presetId: p.id, balance: p.balance,
+    bg: p.bg, darker: p.darker, dark: p.dark, ink: p.ink, muted: p.muted,
+    acc: p.acc, hi: p.hi, lo: p.lo, accInk: p.accInk,
+    acc2: p.acc2, acc2Ink: p.acc2Ink,
+    greyLift: p.greyLift, neonHue: p.neonHue,
+    intensity: p.intensity, motifOp: p.motifOp, subGlow: p.subGlow
+  };
+}
+function loadAppTheme(){
+  const base = clonePresetTheme('storyteller');
+  try{
+    const raw = localStorage.getItem(APP_THEME_STORAGE);
+    if(!raw) return base;
+    const saved = JSON.parse(raw);
+    if(!saved || typeof saved !== 'object') return base;
+    const pBase = clonePresetTheme(saved.presetId || 'storyteller');
+    return {
+      presetId: ['storyteller','billie','graphite_coral','custom'].includes(saved.presetId) ? saved.presetId : pBase.presetId,
+      balance: ['studio','layered','crisp'].includes(saved.balance) ? saved.balance : pBase.balance,
+      bg: thmValidHex(saved.bg, pBase.bg),
+      darker: thmValidHex(saved.darker, pBase.darker),
+      dark: thmValidHex(saved.dark, pBase.dark),
+      ink: thmValidHex(saved.ink, pBase.ink),
+      muted: thmValidHex(saved.muted, pBase.muted),
+      acc: thmValidHex(saved.acc, pBase.acc),
+      hi: thmValidHex(saved.hi, pBase.hi),
+      lo: thmValidHex(saved.lo, pBase.lo),
+      accInk: thmValidHex(saved.accInk, pBase.accInk),
+      acc2: thmValidHex(saved.acc2, pBase.acc2),
+      acc2Ink: thmValidHex(saved.acc2Ink, pBase.acc2Ink),
+      greyLift: thmClamp(saved.greyLift, 0, 100, pBase.greyLift),
+      neonHue: thmClamp(saved.neonHue, 78, 142, pBase.neonHue),
+      intensity: thmClamp(saved.intensity, 0, 100, pBase.intensity),
+      motifOp: thmClamp(saved.motifOp, 0, 50, pBase.motifOp),
+      subGlow: thmClamp(saved.subGlow, 0, 80, pBase.subGlow)
+    };
+  }catch(_){ return base; }
+}
+let appTheme = loadAppTheme();
+let activeTheme = {
+  presetId:'storyteller', balance:'studio',
+  isDefaultStoryteller:true, baseHex:'#0f0b0c',
+  acc:'#f59e0b', hi:'#fde68a', lo:'#b45309', accInk:'#1a1004',
+  acc2:'#fde68a', acc2Ink:'#1a1004',
+  accRgb:[245,158,11], hiRgb:[253,230,138], loRgb:[180,83,9],
+  acc2Rgb:[253,230,138], inkRgb:[247,244,240], darkRgb:[34,27,30],
+  accInkIsDark:true, intensity:25, motifOp:10, subGlow:0
+};
+
+function saveAppTheme(){
+  try{ localStorage.setItem(APP_THEME_STORAGE, JSON.stringify(appTheme)); }catch(_){}
+}
+function applyAppTheme(cfg){
+  const t = cfg || appTheme;
+  const r = document.documentElement.style;
+  const isDefStory = (
+    t.presetId === 'storyteller' &&
+    t.balance === 'studio' &&
+    t.greyLift === 16 &&
+    t.acc.toLowerCase() === '#f59e0b'
+  );
+  let subBg = t.bg, paper = t.darker, paper2 = t.dark, line = 'rgba(255,255,255,0.11)';
+  if(isDefStory){
+    subBg = '#0f0b0c'; paper = '#181315'; paper2 = '#221b1e';
+  } else if(t.balance === 'studio'){
+    subBg = thmMixHex('#060707', t.darker, t.greyLift / 220);
+    paper = `rgba(${thmHexToRgb(t.darker).join(',')},0.82)`;
+    paper2 = `rgba(${thmHexToRgb(t.dark).join(',')},0.74)`;
+  } else if(t.balance === 'layered'){
+    subBg = t.darker;
+    paper = `rgba(${thmHexToRgb(t.dark).join(',')},0.94)`;
+    paper2 = `rgba(${thmHexToRgb(thmMixHex(t.dark, t.ink, 0.08)).join(',')},0.94)`;
+    line = 'rgba(255,255,255,0.16)';
+  } else {
+    subBg = t.bg;
+    paper = `rgba(${thmHexToRgb(t.darker).join(',')},0.94)`;
+    paper2 = `rgba(${thmHexToRgb(t.ink).join(',')},0.10)`;
+    line = `rgba(${thmHexToRgb(t.ink).join(',')},0.22)`;
+  }
+
+  const accRgb = thmHexToRgb(t.acc);
+  const hiRgb = thmHexToRgb(t.hi);
+  const loRgb = thmHexToRgb(t.lo);
+  const acc2Rgb = thmHexToRgb(t.acc2);
+  const inkRgb = thmHexToRgb(t.ink);
+  const darkRgb = thmHexToRgb(t.dark);
+  const bgRgb = thmHexToRgb(subBg);
+  const lum = thmLuminance(t.acc);
+  const accInkIsDark = lum > 152;
+  const effAccInk = accInkIsDark ? (isDefStory ? '#1a1004' : thmContrastInk(t.acc)) : '#fcfcfc';
+
+  r.setProperty('--bg', subBg);
+  r.setProperty('--bg-rgb', bgRgb.join(','));
+  r.setProperty('--paper', paper);
+  r.setProperty('--paper-2', paper2);
+  r.setProperty('--line', line);
+  r.setProperty('--ink', t.ink);
+  r.setProperty('--muted', t.muted || '#9f9598');
+  r.setProperty('--accent', t.acc);
+  r.setProperty('--accent-hi', t.hi);
+  r.setProperty('--accent-lo', t.lo);
+  r.setProperty('--accent-soft', `rgba(${accRgb.join(',')},0.16)`);
+  r.setProperty('--accent-border', `rgba(${accRgb.join(',')},0.48)`);
+  r.setProperty('--accent-ink', effAccInk);
+  r.setProperty('--accent-2', t.acc2);
+  r.setProperty('--accent-2-ink', t.acc2Ink || thmContrastInk(t.acc2));
+
+  // Cue Card Deck dynamic contrast tokens
+  if(accInkIsDark){
+    const cr = isDefStory ? '26,16,4' : thmHexToRgb(effAccInk).join(',');
+    const useWhiteTitle = isDefStory || thmWcagLum(t.acc) < 0.50;
+    r.setProperty('--cd-ink', isDefStory ? '#140c03' : '#080909');
+    r.setProperty('--cd-title-ink', useWhiteTitle ? '#ffffff' : effAccInk);
+    r.setProperty('--cd-ink-78', `rgba(${cr},0.78)`);
+    r.setProperty('--cd-ink-72', `rgba(${cr},0.72)`);
+    r.setProperty('--cd-ink-62', `rgba(${cr},0.62)`);
+    r.setProperty('--cd-ink-58', `rgba(${cr},0.58)`);
+    r.setProperty('--cd-ink-52', `rgba(${cr},0.52)`);
+    r.setProperty('--cd-ink-45', `rgba(${cr},0.45)`);
+    r.setProperty('--cd-ink-38', `rgba(${cr},0.38)`);
+    r.setProperty('--cd-ink-34', `rgba(${cr},0.34)`);
+    r.setProperty('--cd-ink-26', `rgba(${cr},0.26)`);
+    r.setProperty('--cd-ink-22', `rgba(${cr},0.22)`);
+    r.setProperty('--cd-ink-18', `rgba(${cr},0.18)`);
+    r.setProperty('--cd-ink-14', `rgba(${cr},0.14)`);
+    r.setProperty('--cd-ink-11', `rgba(${cr},0.11)`);
+    r.setProperty('--cd-ink-09', `rgba(${cr},0.09)`);
+    r.setProperty('--cd-ink-08', `rgba(${cr},0.08)`);
+    r.setProperty('--cd-ink-06', `rgba(${cr},0.06)`);
+    r.setProperty('--cd-btn-bg', isDefStory ? '#1a1004' : '#080909');
+    r.setProperty('--cd-btn-ink', t.hi);
+    r.setProperty('--cd-card-border', `rgba(${hiRgb.join(',')},0.45)`);
+    r.setProperty('--cd-card-glow', `rgba(${accRgb.join(',')},0.24)`);
+    r.setProperty('--cd-card-top-hi', `rgba(255,255,255,0.38)`);
+  } else {
+    const cr = '252,252,252';
+    r.setProperty('--cd-ink', '#fcfcfc');
+    r.setProperty('--cd-title-ink', '#ffffff');
+    r.setProperty('--cd-ink-78', `rgba(${cr},0.86)`);
+    r.setProperty('--cd-ink-72', `rgba(${cr},0.80)`);
+    r.setProperty('--cd-ink-62', `rgba(${cr},0.72)`);
+    r.setProperty('--cd-ink-58', `rgba(${cr},0.68)`);
+    r.setProperty('--cd-ink-52', `rgba(${cr},0.62)`);
+    r.setProperty('--cd-ink-45', `rgba(${cr},0.56)`);
+    r.setProperty('--cd-ink-38', `rgba(${cr},0.48)`);
+    r.setProperty('--cd-ink-34', `rgba(${cr},0.42)`);
+    r.setProperty('--cd-ink-26', `rgba(${cr},0.34)`);
+    r.setProperty('--cd-ink-22', `rgba(${cr},0.28)`);
+    r.setProperty('--cd-ink-18', `rgba(${cr},0.24)`);
+    r.setProperty('--cd-ink-14', `rgba(${cr},0.20)`);
+    r.setProperty('--cd-ink-11', `rgba(${cr},0.16)`);
+    r.setProperty('--cd-ink-09', `rgba(${cr},0.14)`);
+    r.setProperty('--cd-ink-08', `rgba(${cr},0.11)`);
+    r.setProperty('--cd-ink-06', `rgba(${cr},0.09)`);
+    r.setProperty('--cd-btn-bg', '#fcfcfc');
+    r.setProperty('--cd-btn-ink', t.lo);
+    r.setProperty('--cd-card-border', `rgba(${hiRgb.join(',')},0.42)`);
+    r.setProperty('--cd-card-glow', `rgba(${accRgb.join(',')},0.26)`);
+    r.setProperty('--cd-card-top-hi', `rgba(255,255,255,0.28)`);
+  }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', subBg);
+
+  const appEl = document.getElementById('app');
+  if(appEl) appEl.style.background = subBg;
+
+  const sheetEl = document.getElementById('sheet-backdrop');
+  if(sheetEl){
+    const sg = (t.subGlow / 100) * 0.24;
+    sheetEl.style.background = sg > 0.002
+      ? `radial-gradient(circle at 18% 6%, rgba(${accRgb.join(',')},${sg.toFixed(3)}), transparent 56%), radial-gradient(circle at 86% 14%, rgba(${acc2Rgb.join(',')},${(sg*0.55).toFixed(3)}), transparent 50%), ${subBg}`
+      : subBg;
+  }
+
+  const brandStops = document.querySelectorAll('#top-brand-g stop');
+  if(brandStops.length >= 3){
+    brandStops[0].setAttribute('stop-color', t.hi);
+    brandStops[1].setAttribute('stop-color', t.acc);
+    brandStops[2].setAttribute('stop-color', t.lo);
+  }
+  const brandPlus = document.querySelector('#home-logo-btn .top-logo-plus');
+  if(brandPlus) brandPlus.setAttribute('stroke', effAccInk);
+
+  const cdStops = document.querySelectorAll('#cdTraceGrad stop');
+  if(cdStops.length >= 3){
+    cdStops[0].setAttribute('stop-color', t.hi);
+    cdStops[1].setAttribute('stop-color', t.acc);
+    cdStops[2].setAttribute('stop-color', t.hi);
+  }
+  const haloStops = document.querySelectorAll('#cdHaloGrad stop');
+  if(haloStops.length >= 3){
+    haloStops[0].setAttribute('stop-color', `rgba(${hiRgb.join(',')},0.68)`);
+    haloStops[1].setAttribute('stop-color', `rgba(${accRgb.join(',')},0.26)`);
+    haloStops[2].setAttribute('stop-color', `rgba(${accRgb.join(',')},0)`);
+  }
+  const traceGlow = document.getElementById('cd-trace-glow');
+  if(traceGlow) traceGlow.setAttribute('stroke', `rgba(${accRgb.join(',')},0.30)`);
+
+  const baseHex = isDefStory ? '#0f0b0c' : thmMixHex('#060707', t.darker, t.greyLift / 100);
+  activeTheme = {
+    presetId: t.presetId, balance: t.balance,
+    isDefaultStoryteller: isDefStory, baseHex,
+    acc: t.acc, hi: t.hi, lo: t.lo, accInk: effAccInk,
+    acc2: t.acc2, acc2Ink: t.acc2Ink || thmContrastInk(t.acc2),
+    accRgb, hiRgb, loRgb, acc2Rgb, inkRgb, darkRgb,
+    accInkIsDark, intensity: t.intensity, motifOp: t.motifOp, subGlow: t.subGlow
+  };
+}
+function resetAppTheme(skipSave){
+  appTheme = clonePresetTheme('storyteller');
+  applyAppTheme(appTheme);
+  if(!skipSave) saveAppTheme();
+}
+applyAppTheme(appTheme);
 
 const BUBBLE_CATALOG = [
   { id:'add',        label:'Add',         group:'core',     pinned:true,  accent:true,  icon:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>` },
@@ -2775,65 +3181,93 @@ function initHomeBubbleOptics(){
   resizeGL();
   window.addEventListener('resize', () => { resizeGL(); scheduleHoneycomb(); });
 
-  // THEME_MODE: lens | Motif=thumbprint (10%) | Palette=Storyteller | ACCENT=#f59e0b | Intensity=25% | Spread=58% | Drift=40% | Warmth=95%
+  // THEME_MODE: lens | Motif=thumbprint (10%) | Dynamic activeTheme
   const HOME_MENU_COLORS = {
     add:[245,158,11], ideas:[245,158,11], humbaprint:[192,132,252], plan:[52,211,153],
     notes:[251,191,36], copywriting:[244,114,182], shoot:[251,113,133], radar:[56,189,248],
     settings:[148,163,184], tiktok:[45,212,191], instagram:[251,146,60],
     threads:[226,232,240], facebook:[96,165,250]
   };
-  let curLensColorRgb = [245, 158, 11];
+  let curLensColorRgb = activeTheme.accRgb.slice();
 
   homeGL = {
     render(list, lensR, tNow){
       if(activeSheet) return;
       resizeGL();
       const W = stageW, H = stageH, cx = W * 0.5, cy = H * 0.5;
-      // 1. Paint Warm Obsidian base (Warmth=95%) + Lens Menu Color (Intensity=25%, Spread=58%) + +humbaprint motif (10%, Drift=40%)
+      const th = activeTheme;
+      // 1. Paint themed base + optional layered grey vignette + Lens Aura + +humbaprint motif
       sctx.save();
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sctx.fillStyle = '#0f0b0c';
+      sctx.fillStyle = th.baseHex || '#0f0b0c';
       sctx.fillRect(0, 0, W, H);
 
+      if(th.balance === 'layered'){
+        const [dr,dg,db] = th.darkRgb;
+        const bgG = sctx.createRadialGradient(cx, cy * 0.86, 18, cx, cy * 0.86, 290);
+        bgG.addColorStop(0, `rgba(${dr},${dg},${db},0.65)`);
+        bgG.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = bgG;
+        sctx.fillRect(0, 0, W, H);
+      }
+
       const activeId = list[0]?.item?.id || 'add';
-      const targetRgb = HOME_MENU_COLORS[activeId] || [245, 158, 11];
+      const targetRgb = th.isDefaultStoryteller
+        ? (HOME_MENU_COLORS[activeId] || th.accRgb)
+        : th.accRgb;
       curLensColorRgb[0] += (targetRgb[0] - curLensColorRgb[0]) * 0.10;
       curLensColorRgb[1] += (targetRgb[1] - curLensColorRgb[1]) * 0.10;
       curLensColorRgb[2] += (targetRgb[2] - curLensColorRgb[2]) * 0.10;
       const lr = Math.round(curLensColorRgb[0]), lg = Math.round(curLensColorRgb[1]), lb = Math.round(curLensColorRgb[2]);
 
-      // Lens Menu Color soft glow behind Center Lens (Intensity=25%, Spread=58%)
-      const spr = 0.55 + 0.58 * 0.95;
-      const orbR = 145 * spr;
-      const orbA = 0.25 * 0.56;
-      const rg = sctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
-      rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
-      rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
-      rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
-      sctx.fillStyle = rg;
-      sctx.fillRect(0, 0, W, H);
+      // Lens Menu Color soft glow behind Center Lens
+      const inten = Math.max(0, Math.min(1, (th.intensity ?? 25) / 100));
+      if(inten > 0.005){
+        const spr = 0.55 + 0.58 * 0.95;
+        const orbR = 145 * spr;
+        const orbA = inten * 0.56;
+        const rg = sctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
+        rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
+        rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
+        rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
+        sctx.fillStyle = rg;
+        sctx.fillRect(0, 0, W, H);
+      }
 
-      // +humbaprint Organic DNA / Fingerprint Contour Ridges (Motif=thumbprint, 10% visibility, Drift=40%)
+      // Soft Secondary Corner Glint (White Pop / Layered / Coral & Marigold)
+      if((th.balance !== 'studio' || th.presetId === 'graphite_coral') && inten > 0.005){
+        const [r2,g2,b2] = th.acc2Rgb;
+        const sg = sctx.createRadialGradient(W * 0.85, H * 0.82, 0, W * 0.85, H * 0.82, 220);
+        sg.addColorStop(0, `rgba(${r2},${g2},${b2},${(inten * 0.24).toFixed(3)})`);
+        sg.addColorStop(1, `rgba(${r2},${g2},${b2},0)`);
+        sctx.fillStyle = sg;
+        sctx.fillRect(0, 0, W, H);
+      }
+
+      // +humbaprint Organic DNA / Fingerprint Contour Ridges
       const t = (tNow || performance.now()) * 0.00045;
-      const mop = 0.10;
-      sctx.lineWidth = 1.15;
-      for(let k = 0; k < 11; k++){
-        const baseR = 46 + k * 28;
-        const fade = Math.max(0.12, 1 - k * 0.075);
-        sctx.strokeStyle = k % 3 === 0
-          ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
-          : `rgba(255,255,255,${(mop * fade * 0.55).toFixed(3)})`;
-        sctx.beginPath();
-        const segs = 84;
-        for(let s = 0; s <= segs; s++){
-          const a = (s / segs) * Math.PI * 2;
-          const wave = Math.sin(a * 3 + k * 0.55 + t * 0.9) * (6 + k * 1.1) + Math.cos(a * 2 - t * 0.6) * 5;
-          const px = cx + Math.cos(a) * (baseR + wave) * 0.88;
-          const py = cy + Math.sin(a) * (baseR + wave) * 1.18;
-          if(s === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
+      const mop = Math.max(0, Math.min(0.5, (th.motifOp ?? 10) / 100));
+      if(mop > 0.004){
+        const [wr,wg,wb] = th.inkRgb;
+        sctx.lineWidth = 1.15;
+        for(let k = 0; k < 11; k++){
+          const baseR = 46 + k * 28;
+          const fade = Math.max(0.12, 1 - k * 0.075);
+          sctx.strokeStyle = k % 3 === 0
+            ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
+            : `rgba(${wr},${wg},${wb},${(mop * fade * 0.55).toFixed(3)})`;
+          sctx.beginPath();
+          const segs = 84;
+          for(let s = 0; s <= segs; s++){
+            const a = (s / segs) * Math.PI * 2;
+            const wave = Math.sin(a * 3 + k * 0.55 + t * 0.9) * (6 + k * 1.1) + Math.cos(a * 2 - t * 0.6) * 5;
+            const px = cx + Math.cos(a) * (baseR + wave) * 0.88;
+            const py = cy + Math.sin(a) * (baseR + wave) * 1.18;
+            if(s === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
+          }
+          sctx.closePath();
+          sctx.stroke();
         }
-        sctx.closePath();
-        sctx.stroke();
       }
 
       sctx.textAlign = 'center';
@@ -2849,21 +3283,21 @@ function initHomeBubbleOptics(){
         const isRadialHub = !!b.isRadialHub;
 
         if(isRadialHub && homeRadialMix > 0.01){
-          // Active (+) Hub turns into Storyteller Amber Gold accent + smoothly rotates '+' -> '×'!
+          // Active (+) Hub turns into active theme accent + smoothly rotates '+' -> '×'!
           sctx.save();
           sctx.translate(x, y);
           const hubR = Math.max(48, b.rad * 1.04);
           const hg = sctx.createRadialGradient(-hubR * 0.3, -hubR * 0.35, 2, 0, 0, hubR);
-          hg.addColorStop(0, '#fde68a');
-          hg.addColorStop(0.55, '#f59e0b');
-          hg.addColorStop(1, '#b45309');
+          hg.addColorStop(0, th.hi);
+          hg.addColorStop(0.55, th.acc);
+          hg.addColorStop(1, th.lo);
           sctx.globalAlpha = b.op * homeRadialMix;
           sctx.fillStyle = hg;
           sctx.beginPath(); sctx.arc(0, 0, hubR, 0, Math.PI * 2); sctx.fill();
           sctx.rotate(homeRadialMix * Math.PI * 0.25);
           const pSz = HOME_CFG.icoSz * 1.42 * b.sc;
           const imgW = HOME_ICON_IMGS['add'];
-          const imgD = HOME_ICON_IMGS['add_dark'];
+          const imgD = th.accInkIsDark ? HOME_ICON_IMGS['add_dark'] : HOME_ICON_IMGS['add'];
           if(imgW && imgW.complete && (1 - homeRadialMix) > 0.01){
             sctx.globalAlpha = b.op * (1 - homeRadialMix);
             sctx.drawImage(imgW, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
@@ -2881,10 +3315,11 @@ function initHomeBubbleOptics(){
           sctx.save();
           sctx.translate(x, y);
           if(b.hovered){
+            const [ar,ag,ab] = th.accRgb;
             const gg = sctx.createRadialGradient(0, 0, 2, 0, 0, b.rad * 1.05);
-            gg.addColorStop(0, 'rgba(245,158,11,0.44)');
-            gg.addColorStop(0.68, 'rgba(245,158,11,0.16)');
-            gg.addColorStop(1, 'rgba(245,158,11,0)');
+            gg.addColorStop(0, `rgba(${ar},${ag},${ab},0.44)`);
+            gg.addColorStop(0.68, `rgba(${ar},${ag},${ab},0.16)`);
+            gg.addColorStop(1, `rgba(${ar},${ag},${ab},0)`);
             sctx.globalAlpha = b.op;
             sctx.fillStyle = gg;
             sctx.beginPath(); sctx.arc(0, 0, b.rad * 1.05, 0, Math.PI * 2); sctx.fill();
@@ -2915,11 +3350,13 @@ function initHomeBubbleOptics(){
         sctx.save();
         sctx.translate(x, y);
         if(b.lensGlowAlpha && b.lensGlowAlpha > 0.01){
+          const [hr,hg2,hb] = th.hiRgb;
+          const [ar,ag,ab] = th.accRgb;
           const gR = Math.max(40, (curHomeLensR || 70) * 1.45);
           const lg = sctx.createRadialGradient(0, 0, 2, 0, 0, gR);
-          lg.addColorStop(0, `rgba(253,230,138,${(b.lensGlowAlpha * 0.48).toFixed(3)})`);
-          lg.addColorStop(0.45, `rgba(245,158,11,${(b.lensGlowAlpha * 0.24).toFixed(3)})`);
-          lg.addColorStop(1, 'rgba(245,158,11,0)');
+          lg.addColorStop(0, `rgba(${hr},${hg2},${hb},${(b.lensGlowAlpha * 0.48).toFixed(3)})`);
+          lg.addColorStop(0.45, `rgba(${ar},${ag},${ab},${(b.lensGlowAlpha * 0.24).toFixed(3)})`);
+          lg.addColorStop(1, `rgba(${ar},${ag},${ab},0)`);
           sctx.save();
           sctx.globalAlpha = 1;
           sctx.fillStyle = lg;
@@ -2950,9 +3387,9 @@ function initHomeBubbleOptics(){
           const bx = 22 * b.sc, by = -22 * b.sc, br = 8 * b.sc;
           sctx.shadowBlur = 0;
           sctx.globalAlpha = b.op * dimFactor;
-          sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
+          sctx.fillStyle = th.acc || '#f59e0b';
           sctx.beginPath(); sctx.arc(bx, by, br, 0, Math.PI * 2); sctx.fill();
-          sctx.fillStyle = '#1a1004';
+          sctx.fillStyle = th.accInk || '#1a1004';
           sctx.font = `800 ${(9 * b.sc).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
           sctx.textBaseline = 'middle';
           sctx.fillText(String(space.items.length), bx, by + 0.5);
@@ -2971,7 +3408,7 @@ function initHomeBubbleOptics(){
             const a0 = -Math.PI / 2 + k * ((Math.PI * 2) / 4) + gap * 0.5;
             const a1 = a0 + segSpan;
             sctx.globalAlpha = b.op * dimFactor * (k < prog.done ? 0.92 : 0.28);
-            sctx.strokeStyle = k < prog.done ? '#f59e0b' : 'rgba(255,255,255,0.65)';
+            sctx.strokeStyle = k < prog.done ? (th.acc || '#f59e0b') : 'rgba(255,255,255,0.65)';
             sctx.beginPath();
             sctx.arc(0, 0, arcR, a0, a1);
             sctx.stroke();
@@ -9765,6 +10202,23 @@ function renderSheet(){
             </span>
             <span class="settings-menu-chev">›</span>
           </button>
+          <button type="button" class="settings-menu-row" data-act="settings-nav" data-sub="theme">
+            <span class="settings-menu-left">
+              <span class="settings-menu-ico"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+              <span>
+                <span class="settings-menu-title">Theme</span>
+                <span class="settings-menu-sub-row">
+                  <span class="settings-menu-sub" style="margin-top:0">${esc(getActiveThemeLabel())}</span>
+                  <span class="theme-swatches">
+                    <span class="theme-swatch-dot is-sm" style="background:${esc(activeTheme.baseHex)}"></span>
+                    <span class="theme-swatch-dot is-sm" style="background:${esc(appTheme.acc)}"></span>
+                    <span class="theme-swatch-dot is-sm" style="background:${esc(appTheme.acc2)}"></span>
+                  </span>
+                </span>
+              </span>
+            </span>
+            <span class="settings-menu-chev">›</span>
+          </button>
           <button type="button" class="settings-menu-row" data-act="settings-nav" data-sub="api">
             <span class="settings-menu-left">
               <span class="settings-menu-ico"><svg viewBox="0 0 24 24"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
@@ -9797,6 +10251,10 @@ function renderSheet(){
         ti.textContent = 'Edit Mode';
         body.innerHTML = `<div class="ring3-edit-stage" id="ring3-edit-stage"></div>`;
         render3RingSettingsEditMode();
+      } else if(settingsSub === 'theme'){
+        ti.textContent = 'Theme';
+        body.innerHTML = renderSettingsThemeHTML();
+        bindSettingsThemeUI();
       } else if(settingsSub === 'api'){
         ti.textContent = 'Custom Gemini API Key';
         body.innerHTML = `
@@ -9814,6 +10272,189 @@ function renderSheet(){
 }
 
 let settingsSub = null;
+
+function getActiveThemeLabel(){
+  const p = APP_THEME_PRESETS.find(x => x.id === appTheme.presetId);
+  return p ? p.name : 'Custom Theme';
+}
+
+function renderSettingsThemeHTML(){
+  const showNeon = appTheme.presetId === 'billie';
+  return `
+    <div id="settings-theme-root" style="display:flex;flex-direction:column;gap:4px">
+      <div class="theme-preview-strip">
+        <div style="min-width:0">
+          <div class="theme-preview-strip-title">Cue Card Preview</div>
+          <div class="theme-preview-strip-sub" id="thm-preview-lbl">${esc(getActiveThemeLabel())}</div>
+        </div>
+        <span class="theme-preview-pill">Save</span>
+      </div>
+
+      <span class="theme-sec-lbl">Theme Presets</span>
+      <div class="theme-preset-list" id="thm-preset-list">
+        ${APP_THEME_PRESETS.map(p => `
+          <button type="button" class="theme-preset-card ${appTheme.presetId===p.id?'is-on':''}" data-thm-preset="${p.id}">
+            <span class="theme-preset-meta">
+              <span class="theme-preset-name">${esc(p.name)}</span>
+              <span class="theme-preset-sub">${esc(p.sub)}</span>
+            </span>
+            <span class="theme-swatches">
+              ${p.swatches.map(hex => `<span class="theme-swatch-dot" style="background:${hex}"></span>`).join('')}
+            </span>
+          </button>
+        `).join('')}
+      </div>
+
+      <span class="theme-sec-lbl">Surface &amp; Contrast Role</span>
+      <div class="theme-seg" id="thm-balance-seg">
+        ${[['studio','Dark Studio'],['layered','Layered Grey'],['crisp','White Pop']].map(([val,lbl]) => `
+          <button type="button" class="${appTheme.balance===val?'is-on':''}" data-thm-bal="${val}">${lbl}</button>
+        `).join('')}
+      </div>
+
+      <span class="theme-sec-lbl">Accent Colors</span>
+      <div class="theme-color-row">
+        <label class="theme-color-chip">
+          <span>Primary</span>
+          <input type="color" id="thm-pick-acc1" value="${esc(appTheme.acc)}">
+        </label>
+        <label class="theme-color-chip">
+          <span>Secondary</span>
+          <input type="color" id="thm-pick-acc2" value="${esc(appTheme.acc2)}">
+        </label>
+      </div>
+      <button type="button" class="theme-swap-btn" id="thm-swap-acc">⇄ Swap Primary / Secondary</button>
+
+      <span class="theme-sec-lbl">Fine-Tune Color &amp; Glass Aura</span>
+      <div class="theme-ctrl-list">
+        <div class="theme-ctrl ${showNeon?'':'hidden'}" id="thm-neon-wrap">
+          <div class="theme-ctrl-top"><span>Neon Hue</span><span class="theme-ctrl-val" id="thm-v-neonHue">${appTheme.neonHue}°</span></div>
+          <input type="range" data-thm-range="neonHue" data-thm-unit="°" min="78" max="142" step="1" value="${appTheme.neonHue}">
+        </div>
+        <div class="theme-ctrl">
+          <div class="theme-ctrl-top"><span>Base Grey Lift</span><span class="theme-ctrl-val" id="thm-v-greyLift">${appTheme.greyLift}%</span></div>
+          <input type="range" data-thm-range="greyLift" data-thm-unit="%" min="0" max="100" step="1" value="${appTheme.greyLift}">
+        </div>
+        <div class="theme-ctrl">
+          <div class="theme-ctrl-top"><span>Center Lens Aura</span><span class="theme-ctrl-val" id="thm-v-intensity">${appTheme.intensity}%</span></div>
+          <input type="range" data-thm-range="intensity" data-thm-unit="%" min="0" max="100" step="1" value="${appTheme.intensity}">
+        </div>
+        <div class="theme-ctrl">
+          <div class="theme-ctrl-top"><span>+humbaprint Motif</span><span class="theme-ctrl-val" id="thm-v-motifOp">${appTheme.motifOp}%</span></div>
+          <input type="range" data-thm-range="motifOp" data-thm-unit="%" min="0" max="50" step="1" value="${appTheme.motifOp}">
+        </div>
+        <div class="theme-ctrl">
+          <div class="theme-ctrl-top"><span>Sub-Page Top Glow</span><span class="theme-ctrl-val" id="thm-v-subGlow">${appTheme.subGlow}%</span></div>
+          <input type="range" data-thm-range="subGlow" data-thm-unit="%" min="0" max="80" step="1" value="${appTheme.subGlow}">
+        </div>
+      </div>
+
+      <button type="button" class="theme-reset-btn" id="thm-reset-default">Reset to Default (Storyteller Obsidian)</button>
+    </div>
+  `;
+}
+
+function syncSettingsThemeInputs(){
+  const root = document.getElementById('settings-theme-root');
+  if(!root) return;
+  root.querySelectorAll('[data-thm-preset]').forEach(btn => {
+    btn.classList.toggle('is-on', btn.dataset.thmPreset === appTheme.presetId);
+  });
+  root.querySelectorAll('[data-thm-bal]').forEach(btn => {
+    btn.classList.toggle('is-on', btn.dataset.thmBal === appTheme.balance);
+  });
+  const lbl = root.querySelector('#thm-preview-lbl');
+  if(lbl) lbl.textContent = getActiveThemeLabel();
+  const c1 = root.querySelector('#thm-pick-acc1');
+  if(c1) c1.value = appTheme.acc;
+  const c2 = root.querySelector('#thm-pick-acc2');
+  if(c2) c2.value = appTheme.acc2;
+  const neonWrap = root.querySelector('#thm-neon-wrap');
+  if(neonWrap) neonWrap.classList.toggle('hidden', appTheme.presetId !== 'billie');
+  root.querySelectorAll('[data-thm-range]').forEach(inp => {
+    const k = inp.dataset.thmRange;
+    inp.value = appTheme[k];
+    const valEl = root.querySelector(`#thm-v-${k}`);
+    if(valEl) valEl.textContent = `${appTheme[k]}${inp.dataset.thmUnit || ''}`;
+  });
+}
+
+function bindSettingsThemeUI(){
+  const root = document.getElementById('settings-theme-root');
+  if(!root) return;
+  root.querySelectorAll('[data-thm-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appTheme = clonePresetTheme(btn.dataset.thmPreset);
+      applyAppTheme(appTheme);
+      saveAppTheme();
+      syncSettingsThemeInputs();
+    });
+  });
+  root.querySelectorAll('[data-thm-bal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appTheme.balance = btn.dataset.thmBal;
+      applyAppTheme(appTheme);
+      saveAppTheme();
+      syncSettingsThemeInputs();
+    });
+  });
+  const c1 = root.querySelector('#thm-pick-acc1');
+  c1?.addEventListener('input', e => {
+    appTheme.acc = thmValidHex(e.target.value, appTheme.acc);
+    appTheme.hi = thmMixHex(appTheme.acc, '#ffffff', 0.56);
+    appTheme.lo = thmMixHex(appTheme.acc, '#000000', 0.36);
+    appTheme.accInk = thmContrastInk(appTheme.acc);
+    appTheme.presetId = 'custom';
+    applyAppTheme(appTheme);
+    saveAppTheme();
+    root.querySelectorAll('[data-thm-preset]').forEach(btn => btn.classList.remove('is-on'));
+    const lbl = root.querySelector('#thm-preview-lbl');
+    if(lbl) lbl.textContent = getActiveThemeLabel();
+  });
+  const c2 = root.querySelector('#thm-pick-acc2');
+  c2?.addEventListener('input', e => {
+    appTheme.acc2 = thmValidHex(e.target.value, appTheme.acc2);
+    appTheme.acc2Ink = thmContrastInk(appTheme.acc2);
+    applyAppTheme(appTheme);
+    saveAppTheme();
+  });
+  root.querySelector('#thm-swap-acc')?.addEventListener('click', () => {
+    const tmp = appTheme.acc;
+    appTheme.acc = appTheme.acc2;
+    appTheme.acc2 = tmp;
+    appTheme.hi = thmMixHex(appTheme.acc, '#ffffff', 0.56);
+    appTheme.lo = thmMixHex(appTheme.acc, '#000000', 0.36);
+    appTheme.accInk = thmContrastInk(appTheme.acc);
+    appTheme.acc2Ink = thmContrastInk(appTheme.acc2);
+    appTheme.presetId = 'custom';
+    applyAppTheme(appTheme);
+    saveAppTheme();
+    syncSettingsThemeInputs();
+  });
+  root.querySelectorAll('[data-thm-range]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const k = inp.dataset.thmRange;
+      appTheme[k] = Number(inp.value);
+      const valEl = root.querySelector(`#thm-v-${k}`);
+      if(valEl) valEl.textContent = `${appTheme[k]}${inp.dataset.thmUnit || ''}`;
+      if(k === 'neonHue'){
+        appTheme.acc = thmHslToHex(appTheme.neonHue, 100, 54);
+        appTheme.hi = thmMixHex(appTheme.acc, '#ffffff', 0.56);
+        appTheme.lo = thmMixHex(appTheme.acc, '#000000', 0.34);
+        appTheme.accInk = thmContrastInk(appTheme.acc);
+        const pick1 = root.querySelector('#thm-pick-acc1');
+        if(pick1) pick1.value = appTheme.acc;
+      }
+      applyAppTheme(appTheme);
+      saveAppTheme();
+    });
+  });
+  root.querySelector('#thm-reset-default')?.addEventListener('click', () => {
+    resetAppTheme(false);
+    syncSettingsThemeInputs();
+    toast('Theme reset to Storyteller Obsidian');
+  });
+}
 
 function getSettingsAccounts(hp){
   if(!Array.isArray(hp.accounts) || !hp.accounts.length){
@@ -10895,9 +11536,10 @@ function renderHpRegenModal(){
       const toDel = [];
       for(let i = 0; i < localStorage.length; i++){
         const k = localStorage.key(i);
-        if(k && (k.startsWith(STORE_PREFIX) || k === ACTIVE_SPACE_KEY || k === ONBOARD_DONE_KEY)) toDel.push(k);
+        if(k && (k.startsWith(STORE_PREFIX) || k === ACTIVE_SPACE_KEY || k === ONBOARD_DONE_KEY || k === APP_THEME_STORAGE)) toDel.push(k);
       }
       toDel.forEach(k => localStorage.removeItem(k));
+      resetAppTheme(true);
       space = loadSpace();
       selectedIdeaId = null; shootSelectedId = null; selectedNoteId = null; hpSub = null; settingsSub = null;
       closeHpRegenModal();
