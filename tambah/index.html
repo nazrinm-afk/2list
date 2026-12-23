@@ -1235,17 +1235,17 @@ html.is-standalone-pwa .sheet-scroll{
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(24,29,40,0.94);color:#fff;border:1px solid var(--accent-border);padding:11px 18px;border-radius:12px;max-width:min(420px,90vw);font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* === 4-Tier Swipeable Solid-Amber Cue Card Deck (Locked CARD_SIZE: 332×468, Rad 28, Y -8, Pad 24) === */
+/* === 4-Tier Swipeable Solid-Amber Cue Card Deck (Locked CARD_SIZE: 328×528, Rad 32, Y 10, Pad 24) === */
 #cue-deck-overlay{
-  --cd-w:min(332px, calc(100vw - 36px));
-  --cd-h:min(468px, calc(100dvh - 220px));
-  --cd-rad:28px;
-  --cd-y:-8px;
+  --cd-w:min(328px, calc(100vw - 36px));
+  --cd-h:min(528px, calc(100dvh - 180px));
+  --cd-rad:32px;
+  --cd-y:10px;
   --cd-pad:24px;
   position:fixed;inset:0;width:100%;height:100dvh;min-height:100vh;
   z-index:65;background:#090708;overflow:hidden;
   user-select:none;-webkit-user-select:none;
-  transition:background .36s ease;
+  transition:background .38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #cue-deck-overlay.hidden{display:none!important}
 #cue-deck-overlay.is-home-visible{background:transparent!important}
@@ -1301,9 +1301,9 @@ html.is-standalone-pwa .sheet-scroll{
 .cd-read-chip.is-shown{opacity:1;pointer-events:auto}
 
 .cd-viewport{
-  position:absolute;top:max(calc(env(safe-area-inset-top,0px) + 56px), 60px);left:0;right:0;
-  bottom:max(calc(env(safe-area-inset-bottom,0px) + 64px), 68px);z-index:10;
-  touch-action:pan-y;overflow:hidden;perspective:1200px;
+  position:absolute;top:max(calc(env(safe-area-inset-top,0px) + 54px), 58px);left:0;right:0;
+  bottom:max(calc(env(safe-area-inset-bottom,0px) + 60px), 64px);z-index:10;
+  touch-action:pan-y;overflow:hidden;
 }
 #cue-deck-overlay.is-frameless .cd-viewport,
 #cue-deck-overlay.is-home-visible .cd-viewport{overflow:visible}
@@ -1312,20 +1312,6 @@ html.is-standalone-pwa .sheet-scroll{
 #cue-deck-overlay.is-tracing .cd-tier-card:not(#cd-card-0){opacity:0!important;pointer-events:none!important}
 .cd-stack{
   position:absolute;inset:0;transform-origin:50% calc(50% + var(--cd-y));
-}
-.cd-stack.is-flip-active{
-  transform-style:preserve-3d;
-  transition:transform .54s cubic-bezier(0.22,1,0.36,1);
-}
-.cd-stack.is-flip-active .cd-tier-card{
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
-}
-.cd-stack.is-flipped{transform:rotateY(180deg)}
-.cd-stack.is-collapsed-stack .cd-tier-card{
-  opacity:0!important;transition:opacity .20s ease!important;
-}
-.cd-stack.is-flying{
-  transition:transform .49s cubic-bezier(0.32,0,0.22,1), opacity .46s ease!important;
 }
 .cd-tier-card{
   position:absolute;
@@ -1342,70 +1328,62 @@ html.is-standalone-pwa .sheet-scroll{
   transform-origin:50% 88%;
 }
 .cd-tier-card.is-anim{
-  transition:transform .38s cubic-bezier(0.22,1,0.36,1), opacity .34s ease, filter .34s ease;
+  transition:transform .46s cubic-bezier(0.19, 1, 0.22, 1), opacity .36s ease;
 }
-.cd-tier-card.is-rush-back{
-  opacity:1!important;pointer-events:none!important;
-  animation:cdRushWobble .42s cubic-bezier(0.22,1,0.36,1) both;
-}
-@keyframes cdRushWobble{
-  0%{transform:translate3d(-112%, 0, 0) rotate(-9deg);opacity:0.92}
-  52%{transform:translate3d(16px, -3px, 0) rotate(3.6deg);opacity:1}
-  76%{transform:translate3d(-8px, 2px, 0) rotate(-2.2deg);opacity:1}
-  100%{transform:translate3d(var(--settle-x, 0px), 0, 0) rotate(var(--settle-rot, 0deg));opacity:1}
+#cue-deck-overlay.is-saving .cd-tier-card:not(#cd-card-3){
+  opacity:0!important;pointer-events:none!important;
+  transition:opacity .26s ease!important;
 }
 
-/* Back Face Card (Simultaneous Flip + Collapse to ~1/5 height) */
-.cd-back-card{
-  --mini-h:max(104px, calc(var(--cd-h) * 0.22));
-  position:absolute;
-  top:calc(50% + var(--cd-y));left:50%;
-  width:var(--cd-w);height:var(--cd-h);
-  margin-left:calc(var(--cd-w) * -0.5);
-  margin-top:calc(var(--cd-h) * -0.5);
-  border-radius:var(--cd-rad);
-  background:var(--accent);
-  border:1px solid rgba(253,230,138,0.45);
-  box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
-  transform:rotateY(180deg);
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  overflow:hidden;pointer-events:none;opacity:0;
+/* Revamped Save Animation: Direct 1/5 Height Resize (Title ONLY) -> Suck into Deck Bubble */
+#cd-card-3.is-save-mini{
+  --mini-h:max(92px, calc(var(--cd-h) * 0.20));
+  height:var(--mini-h)!important;
+  margin-top:calc(var(--mini-h) * -0.5)!important;
+  border-radius:22px!important;
+  transform-origin:50% 50%!important;
   transition:
-    height .54s cubic-bezier(0.22,1,0.36,1),
-    margin-top .54s cubic-bezier(0.22,1,0.36,1),
-    border-radius .54s cubic-bezier(0.22,1,0.36,1);
+    height .38s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top .38s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius .38s cubic-bezier(0.16, 1, 0.3, 1)!important;
 }
-.cd-stack.is-flip-active .cd-back-card{opacity:1}
-.cd-back-card.is-collapsed{
-  height:var(--mini-h);
-  margin-top:calc(var(--mini-h) * -0.5);
-  border-radius:22px;
+#cd-card-3.is-save-mini .cd-kicker-row{
+  flex:1!important;min-height:0!important;padding:0 var(--cd-pad)!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
 }
-.cd-save-msg-view{
-  position:absolute;inset:0;padding:16px 20px;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  color:#ffffff;text-align:center;opacity:0;transform:scale(0.92);
-  transition:opacity .22s ease, transform .24s ease;
+#cd-card-3.is-save-mini .cd-hdr-title{
+  text-align:center!important;font-size:18px!important;
 }
-.cd-back-card.is-show-saved .cd-save-msg-view{opacity:1;transform:scale(1)}
-.cd-save-check-ring{
-  width:34px;height:34px;border-radius:999px;flex-shrink:0;
-  background:rgba(26,16,4,0.16);
-  display:flex;align-items:center;justify-content:center;
+#cd-card-3.is-save-mini #cd-c4-body,
+#cd-card-3.is-save-mini .cd-card-foot{
+  opacity:0!important;height:0!important;flex:0!important;min-height:0!important;
+  padding:0!important;margin:0!important;border:none!important;overflow:hidden!important;
+  pointer-events:none!important;
+  transition:opacity .18s ease!important;
 }
-.cd-save-check-ring svg{width:18px;height:18px;stroke:#ffffff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.cd-save-msg-title{font-size:17px;font-weight:850;letter-spacing:-0.02em;margin:0;text-shadow:0 1px 2px rgba(26,16,4,0.16)}
-.cd-mini-view{
-  position:absolute;inset:0;padding:18px 20px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
-  opacity:0;transform:translateY(6px);
-  transition:opacity .24s ease, transform .26s cubic-bezier(0.22,1,0.36,1);
+#cd-card-3.is-sucking{
+  transition:transform .88s cubic-bezier(0.32, 0, 0.18, 1), opacity .76s ease .12s!important;
+  pointer-events:none!important;
 }
-.cd-back-card.is-show-mini .cd-mini-view{opacity:1;transform:translateY(0)}
-.cd-vm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.cd-vm-title{margin:0;font-size:17px;font-weight:850;line-height:1.15;letter-spacing:-0.02em;color:#ffffff;text-shadow:0 1px 2px rgba(26,16,4,0.16);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cd-vm-date{flex-shrink:0;font-size:11px;font-weight:750;color:rgba(26,16,4,0.68);padding-top:3px;white-space:nowrap}
-.cd-vm-meta{margin:0;font-size:12.5px;font-weight:700;color:#140c03;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-saved-toast{
+  position:absolute;left:50%;top:calc(50% + var(--cd-y) + 84px);
+  transform:translate(-50%, 6px);z-index:28;pointer-events:none;
+  padding:8px 16px;border-radius:999px;
+  background:rgba(15,11,12,0.76);border:1px solid rgba(253,230,138,0.28);
+  color:#fef3c7;font-size:13px;font-weight:750;letter-spacing:-0.01em;
+  white-space:nowrap;opacity:0;
+  box-shadow:0 10px 28px rgba(0,0,0,0.45);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.cd-saved-toast.is-show{
+  animation:cdSavedFade 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cdSavedFade{
+  0%{opacity:0;transform:translate(-50%, 10px) scale(0.96)}
+  22%{opacity:1;transform:translate(-50%, 0) scale(1)}
+  76%{opacity:1;transform:translate(-50%, 0) scale(1)}
+  100%{opacity:0;transform:translate(-50%, -8px) scale(0.98)}
+}
 
 /* Card 1 (Pixel-locked frameless input -> traced solid amber card) */
 #cd-card-0{
@@ -1427,15 +1405,15 @@ html.is-standalone-pwa .sheet-scroll{
   background:var(--accent);
   border:1px solid rgba(253,230,138,0.45);
   box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
-  opacity:0;clip-path:circle(0% at 50% 0%);
-  transition:clip-path .54s cubic-bezier(0.22,1,0.36,1), opacity .26s ease;
-  will-change:clip-path, opacity;
+  opacity:0;transform:scale(0.965);
+  transition:opacity .46s cubic-bezier(0.16, 1, 0.3, 1), transform .58s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change:transform, opacity;
 }
-#cue-deck-overlay.is-card-filled .cd-emerge-bg{opacity:1;clip-path:circle(155% at 50% 0%)}
+#cue-deck-overlay.is-card-filled .cd-emerge-bg{opacity:1;transform:scale(1)}
 .cd-trace-svg{
   position:absolute;inset:0;width:100%;height:100%;z-index:4;
   pointer-events:none;overflow:visible;
-  opacity:0;transition:opacity .32s ease;
+  opacity:0;transition:opacity .42s ease;
 }
 #cue-deck-overlay.is-tracing .cd-trace-svg{opacity:1}
 
@@ -1463,7 +1441,13 @@ html.is-standalone-pwa .sheet-scroll{
   overflow-x:hidden;overflow-y:hidden;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   caret-color:var(--accent);
-  user-select:text;-webkit-user-select:text;transition:font-size .14s ease, color .32s ease;
+  user-select:text;-webkit-user-select:text;transition:color .38s ease;
+}
+.cd-prompt-mirror{
+  position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;
+  white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;
+  font-family:inherit;font-weight:750;line-height:1.25;letter-spacing:-0.03em;
+  padding:0;margin:0;border:none;box-sizing:border-box;
 }
 .cd-prompt:focus{outline:none!important;border:none!important}
 .cd-prompt::-webkit-scrollbar{width:0;height:0;display:none}
@@ -1624,56 +1608,99 @@ html.is-standalone-pwa .sheet-scroll{
 }
 .cd-chip-btn.is-on{background:#1a1004!important;border-color:#1a1004!important;color:#fde68a!important}
 
-/* Card 3 — 5 Hooks */
-.cd-hook-card{
-  width:100%;text-align:left;border:1px solid rgba(26,16,4,0.16)!important;border-radius:16px!important;
-  background:rgba(26,16,4,0.09)!important;padding:11px 13px!important;cursor:pointer;font-family:inherit;
-  display:flex;flex-direction:column;gap:4px;transition:all .16s ease;
+.cd-pam-note{
+  font-size:11px;font-weight:700;color:rgba(26,16,4,0.72);margin:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.cd-hook-card:active{transform:scale(0.985)}
-.cd-hook-card.is-picked{
-  background:#1a1004!important;border-color:#1a1004!important;box-shadow:0 8px 18px rgba(26,16,4,0.24);
-}
-.cd-hook-meta{display:flex;justify-content:space-between;align-items:center}
-.cd-hook-vibe{font-size:9.5px;font-weight:800;letter-spacing:0.10em;text-transform:uppercase;color:rgba(26,16,4,0.58)}
-.cd-hook-card.is-picked .cd-hook-vibe{color:#fde68a}
-.cd-hook-check{font-size:10.5px;font-weight:800;color:#fde68a}
-.cd-hook-txt{font-size:13px;font-weight:650;line-height:1.4;color:#140c03}
-.cd-hook-card.is-picked .cd-hook-txt{color:#fffbeb}
 
-/* Card 4 — Borderless Main Script + Borderless Left Padlocks */
-.cd-script-sec{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid rgba(26,16,4,0.14)}
-.cd-script-sec:last-child{border-bottom:none}
+/* Card 3 — Invisible Cards Swiped UP to Reveal Next Hook (NO Boxes) */
+#cd-c3-body{
+  overflow:hidden!important;padding:0 var(--cd-pad)!important;gap:0!important;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.cd-hook-stage{
+  position:relative;flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;justify-content:center;
+  touch-action:none;cursor:grab;overflow:hidden;
+  padding-right:18px;
+}
+.cd-hook-stage:active{cursor:grabbing}
+.cd-hook-slide{
+  display:flex;flex-direction:column;gap:14px;
+  will-change:transform, opacity;
+  transition:transform .38s cubic-bezier(0.19, 1, 0.22, 1), opacity .28s ease;
+}
+.cd-hook-slide.is-enter-up{animation:cdHookEnterUp .36s cubic-bezier(0.19, 1, 0.22, 1) both}
+.cd-hook-slide.is-enter-down{animation:cdHookEnterDown .36s cubic-bezier(0.19, 1, 0.22, 1) both}
+@keyframes cdHookEnterUp{
+  0%{opacity:0;transform:translate3d(0, 34px, 0)}
+  100%{opacity:1;transform:translate3d(0, 0, 0)}
+}
+@keyframes cdHookEnterDown{
+  0%{opacity:0;transform:translate3d(0, -34px, 0)}
+  100%{opacity:1;transform:translate3d(0, 0, 0)}
+}
+.cd-hook-eyebrow{
+  font-size:10.5px;font-weight:850;letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(26,16,4,0.58);margin:0;
+}
+.cd-hook-hero{
+  font-size:21px;font-weight:800;line-height:1.34;letter-spacing:-0.025em;
+  color:#140c03;margin:0;
+}
+.cd-hook-dots{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;
+}
+.cd-hook-dot{
+  width:5px;height:5px;border-radius:999px;background:rgba(26,16,4,0.22);
+  transition:all .24s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.cd-hook-dot.is-on{height:18px;background:#140c03}
+.cd-hook-hint-btn{
+  position:absolute;bottom:16px;left:0;right:18px;border:none!important;background:transparent!important;
+  padding:6px 0!important;min-height:0!important;cursor:pointer;
+  color:rgba(26,16,4,0.52)!important;font-family:inherit;font-size:11.5px!important;font-weight:750!important;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.cd-hook-hint-btn:active{color:#140c03!important}
+
+/* Card 4 — Borderless Editable Body + Borderless Left Padlocks + Washed-Out '+' Between Points */
+.cd-script-sec{display:flex;flex-direction:column;gap:8px;border-bottom:none}
 .cd-script-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 .cd-script-hdr .cd-field-lbl{margin:0}
-.cd-script-ta{
-  width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
-  resize:none!important;padding:0!important;margin:0!important;border-radius:0!important;
-  color:#140c03!important;font-family:inherit;font-size:14.5px!important;font-weight:750!important;line-height:1.4!important;
-  user-select:text;-webkit-user-select:text;scrollbar-width:none;overflow:hidden;
-}
-.cd-script-ta::-webkit-scrollbar{display:none}
-.cd-script-line-list{display:flex;flex-direction:column;gap:8px}
+.cd-script-line-list{display:flex;flex-direction:column;gap:2px}
 .cd-script-line-row{
   display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;
-  padding:2px 0;border-radius:0;background:transparent;border:none;
+  padding:3px 0;border-radius:0;background:transparent;border:none;
 }
 .cd-script-line-row.is-regen-pulse{animation:cdLinePulse .32s ease}
 @keyframes cdLinePulse{0%{opacity:0.35;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
+.cd-add-pt-btn{
+  width:100%!important;height:22px!important;min-height:22px!important;padding:0!important;
+  border:none!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;
+  color:rgba(26,16,4,0.26)!important;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:color .16s ease, background .16s ease, transform .14s ease;
+}
+.cd-add-pt-btn:hover,.cd-add-pt-btn:active{
+  color:rgba(26,16,4,0.72)!important;background:rgba(26,16,4,0.06)!important;
+}
+.cd-add-pt-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round}
 .cd-lock-btn{
   width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
   border-radius:0!important;padding:0!important;margin-top:2px;cursor:pointer;
   border:none!important;background:transparent!important;box-shadow:none!important;
-  color:rgba(26,16,4,0.36)!important;display:inline-flex;align-items:center;justify-content:center;
+  color:rgba(26,16,4,0.34)!important;display:inline-flex;align-items:center;justify-content:center;
 }
 .cd-lock-btn.is-locked{color:#140c03!important}
 .cd-lock-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .cd-script-line-ta{
   width:100%!important;border:none!important;background:transparent!important;outline:none!important;box-shadow:none!important;
   resize:none!important;padding:2px 0 0!important;margin:0!important;border-radius:0!important;
-  color:#140c03!important;font-family:inherit;font-size:13px!important;font-weight:550!important;line-height:1.45!important;
+  color:#140c03!important;font-family:inherit;font-size:13.5px!important;font-weight:560!important;line-height:1.48!important;
   scrollbar-width:none;overflow:hidden;user-select:text;-webkit-user-select:text;
 }
+.cd-script-line-ta::placeholder{color:rgba(26,16,4,0.38)}
 .cd-script-line-ta::-webkit-scrollbar{display:none}
 .cd-save-btn{
   border:none!important;border-radius:999px!important;padding:5px 16px!important;min-height:28px!important;cursor:pointer;
@@ -1757,6 +1784,7 @@ html.is-standalone-pwa .sheet-scroll{
   </div>
   <input type="file" id="plus-photo-input" accept="image/*" style="display:none">
   <input type="file" id="vault-pamphlet-input" accept="image/*" style="display:none">
+  <input type="file" id="vault-pamphlet-camera-input" accept="image/*" capture="environment" style="display:none">
   <input type="file" id="vault-inspo-video-input" accept="video/*" style="display:none">
 
   <!-- Floating Center Liquid Glass Popup for Plus (+) -->
@@ -1848,7 +1876,7 @@ html.is-standalone-pwa .sheet-scroll{
           </div>
         </article>
 
-        <!-- Card 3: 5 Hooks -->
+        <!-- Card 3: 5 Hooks (Invisible Vertical Swipe Deck) -->
         <article class="cd-tier-card" data-cd-idx="2" id="cd-card-2">
           <div class="cd-kicker-row">
             <p class="cd-hdr-title" data-cd-title></p>
@@ -1859,11 +1887,11 @@ html.is-standalone-pwa .sheet-scroll{
           <div class="cd-card-scroll" id="cd-c3-body"></div>
           <div class="cd-card-foot">
             <span class="cd-swipe-cue">→ Setup</span>
-            <span class="cd-swipe-cue" id="cd-cue-2">Pick 1 hook to swipe ←</span>
+            <span class="cd-swipe-cue" id="cd-cue-2">Swipe left for Body ←</span>
           </div>
         </article>
 
-        <!-- Card 4: Ready Script -->
+        <!-- Card 4: Body (Editable + Lock/Unlock + Washed-Out +) -->
         <article class="cd-tier-card" data-cd-idx="3" id="cd-card-3">
           <div class="cd-kicker-row">
             <p class="cd-hdr-title" data-cd-title></p>
@@ -1874,25 +1902,11 @@ html.is-standalone-pwa .sheet-scroll{
             <button type="button" class="cd-save-btn" id="cd-save-deck-btn">Save</button>
           </div>
         </article>
-
-        <!-- Back Face Card for Simultaneous Flip + Collapse Save Animation -->
-        <div class="cd-back-card" id="cd-back-card" aria-hidden="true">
-          <div class="cd-save-msg-view">
-            <span class="cd-save-check-ring">
-              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <p class="cd-save-msg-title">Cue Card Saved</p>
-          </div>
-          <div class="cd-mini-view">
-            <div class="cd-vm-top">
-              <p class="cd-vm-title" id="cd-vm-title"></p>
-              <span class="cd-vm-date" id="cd-vm-date"></span>
-            </div>
-            <p class="cd-vm-meta" id="cd-vm-meta"></p>
-          </div>
-        </div>
       </div>
     </div>
+
+    <div class="cd-saved-toast" id="cd-saved-toast" aria-live="polite">Cue card is saved in Deck</div>
+    <div id="cd-prompt-mirror" class="cd-prompt-mirror" aria-hidden="true"></div>
 
     <div class="cd-outer-foot">
       <div class="cd-tool-group">
@@ -4119,7 +4133,7 @@ let cdTitleManual = false;
 let cdBulletMode = false;
 let cdDraft = { platform:'TikTok', dur:'30s', style:'On Camera', isReview:false, story:'', title:'' };
 let cdHooksBusy = false, cdScriptBusy = false, cdRegenBusy = false;
-let cdHooksErr = '', cdScriptErr = '';
+let cdHooksErr = '', cdScriptErr = '', cdHookIdx = 0, cdHookDir = '', cdFocusLineIdx = -1;
 let cdTraceRaf = null, cdShrinkTimer = null, cdTitleTimer = null, cdTypeTimer = null, cdAutoAdvTimer = null;
 let cdSaveTimers = [], cdRoRaf = null, cdLastRoW = 0, cdAutoTitleSeq = 0, cdAutoTitleDeb = null;
 
@@ -4128,7 +4142,8 @@ function cdEls(){
     ov: $('#cue-deck-overlay'),
     stack: $('#cd-deck-stack'),
     vp: $('#cd-viewport'),
-    back: $('#cd-back-card'),
+    savedToast: $('#cd-saved-toast'),
+    promptMirror: $('#cd-prompt-mirror'),
     flash: $('#cd-emerge-flash'),
     storyIn: $('#cd-story-in'),
     titleIn: $('#cd-title-in'),
@@ -4159,9 +4174,9 @@ function cdClearTimers(){
 }
 function cdGetCardSpec(){
   const c0 = $('#cd-card-0');
-  const w = c0?.offsetWidth || Math.min(332, window.innerWidth - 36);
-  const h = c0?.offsetHeight || Math.min(468, window.innerHeight - 220);
-  return { w, h, r: 28, pad: 24 };
+  const w = c0?.offsetWidth || Math.min(328, window.innerWidth - 36);
+  const h = c0?.offsetHeight || Math.min(528, window.innerHeight - 180);
+  return { w, h, r: 32, pad: 24 };
 }
 function cdBuildRoundedRectPath(w, h, r, pad=1){
   const cr = Math.max(0, r - pad);
@@ -4179,8 +4194,8 @@ function cdBuildRoundedRectPath(w, h, r, pad=1){
     `L ${mx} ${y0}`
   ].join(' ');
 }
-function cdEaseInOutCubic(t){
-  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+function cdEaseInOutQuint(t){
+  return t < 0.5 ? 16*t*t*t*t*t : 1 - Math.pow(-2*t + 2, 5)/2;
 }
 function extractSmartTitle(text){
   const raw = String(text || '').replace(/\r/g, '').trim();
@@ -4207,26 +4222,46 @@ function cdGetEquippedPersonas(){
   return raw.map(pid => PERSONAL_PERSONAS.find(x => x.id === pid)).filter(Boolean);
 }
 function cdAutoFitPrompt(){
-  const { storyIn, whisper } = cdEls();
+  const { storyIn, whisper, promptMirror } = cdEls();
   if(!storyIn) return;
   const spec = cdGetCardSpec();
   const whisperH = (whisper && whisper.offsetHeight) ? whisper.offsetHeight : 33;
-  const maxH = Math.max(88, spec.h - (spec.pad + 56) - 44 - whisperH - 12);
+  const maxH = Math.max(96, spec.h - (spec.pad + 56) - 44 - whisperH - 12);
+  const width = storyIn.clientWidth || Math.max(180, spec.w - spec.pad * 2);
   const sizes = [25, 22, 19, 16, 14];
-  for(const sz of sizes){
-    storyIn.style.fontSize = sz + 'px';
-    storyIn.style.height = 'auto';
-    if(storyIn.scrollHeight <= maxH){
-      storyIn.style.height = Math.max(40, storyIn.scrollHeight) + 'px';
-      storyIn.style.overflowY = 'hidden';
-      storyIn.classList.remove('is-scrollable');
-      return;
+  let chosen = 14, chosenH = maxH, needsScroll = false;
+
+  if(promptMirror){
+    promptMirror.style.width = width + 'px';
+    promptMirror.textContent = (storyIn.value || storyIn.placeholder || ' ') + '\n';
+    // Include exact trailing newline height so typing Enter never jumps
+    if(!storyIn.value.endsWith('\n')) promptMirror.textContent = storyIn.value || storyIn.placeholder || ' ';
+    for(const sz of sizes){
+      promptMirror.style.fontSize = sz + 'px';
+      const mh = promptMirror.scrollHeight;
+      if(mh <= maxH){
+        chosen = sz;
+        chosenH = Math.max(40, mh);
+        needsScroll = false;
+        break;
+      }
+      chosenH = mh;
+      needsScroll = true;
     }
+  } else {
+    chosen = storyIn.value.length > 160 ? 14 : (storyIn.value.length > 110 ? 16 : (storyIn.value.length > 70 ? 19 : (storyIn.value.length > 40 ? 22 : 25)));
+    chosenH = Math.min(maxH, Math.max(40, storyIn.scrollHeight));
   }
-  storyIn.style.fontSize = '14px';
-  storyIn.style.height = maxH + 'px';
-  storyIn.style.overflowY = 'auto';
-  storyIn.classList.add('is-scrollable');
+
+  const szStr = String(chosen);
+  if(storyIn.dataset.lastSz !== szStr){
+    storyIn.dataset.lastSz = szStr;
+    storyIn.style.fontSize = szStr + 'px';
+  }
+  const targetH = needsScroll ? maxH : Math.max(40, chosenH);
+  storyIn.style.height = targetH + 'px';
+  storyIn.style.overflowY = needsScroll ? 'auto' : 'hidden';
+  storyIn.classList.toggle('is-scrollable', needsScroll);
 }
 function cdSyncTitles(){
   const label = (cdItem?.title || cdDraft.title || cdItem?.raw || '').trim() || 'Untitled Idea';
@@ -4387,10 +4422,10 @@ function renderCueDeckCard2(){
     cdItem.persona = eq[0].id;
   }
   const depth = it.contentDepth || 'breakdown';
-  const showPts = (depth === 'breakdown' || depth === 'holistic');
+  const isRev = Boolean(it.isReview || it.hasProduct);
+  const showPts = isRev;
   const ptCount = Math.max(1, Math.min(5, Number(it.pointCount) || 3));
   const fmt = it.onCameraFormat === 'bullets' ? 'bullets' : 'full';
-  const isRev = Boolean(it.isReview || it.hasProduct);
 
   const personaSec = eq.length > 0
     ? `<div><span class="cd-field-lbl">Persona</span>${cdRenderSeg(eq.map(p => [p.id, p.name]), it.persona, 'cd2-per')}</div>`
@@ -4398,14 +4433,17 @@ function renderCueDeckCard2(){
   const ptsSec = showPts
     ? `<div><span class="cd-field-lbl">Number of Points</span>${cdRenderSeg([1,2,3,4,5].map(n => [n, String(n)]), ptCount, 'cd2-pts')}</div>`
     : '';
+  const pamSnippet = it.pamphletFacts ? String(it.pamphletFacts).replace(/\s+/g,' ').trim().slice(0, 62) : '';
   const revSec = isRev ? `
     <div class="cd-review-sec">
       <span class="cd-field-lbl">Product / Brand Review</span>
       <input type="text" class="cd-clean-input" id="cd-c2-prod" value="${esc(it.productName||'')}" placeholder="Product / Brand Name (optional)">
       <div class="cd-chip-pair">
-        <button type="button" class="cd-chip-btn ${it.pamphletFacts?'is-on':''}" id="cd-c2-pam" ${aiBusy?'disabled':''}>📷 ${it.pamphletFacts?'Pamphlet ✓':'Snap Pamphlet'}</button>
-        <button type="button" class="cd-chip-btn ${it.inspoStructure?'is-on':''}" id="cd-c2-ins" ${aiBusy?'disabled':''}>🎬 ${it.inspoStructure?'Inspo ✓':'Inspo Video'}</button>
+        <button type="button" class="cd-chip-btn ${it.pamphletFacts?'is-on':''}" id="cd-c2-pam-cam" ${aiBusy?'disabled':''}>📷 ${it.pamphletFacts?'Pamphlet ✓':'Snap Pamphlet'}</button>
+        <button type="button" class="cd-chip-btn ${it.pamphletFacts?'is-on':''}" id="cd-c2-pam-up" ${aiBusy?'disabled':''}>🖼️ Upload Pamphlet</button>
       </div>
+      <button type="button" class="cd-chip-btn ${it.inspoStructure?'is-on':''}" id="cd-c2-ins" ${aiBusy?'disabled':''}>🎬 ${it.inspoStructure?'Inspo Video ✓':'Inspo Video'}</button>
+      ${pamSnippet ? `<p class="cd-pam-note">✓ Pamphlet facts loaded: ${esc(pamSnippet)}${it.pamphletFacts.length>62?'…':''}</p>` : ''}
     </div>` : '';
 
   body.innerHTML = `
@@ -4422,7 +4460,6 @@ function renderCueDeckCard2(){
   body.querySelectorAll('[data-cd2-d]').forEach(b => b.addEventListener('click', () => {
     if(cdItem){
       cdItem.contentDepth = b.dataset.cd2D;
-      if((cdItem.contentDepth === 'breakdown' || cdItem.contentDepth === 'holistic') && !cdItem.pointCount) cdItem.pointCount = 3;
       saveSpace(space);
     }
     renderCueDeckCard2();
@@ -4439,10 +4476,26 @@ function renderCueDeckCard2(){
     body.querySelector('#cd-c2-prod')?.addEventListener('input', e => {
       if(cdItem){ cdItem.productName = e.target.value; saveSpace(space); }
     });
-    body.querySelector('#cd-c2-pam')?.addEventListener('click', () => $('#vault-pamphlet-input')?.click());
+    body.querySelector('#cd-c2-pam-cam')?.addEventListener('click', () => $('#vault-pamphlet-camera-input')?.click());
+    body.querySelector('#cd-c2-pam-up')?.addEventListener('click', () => $('#vault-pamphlet-input')?.click());
     body.querySelector('#cd-c2-ins')?.addEventListener('click', () => $('#vault-inspo-video-input')?.click());
   }
   cdSyncCard2Cue();
+}
+function cdCycleHook(delta){
+  const opts = Array.isArray(cdItem?.hookOptions) ? cdItem.hookOptions : [];
+  if(opts.length < 2) return;
+  cdHookIdx = (cdHookIdx + delta + opts.length) % opts.length;
+  cdHookDir = delta > 0 ? 'up' : 'down';
+  const h = opts[cdHookIdx];
+  if(h && cdItem){
+    cdItem.selectedHook = h.text;
+    cdItem.selectedHookVibe = h.vibe || '';
+    cdItem.hook = h.text;
+    if(typeof recordHookChoiceLearning === 'function') recordHookChoiceLearning(cdItem, h.vibe || '');
+    saveSpace(space);
+  }
+  renderCueDeckCard3();
 }
 function renderCueDeckCard3(){
   const body = $('#cd-c3-body');
@@ -4454,8 +4507,6 @@ function renderCueDeckCard3(){
       <div class="cd-shimmer-line" style="width:94%"></div>
       <div class="cd-shimmer-line" style="width:76%"></div>
       <div class="cd-shimmer-line" style="width:88%;margin-top:8px"></div>
-      <div class="cd-shimmer-line" style="width:68%"></div>
-      <div class="cd-shimmer-line" style="width:90%;margin-top:8px"></div>
     </div>`;
     if(cue2){ cue2.textContent = 'Generating hooks…'; cue2.classList.remove('is-ready'); }
     return;
@@ -4472,29 +4523,86 @@ function renderCueDeckCard3(){
     if(cue2){ cue2.textContent = 'Tap ↻ for hooks'; cue2.classList.remove('is-ready'); }
     return;
   }
-  body.innerHTML = opts.map((h, i) => {
-    const picked = cdItem.selectedHook === h.text;
-    return `<button type="button" class="cd-hook-card ${picked?'is-picked':''}" data-cd-hi="${i}">
-      <span class="cd-hook-meta"><span class="cd-hook-vibe">${esc(h.vibe || h.label || `Hook ${i+1}`)}</span>${picked?'<span class="cd-hook-check">✓ Locked</span>':''}</span>
-      <span class="cd-hook-txt">${esc(h.text)}</span>
-    </button>`;
-  }).join('');
-  body.querySelectorAll('[data-cd-hi]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const h = opts[Number(btn.dataset.cdHi)];
-      if(!h || !cdItem) return;
-      cdItem.selectedHook = h.text;
-      cdItem.selectedHookVibe = h.vibe || '';
-      cdItem.hook = h.text;
-      if(typeof recordHookChoiceLearning === 'function') recordHookChoiceLearning(cdItem, h.vibe || '');
-      saveSpace(space);
-      renderCueDeckCard3();
+  if(cdItem.selectedHook){
+    const matched = opts.findIndex(o => o.text === cdItem.selectedHook);
+    if(matched >= 0) cdHookIdx = matched;
+  }
+  cdHookIdx = Math.max(0, Math.min(opts.length - 1, cdHookIdx));
+  const h = opts[cdHookIdx];
+  if(h && cdItem && cdItem.selectedHook !== h.text){
+    cdItem.selectedHook = h.text;
+    cdItem.selectedHookVibe = h.vibe || '';
+    cdItem.hook = h.text;
+    saveSpace(space);
+  }
+  const animCls = cdHookDir === 'up' ? ' is-enter-up' : (cdHookDir === 'down' ? ' is-enter-down' : '');
+  cdHookDir = '';
+  body.innerHTML = `
+    <div class="cd-hook-stage" id="cd-hook-stage">
+      <div class="cd-hook-slide${animCls}" id="cd-hook-slide">
+        <p class="cd-hook-eyebrow">${esc(h.vibe || h.label || 'Hook')} · ${cdHookIdx + 1} / ${opts.length}</p>
+        <p class="cd-hook-hero">${esc(h.text)}</p>
+      </div>
+      <div class="cd-hook-dots" aria-hidden="true">
+        ${opts.map((_, i) => `<span class="cd-hook-dot${i === cdHookIdx ? ' is-on' : ''}"></span>`).join('')}
+      </div>
+      <button type="button" class="cd-hook-hint-btn" id="cd-hook-next-btn">Swipe up for next hook ↑</button>
+    </div>
+  `;
+  const stage = body.querySelector('#cd-hook-stage');
+  const slide = body.querySelector('#cd-hook-slide');
+  body.querySelector('#cd-hook-next-btn')?.addEventListener('click', () => cdCycleHook(1));
+  if(stage){
+    let hDown = false, hId = null, hSy = 0, hSx = 0, hAxis = null, hDy = 0;
+    stage.addEventListener('pointerdown', e => {
+      if(e.target.closest('button')) return;
+      hDown = true; hId = e.pointerId; hSy = e.clientY; hSx = e.clientX; hAxis = null; hDy = 0;
     });
-  });
-  const ok = Boolean(cdItem?.selectedHook);
+    stage.addEventListener('pointermove', e => {
+      if(!hDown || e.pointerId !== hId) return;
+      const dx = e.clientX - hSx, dy = e.clientY - hSy;
+      if(!hAxis){
+        if(Math.hypot(dx, dy) < 10) return;
+        if(Math.abs(dy) > Math.abs(dx) * 1.15){ hAxis = 'y'; e.stopPropagation(); }
+        else { hAxis = 'x'; return; }
+      }
+      if(hAxis !== 'y') return;
+      e.stopPropagation();
+      hDy = dy;
+      if(slide){
+        slide.style.transition = 'none';
+        slide.style.transform = `translate3d(0, ${(dy * 0.65).toFixed(1)}px, 0)`;
+        slide.style.opacity = String(Math.max(0.32, 1 - Math.abs(dy) / 190));
+      }
+    });
+    const endH = e => {
+      if(!hDown || (e && e.pointerId !== undefined && e.pointerId !== hId)) return;
+      const wasY = hAxis === 'y', dy = hDy;
+      hDown = false; hId = null; hAxis = null; hDy = 0;
+      if(!wasY) return;
+      if(dy < -36){ cdCycleHook(1); return; }
+      if(dy > 36){ cdCycleHook(-1); return; }
+      if(slide){
+        slide.style.transition = 'transform .28s cubic-bezier(0.19, 1, 0.22, 1), opacity .22s ease';
+        slide.style.transform = 'translate3d(0, 0, 0)';
+        slide.style.opacity = '1';
+      }
+    };
+    stage.addEventListener('pointerup', endH);
+    stage.addEventListener('pointercancel', endH);
+    let wheelCool = 0;
+    stage.addEventListener('wheel', e => {
+      if(Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if(now - wheelCool < 360) return;
+      wheelCool = now;
+      cdCycleHook(e.deltaY > 0 ? 1 : -1);
+    }, { passive:false });
+  }
   if(cue2){
-    cue2.textContent = ok ? 'Swipe left for Script ←' : 'Pick 1 hook to swipe ←';
-    cue2.classList.toggle('is-ready', ok);
+    cue2.textContent = 'Swipe left for Body ←';
+    cue2.classList.add('is-ready');
   }
 }
 function renderCueDeckCard4(pulsedIdxs){
@@ -4504,7 +4612,7 @@ function renderCueDeckCard4(pulsedIdxs){
   if(cdScriptBusy){
     readBtn?.classList.remove('is-shown');
     body.innerHTML = `<div class="cd-shimmer-wrap">
-      <p class="cd-shimmer-lbl">✨ Writing ${esc(cdItem?.targetDuration||'30s')} ${esc(cdItem?.platform||'TikTok')} script…</p>
+      <p class="cd-shimmer-lbl">✨ Writing ${esc(cdItem?.targetDuration||'30s')} ${esc(cdItem?.platform||'TikTok')} body…</p>
       <div class="cd-shimmer-line" style="width:92%"></div>
       <div class="cd-shimmer-line" style="width:82%"></div>
       <div class="cd-shimmer-line" style="width:95%"></div>
@@ -4526,50 +4634,57 @@ function renderCueDeckCard4(pulsedIdxs){
   const lines = cdItem.scriptLines || [];
   const lockOpenSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
   const lockClosedSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="currentColor"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-  const linesHtml = lines.map((ln, i) => {
-    const pulse = Array.isArray(pulsedIdxs) && pulsedIdxs.includes(i) ? ' is-regen-pulse' : '';
-    return `<div class="cd-script-line-row${pulse}">
-      <button type="button" class="cd-lock-btn${ln.locked?' is-locked':''}" data-cd-lock="${i}" aria-label="${ln.locked?'Unlock line':'Lock line'}" title="${ln.locked?'Locked':'Keep on regenerate'}">
-        ${ln.locked ? lockClosedSvg : lockOpenSvg}
-      </button>
-      <textarea class="cd-script-line-ta" data-cd-slta="${i}" rows="2" spellcheck="false"></textarea>
-    </div>`;
-  }).join('');
+  const plusSvg = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
+  const addBtnHtml = insIdx => `<button type="button" class="cd-add-pt-btn" data-cd-add="${insIdx}" aria-label="Add point">${plusSvg}</button>`;
+
+  let rowsHtml = '';
+  if(!lines.length){
+    rowsHtml = addBtnHtml(0);
+  } else {
+    lines.forEach((ln, i) => {
+      const pulse = Array.isArray(pulsedIdxs) && pulsedIdxs.includes(i) ? ' is-regen-pulse' : '';
+      rowsHtml += `<div class="cd-script-line-row${pulse}">
+        <button type="button" class="cd-lock-btn${ln.locked?' is-locked':''}" data-cd-lock="${i}" aria-label="${ln.locked?'Unlock line':'Lock line'}" title="${ln.locked?'Locked':'Keep on regenerate'}">
+          ${ln.locked ? lockClosedSvg : lockOpenSvg}
+        </button>
+        <textarea class="cd-script-line-ta" data-cd-slta="${i}" rows="1" spellcheck="false" placeholder="Write your point…"></textarea>
+      </div>${addBtnHtml(i + 1)}`;
+    });
+  }
+
   body.innerHTML = `
     <div class="cd-script-sec">
-      <span class="cd-field-lbl">1. Hook (0–3s)</span>
-      <textarea class="cd-script-ta" id="cd-hook-ta" rows="2" spellcheck="false"></textarea>
-    </div>
-    <div class="cd-script-sec">
       <div class="cd-script-hdr">
-        <span class="cd-field-lbl">2. Main Script</span>
-        <button type="button" class="cd-hdr-icon-btn" id="cd-regen-script-btn" ${cdRegenBusy?'disabled':''} aria-label="Regenerate unlocked sentences" title="Regenerate unlocked lines">
+        <span class="cd-field-lbl">Body</span>
+        <button type="button" class="cd-hdr-icon-btn" id="cd-regen-script-btn" ${cdRegenBusy?'disabled':''} aria-label="Regenerate unlocked points" title="Regenerate unlocked points">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
       </div>
-      <div class="cd-script-line-list">${linesHtml || '<p class="cd-shimmer-lbl" style="opacity:0.7">No script yet. Swipe back to pick a hook.</p>'}</div>
+      <div class="cd-script-line-list">${rowsHtml}</div>
     </div>
   `;
-  const hTa = body.querySelector('#cd-hook-ta');
-  if(hTa){
-    hTa.value = cdItem.hook || cdItem.selectedHook || '';
-    hTa.style.height = 'auto'; hTa.style.height = hTa.scrollHeight + 'px';
-    hTa.addEventListener('input', () => {
-      cdItem.hook = hTa.value;
-      hTa.style.height = 'auto'; hTa.style.height = hTa.scrollHeight + 'px';
-      saveSpace(space);
-    });
-  }
+  const syncBodyText = () => {
+    cdItem.body = (cdItem.scriptLines || []).map(x => x.text).filter(t => String(t).trim()).join(isBullets ? '\n' : '\n\n');
+    saveSpace(space);
+  };
   lines.forEach((ln, i) => {
     const ta = body.querySelector(`[data-cd-slta="${i}"]`);
     if(!ta) return;
     ta.value = ln.text;
-    ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+    ta.style.height = 'auto'; ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
     ta.addEventListener('input', () => {
       cdItem.scriptLines[i].text = ta.value;
-      cdItem.body = cdItem.scriptLines.map(x => x.text).join(isBullets ? '\n' : '\n\n');
-      ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
-      saveSpace(space);
+      ta.style.height = 'auto'; ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
+      syncBodyText();
+    });
+    ta.addEventListener('keydown', e => {
+      if(e.key === 'Backspace' && (!ta.value.trim() || ta.value === '• ') && cdItem.scriptLines.length > 1){
+        e.preventDefault();
+        cdItem.scriptLines.splice(i, 1);
+        syncBodyText();
+        cdFocusLineIdx = Math.max(0, i - 1);
+        renderCueDeckCard4();
+      }
     });
   });
   body.querySelectorAll('[data-cd-lock]').forEach(btn => {
@@ -4578,6 +4693,16 @@ function renderCueDeckCard4(pulsedIdxs){
       if(!cdItem.scriptLines?.[i]) return;
       cdItem.scriptLines[i].locked = !cdItem.scriptLines[i].locked;
       saveSpace(space);
+      renderCueDeckCard4();
+    });
+  });
+  body.querySelectorAll('[data-cd-add]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.cdAdd);
+      if(!Array.isArray(cdItem.scriptLines)) cdItem.scriptLines = [];
+      cdItem.scriptLines.splice(idx, 0, { text: isBullets ? '• ' : '', locked: true });
+      cdFocusLineIdx = idx;
+      syncBodyText();
       renderCueDeckCard4();
     });
   });
@@ -4598,6 +4723,17 @@ function renderCueDeckCard4(pulsedIdxs){
       renderCueDeckCard4();
     }
   });
+  if(cdFocusLineIdx >= 0){
+    const target = body.querySelector(`[data-cd-slta="${cdFocusLineIdx}"]`);
+    cdFocusLineIdx = -1;
+    if(target){
+      requestAnimationFrame(() => {
+        target.focus();
+        const end = target.value.length;
+        try{ target.setSelectionRange(end, end); }catch{}
+      });
+    }
+  }
   if(readBtn && cdCur === 3) readBtn.classList.add('is-shown');
 }
 async function cdGenerateHooks(force=false){
@@ -4772,22 +4908,23 @@ function cdTriggerStartMorph(){
     ov.classList.remove('is-shrinking');
     ov.classList.add('is-tracing');
 
+    let filledTriggered = false;
     const traceStart = performance.now();
     const step = now => {
       if(!cueDeckOpen || !cdStarted){ cdTraceRaf = null; return; }
       const elapsed = Math.max(0, now - traceStart);
-      if(elapsed < 130){
-        const dp = Math.max(0, Math.min(1, elapsed / 130));
+      if(elapsed < 100){
+        const dp = Math.max(0, Math.min(1, elapsed / 100));
         const e = 1 - Math.pow(1 - dp, 3);
         traceDot.setAttribute('r', Math.max(0, 4.5 * e).toFixed(2));
         traceDot.style.opacity = String(Math.max(0, e));
-        traceHalo.setAttribute('r', Math.max(0, 13 * e).toFixed(2));
+        traceHalo.setAttribute('r', Math.max(0, 14 * e).toFixed(2));
         traceHalo.style.opacity = String(Math.max(0, e));
         cdTraceRaf = requestAnimationFrame(step);
         return;
       }
-      const tp = Math.max(0, Math.min(1, (elapsed - 130) / 650));
-      const ep = cdEaseInOutCubic(tp);
+      const tp = Math.max(0, Math.min(1, (elapsed - 100) / 620));
+      const ep = cdEaseInOutQuint(tp);
       const off = totalLen * (1 - ep);
       tracePath.style.strokeDashoffset = String(off);
       traceGlow.style.strokeDashoffset = String(off);
@@ -4795,110 +4932,101 @@ function cdTriggerStartMorph(){
       traceDot.setAttribute('cx', pt.x.toFixed(2)); traceDot.setAttribute('cy', pt.y.toFixed(2));
       traceDot.setAttribute('r', '4.5'); traceDot.style.opacity = '1';
       traceHalo.setAttribute('cx', pt.x.toFixed(2)); traceHalo.setAttribute('cy', pt.y.toFixed(2));
-      traceHalo.setAttribute('r', '13'); traceHalo.style.opacity = '1';
+      traceHalo.setAttribute('r', '14'); traceHalo.style.opacity = '1';
+      if(tp >= 0.80 && !filledTriggered){
+        filledTriggered = true;
+        ov.classList.add('is-card-filled');
+        flash.classList.remove('is-flashing'); void flash.offsetWidth; flash.classList.add('is-flashing');
+      }
       if(tp < 1){ cdTraceRaf = requestAnimationFrame(step); return; }
       cdTraceRaf = null;
       traceDot.setAttribute('r', '0'); traceHalo.setAttribute('r', '0');
       ov.classList.remove('is-tracing');
-      ov.classList.add('is-card-filled');
-      flash.classList.remove('is-flashing'); void flash.offsetWidth; flash.classList.add('is-flashing');
+      if(!filledTriggered) ov.classList.add('is-card-filled');
     };
     cdTraceRaf = requestAnimationFrame(step);
-  }, 140);
+  }, 110);
 
   cdTitleTimer = setTimeout(() => {
     if(!cueDeckOpen || !cdStarted) return;
     cdTitleRevealed = true;
     cdSyncTitles();
     cdStartTitleTypewriter(cdItem?.title || smartTitle, true);
-  }, 1160);
+  }, 860);
 }
 function cdTriggerSaveEnding(){
-  const { ov, stack, back, cards } = cdEls();
-  if(!ov || ov.classList.contains('is-saving') || !cdItem) return;
+  const { ov, cards, savedToast } = cdEls();
+  const c3 = cards[3];
+  if(!ov || !c3 || ov.classList.contains('is-saving') || !cdItem) return;
   cdClearTimers();
   document.activeElement?.blur?.();
   saveSpace(space);
   buildHoneycomb();
   if(activeSheet) closeSheet();
-  ov.classList.add('is-saving');
+  if(homeRadialOpen) closePlusRadial();
 
-  const d = new Date(cdItem.createdAt || Date.now());
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  $('#cd-vm-title').textContent = (cdItem.title || cdItem.raw || 'Untitled Idea').trim();
-  $('#cd-vm-date').textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-  $('#cd-vm-meta').textContent = `for ${cdItem.platform} · ${cdItem.targetDuration||'30s'} · ${cdItem.videoStyle||'On Camera'} · ${(cdItem.isReview||cdItem.hasProduct)?'Review':'Story'}`;
+  // Immediately uncollapse Home Ring 2 underneath & rotate bottom-center logo back to '+'
+  panX = 0; panY = 0; velX = 0; velY = 0; resettingToZero = false;
+  homeRing2State = 'open';
+  plusPopupOpen = false;
+  document.documentElement.classList.remove('is-cue-deck-open', 'is-plus-open');
+  resetHomeAutoHide();
+  scheduleHoneycomb();
 
-  // 0–420ms: Cards 1–3 rush behind Card 4 with wobble
-  const fans = [
-    { x:'-9px', rot:'-3.0deg', z:'12', delay:'0ms' },
-    { x:'8px',  rot:'2.1deg',  z:'13', delay:'55ms' },
-    { x:'-4px', rot:'-1.1deg', z:'14', delay:'110ms' }
-  ];
-  [0,1,2].forEach(i => {
-    const c = cards[i];
-    c.classList.remove('is-anim','is-rush-back');
-    c.style.setProperty('--settle-x', fans[i].x);
-    c.style.setProperty('--settle-rot', fans[i].rot);
-    c.style.animationDelay = fans[i].delay;
-    c.style.zIndex = fans[i].z;
-    c.style.opacity = '1';
-    void c.offsetWidth;
-    c.classList.add('is-rush-back');
-  });
-  cards[3].style.zIndex = '15';
+  // Beat 1 (0–380ms): Fade overlay to reveal uncollapsed Home + resize Card 4 directly to 1/5 height (Title ONLY)
+  ov.classList.add('is-saving', 'is-home-visible');
+  c3.classList.remove('is-anim', 'is-sucking');
+  c3.style.zIndex = '25';
+  c3.style.transform = 'translate3d(0, 0, 0)';
+  c3.style.opacity = '1';
+  void c3.offsetWidth;
+  c3.classList.add('is-save-mini');
 
-  // 420–960ms: SIMULTANEOUS 3D flip + height collapse to ~1/5 height!
+  // Beat 2 (380–1380ms, exact 1s): Show "Cue card is saved in Deck" fade in/out while sucking compact Title card into Home Deck bubble
   cdSaveTimers.push(setTimeout(() => {
-    stack.classList.add('is-flip-active');
-    void stack.offsetWidth;
-    stack.classList.add('is-flipped', 'is-collapsed-stack');
-    back.classList.add('is-collapsed');
-  }, 420));
-
-  // 960–1460ms: Once collapsed, briefly show "Cue Card Saved"
-  cdSaveTimers.push(setTimeout(() => {
-    back.classList.add('is-show-saved');
-  }, 960));
-
-  // 1460–1960ms: Fade "Cue Card Saved" -> show compact Deck card (Title + Date + Meta)
-  cdSaveTimers.push(setTimeout(() => {
-    back.classList.remove('is-show-saved');
-    back.classList.add('is-show-mini');
-  }, 1460));
-
-  // 1960–2450ms: Reveal Home & fly compact card into Home Deck bubble
-  cdSaveTimers.push(setTimeout(() => {
-    ov.classList.add('is-home-visible');
-    if(homeRadialOpen) closePlusRadial();
+    if(savedToast){
+      savedToast.classList.remove('is-show');
+      void savedToast.offsetWidth;
+      savedToast.classList.add('is-show');
+    }
     const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
     const tx = deckCell ? (window.innerWidth/2 + (deckCell.sx||0)) : (window.innerWidth/2 - 96);
     const ty = deckCell ? (window.innerHeight/2 + (deckCell.sy||0)) : (window.innerHeight/2 - 68);
-    const cRect = back.getBoundingClientRect();
+    const cRect = c3.getBoundingClientRect();
     const dx = tx - (cRect.left + cRect.width/2);
     const dy = ty - (cRect.top + cRect.height/2);
-    stack.classList.add('is-flying');
-    stack.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.14) rotateY(180deg)`;
-    stack.style.opacity = '0';
-  }, 1960));
+    c3.classList.add('is-sucking');
+    c3.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.12)`;
+    c3.style.opacity = '0';
+  }, 380));
 
+  // Pulse live Deck bubble on arrival
+  cdSaveTimers.push(setTimeout(() => {
+    const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
+    if(deckCell){
+      const btn = $('#sphere-layer')?.querySelector(`[data-cidx="${deckCell.idx}"]`);
+      if(btn){
+        btn.classList.remove('is-launch-pop');
+        void btn.offsetWidth;
+        btn.classList.add('is-launch-pop');
+      }
+    }
+  }, 1180));
+
+  // Beat 3 (1420ms): Close overlay cleanly onto the uncollapsed Home page
   cdSaveTimers.push(setTimeout(() => {
     closeCueDeck(true);
-    toast('Cue card saved to Deck!');
-  }, 2450));
+  }, 1420));
 }
 function cdResetDomClasses(){
-  const { ov, stack, back, cards, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
+  const { ov, stack, cards, savedToast, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
   cards.forEach(c => {
     if(!c) return;
-    c.classList.remove('is-morphing','is-rush-back');
-    c.style.animationDelay = '';
-    c.style.removeProperty('--settle-x');
-    c.style.removeProperty('--settle-rot');
+    c.classList.remove('is-save-mini','is-sucking');
+    c.style.zIndex = '';
   });
-  stack?.classList.remove('is-flip-active','is-flipped','is-collapsed-stack','is-flying');
   if(stack){ stack.style.transform = ''; stack.style.opacity = ''; }
-  back?.classList.remove('is-collapsed','is-show-saved','is-show-mini');
+  savedToast?.classList.remove('is-show');
   flash?.classList.remove('is-flashing');
   traceDot?.setAttribute('r','0'); if(traceDot) traceDot.style.opacity='0';
   traceHalo?.setAttribute('r','0'); if(traceHalo) traceHalo.style.opacity='0';
@@ -4919,11 +5047,12 @@ function openCueDeckCreate(){
   cdDraft = { platform: defPlat, dur: defDur, style: defStyle, isReview: false, story: '', title: '' };
   cdCur = 0; cdStarted = false; cdTitleRevealed = false; cdTitleManual = false; cdBulletMode = false;
   cdHooksBusy = false; cdScriptBusy = false; cdRegenBusy = false; cdHooksErr = ''; cdScriptErr = '';
+  cdHookIdx = 0; cdHookDir = ''; cdFocusLineIdx = -1;
   const { ov, storyIn } = cdEls();
   ov.classList.add('is-frameless');
   ov.classList.remove('hidden');
   ov.setAttribute('aria-hidden', 'false');
-  if(storyIn) storyIn.value = '';
+  if(storyIn){ storyIn.value = ''; delete storyIn.dataset.lastSz; storyIn.style.fontSize = '25px'; }
   cueDeckOpen = true;
   document.documentElement.classList.add('is-cue-deck-open');
   cdRenderWhisper();
@@ -4951,11 +5080,12 @@ function openCueDeckForItem(item){
   cdCur = hasScript ? 3 : (hasHooks ? 2 : (item.story ? 1 : 0));
   cdStarted = true; cdTitleRevealed = true; cdTitleManual = Boolean(item.title); cdBulletMode = false;
   cdHooksBusy = false; cdScriptBusy = false; cdRegenBusy = false; cdHooksErr = ''; cdScriptErr = '';
+  cdHookIdx = 0; cdHookDir = ''; cdFocusLineIdx = -1;
   const { ov, storyIn } = cdEls();
   ov.classList.remove('is-frameless','hidden');
   ov.classList.add('is-card-filled');
   ov.setAttribute('aria-hidden', 'false');
-  if(storyIn) storyIn.value = item.story || item.raw || '';
+  if(storyIn){ storyIn.value = item.story || item.raw || ''; delete storyIn.dataset.lastSz; }
   cueDeckOpen = true;
   document.documentElement.classList.add('is-cue-deck-open');
   cdRenderWhisper();
@@ -4979,6 +5109,7 @@ function closeCueDeck(returnHome=false){
     plusPopupOpen = false;
     document.documentElement.classList.remove('is-plus-open');
     if(activeSheet) closeSheet();
+    homeRing2State = 'open';
     resetHomeAutoHide();
     scheduleHoneycomb();
   } else if(activeSheet === 'ideas'){
@@ -5081,6 +5212,7 @@ function closeCueDeck(returnHome=false){
   let pDown = false, pId = null, sx = 0, sy = 0, axis = null, lastDx = 0, startT = 0;
   vp.addEventListener('pointerdown', e => {
     if(!cueDeckOpen || !cdStarted || e.target.closest('button, input, select')) return;
+    if(document.activeElement && document.activeElement.tagName === 'TEXTAREA' && e.target === document.activeElement) return;
     const ro = $('#read-overlay');
     if(ro && !ro.classList.contains('hidden')) return;
     pDown = true; pId = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; lastDx = 0; startT = performance.now();
@@ -5623,7 +5755,7 @@ async function expandIdeaWithAI(item){
     : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
   const isBullets = (item.onCameraFormat === 'bullets');
   const depthKey = item.contentDepth || 'breakdown';
-  const ptCount = (depthKey === 'breakdown' || depthKey === 'holistic') ? Math.max(1, Math.min(5, Number(item.pointCount) || 3)) : 0;
+  const ptCount = isRev ? Math.max(1, Math.min(5, Number(item.pointCount) || 3)) : 0;
   const pointCountRule = ptCount
     ? `EXACT POINT COUNT (CRITICAL): Cover EXACTLY ${ptCount} distinct core ${depthKey === 'holistic' ? 'angles / benefits / comparisons' : 'features / points'} inside the main script body.`
     : '';
@@ -10108,7 +10240,7 @@ document.addEventListener('change', async e=>{
     }catch(err){ toast(`Analysis failed: ${err.message}`); }
     finally{ aiBusy = false; renderSheet(); }
   }
-  if(e.target.id==='vault-pamphlet-input' && e.target.files?.[0]){
+  if((e.target.id==='vault-pamphlet-input' || e.target.id==='vault-pamphlet-camera-input') && e.target.files?.[0]){
     const file = e.target.files[0];
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it || aiBusy){ e.target.value=''; return; }
