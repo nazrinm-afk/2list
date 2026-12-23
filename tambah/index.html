@@ -1099,7 +1099,7 @@ html.is-standalone-pwa .sheet-scroll{
   opacity:0;transform:translateY(22px);pointer-events:none;
 }
 
-/* Pre-Onboarding First-Ever Launch Page (Blank screen + centered Logo + "Setup ToList") */
+/* Pre-Onboarding First-Ever Launch Page (Blank screen + centered Logo + "Setup +humba") */
 .ob-splash{
   min-height:calc(100dvh - 150px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
@@ -1721,6 +1721,131 @@ html.is-standalone-pwa .sheet-scroll{
 @keyframes cdShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .cd-shimmer-lbl{font-size:12px;font-weight:750;color:#1a1004;margin:2px 0 0}
 .cd-error-box{font-size:12.5px;font-weight:650;color:#450a0a;background:rgba(255,255,255,0.24);border-radius:12px;padding:12px;line-height:1.45}
+
+/* === App-Intro Onboarding Fullscreen Overlay (Promoted from Testing Bubble) === */
+#onboard-overlay{
+  position:fixed;inset:0;z-index:95;width:100%;height:100dvh;min-height:100vh;
+  background:radial-gradient(circle at 50% 10%, rgba(245,158,11,0.12) 0%, rgba(15,11,12,0) 50%), var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#onboard-overlay.hidden{display:none!important}
+.ob-top-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:max(calc(env(safe-area-inset-top,0px) + 12px), 16px) 20px 8px;
+  flex-shrink:0;z-index:3;
+}
+.ob-top-head.hidden{display:none!important}
+#onboard-overlay .ob-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:8px 18px max(calc(env(safe-area-inset-bottom,0px) + 34px), 40px);
+}
+#onboard-overlay .ob-scroll::-webkit-scrollbar{width:0;height:0}
+
+/* === Traditional +humbaprint Display List & Focused Sub-Pages === */
+.hp-ml-line{margin:0 0 14px;font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hp-ml-line strong{color:rgba(247,244,240,0.9);font-weight:700}
+.hp-list-group{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.hp-setting-row{
+  width:100%;border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  background:transparent!important;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 2px!important;min-height:0!important;color:var(--ink);font-family:inherit;
+  transition:background .14s ease;
+}
+.hp-setting-row:active{background:rgba(255,255,255,0.05)!important}
+.hp-sr-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.hp-sr-title{font-size:12px;font-weight:650;letter-spacing:0.01em;color:var(--muted)}
+.hp-sr-val{font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);word-wrap:break-word}
+.hp-sr-val.is-empty{color:rgba(255,255,255,0.34);font-style:italic;font-weight:500}
+.hp-sr-sub{font-size:13px;font-weight:500;line-height:1.38;color:rgba(247,244,240,0.68);margin-top:2px;word-wrap:break-word}
+.hp-sr-chev{flex-shrink:0;width:16px;height:16px;color:rgba(255,255,255,0.28)}
+.hp-regen-wrap{padding:22px 0 84px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.hp-regen-btn{
+  width:100%;border:1px solid rgba(255,255,255,0.14)!important;border-radius:14px!important;
+  background:rgba(255,255,255,0.04)!important;color:var(--ink)!important;
+  padding:13px 16px!important;min-height:46px!important;font-family:inherit;font-size:14px;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.hp-regen-btn:active{transform:scale(0.985)}
+.hp-regen-btn svg{width:16px;height:16px;stroke:var(--accent-hi);stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hp-regen-note{margin:0;font-size:11px;color:rgba(255,255,255,0.42);text-align:center}
+.hp-sub-wrap{display:flex;flex-direction:column;gap:16px;padding-bottom:92px}
+.hp-sub-field{display:flex;flex-direction:column;gap:8px}
+.hp-sub-lbl{font-size:11px;font-weight:750;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.hp-sub-div{height:1px;background:var(--line);margin:2px 0}
+.hp-seg{
+  display:flex;background:rgba(255,255,255,0.05);border:1px solid var(--line);
+  border-radius:12px;padding:3px;gap:3px;
+}
+.hp-seg button{
+  flex:1;border:none!important;border-radius:9px!important;padding:9px 6px!important;min-height:36px!important;
+  background:transparent!important;color:var(--muted)!important;font-family:inherit;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.hp-seg button.is-on{
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;
+  color:var(--accent-ink)!important;box-shadow:0 3px 12px rgba(245,158,11,0.28);
+}
+.hp-persona-list{display:flex;flex-direction:column;gap:8px}
+.hp-persona-opt{
+  width:100%;border:1px solid var(--line)!important;border-radius:14px!important;
+  background:rgba(255,255,255,0.03)!important;padding:12px 14px!important;text-align:left;cursor:pointer;
+  color:var(--ink)!important;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.hp-persona-opt.is-on{border-color:rgba(245,158,11,0.62)!important;background:rgba(245,158,11,0.12)!important}
+.hp-persona-opt strong{display:block;font-size:14px;font-weight:750}
+.hp-persona-opt span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:500}
+.hp-check-dot{
+  width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(255,255,255,0.22);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--accent-ink);
+}
+.hp-persona-opt.is-on .hp-check-dot{background:var(--accent);border-color:var(--accent)}
+.hp-aud-summary{
+  border:1px solid rgba(245,158,11,0.28);background:rgba(245,158,11,0.08);
+  border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--accent-hi);
+}
+.hp-quick-chips{display:flex;flex-wrap:wrap;gap:7px}
+.hp-q-chip{
+  border:1px solid var(--line)!important;border-radius:10px!important;padding:7px 11px!important;min-height:0!important;
+  background:rgba(255,255,255,0.03)!important;color:var(--muted)!important;font-family:inherit;font-size:11.5px;font-weight:650;cursor:pointer;
+}
+.hp-q-chip:active{color:var(--ink)!important;border-color:rgba(245,158,11,0.45)!important}
+
+/* Regenerate +humbaprint Glass Pop-Up */
+.hp-modal-backdrop{
+  position:fixed;inset:0;z-index:85;
+  background:rgba(6,4,5,0.78);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.hp-modal-backdrop.hidden{display:none!important}
+.hp-modal-card{
+  width:100%;max-width:342px;border-radius:24px;padding:22px 20px 18px;
+  background:linear-gradient(180deg, rgba(32,25,27,0.94) 0%, rgba(19,14,16,0.96) 100%);
+  border:1px solid rgba(253,230,138,0.16);
+  box-shadow:0 28px 70px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.hp-modal-card h3{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
+.hp-modal-card p{margin:0 0 16px;font-size:13px;line-height:1.48;color:var(--muted)}
+.hp-modal-actions{display:flex;flex-direction:column;gap:9px}
+.hp-m-opt{
+  width:100%;text-align:left;border-radius:14px!important;padding:13px 14px!important;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;gap:2px;
+}
+.hp-m-opt strong{font-size:14px;font-weight:800}
+.hp-m-opt span{font-size:11.5px;line-height:1.35;font-weight:500}
+.hp-m-opt-amber{
+  border:none!important;background:linear-gradient(135deg,var(--accent-hi),var(--accent))!important;color:var(--accent-ink)!important;
+}
+.hp-m-opt-amber span{color:rgba(26,16,4,0.74)}
+.hp-m-opt-danger{
+  border:1px solid rgba(248,113,113,0.34)!important;background:rgba(248,113,113,0.11)!important;color:#fca5a5!important;
+}
+.hp-m-opt-danger span{color:rgba(252,165,165,0.8)}
+.hp-m-cancel{
+  margin-top:2px;border:none!important;background:transparent!important;color:var(--muted)!important;
+  font-family:inherit;font-size:13px;font-weight:700;padding:10px!important;min-height:36px!important;cursor:pointer;
+}
 </style>
 </head>
 <body>
@@ -1925,6 +2050,22 @@ html.is-standalone-pwa .sheet-scroll{
     </div>
   </div>
 
+  <!-- Regenerate +humbaprint Pop-Up -->
+  <div id="hp-regen-modal" class="hp-modal-backdrop hidden" aria-hidden="true">
+    <div class="hp-modal-card" id="hp-regen-modal-card"></div>
+  </div>
+
+  <!-- Fullscreen App-Intro Onboarding Overlay (Promoted from Testing Bubble) -->
+  <div id="onboard-overlay" class="hidden" aria-hidden="true">
+    <div id="ob-head" class="ob-top-head hidden">
+      <span class="eyebrow" style="color:var(--accent-hi)">+humbaprint Setup</span>
+      <button type="button" class="pill-btn" id="ob-skip-all-btn" style="min-height:30px;padding:4px 12px;font-size:11.5px">Skip</button>
+    </div>
+    <div class="ob-scroll">
+      <div id="onboard-body" class="sheet-body"></div>
+    </div>
+  </div>
+
   <!-- Fullscreen Read Mode (Borderless Progressive Fade + Title Inside Body) -->
   <div id="read-overlay" class="hidden">
     <div class="sheet-top-fade" aria-hidden="true"></div>
@@ -1977,7 +2118,6 @@ const BUBBLE_CATALOG = [
   { id:'radar',      label:'Radar',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/></svg>` },
   { id:'notes',      label:'Notes',       group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>` },
   { id:'copywriting',label:'Copywriting', group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>` },
-  { id:'testing',    label:'Testing',     group:'core',     pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A3 3 0 0 0 8.1 21h7.8a3 3 0 0 0 2.6-4.5L14 9V3"/><path d="M7.5 15h9"/></svg>` },
   { id:'tiktok',     label:'TikTok',      group:'platform', url:'https://www.tiktok.com/',    pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>` },
   { id:'instagram',  label:'Instagram',   group:'platform', url:'https://www.instagram.com/', pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>` },
   { id:'threads',    label:'Threads',     group:'platform', url:'https://www.threads.net/',   pinned:false, accent:false, icon:`<svg viewBox="0 0 24 24" class="is-solid"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>` },
@@ -2241,11 +2381,19 @@ function loadSpace(){
     found.copyInitialized = true;
     saveSpace(found);
   }
-  if(!found.testingInitialized){
-    if(!found.enabledBubbles.includes('testing')) found.enabledBubbles.push('testing');
-    found.testingInitialized = true;
-    saveSpace(found);
+  // Retire legacy Testing bubble cleanly across existing saved spaces
+  let removedTesting = false;
+  if(found.enabledBubbles.includes('testing')){
+    found.enabledBubbles = found.enabledBubbles.filter(id => id !== 'testing');
+    removedTesting = true;
   }
+  ['ring2Slots','editSlots','ring3Slots'].forEach(k => {
+    if(Array.isArray(found[k]) && found[k].includes('testing')){
+      found[k] = found[k].map(id => id === 'testing' ? null : id);
+      removedTesting = true;
+    }
+  });
+  if(removedTesting) saveSpace(found);
   return found;
 }
 
@@ -2631,7 +2779,7 @@ function initHomeBubbleOptics(){
   const HOME_MENU_COLORS = {
     add:[245,158,11], ideas:[245,158,11], humbaprint:[192,132,252], plan:[52,211,153],
     notes:[251,191,36], copywriting:[244,114,182], shoot:[251,113,133], radar:[56,189,248],
-    testing:[129,140,248], settings:[148,163,184], tiktok:[45,212,191], instagram:[251,146,60],
+    settings:[148,163,184], tiktok:[45,212,191], instagram:[251,146,60],
     threads:[226,232,240], facebook:[96,165,250]
   };
   let curLensColorRgb = [245, 158, 11];
@@ -3902,6 +4050,10 @@ window.addEventListener('pointerup', endHomePointer);
 window.addEventListener('pointercancel', endHomePointer);
 
 const doRecenterHome = () => {
+  const obOv = $('#onboard-overlay');
+  if(obOv && !obOv.classList.contains('hidden')) return;
+  const hpModal = $('#hp-regen-modal');
+  if(hpModal && !hpModal.classList.contains('hidden')){ closeHpRegenModal(); return; }
   const ro = $('#read-overlay');
   if(ro && !ro.classList.contains('hidden')){ ro.classList.add('hidden'); return; }
   if(typeof cueDeckOpen !== 'undefined' && cueDeckOpen){ closeCueDeck(); return; }
@@ -5561,7 +5713,7 @@ function closeSheet(){
   morph.style.transition = 'transform 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease';
   morph.style.transform = `translate(-50%,-50%) scale(${c?.scale || 1})`;
 
-  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; shootSelectedId = null; syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
+  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; hpSub = null; shootSelectedId = null; closeHpRegenModal(); syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
   setTimeout(()=>{ morph.style.display = 'none'; }, 370);
 }
 $('#sheet-close-btn')?.addEventListener('click', closeSheet);
@@ -8026,23 +8178,113 @@ function renderObPersonaDeck(){
   if(cnt) cnt.textContent = `${obTest.equipped.length} equipped`;
 }
 
+const ONBOARD_DONE_KEY = 'thumba_onboarded_v1';
+let obMode = 'intro'; // 'intro' | 'regen-hp'
+let hpSub = null; // null | 'identity' | 'pool' | 'voice' | 'lang' | 'target' | 'defaults' | 'cta'
+let hpRegenStep = 'choose';
+
+function openOnboardingIntro(mode='intro'){
+  obMode = mode;
+  resetObTest();
+  if(mode === 'regen-hp'){
+    const hp = space.humbaprint || {};
+    obTest.started = true;
+    obTest.slide = 0;
+    obTest.acct = hp.accountType === 'company' ? 'company' : 'personal';
+    obTest.pos = hp.position === 'staff' ? 'staff' : 'owner';
+    obTest.brand = hp.brandName || '';
+    obTest.equipped = Array.isArray(hp.personas) && hp.personas.length ? [...hp.personas] : ['creator'];
+    obTest.topic = hp.niche || '';
+    obTest.handle = hp.ownHandle || '';
+    const pIdx = OB_PLATFORMS.findIndex(p => p.id === hp.ownPlatform);
+    obTest.platIdx = pIdx >= 0 ? pIdx : 0;
+    obTest.platform = OB_PLATFORMS[obTest.platIdx].id;
+    obTest.lang = hp.outputLanguage || '';
+    obTest.scope = hp.targetScope === 'global' ? 'global' : 'local';
+    obTest.loc = hp.location || detectDefaultLocation();
+    obTest.gender = ['all','women','men'].includes(hp.gender) ? hp.gender : 'all';
+    obTest.sell = ['value','soft','direct'].includes(hp.sellingStyle) ? hp.sellingStyle : 'soft';
+    obTest.dur = ['15s','30s','60s','90s+'].includes(hp.defaultDuration) ? hp.defaultDuration : '30s';
+    obTest.pickedTraits = new Set(Array.isArray(hp.pool) ? hp.pool : []);
+  } else {
+    obTest.started = false;
+    obTest.slide = 0;
+  }
+  const ov = $('#onboard-overlay');
+  const skipBtn = $('#ob-skip-all-btn');
+  if(skipBtn) skipBtn.textContent = mode === 'regen-hp' ? 'Cancel' : 'Skip';
+  ov?.classList.remove('hidden');
+  ov?.setAttribute('aria-hidden', 'false');
+  renderTestingOnboarding($('#onboard-body'));
+}
+function closeOnboardingIntro(finished=false){
+  if(obGlobeRaf){ cancelAnimationFrame(obGlobeRaf); obGlobeRaf = 0; }
+  if(obTermTimer){ clearInterval(obTermTimer); obTermTimer = 0; }
+  clearObBootTimers();
+  const ov = $('#onboard-overlay');
+  ov?.classList.add('hidden');
+  ov?.setAttribute('aria-hidden', 'true');
+  if(obMode === 'intro' || finished){
+    localStorage.setItem(ONBOARD_DONE_KEY, '1');
+  }
+  syncHomeIncompleteNote();
+  if(finished && obMode === 'regen-hp' && activeSheet === 'humbaprint'){
+    hpSub = null;
+    renderSheet();
+  }
+  scheduleHoneycomb();
+}
+function commitOnboardingToHumbaprint(s){
+  if(!s) return;
+  const hp = space.humbaprint;
+  hp.accountType = s.acct === 'company' ? 'company' : 'personal';
+  hp.position = s.pos === 'staff' ? 'staff' : 'owner';
+  hp.personas = Array.isArray(s.equipped) && s.equipped.length ? [...s.equipped] : ['creator'];
+  hp.brandName = String(s.brand || hp.brandName || '').trim();
+  if(String(s.topic || '').trim()) hp.niche = String(s.topic).trim();
+  const pickedAngles = s.pickedAngles ? [...s.pickedAngles] : [];
+  if(pickedAngles.length) hp.coreTopics = pickedAngles.join(', ');
+  if(s.pickedTraits && s.pickedTraits.size) hp.pool = [...s.pickedTraits];
+  if(SOCIAL_PLATFORMS.includes(s.platform)) hp.ownPlatform = s.platform;
+  const hClean = String(s.handle || '').trim();
+  if(hClean){
+    hp.ownHandle = hClean;
+    if(!Array.isArray(hp.accounts) || !hp.accounts.length){
+      hp.accounts = [{ platform: hp.ownPlatform || 'TikTok', handle: hClean, status: '' }];
+    } else {
+      hp.accounts[0].platform = hp.ownPlatform || hp.accounts[0].platform || 'TikTok';
+      hp.accounts[0].handle = hClean;
+    }
+  }
+  if(String(s.lang || '').trim()) hp.outputLanguage = String(s.lang).trim();
+  hp.targetScope = s.scope === 'global' ? 'global' : 'local';
+  if(String(s.loc || '').trim()) hp.location = String(s.loc).trim();
+  if(['all','women','men'].includes(s.gender)) hp.gender = s.gender;
+  if(['value','soft','direct'].includes(s.sell)) hp.sellingStyle = s.sell;
+  if(['15s','30s','60s','90s+'].includes(s.dur)) hp.defaultDuration = s.dur;
+  if(s.abPick === 'A') hp.hookVibe = 'story';
+  else if(s.abPick === 'B') hp.hookVibe = 'problem';
+  localStorage.setItem(ONBOARD_DONE_KEY, '1');
+  saveSpace(space);
+  buildHoneycomb();
+}
+
 function renderTestingOnboarding(body){
+  if(!body) return;
   if(!obTest) resetObTest();
   if(obGlobeRaf){ cancelAnimationFrame(obGlobeRaf); obGlobeRaf = 0; }
   const s = obTest;
-  const inlineHead = document.getElementById('sheet-inline-head');
+  const obHead = document.getElementById('ob-head');
   if(!s.started){
-    if(inlineHead) inlineHead.style.display = 'none';
+    obHead?.classList.add('hidden');
     body.innerHTML = `
       <div class="ob-splash" id="ob-splash">
-        <button type="button" class="ob-splash-btn" id="ob-splash-logo" aria-label="Setup ToList">
-          <img src="icon.svg" alt="ToList" class="ob-splash-icon">
+        <button type="button" class="ob-splash-btn" id="ob-splash-logo" aria-label="Setup +humba">
+          <img src="icon.svg" alt="+humba" class="ob-splash-icon">
         </button>
-        <div class="ob-splash-label">Setup ToList</div>
+        <div class="ob-splash-label">Setup +humba</div>
       </div>
     `;
-    const rBtn = document.getElementById('ob-reset-btn');
-    if(rBtn) rBtn.onclick = () => { resetObTest(); renderTestingOnboarding(body); };
     const logoBtn = document.getElementById('ob-splash-logo');
     if(logoBtn){
       logoBtn.onclick = () => {
@@ -8052,7 +8294,7 @@ function renderTestingOnboarding(body){
     }
     return;
   }
-  if(inlineHead) inlineHead.style.display = '';
+  obHead?.classList.remove('hidden');
   const langs = getLocalLangSuggestions(s.loc);
 
   let slideHtml = '';
@@ -8656,7 +8898,9 @@ Return ONLY valid JSON: {"a":"...","b":"..."}`;
       renderTestingOnboarding(body);
       if(s.slide === 5 && !s.abHooks) runSoundCheckAI();
     } else {
-      toast('✨ Testing complete! Ready for your feedback.');
+      commitOnboardingToHumbaprint(s);
+      closeOnboardingIntro(true);
+      toast('✨ +humbaprint ready!');
     }
   };
 }
@@ -9101,197 +9345,322 @@ function renderSheet(){
   } else if(activeSheet === 'humbaprint'){
     const hp = space.humbaprint;
     if(!hp.location) hp.location = detectDefaultLocation();
-    const isCo = hp.accountType === 'company';
-    const isGlobal = hp.targetScope === 'global';
-    const curStyle = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
-    const ageMin = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
-    const ageMax = Math.max(ageMin, Math.min(80, Number(hp.ageMax) || 45));
-    const fillLeft = ((ageMin - 18) / (80 - 18)) * 100;
-    const fillRight = 100 - ((ageMax - 18) / (80 - 18)) * 100;
-    const gInfo = GENDER_COLORS[hp.gender] || GENDER_COLORS.all;
-    const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
-    const activePool = new Set(hp.pool || []);
-
+    const backBtn = $('#sheet-back-btn');
     const hpProg = getHumbaprintProgress(space);
     const lr = ensureLearning();
     const topHook = Object.entries(lr.hookVibeScores || {}).sort((a,b)=>b[1]-a[1]).find(([,v])=>v>0);
+    const SELL_LABELS = { value:'Value / Story', soft:'Soft-Sell', direct:'Direct Sell' };
+    const HOOK_LABELS = { auto:'Auto Hook', problem:'Problem', curiosity:'Curiosity', story:'Story' };
+    const REV_LABELS = { direct:'Direct Review', beginning:'Beginning', middle:'Middle Review', end:'End Reveal' };
+    const RHYTHM_LABELS = { 1:'1×/wk', 2:'2×/wk', 3:'3×/wk', 5:'5×/wk', 7:'Daily' };
+    const GENDER_LABELS = { all:'All', women:'Women', men:'Men' };
+    const hpSegHtml = (opts, active, attr) => `<div class="hp-seg">${opts.map(([v,l]) => `<button type="button" class="${String(active)===String(v)?'is-on':''}" data-${attr}="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+    const syncDnaPill = () => {
+      const p = getHumbaprintProgress(space);
+      right.innerHTML = `<span class="dna-mini-pill">DNA ${p.done}/4</span>`;
+    };
+    syncDnaPill();
     ey.textContent = '';
-    ti.textContent = '+humbaprint';
-    right.innerHTML = `<span class="dna-mini-pill">DNA ${hpProg.done}/4</span>`;
-    body.innerHTML = `
-      <div class="row-between" style="padding:2px 0 4px">
-        <span class="sub" style="font-size:11.5px">Module Learning: <strong style="color:var(--ink)">${lr.completedScripts||0} scripts · ${lr.totalHooksPicked||0} hooks</strong>${topHook?` · Top: ${esc(topHook[0])}`:''}</span>
-        ${(lr.completedScripts || lr.totalHooksPicked || lr.editLessons.length) ? `<button type="button" class="text-btn" data-act="reset-learning" style="font-size:11px;padding:0;min-height:0;color:var(--muted)">Reset AI</button>` : ''}
-      </div>
-      <form id="humbaprint-form" style="display:flex;flex-direction:column;gap:16px;padding-bottom:92px">
-        <div id="hp-panel-dna" class="hp-frameless-sec" style="display:${hpTab==='dna'?'flex':'none'}">
-          ${renderSlidingToggle([{val:'personal',label:'Personal'},{val:'company',label:'Company'}], isCo?'company':'personal', 'set-hp-acct')}
-          <div id="hp-personal-fields" style="display:${isCo?'none':'flex'};flex-direction:column;gap:4px">
+
+    if(!hpSub){
+      if(backBtn){ backBtn.classList.add('hidden'); backBtn.onclick = null; }
+      ti.textContent = '+humbaprint';
+      const isCo = hp.accountType === 'company';
+      const personaNames = (Array.isArray(hp.personas) ? hp.personas : ['creator']).map(id => PERSONAL_PERSONAS.find(x=>x.id===id)?.name).filter(Boolean);
+      const identityTop = isCo
+        ? `Company (${hp.position === 'staff' ? 'Staff' : 'Owner'})${hp.brandName?.trim() ? ` · ${hp.brandName.trim()}` : ''}`
+        : `Personal${personaNames.length ? ` · ${personaNames.join(', ')}` : ''}`;
+      const voiceParts = [
+        hp.ownHandle?.trim() || '',
+        hp.videosStudied ? `${hp.videosStudied} clip${hp.videosStudied>1?'s':''} studied` : '',
+        hp.inspoHandles?.trim() || ''
+      ].filter(Boolean);
+      const langParts = [hp.outputLanguage?.trim() || 'Auto-detect language', hp.guardrails?.trim() || ''].filter(Boolean);
+      const audLoc = hp.targetScope === 'global' ? 'Global' : `Local (${hp.location || detectDefaultLocation()})`;
+      const ageLo = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
+      const ageHi = Math.max(ageLo, Math.min(80, Number(hp.ageMax) || 45));
+      const rows = [
+        { id:'identity', title:'Identity', val: identityTop, sub: (hp.niche||'').trim(), empty:'Set account, persona & content about' },
+        { id:'pool', title:'Gene Pool', val: (hp.pool||[]).join(' · '), empty:'Pick flavor words' },
+        { id:'voice', title:'Voice & Inspo', val: voiceParts.join(' · '), empty:'Add account or upload clip' },
+        { id:'lang', title:'Language & Guardrails', val: langParts.join(' · '), empty:'Auto-detect language' },
+        { id:'target', title:'Target Audience', val: `${audLoc} · ${ageLo}–${ageHi} · ${GENDER_LABELS[hp.gender] || 'All'}` },
+        { id:'defaults', title:'Content Defaults', val: `${SELL_LABELS[hp.sellingStyle||'soft']} · ${HOOK_LABELS[hp.hookVibe||'auto']} · ${hp.defaultDuration||'60s'} · ${REV_LABELS[hp.reviewPlacement||'middle']} · ${RHYTHM_LABELS[Number(hp.weeklyRhythm)||3]||'3×/wk'}` },
+        { id:'cta', title:'Default CTA', val: (hp.defaultCta||'').trim(), empty:'Uses persona signature CTA' }
+      ];
+      const chevSvg = `<svg class="hp-sr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+      body.innerHTML = `
+        <div class="hp-ml-line">
+          <span>Module Learning: <strong>${lr.completedScripts||0} scripts · ${lr.totalHooksPicked||0} hooks</strong>${topHook?` · Top: ${esc(topHook[0])}`:''}</span>
+          ${(lr.completedScripts || lr.totalHooksPicked || (lr.editLessons||[]).length) ? `<button type="button" class="text-btn" data-act="reset-learning" style="font-size:11px;padding:0;min-height:0;color:var(--muted)">Reset AI</button>` : ''}
+        </div>
+        <div class="hp-list-group">
+          ${rows.map(r => `
+            <button type="button" class="hp-setting-row" data-hp-open="${r.id}">
+              <span class="hp-sr-body">
+                <span class="hp-sr-title">${esc(r.title)}</span>
+                <span class="hp-sr-val ${r.val?'':'is-empty'}">${esc(r.val || r.empty)}</span>
+                ${r.sub ? `<span class="hp-sr-sub">${esc(r.sub)}</span>` : ''}
+              </span>
+              ${chevSvg}
+            </button>
+          `).join('')}
+        </div>
+        <div class="hp-regen-wrap">
+          <button type="button" class="hp-regen-btn" id="hp-open-regen-btn">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span>Regenerate +humbaprint</span>
+          </button>
+          <p class="hp-regen-note">Re-run onboarding without touching your saved content.</p>
+        </div>
+      `;
+      body.querySelectorAll('[data-hp-open]').forEach(btn => {
+        btn.addEventListener('click', () => { hpSub = btn.dataset.hpOpen; renderSheet(); });
+      });
+      body.querySelector('#hp-open-regen-btn')?.addEventListener('click', openHpRegenModal);
+    } else {
+      if(backBtn){
+        backBtn.classList.remove('hidden');
+        backBtn.onclick = () => { hpSub = null; renderSheet(); };
+      }
+      if(hpSub === 'identity'){
+        ti.textContent = 'Identity';
+        const isCo = hp.accountType === 'company';
+        const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Account Type</span>
+              ${hpSegHtml([['personal','Personal'],['company','Company']], isCo?'company':'personal', 'hp-acct')}
+            </div>
+            ${isCo ? `
+              <div class="hp-sub-field">
+                <span class="hp-sub-lbl">Your Position</span>
+                ${hpSegHtml([['owner','Owner / Founder'],['staff','Staff / Team']], hp.position==='staff'?'staff':'owner', 'hp-pos')}
+              </div>
+              <div class="hp-sub-div"></div>
+              <div class="hp-sub-field"><span class="hp-sub-lbl">Brand Name</span><input type="text" id="hp-f-brand" value="${esc(hp.brandName||'')}" placeholder="e.g. Kopi Rumah"></div>
+              <div class="hp-sub-field"><span class="hp-sub-lbl">Business Location (optional)</span><input type="text" id="hp-f-bloc" value="${esc(hp.businessLocation||'')}" placeholder="Leave blank if online-only"></div>
+              <div class="hp-sub-field"><span class="hp-sub-lbl">USP / Edge</span><input type="text" id="hp-f-usp" value="${esc(hp.usp||'')}" placeholder="e.g. Local Halal · under RM50"></div>
+            ` : `
+              <div class="hp-sub-div"></div>
+              <div class="hp-sub-field">
+                <span class="hp-sub-lbl">Persona (${eq.length}/3 active)</span>
+                <div class="hp-persona-list">
+                  ${PERSONAL_PERSONAS.map(p => {
+                    const on = eq.includes(p.id);
+                    return `<button type="button" class="hp-persona-opt ${on?'is-on':''}" data-hp-pid="${p.id}">
+                      <span><strong>${esc(p.name)}</strong><span>${esc(p.summary || p.tagline || '')}</span></span>
+                      <span class="hp-check-dot">${on?'✓':''}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `}
+            <div class="hp-sub-div"></div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Content About (1 sentence)</span>
+              <textarea id="hp-f-niche" rows="3" placeholder="I create content about...">${esc(hp.niche||'')}</textarea>
+            </div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Product / Services</span>
+              <input type="text" id="hp-f-topics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold savings">
+            </div>
+          </div>
+        `;
+        body.querySelectorAll('[data-hp-acct]').forEach(b => b.addEventListener('click', () => {
+          hp.accountType = b.dataset.hpAcct; saveSpace(space); renderSheet();
+        }));
+        body.querySelectorAll('[data-hp-pos]').forEach(b => b.addEventListener('click', () => {
+          hp.position = b.dataset.hpPos; saveSpace(space); renderSheet();
+        }));
+        body.querySelectorAll('[data-hp-pid]').forEach(b => b.addEventListener('click', () => {
+          const pid = b.dataset.hpPid;
+          if(!Array.isArray(hp.personas) || !hp.personas.length) hp.personas = ['creator'];
+          const idx = hp.personas.indexOf(pid);
+          if(idx >= 0){
+            if(hp.personas.length === 1){ toast('Keep at least 1 Persona equipped.'); return; }
+            hp.personas.splice(idx, 1);
+          } else {
+            if(hp.personas.length >= 3) hp.personas.shift();
+            hp.personas.push(pid);
+          }
+          saveSpace(space); renderSheet();
+        }));
+        if(isCo){
+          [['#hp-f-brand','brandName'],['#hp-f-bloc','businessLocation'],['#hp-f-usp','usp']].forEach(([sel,k]) => {
+            body.querySelector(sel)?.addEventListener('input', e => { hp[k] = e.target.value; saveSpace(space); syncDnaPill(); });
+          });
+        }
+        body.querySelector('#hp-f-niche')?.addEventListener('input', e => { hp.niche = e.target.value; saveSpace(space); syncDnaPill(); });
+        body.querySelector('#hp-f-topics')?.addEventListener('input', e => { hp.coreTopics = e.target.value; saveSpace(space); syncDnaPill(); });
+      } else if(hpSub === 'pool'){
+        ti.textContent = 'Gene Pool';
+        const allPoolTags = [...POOL_PRESETS, ...(hp.customPool||[]).filter(t=>!POOL_PRESETS.includes(t))];
+        const activePool = new Set(hp.pool || []);
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
             <div class="row-between">
-              <span class="sub" style="font-weight:650">Persona</span>
-              <span class="sub" id="persona-eq-count" style="font-size:11px">${(hp.personas||['creator']).length} equipped</span>
+              <span class="sub" style="font-size:12px">Shape tone, metaphors &amp; everyday flavor.</span>
+              <span class="sub" id="pool-count" style="font-size:11.5px">${activePool.size} active</span>
             </div>
-            <div class="pdeck-stage" id="pdeck-stage"></div>
-          </div>
-          <div id="hp-company-fields" style="display:${isCo?'flex':'none'};flex-direction:column;gap:12px">
-            <label>Brand Name<input type="text" name="brandName" value="${esc(hp.brandName||'')}" placeholder="e.g. Mahligai Creative, Kopi Rumah"></label>
-            <div>
-              <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Position</span>
-              ${renderSlidingToggle([{val:'owner',label:'Owner'},{val:'staff',label:'Staff'}], hp.position==='staff'?'staff':'owner', 'set-hp-pos')}
+            <div class="pool-cloud" id="pool-cloud">
+              ${allPoolTags.map(tag=>{
+                const isOn = activePool.has(tag);
+                const isCustom = !POOL_PRESETS.includes(tag);
+                return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
+                  <span>${esc(tag)}</span>
+                  ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
+                </button>`;
+              }).join('')}
             </div>
-            <label>Business Location (optional — if physical)<input type="text" name="businessLocation" value="${esc(hp.businessLocation||'')}" placeholder="e.g. Damansara, Selangor (blank if online)"></label>
-            <label>USP / Edge<input type="text" name="usp" value="${esc(hp.usp||'')}" placeholder="e.g. Local Halal, under RM50, 24-hour service"></label>
+            <div class="row">
+              <input type="text" id="pool-add-input" placeholder="Add flavor… (e.g. emas, gen z)" style="flex:1">
+              <button type="button" class="primary" data-act="add-pool" style="flex-shrink:0;padding:8px 14px">+ Add</button>
+            </div>
           </div>
-          <div class="hp-frameless-div" style="display:flex;flex-direction:column;gap:12px">
-            <label>Identity &amp; Niche<input type="text" name="niche" value="${esc(hp.niche)}" placeholder="e.g. Public Gold agent helping young earners save gold"></label>
-            <label>Product / Services<input type="text" name="coreTopics" value="${esc(hp.coreTopics||'')}" placeholder="e.g. Monthly GAP auto-debit, gold savings, skincare"></label>
-          </div>
-
-          <details class="adv-details hp-frameless-div">
-            <summary class="adv-summary">
-              <span>Advance</span>
-              <span class="adv-chev">▼</span>
-            </summary>
-            <div class="adv-body">
-              <div class="target-box">
-                <div class="row-between">
-                  <span class="eyebrow">Target</span>
-                  <span class="sub" style="font-size:11px">Map · Age · Gender</span>
-                </div>
-                <div class="target-globe-stage">
-                  <canvas id="target-globe-canvas"></canvas>
-                  <div class="target-hud">
-                    <span class="target-hud-dot" id="target-hud-dot" style="background:${gInfo.hex}"></span>
-                    <span id="target-hud-text">${esc(isGlobal?'Global':detectDefaultLocation())} · ${ageMin}–${ageMax} · ${gInfo.label}</span>
-                  </div>
-                  <span class="target-sub-pill" id="target-sub-pill">${isGlobal?'GLOBAL EARTH':'LOCAL FOCUS'}</span>
-                </div>
-                ${renderSlidingToggle([{val:'local',label:'Local'},{val:'global',label:'Global'}], isGlobal?'global':'local', 'set-hp-scope')}
-                <div class="age-slider-wrap">
-                  <div class="row-between">
-                    <span class="sub" style="font-weight:650">Age</span>
-                    <span class="age-pill" id="age-range-label" style="color:${gInfo.hex};border-color:${gInfo.hex}66">IN ${ageMin} – OUT ${ageMax}</span>
-                  </div>
-                  <div class="age-track-box">
-                    <div class="age-track">
-                      <div class="age-fill" id="age-range-fill" style="left:${fillLeft}%;right:${fillRight}%;background:linear-gradient(90deg,${gInfo.hex},#e2e8f0)"></div>
-                    </div>
-                    <input type="range" class="age-range-input" id="age-min" name="ageMin" min="18" max="80" value="${ageMin}">
-                    <input type="range" class="age-range-input" id="age-max" name="ageMax" min="18" max="80" value="${ageMax}">
-                  </div>
-                  <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
-                </div>
-                <div>
-                  <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Gender</span>
-                  ${renderSlidingToggle([{val:'all',label:'All'},{val:'women',label:'Women'},{val:'men',label:'Men'}], hp.gender||'all', 'set-hp-gender')}
-                </div>
-              </div>
-
-              <label>Guardrails (Do Not Say)<input type="text" name="guardrails" value="${esc(hp.guardrails||'')}" placeholder="e.g. No medical claims, never mention competitors"></label>
-              <label>Inspo
-                <div class="row">
-                  <select name="inspoPlatform" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.inspoPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
-                  <input type="text" name="inspoHandles" value="${esc(hp.inspoHandles)}" placeholder="@inspo_handle" style="flex:1">
-                </div>
-              </label>
-              ${hp.voiceDNA?`<p class="sub" style="color:var(--ink);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04)"><strong>Studied Voice DNA:</strong> ${esc(hp.voiceDNA)}</p>`:''}
+        `;
+      } else if(hpSub === 'voice'){
+        ti.textContent = 'Voice & Inspo';
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Your Account (Voice Anchor)</span>
+              <input type="text" id="hp-f-own" value="${esc(hp.ownHandle||'')}" placeholder="@yourhandle" autocomplete="off" autocapitalize="none">
+            </div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Inspo Account (Pacing &amp; Structure)</span>
               <div class="row">
-                <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
-                <button type="button" style="flex:1" data-act="pick-dna-file" ${aiBusy?'disabled':''}>Upload${hp.videosStudied?` (${hp.videosStudied})`:''}</button>
-                <button type="button" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>Study Inspo</button>
+                <select id="hp-f-iplat" style="width:122px;flex-shrink:0">${SOCIAL_PLATFORMS.map(p=>`<option value="${p}" ${(hp.inspoPlatform||'TikTok')===p?'selected':''}>${p}</option>`).join('')}</select>
+                <input type="text" id="hp-f-ihandle" value="${esc(hp.inspoHandles||'')}" placeholder="@inspo_handle" style="flex:1" autocomplete="off" autocapitalize="none">
               </div>
             </div>
-          </details>
-        </div>
-
-        <div id="hp-panel-pool" class="hp-frameless-sec" style="display:${hpTab==='pool'?'flex':'none'}">
-          <div class="card-head" style="margin-bottom:0">
-            <span class="eyebrow">Pool</span>
-            <span class="sub" id="pool-count">${activePool.size} active</span>
+            <div class="row">
+              <input type="file" id="dna-file-input" accept="video/*,audio/*" style="display:none">
+              <button type="button" style="flex:1" data-act="pick-dna-file" ${aiBusy?'disabled':''}>Upload Clip${hp.videosStudied?` (${hp.videosStudied})`:''}</button>
+              <button type="button" style="flex:1" data-act="study-profiles" ${aiBusy?'disabled':''}>Study Inspo</button>
+            </div>
+            ${hp.voiceDNA?`<p class="sub" style="color:var(--ink);padding:11px 13px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--line)"><strong>Studied Voice DNA:</strong> ${esc(hp.voiceDNA)}</p>`:`<p class="sub" style="font-size:12px">Upload a short clip (0 KB stored) to anchor your rhythm &amp; slang.</p>`}
           </div>
-          <div class="pool-cloud" id="pool-cloud">
-            ${allPoolTags.map(tag=>{
-              const isOn = activePool.has(tag);
-              const isCustom = !POOL_PRESETS.includes(tag);
-              return `<button type="button" class="pool-bubble ${isOn?'is-on':''}" data-act="toggle-pool" data-tag="${esc(tag)}">
-                <span>${esc(tag)}</span>
-                ${isCustom?`<span class="pool-del" data-act="del-pool" data-tag="${esc(tag)}" title="Remove">×</span>`:''}
-              </button>`;
-            }).join('')}
+        `;
+        body.querySelector('#hp-f-own')?.addEventListener('input', e => { hp.ownHandle = e.target.value; saveSpace(space); syncDnaPill(); });
+        body.querySelector('#hp-f-iplat')?.addEventListener('change', e => { hp.inspoPlatform = e.target.value; saveSpace(space); });
+        body.querySelector('#hp-f-ihandle')?.addEventListener('input', e => { hp.inspoHandles = e.target.value; saveSpace(space); });
+      } else if(hpSub === 'lang'){
+        ti.textContent = 'Language & Guardrails';
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Output Language (optional)</span>
+              <input type="text" id="hp-f-lang" value="${esc(hp.outputLanguage||'')}" placeholder="e.g. English, Sarawak Malay (blank = auto)">
+            </div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Guardrails (Do Not Say)</span>
+              <textarea id="hp-f-guard" rows="3" placeholder="e.g. No medical claims, never mention competitors">${esc(hp.guardrails||'')}</textarea>
+            </div>
           </div>
-          <div class="row">
-            <input type="text" id="pool-add-input" placeholder="Add flavor… (e.g. emas, affiliate, gen z)" style="flex:1">
-            <button type="button" class="primary" data-act="add-pool" style="flex-shrink:0;padding:8px 14px">+ Add</button>
+        `;
+        body.querySelector('#hp-f-lang')?.addEventListener('input', e => { hp.outputLanguage = e.target.value; saveSpace(space); syncDnaPill(); });
+        body.querySelector('#hp-f-guard')?.addEventListener('input', e => { hp.guardrails = e.target.value; saveSpace(space); syncDnaPill(); });
+      } else if(hpSub === 'target'){
+        ti.textContent = 'Target Audience';
+        const isGlobal = hp.targetScope === 'global';
+        const ageMin = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
+        const ageMax = Math.max(ageMin, Math.min(80, Number(hp.ageMax) || 45));
+        const fillLeft = ((ageMin - 18) / (80 - 18)) * 100;
+        const fillRight = 100 - ((ageMax - 18) / (80 - 18)) * 100;
+        const locLbl = isGlobal ? 'Global' : `Local (${hp.location || detectDefaultLocation()})`;
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-aud-summary" id="hp-aud-sum">${esc(locLbl)} · ${ageMin}–${ageMax} · ${esc(GENDER_LABELS[hp.gender]||'All')}</div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Reach</span>
+              ${hpSegHtml([['local','Local'],['global','Global']], isGlobal?'global':'local', 'hp-scope')}
+            </div>
+            <div class="age-slider-wrap">
+              <div class="row-between">
+                <span class="hp-sub-lbl">Age</span>
+                <span class="age-pill" id="hp-age-lbl" style="color:var(--accent-hi);border-color:rgba(245,158,11,0.4)">IN ${ageMin} – OUT ${ageMax}</span>
+              </div>
+              <div class="age-track-box">
+                <div class="age-track"><div class="age-fill" id="hp-age-fill" style="left:${fillLeft}%;right:${fillRight}%;background:linear-gradient(90deg,var(--accent),var(--accent-hi))"></div></div>
+                <input type="range" class="age-range-input" id="hp-age-min" min="18" max="80" value="${ageMin}">
+                <input type="range" class="age-range-input" id="hp-age-max" min="18" max="80" value="${ageMax}">
+              </div>
+              <div class="age-scale-marks"><span>18</span><span>35</span><span>50</span><span>65</span><span>80</span></div>
+            </div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Gender</span>
+              ${hpSegHtml([['all','All'],['women','Women'],['men','Men']], hp.gender||'all', 'hp-gender')}
+            </div>
           </div>
-        </div>
-
-        <div id="hp-panel-content" class="hp-frameless-sec" style="display:${hpTab==='content'?'flex':'none'}">
-          <span class="eyebrow">Content Setting</span>
-          <label>Language (optional)<input type="text" name="outputLanguage" value="${esc(hp.outputLanguage||'')}" placeholder="e.g. English, Sarawak Malay, Swahili… (blank = auto)"></label>
-          <div>
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Selling Style</span>
-            ${renderSlidingToggle([{val:'value',label:'Value / Story'},{val:'soft',label:'Soft-Sell'},{val:'direct',label:'Direct Sell'}], hp.sellingStyle||'soft', 'set-hp-sell')}
+        `;
+        body.querySelectorAll('[data-hp-scope]').forEach(b => b.addEventListener('click', () => {
+          hp.targetScope = b.dataset.hpScope; saveSpace(space); renderSheet();
+        }));
+        body.querySelectorAll('[data-hp-gender]').forEach(b => b.addEventListener('click', () => {
+          hp.gender = b.dataset.hpGender; saveSpace(space); renderSheet();
+        }));
+        const rLo = body.querySelector('#hp-age-min'), rHi = body.querySelector('#hp-age-max');
+        const syncAge = who => {
+          let lo = Number(rLo.value), hi = Number(rHi.value);
+          if(who==='lo' && lo > hi){ lo = hi; rLo.value = lo; }
+          if(who==='hi' && hi < lo){ hi = lo; rHi.value = hi; }
+          hp.ageMin = lo; hp.ageMax = hi; saveSpace(space);
+          const f = body.querySelector('#hp-age-fill');
+          if(f){ f.style.left = `${((lo-18)/(80-18))*100}%`; f.style.right = `${100-((hi-18)/(80-18))*100}%`; }
+          const l = body.querySelector('#hp-age-lbl'); if(l) l.textContent = `IN ${lo} – OUT ${hi}`;
+          const s = body.querySelector('#hp-aud-sum');
+          if(s) s.textContent = `${hp.targetScope==='global'?'Global':`Local (${hp.location||detectDefaultLocation()})`} · ${lo}–${hi} · ${GENDER_LABELS[hp.gender]||'All'}`;
+        };
+        rLo?.addEventListener('input', () => syncAge('lo'));
+        rHi?.addEventListener('input', () => syncAge('hi'));
+      } else if(hpSub === 'defaults'){
+        ti.textContent = 'Content Defaults';
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-sub-field"><span class="hp-sub-lbl">Selling Style</span>${hpSegHtml([['value','Value / Story'],['soft','Soft-Sell'],['direct','Direct Sell']], hp.sellingStyle||'soft', 'hp-sell')}</div>
+            <div class="hp-sub-field"><span class="hp-sub-lbl">Hook Vibe</span>${hpSegHtml([['auto','Auto'],['problem','Problem'],['curiosity','Curiosity'],['story','Story']], hp.hookVibe||'auto', 'hp-hook')}</div>
+            <div class="hp-sub-field"><span class="hp-sub-lbl">Default Duration</span>${hpSegHtml([['15s','15s'],['30s','30s'],['60s','60s'],['90s+','90s+']], hp.defaultDuration||'60s', 'hp-dur')}</div>
+            <div class="hp-sub-field"><span class="hp-sub-lbl">Review Placement</span>${hpSegHtml([['direct','Direct'],['beginning','Start'],['middle','Middle'],['end','End']], hp.reviewPlacement||'middle', 'hp-rev')}</div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Weekly Posting Rhythm</span>
+              <select id="hp-f-rhythm">${[[1,'1× per week (~4/month)'],[2,'2× per week (~8/month)'],[3,'3× per week (~12/month)'],[5,'5× per week (~20/month)'],[7,'Daily (30 days)']].map(([n,lbl])=>`<option value="${n}" ${Number(hp.weeklyRhythm||3)===n?'selected':''}>${lbl}</option>`).join('')}</select>
+            </div>
           </div>
-          <div>
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Hook Vibe</span>
-            ${renderSlidingToggle([{val:'auto',label:'Auto'},{val:'problem',label:'Problem'},{val:'curiosity',label:'Curiosity'},{val:'story',label:'Story'}], hp.hookVibe||'auto', 'set-hp-hook')}
+        `;
+        [['hp-sell','sellingStyle','hpSell'],['hp-hook','hookVibe','hpHook'],['hp-dur','defaultDuration','hpDur'],['hp-rev','reviewPlacement','hpRev']].forEach(([attr,key,ds]) => {
+          body.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
+            hp[key] = b.dataset[ds]; saveSpace(space); renderSheet();
+          }));
+        });
+        body.querySelector('#hp-f-rhythm')?.addEventListener('change', e => {
+          hp.weeklyRhythm = Math.max(1, Math.min(7, Number(e.target.value)||3)); saveSpace(space);
+        });
+      } else if(hpSub === 'cta'){
+        ti.textContent = 'Default CTA';
+        body.innerHTML = `
+          <div class="hp-sub-wrap">
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Closing Call-to-Action</span>
+              <input type="text" id="hp-f-cta" value="${esc(hp.defaultCta||'')}" placeholder="Leave blank to use persona signature CTA">
+            </div>
+            <div class="hp-sub-field">
+              <span class="hp-sub-lbl">Quick Examples</span>
+              <div class="hp-quick-chips">
+                ${['Click link in bio','Comment GOLD below','Save for later','DM me to start'].map(ex=>`<button type="button" class="hp-q-chip" data-hp-ex="${esc(ex)}">${esc(ex)}</button>`).join('')}
+              </div>
+            </div>
           </div>
-          <div>
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:6px">Default Duration</span>
-            ${renderSlidingToggle([{val:'15s',label:'15s'},{val:'30s',label:'30s'},{val:'60s',label:'60s'},{val:'90s+',label:'90s+'}], hp.defaultDuration||'60s', 'set-hp-dur')}
-          </div>
-          <div>
-            <span class="sub" style="display:block;font-weight:650;margin-bottom:4px">Review Placement</span>
-            ${renderReviewPlacementGraphs('reviewPlacement', hp.reviewPlacement || 'middle', false)}
-          </div>
-          <label>Weekly Posting Rhythm (Used by 30-Day Calendar)
-            <select name="weeklyRhythm">
-              ${[[1,'1× per week (~4/month)'],[2,'2× per week (~8/month)'],[3,'3× per week (~12/month)'],[5,'5× per week (~20/month)'],[7,'Daily (30 days)']].map(([n,lbl])=>`<option value="${n}" ${Number(hp.weeklyRhythm||3)===n?'selected':''}>${lbl}</option>`).join('')}
-            </select>
-          </label>
-          <label>Default CTA<input type="text" name="defaultCta" value="${esc(hp.defaultCta||'')}" placeholder="e.g. Click link in bio or comment GOLD"></label>
-        </div>
-
-        <button type="submit" class="primary" style="width:100%">Save +humbaprint</button>
-      </form>
-      <nav id="hp-glass-nav" role="tablist" aria-label="+humbaprint sections">
-        <div class="hp-glass-backdrop"></div>
-        <div class="hp-glass-rim"></div>
-        <button type="button" class="hp-nav-btn ${hpTab==='dna'?'is-active':''}" data-hp-tab="dna" data-hp-idx="0">
-          <svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
-          <span>DNA</span>
-        </button>
-        <button type="button" class="hp-nav-btn ${hpTab==='pool'?'is-active':''}" data-hp-tab="pool" data-hp-idx="1">
-          <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><circle cx="16.5" cy="14.5" r="3.5"/><circle cx="7.5" cy="17.5" r="2.2"/></svg>
-          <span>Pool</span>
-        </button>
-        <button type="button" class="hp-nav-btn ${hpTab==='content'?'is-active':''}" data-hp-tab="content" data-hp-idx="2">
-          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>
-          <span>Content</span>
-        </button>
-        <div class="hp-active-pill" id="hp-active-pill"><div class="hp-active-pill-rim"></div></div>
-        <div class="hp-crisp-layer" aria-hidden="true">
-          <div class="hp-crisp-slot ${hpTab==='dna'?'is-visible':''}" data-hp-crisp="0">
-            <svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
-            <span>DNA</span>
-          </div>
-          <div class="hp-crisp-slot ${hpTab==='pool'?'is-visible':''}" data-hp-crisp="1">
-            <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><circle cx="16.5" cy="14.5" r="3.5"/><circle cx="7.5" cy="17.5" r="2.2"/></svg>
-            <span>Pool</span>
-          </div>
-          <div class="hp-crisp-slot ${hpTab==='content'?'is-visible':''}" data-hp-crisp="2">
-            <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17" r="2"/></svg>
-            <span>Content</span>
-          </div>
-        </div>
-      </nav>
-    `;
-    const hpNavEl = body.querySelector('#hp-glass-nav');
-    if(hpNavEl) document.getElementById('sheet-backdrop')?.appendChild(hpNavEl);
-    initSlidingToggles();
-    initTargetGlobe();
-    initPersonaDeck();
-    initHpGlassTabBar();
+        `;
+        const inp = body.querySelector('#hp-f-cta');
+        inp?.addEventListener('input', e => { hp.defaultCta = e.target.value; saveSpace(space); syncDnaPill(); });
+        body.querySelectorAll('[data-hp-ex]').forEach(b => b.addEventListener('click', () => {
+          if(inp) inp.value = b.dataset.hpEx;
+          hp.defaultCta = b.dataset.hpEx; saveSpace(space); syncDnaPill();
+        }));
+      }
+    }
   } else if(activeSheet === 'notes'){
     ey.textContent = 'FREEFORM SCRATCHPAD';
     ti.textContent = 'Notes';
@@ -9363,11 +9732,6 @@ function renderSheet(){
         <button type="button" class="pill-btn is-active" data-act="save-radar" data-ridx="${i}">+ Save to Deck</button>
       </div>`).join('')}
     `;
-  } else if(activeSheet === 'testing'){
-    ey.textContent = 'TEMPORARY AI SANDBOX';
-    ti.textContent = 'Testing · Onboarding';
-    right.innerHTML = `<button type="button" class="pill-btn" id="ob-reset-btn" style="min-height:32px;padding:4px 10px;font-size:11px">↻ Reset</button>`;
-    renderTestingOnboarding(body);
   } else if(activeSheet === 'settings'){
     const hp = space.humbaprint;
     const backBtn = $('#sheet-back-btn');
@@ -10475,9 +10839,92 @@ document.addEventListener('submit', e=>{
   }
 });
 
+function openHpRegenModal(){
+  hpRegenStep = 'choose';
+  renderHpRegenModal();
+  const m = $('#hp-regen-modal');
+  m?.classList.remove('hidden');
+  m?.setAttribute('aria-hidden', 'false');
+}
+function closeHpRegenModal(){
+  const m = $('#hp-regen-modal');
+  m?.classList.add('hidden');
+  m?.setAttribute('aria-hidden', 'true');
+}
+function renderHpRegenModal(){
+  const card = $('#hp-regen-modal-card');
+  if(!card) return;
+  if(hpRegenStep === 'choose'){
+    card.innerHTML = `
+      <h3>Regenerate +humbaprint?</h3>
+      <p>Choose whether to rebuild only your +humbaprint DNA or start the entire app completely fresh.</p>
+      <div class="hp-modal-actions">
+        <button type="button" class="hp-m-opt hp-m-opt-amber" id="hp-m-just-hp">
+          <strong>Just +humbaprint</strong>
+          <span>Re-run onboarding for your DNA. Keeps Deck cards, Notes, Plan &amp; Shoot lists.</span>
+        </button>
+        <button type="button" class="hp-m-opt hp-m-opt-danger" id="hp-m-reset-all">
+          <strong>Reset Whole App</strong>
+          <span>Erases everything (Deck, Notes, Plan, Settings &amp; DNA) and restarts from Slide 1.</span>
+        </button>
+        <button type="button" class="hp-m-cancel" id="hp-m-cancel">Cancel</button>
+      </div>
+    `;
+    card.querySelector('#hp-m-just-hp')?.addEventListener('click', () => {
+      closeHpRegenModal();
+      openOnboardingIntro('regen-hp');
+    });
+    card.querySelector('#hp-m-reset-all')?.addEventListener('click', () => {
+      hpRegenStep = 'confirm-reset';
+      renderHpRegenModal();
+    });
+    card.querySelector('#hp-m-cancel')?.addEventListener('click', closeHpRegenModal);
+  } else {
+    card.innerHTML = `
+      <h3>Reset whole app?</h3>
+      <p>This will permanently delete all saved Deck cards, Notes, Calendar plans, Settings, and your +humbaprint DNA.</p>
+      <div class="hp-modal-actions">
+        <button type="button" class="hp-m-opt hp-m-opt-danger" id="hp-m-confirm-yes">
+          <strong>Yes, Reset Everything</strong>
+          <span>Restart +humba as a brand-new user from Slide 1.</span>
+        </button>
+        <button type="button" class="hp-m-cancel" id="hp-m-confirm-back">Back</button>
+      </div>
+    `;
+    card.querySelector('#hp-m-confirm-yes')?.addEventListener('click', () => {
+      const toDel = [];
+      for(let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if(k && (k.startsWith(STORE_PREFIX) || k === ACTIVE_SPACE_KEY || k === ONBOARD_DONE_KEY)) toDel.push(k);
+      }
+      toDel.forEach(k => localStorage.removeItem(k));
+      space = loadSpace();
+      selectedIdeaId = null; shootSelectedId = null; selectedNoteId = null; hpSub = null; settingsSub = null;
+      closeHpRegenModal();
+      if(activeSheet) closeSheet();
+      buildHoneycomb();
+      syncHomeIncompleteNote();
+      openOnboardingIntro('intro');
+    });
+    card.querySelector('#hp-m-confirm-back')?.addEventListener('click', () => {
+      hpRegenStep = 'choose';
+      renderHpRegenModal();
+    });
+  }
+}
+$('#hp-regen-modal')?.addEventListener('click', e => { if(e.target.id === 'hp-regen-modal') closeHpRegenModal(); });
+$('#ob-skip-all-btn')?.addEventListener('click', () => closeOnboardingIntro(false));
+
 syncHomeIncompleteNote();
 buildHoneycomb();
 animateHoneycomb();
+if(!localStorage.getItem(ONBOARD_DONE_KEY)){
+  if(space.items.length > 0 || (space.humbaprint?.niche || '').trim()){
+    localStorage.setItem(ONBOARD_DONE_KEY, '1');
+  } else {
+    openOnboardingIntro('intro');
+  }
+}
 </script>
 </body>
 </html>
