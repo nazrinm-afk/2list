@@ -1335,24 +1335,17 @@ html.is-standalone-pwa .sheet-scroll{
   transition:opacity .26s ease!important;
 }
 
-/* Revamped Save Animation: Elastic 1/5 Resize (Title ONLY) -> Retention Pull-Back -> Slingshot Suck into Water-Wobble Deck */
+/* Revamped Save Animation: Clean 1/5 Resize (Title ONLY) -> Morphing Orb Suction into Centered Deck Lens */
 #cd-card-3.is-save-mini{
   --mini-h:max(92px, calc(var(--cd-h) * 0.20));
   height:var(--mini-h)!important;
   margin-top:calc(var(--mini-h) * -0.5)!important;
-  border-radius:22px!important;
+  border-radius:24px!important;
   transform-origin:50% 50%!important;
-  animation:cdMiniSettle .42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   transition:
-    height .42s cubic-bezier(0.22, 1.24, 0.36, 1),
-    margin-top .42s cubic-bezier(0.22, 1.24, 0.36, 1),
-    border-radius .42s cubic-bezier(0.22, 1.24, 0.36, 1)!important;
-}
-@keyframes cdMiniSettle{
-  0%{transform:scale3d(1, 1, 1)}
-  48%{transform:scale3d(1.032, 0.942, 1)}
-  76%{transform:scale3d(0.988, 1.018, 1)}
-  100%{transform:scale3d(1, 1, 1)}
+    height .32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top .32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius .32s cubic-bezier(0.22, 1, 0.36, 1)!important;
 }
 #cd-card-3.is-save-mini .cd-kicker-row{
   flex:1!important;min-height:0!important;padding:0 var(--cd-pad)!important;
@@ -1360,22 +1353,22 @@ html.is-standalone-pwa .sheet-scroll{
 }
 #cd-card-3.is-save-mini .cd-hdr-title{
   text-align:center!important;font-size:18px!important;
+  transform-origin:50% 50%;will-change:transform, opacity;
 }
 #cd-card-3.is-save-mini #cd-c4-body,
 #cd-card-3.is-save-mini .cd-card-foot{
   opacity:0!important;height:0!important;flex:0!important;min-height:0!important;
   padding:0!important;margin:0!important;border:none!important;overflow:hidden!important;
   pointer-events:none!important;
-  transition:opacity .16s ease!important;
+  transition:opacity .15s ease!important;
 }
 #cd-card-3.is-sucking{
-  animation:none!important;
   transition:none!important;
   pointer-events:none!important;
-  will-change:transform, opacity;
+  will-change:transform, opacity, width, margin-left, border-radius;
 }
 .cd-saved-toast{
-  position:absolute;left:50%;top:calc(50% + var(--cd-y) + 84px);
+  position:absolute;left:50%;top:calc(50% + 104px);
   transform:translate(-50%, 6px);z-index:28;pointer-events:none;
   padding:8px 16px;border-radius:999px;
   background:rgba(15,11,12,0.76);border:1px solid rgba(253,230,138,0.28);
@@ -1409,24 +1402,13 @@ html.is-standalone-pwa .sheet-scroll{
   position:relative;z-index:2;width:100%;max-height:100%;
   display:flex;flex-direction:column;gap:0;
 }
-.cd-c1-compact.is-card-pop{
-  animation:cdCardPopWobble .58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change:transform;
-}
-@keyframes cdCardPopWobble{
-  0%{transform:scale3d(0.955, 0.955, 1)}
-  28%{transform:scale3d(1.046, 0.962, 1)}
-  54%{transform:scale3d(0.982, 1.026, 1)}
-  76%{transform:scale3d(1.010, 0.993, 1)}
-  100%{transform:scale3d(1, 1, 1)}
-}
 .cd-emerge-bg{
   position:absolute;inset:0;border-radius:var(--cd-rad);z-index:0;pointer-events:none;
   background:var(--accent);
   border:1px solid rgba(253,230,138,0.45);
   box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
-  opacity:0;transform:scale(0.94);
-  transition:opacity .30s cubic-bezier(0.16, 1, 0.3, 1), transform .36s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity:0;transform:scale(0.975);
+  transition:opacity .38s cubic-bezier(0.16, 1, 0.3, 1), transform .38s cubic-bezier(0.16, 1, 0.3, 1);
   will-change:transform, opacity;
 }
 #cue-deck-overlay.is-card-filled .cd-emerge-bg{opacity:1;transform:scale(1)}
@@ -2711,7 +2693,7 @@ function initHomeBubbleOptics(){
       const count = Math.min(MAX_BUBBLES, list.length);
       for(let i = count - 1; i >= 0; i--){
         const b = list[i];
-        if(b.op < 0.02 || b.isWaterLobe) continue;
+        if(b.op < 0.02) continue;
         const x = cx + b.x, y = cy + b.y;
         const img = HOME_ICON_IMGS[b.iconKey || b.item.id];
         const isPlus = !!b.isMainZero;
@@ -2784,17 +2766,20 @@ function initHomeBubbleOptics(){
         const showLbl = !isPlus && b.rank <= 6 && b.sc > 0.42;
         sctx.save();
         sctx.translate(x, y);
-        if(b.splashAlpha && b.splashAlpha > 0.02){
-          const spR = Math.max(20, b.rad * (0.95 + (b.splashProg || 0) * 1.15));
+        if(b.lensGlowAlpha && b.lensGlowAlpha > 0.01){
+          const gR = Math.max(40, (curHomeLensR || 70) * 1.45);
+          const lg = sctx.createRadialGradient(0, 0, 2, 0, 0, gR);
+          lg.addColorStop(0, `rgba(253,230,138,${(b.lensGlowAlpha * 0.48).toFixed(3)})`);
+          lg.addColorStop(0.45, `rgba(245,158,11,${(b.lensGlowAlpha * 0.24).toFixed(3)})`);
+          lg.addColorStop(1, 'rgba(245,158,11,0)');
           sctx.save();
-          sctx.globalAlpha = b.splashAlpha * (1 - (b.splashProg || 0)) * 0.65;
-          sctx.strokeStyle = 'rgba(253,230,138,0.95)';
-          sctx.lineWidth = Math.max(1.2, 2.8 * (1 - (b.splashProg || 0)));
-          sctx.beginPath(); sctx.arc(0, 0, spR, 0, Math.PI * 2); sctx.stroke();
+          sctx.globalAlpha = 1;
+          sctx.fillStyle = lg;
+          sctx.beginPath(); sctx.arc(0, 0, gR, 0, Math.PI * 2); sctx.fill();
           sctx.restore();
         }
-        if(b.wobbleSx && b.wobbleSy){
-          sctx.scale(b.wobbleSx, b.wobbleSy);
+        if(b.lensScale && Math.abs(b.lensScale - 1) > 0.002){
+          sctx.scale(b.lensScale, b.lensScale);
         }
         if(boostGlow > 0.02){
           sctx.shadowColor = `rgba(255,255,255,${(boostGlow * 0.75 * b.op * dimFactor).toFixed(3)})`;
@@ -3214,9 +3199,12 @@ let activeMorphCell = null;
 // Locked Firework Reveal + Pull-In Auto-Hide State (Dur=680ms, Stagger=120ms, AutoHide=15s, OuterFade=600ms)
 let homeRing2State = 'collapsed'; // 'collapsed' | 'appearing' | 'open' | 'disappearing'
 let homeRevealStartT = 0, homeHideStartT = 0, homeOuterMix = 0, lastPlusTapT = 0;
-let deckCatchStartT = 0;
-function triggerDeckWaterWobble(){
-  deckCatchStartT = performance.now();
+let deckSpringPos = 0, deckSpringVel = 0, deckSpringLastT = 0, deckGlowAlpha = 0, deckLensAntic = 0;
+function triggerDeckLiquidCatch(){
+  deckLensAntic = 0;
+  deckSpringVel = -220;
+  deckGlowAlpha = 1;
+  deckSpringLastT = performance.now();
   scheduleHoneycomb();
 }
 
@@ -3772,28 +3760,11 @@ function animateHoneycomb(now){
       ? Math.max(BASE_SIZE * 0.5, curHomeLensR * 0.78)
       : (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
 
-    let renderRad = rad, wobbleSx = 0, wobbleSy = 0, splashProg = 0, splashAlpha = 0;
-    const dwDt = deckCatchStartT ? (tNow - deckCatchStartT) / 1000 : 99;
-    const isDeckCatch = Boolean(c.item && c.item.id === 'ideas' && dwDt >= 0 && dwDt < 1.15);
-    if(isDeckCatch){
-      keepGoing = true;
-      const dwDecay = Math.exp(-3.3 * dwDt);
-      const dwPulse = dwDecay * (0.24 * Math.sin(dwDt * 18.5) - 0.08 * Math.cos(dwDt * 10.5));
-      const dwSlosh = dwDecay * Math.sin(dwDt * 22.0);
-      renderRad = rad * (1 + dwPulse);
-      wobbleSx = 1 + dwSlosh * 0.16;
-      wobbleSy = 1 - dwSlosh * 0.16;
-      splashProg = Math.min(1, dwDt / 0.62);
-      splashAlpha = dwDecay;
-      const offX = (dwSlosh > 0 ? dwSlosh : 0) * 12;
-      const offY = (dwSlosh < 0 ? -dwSlosh : 0) * 12;
-      const lobeRad = rad * 0.74;
-      const lobeOp = op * Math.min(1, dwDecay * 1.55);
-      if(lobeOp > 0.03 && glList.length < 18){
-        glList.push({ isWaterLobe: true, x: sx + offX, y: sy + offY, sc, op: lobeOp, rad: lobeRad });
-        glList.push({ isWaterLobe: true, x: sx - offX, y: sy - offY, sc, op: lobeOp, rad: lobeRad });
-      }
-    }
+    const isDeckBubble = Boolean(c.item && c.item.id === 'ideas');
+    const lensScale = (isDeckBubble && r === 0 && (Math.abs(deckSpringPos) > 0.05 || deckLensAntic > 0.01))
+      ? (1 + Math.max(-12, Math.min(16, deckSpringPos)) / 78 + deckLensAntic * 0.03)
+      : 1;
+    const lensGlowAlpha = (isDeckBubble && r === 0) ? deckGlowAlpha : 0;
 
     if(el){
       el.style.pointerEvents = (!plusPopupOpen && !homeEditMode && op > 0.12) ? 'auto' : 'none';
@@ -3802,7 +3773,7 @@ function animateHoneycomb(now){
       el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
     }
     if(glList.length < 20){
-      glList.push({ item: c.item, isMainZero: c.isMainZero, isRadialHub, rank: r, x: sx, y: sy, sc, op, rad: renderRad, wobbleSx, wobbleSy, splashProg, splashAlpha });
+      glList.push({ item: c.item, isMainZero: c.isMainZero, isRadialHub, rank: r, x: sx, y: sy, sc, op, rad, lensScale, lensGlowAlpha });
     }
   }
 
@@ -3835,8 +3806,23 @@ function animateHoneycomb(now){
     }
   }
 
+  // Viscous 2nd-order spring ODE for centered Deck liquid catch + anticipation
+  if(Math.abs(deckSpringPos) > 0.04 || Math.abs(deckSpringVel) > 0.4 || deckGlowAlpha > 0.01){
+    const sDt = deckSpringLastT ? Math.min(0.032, Math.max(0.001, (tNow - deckSpringLastT) / 1000)) : 0.016;
+    deckSpringLastT = tNow;
+    const acc = -260 * deckSpringPos - 13.5 * deckSpringVel;
+    deckSpringVel += acc * sDt;
+    deckSpringPos += deckSpringVel * sDt;
+    deckGlowAlpha = Math.max(0, deckGlowAlpha - sDt * 1.65);
+    keepGoing = true;
+  } else {
+    deckSpringPos = 0; deckSpringVel = 0; deckGlowAlpha = 0;
+  }
+  if(deckLensAntic > 0.01) keepGoing = true;
+  const clampedSpring = Math.max(-12, Math.min(16, deckSpringPos));
+
   // Smooth Center Lens swell (+2px) — hands off seamlessly to Amber Gold (+) hub while radial is open
-  const targetLensR = (HOME_CFG.lensSz * 0.5) + (HOME_CFG.lensSwell * 0.5) * Math.min(1.15, totalAbsorb);
+  const targetLensR = (HOME_CFG.lensSz * 0.5) + (HOME_CFG.lensSwell * 0.5) * Math.min(1.15, totalAbsorb) + deckLensAntic * 4.5;
   if(Math.abs(targetLensR - curHomeLensR) > 0.08){
     curHomeLensR += (targetLensR - curHomeLensR) * 0.20;
     keepGoing = true;
@@ -3844,7 +3830,7 @@ function animateHoneycomb(now){
     curHomeLensR = targetLensR;
   }
 
-  const renderLensR = curHomeLensR * (1 - homeRadialMix);
+  const renderLensR = Math.max(24, (curHomeLensR + clampedSpring) * (1 - homeRadialMix));
   if(homeGL) homeGL.render(glList, renderLensR, tNow);
   if(keepGoing || (!activeSheet && !document.hidden)) scheduleHoneycomb();
 }
@@ -4498,15 +4484,10 @@ function renderCueDeckCard2(){
   }
   const depth = it.contentDepth || 'breakdown';
   const isRev = Boolean(it.isReview || it.hasProduct);
-  const showPts = isRev;
-  const ptCount = Math.max(1, Math.min(5, Number(it.pointCount) || 3));
   const fmt = it.onCameraFormat === 'bullets' ? 'bullets' : 'full';
 
   const personaSec = eq.length > 0
     ? `<div><span class="cd-field-lbl">Persona</span>${cdRenderSeg(eq.map(p => [p.id, p.name]), it.persona, 'cd2-per')}</div>`
-    : '';
-  const ptsSec = showPts
-    ? `<div><span class="cd-field-lbl">Number of Points</span>${cdRenderSeg([1,2,3,4,5].map(n => [n, String(n)]), ptCount, 'cd2-pts')}</div>`
     : '';
   const pamSnippet = it.pamphletFacts ? String(it.pamphletFacts).replace(/\s+/g,' ').trim().slice(0, 62) : '';
   const revSec = isRev ? `
@@ -4524,7 +4505,6 @@ function renderCueDeckCard2(){
   body.innerHTML = `
     ${personaSec}
     <div><span class="cd-field-lbl">Content Depth</span>${cdRenderSeg([['straightforward','Fast'],['breakdown','Breakdown'],['holistic','Holistic']], depth, 'cd2-d')}</div>
-    ${ptsSec}
     <div><span class="cd-field-lbl">Script Format</span>${cdRenderSeg([['full','Full'],['bullets','Bullet Points']], fmt, 'cd2-f')}</div>
     ${revSec}
   `;
@@ -4537,10 +4517,6 @@ function renderCueDeckCard2(){
       cdItem.contentDepth = b.dataset.cd2D;
       saveSpace(space);
     }
-    renderCueDeckCard2();
-  }));
-  body.querySelectorAll('[data-cd2-pts]').forEach(b => b.addEventListener('click', () => {
-    if(cdItem){ cdItem.pointCount = Number(b.dataset.cd2Pts) || 3; saveSpace(space); }
     renderCueDeckCard2();
   }));
   body.querySelectorAll('[data-cd2-f]').forEach(b => b.addEventListener('click', () => {
@@ -5018,21 +4994,13 @@ function cdTriggerStartMorph(){
       if(tp >= 0.92 && !filledTriggered){
         filledTriggered = true;
         ov.classList.add('is-card-filled');
-        if(c1Compact){
-          c1Compact.classList.remove('is-card-pop');
-          void c1Compact.offsetWidth;
-          c1Compact.classList.add('is-card-pop');
-        }
         flash.classList.remove('is-flashing'); void flash.offsetWidth; flash.classList.add('is-flashing');
       }
       if(tp < 1){ cdTraceRaf = requestAnimationFrame(step); return; }
       cdTraceRaf = null;
       traceDot.setAttribute('r', '0'); traceHalo.setAttribute('r', '0');
       ov.classList.remove('is-tracing');
-      if(!filledTriggered){
-        ov.classList.add('is-card-filled');
-        c1Compact?.classList.add('is-card-pop');
-      }
+      if(!filledTriggered) ov.classList.add('is-card-filled');
     };
     cdTraceRaf = requestAnimationFrame(step);
   }, 90);
@@ -5055,15 +5023,18 @@ function cdTriggerSaveEnding(){
   if(activeSheet) closeSheet();
   if(homeRadialOpen) closePlusRadial();
 
-  // Immediately uncollapse Home Ring 2 underneath & rotate bottom-center logo back to '+'
-  panX = 0; panY = 0; velX = 0; velY = 0; resettingToZero = false;
+  // Center Deck bubble inside the Center Magnifying Lens on uncollapsed Home!
+  const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
+  panX = deckCell ? wrapCoord(-deckCell.bx, PERIOD_X) : 0;
+  panY = deckCell ? wrapCoord(-deckCell.by, PERIOD_Y) : 0;
+  velX = 0; velY = 0; resettingToZero = false;
   homeRing2State = 'open';
   plusPopupOpen = false;
   document.documentElement.classList.remove('is-cue-deck-open', 'is-plus-open');
   resetHomeAutoHide();
   scheduleHoneycomb();
 
-  // Beat 1 (0–420ms): Fade overlay to reveal uncollapsed Home + elastic resize Card 4 directly to 1/5 height (Title ONLY)
+  // Beat 1 (0–320ms): Dissolve backdrop to reveal centered Deck Home + collapse Card 4 into compact Title pill
   ov.classList.add('is-saving', 'is-home-visible');
   c3.classList.remove('is-anim', 'is-sucking');
   c3.style.zIndex = '25';
@@ -5072,78 +5043,91 @@ function cdTriggerSaveEnding(){
   void c3.offsetWidth;
   c3.classList.add('is-save-mini');
 
-  // Beat 2 (420–1240ms): Retention pull-back (0–180ms) -> curved slingshot suck into water-wobble Deck bubble (180–820ms)
+  // Beat 2 (320–920ms): Continuous velocity-driven magnetic suction WITH physical card-to-orb morph reaction
+  cdSaveTimers.push(setTimeout(() => {
+    const cRect = c3.getBoundingClientRect();
+    const startW = cRect.width || 328;
+    const startH = cRect.height || 96;
+    const dy = (window.innerHeight * 0.5) - (cRect.top + startH * 0.5);
+    const titleEl = c3.querySelector('.cd-hdr-title');
+
+    c3.classList.add('is-sucking');
+    const startT = performance.now();
+    const totalMs = 600;
+    let catchFired = false;
+    const flightStep = now => {
+      const elap = Math.max(0, now - startT);
+      if(elap < 130){
+        const r = Math.max(0, Math.min(1, elap / 130));
+        const e = Math.sin(r * Math.PI * 0.5);
+        deckLensAntic = e;
+        const sc = 1 + e * 0.045;
+        c3.style.transform = `translate3d(0, ${(-12 * e).toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        c3.style.boxShadow = `0 24px 64px rgba(0,0,0,0.68), 0 0 ${(36 + e * 22).toFixed(0)}px rgba(245,158,11,${(0.26 + e * 0.22).toFixed(2)}), inset 0 1px 0 rgba(255,251,235,0.52)`;
+        c3.style.opacity = '1';
+        cdSaveFlightRaf = requestAnimationFrame(flightStep);
+        return;
+      }
+      const p = Math.max(0, Math.min(1, (elap - 130) / (totalMs - 130)));
+      const e = cdCubicBezier(0.55, 0.02, 0.88, 0.22, p);
+      const y = -12 + (dy + 12) * e;
+      const curW = startW + (startH - startW) * Math.min(1, e * 1.15);
+      const rad = 24 + (999 - 24) * Math.pow(e, 0.72);
+      const sc = 1.045 - e * 0.785;
+      const op = p > 0.74 ? Math.max(0, 1 - (p - 0.74) / 0.26) : 1;
+
+      c3.style.width = `${curW.toFixed(1)}px`;
+      c3.style.marginLeft = `${(-curW * 0.5).toFixed(1)}px`;
+      c3.style.borderRadius = `${rad.toFixed(0)}px`;
+      c3.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+      c3.style.boxShadow = `0 18px 46px rgba(0,0,0,0.55), 0 0 ${(58 * (1 - p * 0.35)).toFixed(0)}px rgba(245,158,11,${(0.52 * op).toFixed(2)}), inset 0 1px 0 rgba(255,251,235,0.62)`;
+      c3.style.opacity = op.toFixed(3);
+      if(titleEl){
+        const tp = Math.max(0, 1 - p / 0.55);
+        titleEl.style.opacity = tp.toFixed(3);
+        titleEl.style.transform = `scale(${(0.72 + 0.28 * tp).toFixed(3)})`;
+      }
+      if(p >= 0.78 && !catchFired){
+        catchFired = true;
+        triggerDeckLiquidCatch();
+      }
+      if(p < 1){
+        cdSaveFlightRaf = requestAnimationFrame(flightStep);
+      } else {
+        cdSaveFlightRaf = null;
+        if(!catchFired) triggerDeckLiquidCatch();
+      }
+    };
+    cdSaveFlightRaf = requestAnimationFrame(flightStep);
+  }, 320));
+
+  // Beat 3 (420–1420ms, exact 1.0s): Subtle toast below centered Deck lens
   cdSaveTimers.push(setTimeout(() => {
     if(savedToast){
       savedToast.classList.remove('is-show');
       void savedToast.offsetWidth;
       savedToast.classList.add('is-show');
     }
-    const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
-    const tx = deckCell ? (window.innerWidth/2 + (deckCell.sx||0)) : (window.innerWidth/2 - 96);
-    const ty = deckCell ? (window.innerHeight/2 + (deckCell.sy||0)) : (window.innerHeight/2 - 68);
-    const cRect = c3.getBoundingClientRect();
-    const dx = tx - (cRect.left + cRect.width/2);
-    const dy = ty - (cRect.top + cRect.height/2);
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const ux = dx / dist, uy = dy / dist;
-    const pullX = -ux * 12, pullY = -uy * 12;
-    const ctrlX = pullX + dx * 0.42 - uy * 26;
-    const ctrlY = pullY + dy * 0.42 + ux * 26;
-
-    c3.classList.add('is-sucking');
-    const startT = performance.now();
-    const totalMs = 820;
-    let wobbleFired = false;
-    const flightStep = now => {
-      const elap = Math.max(0, now - startT);
-      if(elap < 180){
-        const r = Math.max(0, Math.min(1, elap / 180));
-        const e = Math.sin(r * Math.PI * 0.5);
-        const sx = 1 + e * 0.055;
-        const sy = 1 - e * 0.075;
-        c3.style.transform = `translate3d(${(pullX * e).toFixed(1)}px, ${(pullY * e).toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-        c3.style.opacity = '1';
-        cdSaveFlightRaf = requestAnimationFrame(flightStep);
-        return;
-      }
-      const p = Math.max(0, Math.min(1, (elap - 180) / (totalMs - 180)));
-      const e = p * p * (0.45 + 0.55 * p);
-      const inv = 1 - e;
-      const x = inv*inv*pullX + 2*inv*e*ctrlX + e*e*dx;
-      const y = inv*inv*pullY + 2*inv*e*ctrlY + e*e*dy;
-      const sc = 1 - e * 0.90;
-      const stretch = 1 + Math.sin(p * Math.PI) * 0.14;
-      const op = p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.24) : 1;
-      c3.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale3d(${(sc * stretch).toFixed(3)}, ${(sc / Math.sqrt(stretch)).toFixed(3)}, 1)`;
-      c3.style.opacity = op.toFixed(3);
-      if(p >= 0.86 && !wobbleFired){
-        wobbleFired = true;
-        triggerDeckWaterWobble();
-      }
-      if(p < 1){
-        cdSaveFlightRaf = requestAnimationFrame(flightStep);
-      } else {
-        cdSaveFlightRaf = null;
-        if(!wobbleFired) triggerDeckWaterWobble();
-      }
-    };
-    cdSaveFlightRaf = requestAnimationFrame(flightStep);
   }, 420));
 
-  // Beat 3 (1460ms): Close overlay cleanly onto uncollapsed Home while Deck water-wobble ripples to calm
+  // Beat 4 (1480ms): Close overlay cleanly onto uncollapsed Home with Deck centered
   cdSaveTimers.push(setTimeout(() => {
     closeCueDeck(true);
-  }, 1460));
+  }, 1480));
 }
 function cdResetDomClasses(){
-  const { ov, stack, c1Compact, cards, savedToast, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
+  const { ov, stack, cards, savedToast, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
   cards.forEach(c => {
     if(!c) return;
     c.classList.remove('is-save-mini','is-sucking');
     c.style.zIndex = '';
+    c.style.width = '';
+    c.style.marginLeft = '';
+    c.style.borderRadius = '';
+    c.style.boxShadow = '';
+    const tEl = c.querySelector('.cd-hdr-title');
+    if(tEl){ tEl.style.opacity = ''; tEl.style.transform = ''; }
   });
-  c1Compact?.classList.remove('is-card-pop');
   savedToast?.classList.remove('is-show');
   flash?.classList.remove('is-flashing');
   traceDot?.setAttribute('r','0'); if(traceDot) traceDot.style.opacity='0';
@@ -5873,10 +5857,6 @@ async function expandIdeaWithAI(item){
     : 'Normal non-promotional content (do NOT force a product pitch unless Selling Style calls for it).';
   const isBullets = (item.onCameraFormat === 'bullets');
   const depthKey = item.contentDepth || 'breakdown';
-  const ptCount = isRev ? Math.max(1, Math.min(5, Number(item.pointCount) || 3)) : 0;
-  const pointCountRule = ptCount
-    ? `EXACT POINT COUNT (CRITICAL): Cover EXACTLY ${ptCount} distinct core ${depthKey === 'holistic' ? 'angles / benefits / comparisons' : 'features / points'} inside the main script body.`
-    : '';
   const styleFormatRule = isBullets
     ? 'FORMAT (BULLET POINTS ONLY, STRICT): DO NOT write full word-for-word paragraphs. Write ONLY ultra-short, punchy talking-cue bullet points (~5 words per line, each starting with "• " on a new line) so the speaker talks naturally.'
     : (effectiveStyle === 'Visual + Text'
@@ -5917,7 +5897,7 @@ ${buildModuleLearningPromptBlock()}
 
 TIER 3 — CONTENT SETTINGS, DEPTH & POINT BUDGET (${isCustom ? 'CUSTOM OVERRIDE' : '+humbaprint DEFAULT'}):
 - ${depthMap[depthKey] || depthMap.breakdown}
-- ${ptCount ? pointCountRule : ptBudget}
+- ${ptBudget}
 - Selling Style / Angle: ${effectiveNature}
 - Hook Vibe: ${effectiveHook}
 - Target Duration: ${effectiveDuration}
