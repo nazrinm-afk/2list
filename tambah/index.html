@@ -1335,17 +1335,24 @@ html.is-standalone-pwa .sheet-scroll{
   transition:opacity .26s ease!important;
 }
 
-/* Revamped Save Animation: Direct 1/5 Height Resize (Title ONLY) -> Suck into Deck Bubble */
+/* Revamped Save Animation: Elastic 1/5 Resize (Title ONLY) -> Retention Pull-Back -> Slingshot Suck into Water-Wobble Deck */
 #cd-card-3.is-save-mini{
   --mini-h:max(92px, calc(var(--cd-h) * 0.20));
   height:var(--mini-h)!important;
   margin-top:calc(var(--mini-h) * -0.5)!important;
   border-radius:22px!important;
   transform-origin:50% 50%!important;
+  animation:cdMiniSettle .42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   transition:
-    height .38s cubic-bezier(0.16, 1, 0.3, 1),
-    margin-top .38s cubic-bezier(0.16, 1, 0.3, 1),
-    border-radius .38s cubic-bezier(0.16, 1, 0.3, 1)!important;
+    height .42s cubic-bezier(0.22, 1.24, 0.36, 1),
+    margin-top .42s cubic-bezier(0.22, 1.24, 0.36, 1),
+    border-radius .42s cubic-bezier(0.22, 1.24, 0.36, 1)!important;
+}
+@keyframes cdMiniSettle{
+  0%{transform:scale3d(1, 1, 1)}
+  48%{transform:scale3d(1.032, 0.942, 1)}
+  76%{transform:scale3d(0.988, 1.018, 1)}
+  100%{transform:scale3d(1, 1, 1)}
 }
 #cd-card-3.is-save-mini .cd-kicker-row{
   flex:1!important;min-height:0!important;padding:0 var(--cd-pad)!important;
@@ -1359,11 +1366,13 @@ html.is-standalone-pwa .sheet-scroll{
   opacity:0!important;height:0!important;flex:0!important;min-height:0!important;
   padding:0!important;margin:0!important;border:none!important;overflow:hidden!important;
   pointer-events:none!important;
-  transition:opacity .18s ease!important;
+  transition:opacity .16s ease!important;
 }
 #cd-card-3.is-sucking{
-  transition:transform .88s cubic-bezier(0.32, 0, 0.18, 1), opacity .76s ease .12s!important;
+  animation:none!important;
+  transition:none!important;
   pointer-events:none!important;
+  will-change:transform, opacity;
 }
 .cd-saved-toast{
   position:absolute;left:50%;top:calc(50% + var(--cd-y) + 84px);
@@ -1400,20 +1409,32 @@ html.is-standalone-pwa .sheet-scroll{
   position:relative;z-index:2;width:100%;max-height:100%;
   display:flex;flex-direction:column;gap:0;
 }
+.cd-c1-compact.is-card-pop{
+  animation:cdCardPopWobble .58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change:transform;
+}
+@keyframes cdCardPopWobble{
+  0%{transform:scale3d(0.955, 0.955, 1)}
+  28%{transform:scale3d(1.046, 0.962, 1)}
+  54%{transform:scale3d(0.982, 1.026, 1)}
+  76%{transform:scale3d(1.010, 0.993, 1)}
+  100%{transform:scale3d(1, 1, 1)}
+}
 .cd-emerge-bg{
   position:absolute;inset:0;border-radius:var(--cd-rad);z-index:0;pointer-events:none;
   background:var(--accent);
   border:1px solid rgba(253,230,138,0.45);
   box-shadow:0 24px 64px rgba(0,0,0,0.68), 0 0 36px rgba(245,158,11,0.24), inset 0 1px 0 rgba(255,251,235,0.42);
-  opacity:0;transform:scale(0.965);
-  transition:opacity .46s cubic-bezier(0.16, 1, 0.3, 1), transform .58s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity:0;transform:scale(0.94);
+  transition:opacity .30s cubic-bezier(0.16, 1, 0.3, 1), transform .36s cubic-bezier(0.16, 1, 0.3, 1);
   will-change:transform, opacity;
 }
 #cue-deck-overlay.is-card-filled .cd-emerge-bg{opacity:1;transform:scale(1)}
 .cd-trace-svg{
   position:absolute;inset:0;width:100%;height:100%;z-index:4;
   pointer-events:none;overflow:visible;
-  opacity:0;transition:opacity .42s ease;
+  opacity:0;transition:opacity .28s ease;
+  will-change:opacity;
 }
 #cue-deck-overlay.is-tracing .cd-trace-svg{opacity:1}
 
@@ -1841,15 +1862,16 @@ html.is-standalone-pwa .sheet-scroll{
                   <stop offset="50%" stop-color="#f59e0b"/>
                   <stop offset="100%" stop-color="#fde68a"/>
                 </linearGradient>
-                <filter id="cdDotGlow" x="-120%" y="-120%" width="340%" height="340%">
-                  <feGaussianBlur stdDeviation="3.5" result="b"/>
-                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
+                <radialGradient id="cdHaloGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(253,230,138,0.68)"/>
+                  <stop offset="55%" stop-color="rgba(245,158,11,0.26)"/>
+                  <stop offset="100%" stop-color="rgba(245,158,11,0)"/>
+                </radialGradient>
               </defs>
-              <path id="cd-trace-glow" fill="none" stroke="rgba(245,158,11,0.45)" stroke-width="4.5" stroke-linecap="round" filter="url(#cdDotGlow)"/>
-              <path id="cd-trace-path" fill="none" stroke="url(#cdTraceGrad)" stroke-width="1.8" stroke-linecap="round"/>
-              <circle id="cd-trace-halo" r="0" fill="rgba(245,158,11,0.34)" filter="url(#cdDotGlow)"/>
-              <circle id="cd-trace-dot" r="0" fill="#fffbeb" filter="url(#cdDotGlow)"/>
+              <path id="cd-trace-glow" fill="none" stroke="rgba(245,158,11,0.30)" stroke-width="6.5" stroke-linecap="round"/>
+              <path id="cd-trace-path" fill="none" stroke="url(#cdTraceGrad)" stroke-width="2" stroke-linecap="round"/>
+              <circle id="cd-trace-halo" r="0" fill="url(#cdHaloGrad)"/>
+              <circle id="cd-trace-dot" r="0" fill="#fffbeb"/>
             </svg>
             <div class="cd-auto-title-wrap" id="cd-title-wrap">
               <textarea class="cd-auto-title" id="cd-title-in" rows="2" spellcheck="false" aria-label="Card title"></textarea>
@@ -2689,7 +2711,7 @@ function initHomeBubbleOptics(){
       const count = Math.min(MAX_BUBBLES, list.length);
       for(let i = count - 1; i >= 0; i--){
         const b = list[i];
-        if(b.op < 0.02) continue;
+        if(b.op < 0.02 || b.isWaterLobe) continue;
         const x = cx + b.x, y = cy + b.y;
         const img = HOME_ICON_IMGS[b.iconKey || b.item.id];
         const isPlus = !!b.isMainZero;
@@ -2762,6 +2784,18 @@ function initHomeBubbleOptics(){
         const showLbl = !isPlus && b.rank <= 6 && b.sc > 0.42;
         sctx.save();
         sctx.translate(x, y);
+        if(b.splashAlpha && b.splashAlpha > 0.02){
+          const spR = Math.max(20, b.rad * (0.95 + (b.splashProg || 0) * 1.15));
+          sctx.save();
+          sctx.globalAlpha = b.splashAlpha * (1 - (b.splashProg || 0)) * 0.65;
+          sctx.strokeStyle = 'rgba(253,230,138,0.95)';
+          sctx.lineWidth = Math.max(1.2, 2.8 * (1 - (b.splashProg || 0)));
+          sctx.beginPath(); sctx.arc(0, 0, spR, 0, Math.PI * 2); sctx.stroke();
+          sctx.restore();
+        }
+        if(b.wobbleSx && b.wobbleSy){
+          sctx.scale(b.wobbleSx, b.wobbleSy);
+        }
         if(boostGlow > 0.02){
           sctx.shadowColor = `rgba(255,255,255,${(boostGlow * 0.75 * b.op * dimFactor).toFixed(3)})`;
           sctx.shadowBlur = 10 * boostGlow;
@@ -3180,6 +3214,11 @@ let activeMorphCell = null;
 // Locked Firework Reveal + Pull-In Auto-Hide State (Dur=680ms, Stagger=120ms, AutoHide=15s, OuterFade=600ms)
 let homeRing2State = 'collapsed'; // 'collapsed' | 'appearing' | 'open' | 'disappearing'
 let homeRevealStartT = 0, homeHideStartT = 0, homeOuterMix = 0, lastPlusTapT = 0;
+let deckCatchStartT = 0;
+function triggerDeckWaterWobble(){
+  deckCatchStartT = performance.now();
+  scheduleHoneycomb();
+}
 
 function wrapCoord(v, period){ return ((v + period/2) % period + period) % period - period/2; }
 
@@ -3733,6 +3772,29 @@ function animateHoneycomb(now){
       ? Math.max(BASE_SIZE * 0.5, curHomeLensR * 0.78)
       : (BASE_SIZE * 0.5) * sc * (1.0 - absorb * 0.45);
 
+    let renderRad = rad, wobbleSx = 0, wobbleSy = 0, splashProg = 0, splashAlpha = 0;
+    const dwDt = deckCatchStartT ? (tNow - deckCatchStartT) / 1000 : 99;
+    const isDeckCatch = Boolean(c.item && c.item.id === 'ideas' && dwDt >= 0 && dwDt < 1.15);
+    if(isDeckCatch){
+      keepGoing = true;
+      const dwDecay = Math.exp(-3.3 * dwDt);
+      const dwPulse = dwDecay * (0.24 * Math.sin(dwDt * 18.5) - 0.08 * Math.cos(dwDt * 10.5));
+      const dwSlosh = dwDecay * Math.sin(dwDt * 22.0);
+      renderRad = rad * (1 + dwPulse);
+      wobbleSx = 1 + dwSlosh * 0.16;
+      wobbleSy = 1 - dwSlosh * 0.16;
+      splashProg = Math.min(1, dwDt / 0.62);
+      splashAlpha = dwDecay;
+      const offX = (dwSlosh > 0 ? dwSlosh : 0) * 12;
+      const offY = (dwSlosh < 0 ? -dwSlosh : 0) * 12;
+      const lobeRad = rad * 0.74;
+      const lobeOp = op * Math.min(1, dwDecay * 1.55);
+      if(lobeOp > 0.03 && glList.length < 18){
+        glList.push({ isWaterLobe: true, x: sx + offX, y: sy + offY, sc, op: lobeOp, rad: lobeRad });
+        glList.push({ isWaterLobe: true, x: sx - offX, y: sy - offY, sc, op: lobeOp, rad: lobeRad });
+      }
+    }
+
     if(el){
       el.style.pointerEvents = (!plusPopupOpen && !homeEditMode && op > 0.12) ? 'auto' : 'none';
       el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
@@ -3740,7 +3802,7 @@ function animateHoneycomb(now){
       el.style.zIndex = String(r === 0 ? 20 : Math.round(sc * 15));
     }
     if(glList.length < 20){
-      glList.push({ item: c.item, isMainZero: c.isMainZero, isRadialHub, rank: r, x: sx, y: sy, sc, op, rad });
+      glList.push({ item: c.item, isMainZero: c.isMainZero, isRadialHub, rank: r, x: sx, y: sy, sc, op, rad: renderRad, wobbleSx, wobbleSy, splashProg, splashAlpha });
     }
   }
 
@@ -4134,7 +4196,7 @@ let cdBulletMode = false;
 let cdDraft = { platform:'TikTok', dur:'30s', style:'On Camera', isReview:false, story:'', title:'' };
 let cdHooksBusy = false, cdScriptBusy = false, cdRegenBusy = false;
 let cdHooksErr = '', cdScriptErr = '', cdHookIdx = 0, cdHookDir = '', cdFocusLineIdx = -1;
-let cdTraceRaf = null, cdShrinkTimer = null, cdTitleTimer = null, cdTypeTimer = null, cdAutoAdvTimer = null;
+let cdTraceRaf = null, cdSaveFlightRaf = null, cdShrinkTimer = null, cdTitleTimer = null, cdTypeTimer = null, cdAutoAdvTimer = null;
 let cdSaveTimers = [], cdRoRaf = null, cdLastRoW = 0, cdAutoTitleSeq = 0, cdAutoTitleDeb = null;
 
 function cdEls(){
@@ -4142,6 +4204,7 @@ function cdEls(){
     ov: $('#cue-deck-overlay'),
     stack: $('#cd-deck-stack'),
     vp: $('#cd-viewport'),
+    c1Compact: $('#cd-c1-compact'),
     savedToast: $('#cd-saved-toast'),
     promptMirror: $('#cd-prompt-mirror'),
     flash: $('#cd-emerge-flash'),
@@ -4163,6 +4226,7 @@ function cdEls(){
 }
 function cdClearTimers(){
   if(cdTraceRaf){ cancelAnimationFrame(cdTraceRaf); cdTraceRaf = null; }
+  if(cdSaveFlightRaf){ cancelAnimationFrame(cdSaveFlightRaf); cdSaveFlightRaf = null; }
   if(cdShrinkTimer){ clearTimeout(cdShrinkTimer); cdShrinkTimer = null; }
   if(cdTitleTimer){ clearTimeout(cdTitleTimer); cdTitleTimer = null; }
   if(cdTypeTimer){ clearTimeout(cdTypeTimer); cdTypeTimer = null; }
@@ -4194,8 +4258,19 @@ function cdBuildRoundedRectPath(w, h, r, pad=1){
     `L ${mx} ${y0}`
   ].join(' ');
 }
-function cdEaseInOutQuint(t){
-  return t < 0.5 ? 16*t*t*t*t*t : 1 - Math.pow(-2*t + 2, 5)/2;
+function cdCubicBezier(x1, y1, x2, y2, x){
+  if(x <= 0) return 0;
+  if(x >= 1) return 1;
+  const cx = 3*x1, bx = 3*(x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3*y1, by = 3*(y2 - y1) - cy, ay = 1 - cy - by;
+  let u = x;
+  for(let i = 0; i < 6; i++){
+    const err = ((ax*u + bx)*u + cx)*u - x;
+    const d = (3*ax*u + 2*bx)*u + cx;
+    if(Math.abs(d) < 1e-6) break;
+    u = Math.max(0, Math.min(1, u - err / d));
+  }
+  return ((ay*u + by)*u + cy)*u;
 }
 function extractSmartTitle(text){
   const raw = String(text || '').replace(/\r/g, '').trim();
@@ -4908,51 +4983,66 @@ function cdTriggerStartMorph(){
     ov.classList.remove('is-shrinking');
     ov.classList.add('is-tracing');
 
-    let filledTriggered = false;
-    const traceStart = performance.now();
+    let filledTriggered = false, prevEp = 0, prevNow = performance.now();
+    const { c1Compact } = cdEls();
+    const traceStart = prevNow;
     const step = now => {
       if(!cueDeckOpen || !cdStarted){ cdTraceRaf = null; return; }
       const elapsed = Math.max(0, now - traceStart);
-      if(elapsed < 100){
-        const dp = Math.max(0, Math.min(1, elapsed / 100));
+      if(elapsed < 80){
+        const dp = Math.max(0, Math.min(1, elapsed / 80));
         const e = 1 - Math.pow(1 - dp, 3);
-        traceDot.setAttribute('r', Math.max(0, 4.5 * e).toFixed(2));
+        traceDot.setAttribute('r', Math.max(0, 4.8 * e).toFixed(2));
         traceDot.style.opacity = String(Math.max(0, e));
-        traceHalo.setAttribute('r', Math.max(0, 14 * e).toFixed(2));
+        traceHalo.setAttribute('r', Math.max(0, 18 * e).toFixed(2));
         traceHalo.style.opacity = String(Math.max(0, e));
+        prevNow = now;
         cdTraceRaf = requestAnimationFrame(step);
         return;
       }
-      const tp = Math.max(0, Math.min(1, (elapsed - 100) / 620));
-      const ep = cdEaseInOutQuint(tp);
+      const tp = Math.max(0, Math.min(1, (elapsed - 80) / 660));
+      const ep = cdCubicBezier(0.36, 0.04, 0.16, 1.0, tp);
+      const dt = Math.max(1, now - prevNow);
+      const vel = Math.min(2.2, Math.abs(ep - prevEp) / (dt / 660));
+      prevEp = ep; prevNow = now;
       const off = totalLen * (1 - ep);
       tracePath.style.strokeDashoffset = String(off);
       traceGlow.style.strokeDashoffset = String(off);
       const pt = tracePath.getPointAtLength(totalLen * ep);
+      const dotR = 3.8 + vel * 1.15;
+      const haloR = 14 + vel * 5.2;
       traceDot.setAttribute('cx', pt.x.toFixed(2)); traceDot.setAttribute('cy', pt.y.toFixed(2));
-      traceDot.setAttribute('r', '4.5'); traceDot.style.opacity = '1';
+      traceDot.setAttribute('r', dotR.toFixed(2)); traceDot.style.opacity = '1';
       traceHalo.setAttribute('cx', pt.x.toFixed(2)); traceHalo.setAttribute('cy', pt.y.toFixed(2));
-      traceHalo.setAttribute('r', '14'); traceHalo.style.opacity = '1';
-      if(tp >= 0.80 && !filledTriggered){
+      traceHalo.setAttribute('r', haloR.toFixed(2)); traceHalo.style.opacity = '1';
+      if(tp >= 0.92 && !filledTriggered){
         filledTriggered = true;
         ov.classList.add('is-card-filled');
+        if(c1Compact){
+          c1Compact.classList.remove('is-card-pop');
+          void c1Compact.offsetWidth;
+          c1Compact.classList.add('is-card-pop');
+        }
         flash.classList.remove('is-flashing'); void flash.offsetWidth; flash.classList.add('is-flashing');
       }
       if(tp < 1){ cdTraceRaf = requestAnimationFrame(step); return; }
       cdTraceRaf = null;
       traceDot.setAttribute('r', '0'); traceHalo.setAttribute('r', '0');
       ov.classList.remove('is-tracing');
-      if(!filledTriggered) ov.classList.add('is-card-filled');
+      if(!filledTriggered){
+        ov.classList.add('is-card-filled');
+        c1Compact?.classList.add('is-card-pop');
+      }
     };
     cdTraceRaf = requestAnimationFrame(step);
-  }, 110);
+  }, 90);
 
   cdTitleTimer = setTimeout(() => {
     if(!cueDeckOpen || !cdStarted) return;
     cdTitleRevealed = true;
     cdSyncTitles();
     cdStartTitleTypewriter(cdItem?.title || smartTitle, true);
-  }, 860);
+  }, 920);
 }
 function cdTriggerSaveEnding(){
   const { ov, cards, savedToast } = cdEls();
@@ -4973,7 +5063,7 @@ function cdTriggerSaveEnding(){
   resetHomeAutoHide();
   scheduleHoneycomb();
 
-  // Beat 1 (0–380ms): Fade overlay to reveal uncollapsed Home + resize Card 4 directly to 1/5 height (Title ONLY)
+  // Beat 1 (0–420ms): Fade overlay to reveal uncollapsed Home + elastic resize Card 4 directly to 1/5 height (Title ONLY)
   ov.classList.add('is-saving', 'is-home-visible');
   c3.classList.remove('is-anim', 'is-sucking');
   c3.style.zIndex = '25';
@@ -4982,7 +5072,7 @@ function cdTriggerSaveEnding(){
   void c3.offsetWidth;
   c3.classList.add('is-save-mini');
 
-  // Beat 2 (380–1380ms, exact 1s): Show "Cue card is saved in Deck" fade in/out while sucking compact Title card into Home Deck bubble
+  // Beat 2 (420–1240ms): Retention pull-back (0–180ms) -> curved slingshot suck into water-wobble Deck bubble (180–820ms)
   cdSaveTimers.push(setTimeout(() => {
     if(savedToast){
       savedToast.classList.remove('is-show');
@@ -4995,37 +5085,65 @@ function cdTriggerSaveEnding(){
     const cRect = c3.getBoundingClientRect();
     const dx = tx - (cRect.left + cRect.width/2);
     const dy = ty - (cRect.top + cRect.height/2);
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / dist, uy = dy / dist;
+    const pullX = -ux * 12, pullY = -uy * 12;
+    const ctrlX = pullX + dx * 0.42 - uy * 26;
+    const ctrlY = pullY + dy * 0.42 + ux * 26;
+
     c3.classList.add('is-sucking');
-    c3.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.12)`;
-    c3.style.opacity = '0';
-  }, 380));
-
-  // Pulse live Deck bubble on arrival
-  cdSaveTimers.push(setTimeout(() => {
-    const deckCell = cells.find(c => c.item && c.item.id === 'ideas');
-    if(deckCell){
-      const btn = $('#sphere-layer')?.querySelector(`[data-cidx="${deckCell.idx}"]`);
-      if(btn){
-        btn.classList.remove('is-launch-pop');
-        void btn.offsetWidth;
-        btn.classList.add('is-launch-pop');
+    const startT = performance.now();
+    const totalMs = 820;
+    let wobbleFired = false;
+    const flightStep = now => {
+      const elap = Math.max(0, now - startT);
+      if(elap < 180){
+        const r = Math.max(0, Math.min(1, elap / 180));
+        const e = Math.sin(r * Math.PI * 0.5);
+        const sx = 1 + e * 0.055;
+        const sy = 1 - e * 0.075;
+        c3.style.transform = `translate3d(${(pullX * e).toFixed(1)}px, ${(pullY * e).toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+        c3.style.opacity = '1';
+        cdSaveFlightRaf = requestAnimationFrame(flightStep);
+        return;
       }
-    }
-  }, 1180));
+      const p = Math.max(0, Math.min(1, (elap - 180) / (totalMs - 180)));
+      const e = p * p * (0.45 + 0.55 * p);
+      const inv = 1 - e;
+      const x = inv*inv*pullX + 2*inv*e*ctrlX + e*e*dx;
+      const y = inv*inv*pullY + 2*inv*e*ctrlY + e*e*dy;
+      const sc = 1 - e * 0.90;
+      const stretch = 1 + Math.sin(p * Math.PI) * 0.14;
+      const op = p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.24) : 1;
+      c3.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale3d(${(sc * stretch).toFixed(3)}, ${(sc / Math.sqrt(stretch)).toFixed(3)}, 1)`;
+      c3.style.opacity = op.toFixed(3);
+      if(p >= 0.86 && !wobbleFired){
+        wobbleFired = true;
+        triggerDeckWaterWobble();
+      }
+      if(p < 1){
+        cdSaveFlightRaf = requestAnimationFrame(flightStep);
+      } else {
+        cdSaveFlightRaf = null;
+        if(!wobbleFired) triggerDeckWaterWobble();
+      }
+    };
+    cdSaveFlightRaf = requestAnimationFrame(flightStep);
+  }, 420));
 
-  // Beat 3 (1420ms): Close overlay cleanly onto the uncollapsed Home page
+  // Beat 3 (1460ms): Close overlay cleanly onto uncollapsed Home while Deck water-wobble ripples to calm
   cdSaveTimers.push(setTimeout(() => {
     closeCueDeck(true);
-  }, 1420));
+  }, 1460));
 }
 function cdResetDomClasses(){
-  const { ov, stack, cards, savedToast, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
+  const { ov, stack, c1Compact, cards, savedToast, flash, traceDot, traceHalo, bulletBtn, titleWrap } = cdEls();
   cards.forEach(c => {
     if(!c) return;
     c.classList.remove('is-save-mini','is-sucking');
     c.style.zIndex = '';
   });
-  if(stack){ stack.style.transform = ''; stack.style.opacity = ''; }
+  c1Compact?.classList.remove('is-card-pop');
   savedToast?.classList.remove('is-show');
   flash?.classList.remove('is-flashing');
   traceDot?.setAttribute('r','0'); if(traceDot) traceDot.style.opacity='0';
