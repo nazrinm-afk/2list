@@ -907,9 +907,11 @@ html.is-standalone-pwa .sheet-scroll{
 }
 .lg-seg-btn.is-active{color:var(--accent-ink)!important;font-weight:800!important}
 
-/* Vault Swipeable Idea Cards (Swipe Right = Read Icon, Swipe Left = Delete Icon) */
-.vault-swipe-row{position:relative;border-radius:16px;overflow:hidden}
-.vault-action-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+/* Vault Swipeable Idea Cards (Swipe Right = Edit Icon, Swipe Left = Delete Icon) */
+.vault-swipe-row{position:relative;border-radius:20px;overflow:hidden}
+.vault-swipe-row.is-trad{border-radius:0;border-bottom:1px solid var(--line)}
+.vault-action-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:0;transition:opacity .15s ease}
+.vault-swipe-row.is-swiping .vault-action-bg{opacity:1}
 .vault-act-btn{
   pointer-events:auto;width:68px;height:100%;min-height:0!important;border:0!important;border-radius:0!important;
   display:inline-flex;align-items:center;justify-content:center;padding:0!important;
@@ -926,6 +928,140 @@ html.is-standalone-pwa .sheet-scroll{
   touch-action:pan-y;
 }
 .vault-swipe-card:hover{border-color:var(--accent)}
+
+/* === Compact Icon-Only List View Toggle (Deck & Shoot) === */
+.lv-toggle{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;
+  border-radius:999px;background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.09);
+}
+.lv-btn{
+  width:30px!important;height:28px!important;min-width:30px!important;min-height:28px!important;
+  padding:0!important;border:none!important;border-radius:999px!important;
+  background:transparent!important;color:rgba(255,255,255,0.48)!important;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .16s ease, color .16s ease, transform .14s ease;
+}
+.lv-btn:active{transform:scale(0.92)}
+.lv-btn.is-on{background:rgba(245,158,11,0.22)!important;color:#fde68a!important}
+.lv-btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Style 1: Liquid Glass Horizontal List */
+.vault-swipe-card.lg-list-card{
+  border-radius:20px;border:none;padding:15px 16px;overflow:hidden;
+  background:linear-gradient(145deg, rgba(255,255,255,0.095) 0%, rgba(255,255,255,0.032) 56%, rgba(20,14,16,0.34) 100%);
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.40),
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    inset 0 0 0 1px rgba(255,255,255,0.07);
+}
+.vault-swipe-card.lg-list-card.is-ready{
+  box-shadow:
+    0 12px 30px rgba(0,0,0,0.46),
+    inset 0 1px 0 rgba(253,230,138,0.28),
+    inset 0 -1px 0 rgba(245,158,11,0.16),
+    inset 0 0 0 1px rgba(245,158,11,0.18);
+}
+.vault-swipe-card.lg-list-card::before{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.46), transparent);
+  pointer-events:none;
+}
+.lg-list-card.is-dim .idea-title,
+.lg-list-card.is-dim .eyebrow,
+.lg-list-card.is-dim .sub{opacity:0.60}
+
+/* Style 3: Liquid Glass Carousel Focus (Main Default) */
+.sheet-scroll.is-carousel-sheet{
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;
+}
+.sheet-scroll.is-carousel-sheet .sheet-body{
+  flex:1;min-height:0;padding:4px 16px 0!important;
+  overflow:hidden;display:flex;flex-direction:column;gap:6px;
+}
+.lg-car-stage{
+  position:relative;flex:1;min-height:0;width:100%;
+  perspective:1100px;touch-action:none;
+  display:flex;align-items:center;justify-content:center;
+  padding-bottom:58px;
+}
+.lg-car-card{
+  position:absolute;left:4px;right:4px;top:calc(50% - 28px);
+  height:152px;margin-top:-76px;border-radius:26px;padding:18px 20px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(150deg, rgba(255,255,255,0.115) 0%, rgba(255,255,255,0.032) 60%, rgba(18,12,14,0.42) 100%);
+  backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);
+  box-shadow:
+    0 20px 46px rgba(0,0,0,0.56),
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    inset 0 0 0 1px rgba(255,255,255,0.09);
+  cursor:pointer;will-change:transform, opacity, filter;
+  transition:transform .42s cubic-bezier(0.19,1,0.22,1), opacity .34s ease, filter .34s ease, box-shadow .34s ease;
+}
+.lg-car-card.is-dragging{transition:none!important}
+.lg-car-card.is-center{
+  box-shadow:
+    0 26px 64px rgba(0,0,0,0.68),
+    0 0 42px rgba(245,158,11,0.14),
+    inset 0 1px 0 rgba(253,230,138,0.42),
+    inset 0 -1px 0 rgba(245,158,11,0.20),
+    inset 0 0 0 1px rgba(245,158,11,0.24);
+}
+.lg-car-card::before{
+  content:"";position:absolute;top:0;left:14%;right:14%;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.52), transparent);
+  pointer-events:none;
+}
+.lg-car-title{
+  font-size:21px;font-weight:850;line-height:1.16;letter-spacing:-0.03em;color:#ffffff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;
+}
+.lg-car-sub{
+  font-size:12.5px;color:rgba(255,255,255,0.56);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;
+}
+.lg-car-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:10px;border-top:1px solid rgba(255,255,255,0.09);
+}
+.lg-car-edit-btn{
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  padding:0!important;border:none!important;border-radius:999px!important;
+  background:rgba(245,158,11,0.18)!important;color:#fde68a!important;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.lg-car-edit-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lg-car-dots{
+  position:absolute;right:-4px;top:calc(50% - 28px);transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:60;
+}
+.lg-car-dot{width:4px;height:4px;border-radius:999px;background:rgba(255,255,255,0.22);transition:all .24s ease}
+.lg-car-dot.is-on{height:16px;background:var(--accent)}
+.lg-car-hint{
+  position:absolute;bottom:68px;left:0;right:0;text-align:center;pointer-events:none;
+  font-size:10.5px;font-weight:750;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.30);
+}
+
+/* Style 5: Traditional List (Zero-box Hairline Rows) */
+.trad-list-wrap{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.vault-swipe-card.trad-row{
+  background:var(--bg);border:none;border-radius:0;
+  padding:14px 2px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.trad-row:hover{border-color:transparent}
+.trad-row.is-dim .trad-title,.trad-row.is-dim .trad-meta{opacity:0.56}
+.trad-left{min-width:0;flex:1}
+.trad-title{font-size:15.5px;font-weight:720;color:var(--ink);letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trad-meta{font-size:11.5px;color:rgba(255,255,255,0.44);margin-top:2px;font-weight:500}
+.trad-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.trad-chev{width:15px;height:15px;stroke:rgba(255,255,255,0.28);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.shoot-trad-btn{
+  width:100%;border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  background:transparent!important;padding:14px 2px!important;min-height:0!important;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;
+}
+.shoot-trad-btn.is-dim .trad-title,.shoot-trad-btn.is-dim .trad-meta{opacity:0.56}
 
 /* Review Checkbox Pill in Plus (+) Popup */
 .review-check-pill{
@@ -2872,10 +3008,12 @@ function createItem({raw='', title='', story='', mode='idea', platform='TikTok',
   const styleVal = hp.defaultStyle === 'Faceless + VO' ? 'Voiceovers' : (hp.defaultStyle || 'Visual + Text');
   const eq = Array.isArray(hp.personas) && hp.personas.length ? hp.personas : ['creator'];
   const defaultPersona = (isReview && eq.includes('affiliate')) ? 'affiliate' : ((isReview && eq.includes('ugc')) ? 'ugc' : eq[0]);
+  const rawT = String(title||raw||'').trim();
+  const safeT = (rawT && typeof ensureUniqueTitle === 'function' && window.__thumbaSpaceReady) ? ensureUniqueTitle(rawT) : rawT;
   return {
     id: uid(),
     raw: String(raw||'').trim(),
-    title: String(title||raw||'').trim(),
+    title: safeT,
     story: String(story||'').trim(),
     mode: ['idea','raw','vo'].includes(mode) ? mode : 'idea',
     platform: PLATFORMS.includes(platform) ? platform : 'TikTok',
@@ -4685,12 +4823,32 @@ function clampIdeaTitle(rawStr){
   const words = s.split(/\s+/).filter(Boolean).slice(0, 4);
   return words.join(' ');
 }
-async function generateAutoTitle(rawText){
+function ensureUniqueTitle(baseTitle, excludeId=null){
+  const clean = String(baseTitle || '').trim();
+  if(!clean) return 'Untitled Idea';
+  const items = (typeof space !== 'undefined' && Array.isArray(space?.items)) ? space.items : [];
+  const taken = new Set(
+    items.filter(x => x && x.id !== excludeId)
+      .map(x => String(x.title || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  if(!taken.has(clean.toLowerCase())) return clean;
+  const root = clean.replace(/\s+\d+$/, '').trim() || clean;
+  let n = 2;
+  while(taken.has(`${root} ${n}`.toLowerCase()) && n < 999) n++;
+  return `${root} ${n}`;
+}
+async function generateAutoTitle(rawText, productName=''){
+  const prod = String(productName || '').trim();
+  if(prod) return clampIdeaTitle(prod);
   const clean = String(rawText || '').trim();
   if(clean.length < 6) return '';
   try{
     const {text} = await geminiGenerate([{
-      text:`Turn this video idea into a super short 2 to 4 word Idea ID title ONLY (strictly 2-4 words, never a full sentence) in the same language (Malay, Manglish, or English). Example: "esok rasa nak try tambah sambal udang pula, rasa-rasa laku keras tak, korang?" -> "Tambah Sambal Udang". Keep exact product/brand names. Return ONLY the 2-4 word title — no quotes, no punctuation, no markdown.\n\nIDEA:\n${clean}`
+      text:`RULES (STRICT):
+1) If ANY specific product or brand name is mentioned (e.g. "Head & Shoulders", "Skintific", "Public Gold", "Sony ZV-E10"), return ONLY that exact product/brand name — do NOT invent or add extra words!
+2) Otherwise, return a super short 2 to 4 word Idea ID title ONLY in the same language (Malay, Manglish, or English). Example: "esok rasa nak try tambah sambal udang pula, rasa-rasa laku keras tak, korang?" -> "Tambah Sambal Udang".
+Return ONLY the plain title — no quotes, no punctuation, no markdown.\n\nIDEA:\n${clean}`
     }], {useSearch:false, maxTokens:32});
     return clampIdeaTitle(String(text || '').split('\n')[0]);
   }catch{
@@ -5194,7 +5352,16 @@ function renderCueDeckCard2(){
   }));
   if(isRev){
     body.querySelector('#cd-c2-prod')?.addEventListener('input', e => {
-      if(cdItem){ cdItem.productName = e.target.value; saveSpace(space); }
+      if(!cdItem) return;
+      const val = e.target.value;
+      cdItem.productName = val;
+      if(!cdTitleManual && val.trim()){
+        cdItem.title = ensureUniqueTitle(clampIdeaTitle(val), cdItem.id);
+        cdSyncTitles();
+        const tIn = $('#cd-title-in');
+        if(tIn && !cdTypeTimer) tIn.value = cdItem.title;
+      }
+      saveSpace(space);
     });
     body.querySelector('#cd-c2-pam-cam')?.addEventListener('click', () => $('#vault-pamphlet-camera-input')?.click());
     body.querySelector('#cd-c2-pam-up')?.addEventListener('click', () => $('#vault-pamphlet-input')?.click());
@@ -5579,7 +5746,7 @@ function cdTriggerStartMorph(){
   if(cdAutoTitleDeb){ clearTimeout(cdAutoTitleDeb); cdAutoTitleDeb = null; }
 
   // Commit draft to a real space item (raw stays '' so Create story !== Keyword!)
-  const smartTitle = (cdDraft.title || '').trim() || extractSmartTitle(storyTxt) || 'Untitled Idea';
+  const smartTitle = ensureUniqueTitle((cdDraft.title || '').trim() || extractSmartTitle(storyTxt) || 'Untitled Idea');
   if(!cdItem){
     cdItem = createItem({
       raw: '',
@@ -5600,16 +5767,16 @@ function cdTriggerStartMorph(){
     saveSpace(space);
     buildHoneycomb();
   }
-  // Background Gemini title polish if user didn't edit manually
-  if(!cdTitleManual && storyTxt.length >= 12){
+  // Background Gemini title polish (exact product name only if mentioned, unique numbered)
+  if(!cdTitleManual && (cdItem.productName?.trim() || storyTxt.length >= 12)){
     const seq = ++cdAutoTitleSeq;
-    generateAutoTitle(storyTxt).then(aiT => {
+    generateAutoTitle(storyTxt, cdItem.productName || '').then(aiT => {
       if(seq !== cdAutoTitleSeq || !cueDeckOpen || cdTitleManual || !aiT || !cdItem) return;
-      cdItem.title = aiT;
+      cdItem.title = ensureUniqueTitle(aiT, cdItem.id);
       saveSpace(space);
       cdSyncTitles();
       const { titleIn } = cdEls();
-      if(cdTitleRevealed && !cdTypeTimer && titleIn) titleIn.value = aiT;
+      if(cdTitleRevealed && !cdTypeTimer && titleIn) titleIn.value = cdItem.title;
     }).catch(()=>{});
   }
 
@@ -9469,6 +9636,115 @@ function renderReviewPlacementGraphs(inputName, selectedVal, isCustomOverride=fa
 }
 
 let suppressVaultClick = false;
+const LIST_VIEW_KEY = 'thumba_list_view_mode';
+let listViewMode = (() => {
+  try {
+    const v = localStorage.getItem(LIST_VIEW_KEY);
+    return ['carousel','glass','traditional'].includes(v) ? v : 'carousel';
+  } catch { return 'carousel'; }
+})();
+let deckCarIdx = 0, shootCarIdx = 0;
+
+function renderListViewToggle(){
+  const icons = {
+    carousel: `<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="2.5"/><path d="M7 4.5h10M7 19.5h10" opacity="0.55"/></svg>`,
+    glass: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>`,
+    traditional: `<svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`
+  };
+  const labels = { carousel:'Carousel', glass:'Liquid Glass', traditional:'List' };
+  return `<div class="lv-toggle" role="group" aria-label="List style">${['carousel','glass','traditional'].map(m =>
+    `<button type="button" class="lv-btn ${listViewMode===m?'is-on':''}" data-act="set-list-view" data-mode="${m}" aria-label="${labels[m]}" title="${labels[m]}">${icons[m]}</button>`
+  ).join('')}</div>`;
+}
+
+function initListCarousel(stageEl, list, mode){
+  if(!stageEl || !list.length) return;
+  const getIdx = () => mode === 'shoot' ? shootCarIdx : deckCarIdx;
+  const setIdx = v => {
+    const c = Math.max(0, Math.min(list.length - 1, v));
+    if(mode === 'shoot') shootCarIdx = c; else deckCarIdx = c;
+  };
+  setIdx(getIdx());
+  let dragOff = 0;
+  const update = dragging => {
+    const idx = getIdx();
+    stageEl.querySelectorAll('.lg-car-card').forEach((el, i) => {
+      const d = i - idx + dragOff;
+      const abs = Math.abs(d);
+      const y = d * 124 + (d === 0 ? 0 : Math.sign(d) * 18);
+      const sc = Math.max(0.74, 1 - abs * 0.13);
+      const rx = Math.max(-28, Math.min(28, -d * 13));
+      const op = abs > 2.6 ? 0 : Math.max(0.14, 1 - abs * 0.34);
+      const blur = abs < 0.2 ? 0 : Math.min(3.5, abs * 1.45);
+      el.classList.toggle('is-dragging', Boolean(dragging));
+      el.classList.toggle('is-center', abs < 0.45);
+      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotateX(${rx.toFixed(1)}deg)`;
+      el.style.opacity = op.toFixed(3);
+      el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+      el.style.zIndex = String(Math.round(50 - abs * 10));
+      el.style.pointerEvents = abs < 2.2 ? 'auto' : 'none';
+    });
+    stageEl.querySelectorAll('.lg-car-dot').forEach((dot, i) => dot.classList.toggle('is-on', i === idx));
+  };
+  update(false);
+
+  let down = false, sy = 0, moved = 0;
+  stageEl.addEventListener('pointerdown', e => {
+    if(e.target.closest('button')) return;
+    down = true; sy = e.clientY; moved = 0; dragOff = 0;
+    try { stageEl.setPointerCapture(e.pointerId); } catch {}
+  });
+  stageEl.addEventListener('pointermove', e => {
+    if(!down) return;
+    const dy = e.clientY - sy;
+    moved = Math.max(moved, Math.abs(dy));
+    dragOff = dy / 145;
+    update(true);
+  });
+  const end = () => {
+    if(!down) return;
+    down = false;
+    if(Math.abs(dragOff) > 0.22) setIdx(getIdx() - Math.sign(dragOff));
+    dragOff = 0;
+    update(false);
+  };
+  stageEl.addEventListener('pointerup', end);
+  stageEl.addEventListener('pointercancel', end);
+  stageEl.querySelectorAll('.lg-car-card').forEach(el => {
+    el.addEventListener('click', e => {
+      if(e.target.closest('button') || moved > 10) return;
+      const idx = Number(el.dataset.cidx);
+      if(idx !== getIdx()){ setIdx(idx); update(false); return; }
+      const item = list[idx];
+      if(!item) return;
+      if(mode === 'shoot'){
+        const isReady = isIdeaT4Complete(item);
+        const btn = document.createElement('button');
+        btn.dataset.act = isReady ? 'shoot-select-video' : 'shoot-open-incomplete';
+        btn.dataset.id = item.id;
+        btn.style.display = 'none';
+        document.body.appendChild(btn);
+        btn.click();
+        btn.remove();
+      } else {
+        selectedIdeaId = item.id;
+        if(isIdeaT4Complete(item)) openReadMode();
+        else if(typeof openCueDeckForItem === 'function') openCueDeckForItem(item);
+      }
+    });
+  });
+  let wCool = 0;
+  stageEl.addEventListener('wheel', e => {
+    if(Math.abs(e.deltaY) < 12) return;
+    e.preventDefault();
+    const now = performance.now();
+    if(now - wCool < 260) return;
+    wCool = now;
+    setIdx(getIdx() + (e.deltaY > 0 ? 1 : -1));
+    update(false);
+  }, { passive:false });
+}
+
 function initVaultSwipe(){
   const rows = document.querySelectorAll('.vault-swipe-row');
   const MAX_SWIPE = 68;
@@ -9476,6 +9752,7 @@ function initVaultSwipe(){
     rows.forEach(r=>{
       if(r !== except){
         r.dataset.openSide = '';
+        r.classList.remove('is-swiping');
         const card = r.querySelector('.vault-swipe-card');
         if(card) card.style.transform = '';
       }
@@ -9498,6 +9775,7 @@ function initVaultSwipe(){
       }
       if(!isHoriz) return;
       if(ev?.cancelable) ev.preventDefault();
+      row.classList.add('is-swiping');
       curX = x;
       let next = baseOffset + dx;
       if(next > MAX_SWIPE) next = MAX_SWIPE + (next - MAX_SWIPE) * 0.2;
@@ -9515,13 +9793,16 @@ function initVaultSwipe(){
         if(total > 32){
           closeOthers(row);
           row.dataset.openSide = 'right';
+          row.classList.add('is-swiping');
           card.style.transform = `translate3d(${MAX_SWIPE}px,0,0)`;
         } else if(total < -32){
           closeOthers(row);
           row.dataset.openSide = 'left';
+          row.classList.add('is-swiping');
           card.style.transform = `translate3d(-${MAX_SWIPE}px,0,0)`;
         } else {
           row.dataset.openSide = '';
+          row.classList.remove('is-swiping');
           card.style.transform = '';
         }
       }
@@ -9542,7 +9823,7 @@ function renderSheet(){
   const inlineHead = $('#sheet-inline-head');
   if(inlineHead) inlineHead.style.display = '';
   const scroller = $('#sheet-scroll');
-  if(scroller) scroller.scrollTop = 0;
+  if(scroller){ scroller.scrollTop = 0; scroller.classList.remove('is-carousel-sheet'); }
   right.innerHTML = '';
   const _backBtn = $('#sheet-back-btn');
   if(_backBtn){ _backBtn.classList.add('hidden'); _backBtn.onclick = null; }
@@ -9581,39 +9862,92 @@ function renderSheet(){
     if(ideaListFilter==='ready') list = list.filter(x=>isIdeaT4Complete(x));
     ey.textContent = '';
     ti.textContent = isPlat ? activePlatform : 'Deck';
-    body.innerHTML = `
-      <div class="row" style="gap:6px">
-        ${[['all','All'],['ready','Ready']].map(([k,lbl])=>`
-          <button type="button" class="pill-btn ${ideaListFilter===k?'is-active':''}" data-act="filter-ideas" data-val="${k}">${lbl}</button>
-        `).join('')}
-      </div>
-      ${list.length ? list.map(it=>{
+    right.innerHTML = renderListViewToggle();
+    const editSvg = `<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+    const delSvg = `<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+    const chevSvg = `<svg class="trad-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+    const filterHtml = `<div class="row" style="gap:6px;flex-shrink:0">
+      ${[['all','All'],['ready','Ready']].map(([k,lbl])=>`
+        <button type="button" class="pill-btn ${ideaListFilter===k?'is-active':''}" data-act="filter-ideas" data-val="${k}">${lbl}</button>
+      `).join('')}
+    </div>`;
+    if(!list.length){
+      body.innerHTML = `${filterHtml}<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Deck yet. Tap <strong>+</strong> to add one.</p></div>`;
+    } else if(listViewMode === 'carousel'){
+      if(scroller) scroller.classList.add('is-carousel-sheet');
+      body.innerHTML = `${filterHtml}<div class="lg-car-stage" id="deck-car-stage">
+        ${list.map((it, i) => {
+          const isComplete = isIdeaT4Complete(it);
+          const hasHooks = Array.isArray(it.hookOptions) && it.hookOptions.length > 0;
+          const dots = isComplete ? '●●●●' : (hasHooks ? '●●●○' : (it.story ? '●●○○' : '●○○○'));
+          const titleTxt = it.title || it.raw || (it.story||'').slice(0,40) || 'Untitled';
+          const subTxt = it.story && it.story !== it.title ? it.story : (it.raw && it.raw !== it.title ? it.raw : '');
+          return `<div class="lg-car-card" data-cidx="${i}">
+            <div>
+              <div class="row-between">
+                <span class="eyebrow" style="color:rgba(255,255,255,0.48)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}${(it.isReview||it.hasProduct)?' · REVIEW':''}</span>
+                <span class="maturity-dots">${dots}</span>
+              </div>
+              <div class="lg-car-title">${esc(titleTxt)}</div>
+              ${subTxt ? `<div class="lg-car-sub">${esc(subTxt)}</div>` : ''}
+            </div>
+            <div class="lg-car-foot">
+              <span class="eyebrow" style="color:rgba(255,255,255,0.42)">${isComplete ? 'Tap for T5 Read' : 'Tap to continue'}</span>
+              <div class="row" style="gap:8px;align-items:center">
+                <button type="button" class="lg-car-edit-btn" data-act="quick-edit-idea" data-id="${esc(it.id)}" aria-label="Edit cue card">${editSvg}</button>
+                <span style="font-size:11px;font-weight:800;color:var(--accent-hi)">${i+1}/${list.length}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="lg-car-dots" aria-hidden="true">${list.map((_,i)=>`<span class="lg-car-dot${i===deckCarIdx?' is-on':''}"></span>`).join('')}</div>
+        <div class="lg-car-hint">Drag or scroll ↑↓</div>
+      </div>`;
+      initListCarousel($('#deck-car-stage'), list, 'deck');
+    } else if(listViewMode === 'traditional'){
+      body.innerHTML = `${filterHtml}<div class="trad-list-wrap">${list.map(it=>{
+        const isComplete = isIdeaT4Complete(it);
+        const hasHooks = Array.isArray(it.hookOptions) && it.hookOptions.length > 0;
+        const dots = isComplete ? '●●●●' : (hasHooks ? '●●●○' : (it.story ? '●●○○' : '●○○○'));
+        return `<div class="vault-swipe-row is-trad" data-id="${esc(it.id)}">
+          <div class="vault-action-bg">
+            <button type="button" class="vault-act-btn vault-act-edit" data-act="quick-edit-idea" data-id="${esc(it.id)}" aria-label="Edit cue card" title="Edit">${editSvg}</button>
+            <button type="button" class="vault-act-btn vault-act-del" data-act="swipe-delete-idea" data-id="${esc(it.id)}" aria-label="Delete idea" title="Delete">${delSvg}</button>
+          </div>
+          <div class="vault-swipe-card trad-row ${isComplete?'':'is-dim'}" data-act="open-idea" data-id="${esc(it.id)}">
+            <div class="trad-left">
+              <div class="trad-title">${esc(it.title || it.raw || (it.story||'').slice(0,40) || 'Untitled')}</div>
+              <div class="trad-meta">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}${(it.isReview||it.hasProduct)?' · REVIEW':''}</div>
+            </div>
+            <div class="trad-right"><span class="maturity-dots">${dots}</span>${chevSvg}</div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+      initVaultSwipe();
+    } else {
+      body.innerHTML = `${filterHtml}${list.map(it=>{
         const isComplete = isIdeaT4Complete(it);
         const hasHooks = Array.isArray(it.hookOptions) && it.hookOptions.length > 0;
         const dots = isComplete ? '●●●●' : (hasHooks ? '●●●○' : (it.story ? '●●○○' : '●○○○'));
         return `<div class="vault-swipe-row" data-id="${esc(it.id)}">
           <div class="vault-action-bg">
-            <button type="button" class="vault-act-btn vault-act-edit" data-act="quick-edit-idea" data-id="${esc(it.id)}" aria-label="Edit cue card" title="Edit">
-              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
-            <button type="button" class="vault-act-btn vault-act-del" data-act="swipe-delete-idea" data-id="${esc(it.id)}" aria-label="Delete idea" title="Delete">
-              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
+            <button type="button" class="vault-act-btn vault-act-edit" data-act="quick-edit-idea" data-id="${esc(it.id)}" aria-label="Edit cue card" title="Edit">${editSvg}</button>
+            <button type="button" class="vault-act-btn vault-act-del" data-act="swipe-delete-idea" data-id="${esc(it.id)}" aria-label="Delete idea" title="Delete">${delSvg}</button>
           </div>
-          <div class="vault-swipe-card" data-act="open-idea" data-id="${esc(it.id)}">
+          <div class="vault-swipe-card lg-list-card ${isComplete?'is-ready':'is-dim'}" data-act="open-idea" data-id="${esc(it.id)}">
             <div class="row-between">
               <span class="eyebrow" style="color:var(--muted)">${esc(it.platform)} · ${esc(it.targetDuration||'60s')}${(it.isReview||it.hasProduct)?' · REVIEW':''}</span>
               <span class="maturity-dots">${dots}</span>
             </div>
-            <div class="idea-title">${esc(it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled')}</div>
+            <div class="idea-title">${esc(it.title || it.raw || (it.story||'').slice(0,40) || 'Untitled')}</div>
             ${it.raw && it.raw !== it.title
               ? `<p class="sub" style="margin-top:3px;font-size:11.5px">${esc(it.raw)}</p>`
               : (!it.raw && it.story && it.story !== it.title ? `<p class="sub" style="margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.story)}</p>` : '')}
           </div>
         </div>`;
-      }).join('') : `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No ideas in your Deck yet. Tap <strong>+</strong> to add one.</p></div>`}
-    `;
-    initVaultSwipe();
+      }).join('')}`;
+      initVaultSwipe();
+    }
   } else if(activeSheet === 'idea-detail'){
     const it = space.items.find(x=>x.id===selectedIdeaId);
     if(!it){ activeSheet='ideas'; renderSheet(); return; }
@@ -9784,22 +10118,60 @@ function renderSheet(){
       if(backBtn){ backBtn.classList.add('hidden'); backBtn.onclick = null; }
       ey.textContent = '';
       ti.textContent = 'Shoot';
+      right.innerHTML = renderListViewToggle();
+      const chevSvg = `<svg class="trad-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+      const shootBadge = x => {
+        const isReady = isIdeaT4Complete(x);
+        const isSaved = Boolean(isReady && x.shootSaved && Array.isArray(x.shots) && x.shots.length);
+        const doneCnt = Array.isArray(x.shots) ? x.shots.filter(s=>s.done).length : 0;
+        if(!isReady) return `<span class="sub" style="font-size:11px;color:var(--muted)">Complete in Deck</span>`;
+        return isSaved
+          ? `<span style="font-size:11px;font-weight:750;color:#4ade80">✓ ${doneCnt}/${x.shots.length} shots</span>`
+          : `<span style="font-size:11px;font-weight:750;color:var(--accent)">✨ Shots</span>`;
+      };
       if(!space.items.length){
         body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Deck yet. Create &amp; finish a script in <strong>Deck</strong> or <strong>Create</strong> first.</p></div>`;
+      } else if(listViewMode === 'carousel'){
+        if(scroller) scroller.classList.add('is-carousel-sheet');
+        body.innerHTML = `<div class="lg-car-stage" id="shoot-car-stage">
+          ${space.items.map((x, i) => {
+            const isReady = isIdeaT4Complete(x);
+            return `<div class="lg-car-card" data-cidx="${i}">
+              <div>
+                <div class="row-between">
+                  <span class="eyebrow" style="color:rgba(255,255,255,0.48)">${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
+                  ${shootBadge(x)}
+                </div>
+                <div class="lg-car-title">${esc(x.title || x.raw || (x.story||'').slice(0,40) || 'Untitled')}</div>
+              </div>
+              <div class="lg-car-foot">
+                <span class="eyebrow" style="color:rgba(255,255,255,0.42)">${isReady ? 'Tap for Shotlist' : 'Complete in Deck first'}</span>
+                <span style="font-size:11px;font-weight:800;color:var(--accent-hi)">${i+1}/${space.items.length}</span>
+              </div>
+            </div>`;
+          }).join('')}
+          <div class="lg-car-dots" aria-hidden="true">${space.items.map((_,i)=>`<span class="lg-car-dot${i===shootCarIdx?' is-on':''}"></span>`).join('')}</div>
+          <div class="lg-car-hint">Drag or scroll ↑↓</div>
+        </div>`;
+        initListCarousel($('#shoot-car-stage'), space.items, 'shoot');
+      } else if(listViewMode === 'traditional'){
+        body.innerHTML = `<div class="trad-list-wrap">${space.items.map(x => {
+          const isReady = isIdeaT4Complete(x);
+          return `<button type="button" class="shoot-trad-btn ${isReady?'':'is-dim'}" data-act="${isReady?'shoot-select-video':'shoot-open-incomplete'}" data-id="${esc(x.id)}">
+            <span class="trad-left">
+              <span class="trad-title" style="display:block">${esc(x.title || x.raw || (x.story||'').slice(0,40) || 'Untitled')}</span>
+              <span class="trad-meta" style="display:block">${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
+            </span>
+            <span class="trad-right">${shootBadge(x)}${chevSvg}</span>
+          </button>`;
+        }).join('')}</div>`;
       } else {
         body.innerHTML = space.items.map(x => {
           const isReady = isIdeaT4Complete(x);
-          const isSaved = Boolean(isReady && x.shootSaved && Array.isArray(x.shots) && x.shots.length);
-          const doneCnt = Array.isArray(x.shots) ? x.shots.filter(s=>s.done).length : 0;
-          const badge = !isReady
-            ? `<span class="sub" style="font-size:11px;color:var(--muted)">Complete in Deck first</span>`
-            : (isSaved
-                ? `<span style="font-size:11px;font-weight:750;color:#4ade80">✓ Saved · ${doneCnt}/${x.shots.length} shots</span>`
-                : `<span style="font-size:11px;font-weight:750;color:var(--accent)">✨ Tap to generate shots</span>`);
-          return `<button type="button" class="idea-card" data-act="${isReady?'shoot-select-video':'shoot-open-incomplete'}" data-id="${esc(x.id)}" style="width:100%;text-align:left;${isReady?'':'opacity:0.58'}">
+          return `<button type="button" class="vault-swipe-card lg-list-card ${isReady?'is-ready':'is-dim'}" data-act="${isReady?'shoot-select-video':'shoot-open-incomplete'}" data-id="${esc(x.id)}" style="width:100%;text-align:left">
             <div class="row-between">
               <span class="eyebrow" style="color:var(--muted)">${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
-              ${badge}
+              ${shootBadge(x)}
             </div>
             <div class="idea-title">${esc(x.title || x.raw || (x.story||'').slice(0,40) || 'Untitled')}</div>
           </button>`;
@@ -11044,6 +11416,15 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(act==='toggle-story-mic'){ toggleMicCapture('#story-dump-box','#story-mic-btn'); return; }
+  if(act==='set-list-view'){
+    const m = el.dataset.mode;
+    if(['carousel','glass','traditional'].includes(m)){
+      listViewMode = m;
+      try { localStorage.setItem(LIST_VIEW_KEY, m); } catch {}
+      renderSheet();
+    }
+    return;
+  }
   if(act==='filter-ideas'){ ideaListFilter = el.dataset.val || 'all'; renderSheet(); return; }
   if(act==='quick-edit-idea'){
     e.stopPropagation();
@@ -11162,12 +11543,12 @@ document.addEventListener('click', async e=>{
       generateAutoTitle(entry.idea).then(aiT => {
         if(!aiT || !it) return;
         if(cdItem && cdItem.id === it.id && cdTitleManual) return;
-        it.title = aiT;
+        it.title = ensureUniqueTitle(aiT, it.id);
         saveSpace(space);
         if(cueDeckOpen && cdItem && cdItem.id === it.id){
           cdSyncTitles();
           const tIn = $('#cd-title-in');
-          if(tIn && !cdTypeTimer) tIn.value = aiT;
+          if(tIn && !cdTypeTimer) tIn.value = it.title;
         }
       }).catch(()=>{});
     }
