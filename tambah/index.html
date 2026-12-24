@@ -931,6 +931,7 @@ html.is-standalone-pwa .sheet-scroll{
 /* Vault Swipeable Idea Cards (Swipe Right = Edit Icon [completed T4 only], Swipe Left = Delete Icon) */
 .vault-swipe-row{position:relative;border-radius:20px;overflow:hidden}
 .vault-swipe-row.is-trad{border-radius:0;border-bottom:1px solid rgba(var(--ink-rgb,247,244,240),0.06);background:transparent}
+.vault-swipe-row.is-trad .vault-act-btn{border-radius:12px!important;height:calc(100% - 6px);margin:3px 0}
 .vault-action-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:0;transition:opacity .15s ease;z-index:1}
 .vault-action-bg.only-del{justify-content:flex-end}
 .vault-swipe-row.is-swiping > .vault-action-bg,
@@ -966,14 +967,14 @@ html.is-svg-lg .lg-refract-bg.is-s2{
   backdrop-filter:url(#list-lg-s2);
   -webkit-backdrop-filter:url(#list-lg-s2);
 }
-html.is-svg-lg .lg-refract-bg.is-s3{
+html.is-svg-lg .lg-car-card.is-center .lg-refract-bg.is-s3{
   backdrop-filter:url(#list-lg-s3);
   -webkit-backdrop-filter:url(#list-lg-s3);
 }
 html:not(.is-svg-lg) .lg-refract-bg.is-s2,
-html:not(.is-svg-lg) .lg-refract-bg.is-s3{
-  backdrop-filter:blur(12px) saturate(150%);
-  -webkit-backdrop-filter:blur(12px) saturate(150%);
+html:not(.is-svg-lg) .lg-car-card.is-center .lg-refract-bg.is-s3{
+  backdrop-filter:blur(8px) saturate(112%);
+  -webkit-backdrop-filter:blur(8px) saturate(112%);
 }
 
 /* === Compact Icon-Only List View Toggle (Deck & Shoot: 3, 2, 5) === */
@@ -1011,7 +1012,9 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
   touch-action:pan-y;
 }
 .vcard-swipe .vault-action-bg{border-radius:14px;overflow:hidden}
-.vcard-swipe .vault-act-btn{width:62px}
+.vcard-swipe .vault-act-btn{width:var(--swipe-fill, 76px)}
+.vcard-swipe .vault-act-edit{padding-right:14px!important;border-radius:14px 0 0 14px!important}
+.vcard-swipe .vault-act-del{padding-left:14px!important;border-radius:0 14px 14px 0!important}
 .vcard{
   position:relative;z-index:2;width:100%;aspect-ratio:328 / 420;
   border-radius:14px;padding:15px 14px;
@@ -1025,13 +1028,10 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
   height:100%;width:100%;
 }
 .vcard.is-solid{
-  background:linear-gradient(165deg, var(--accent-hi) 0%, var(--accent) 44%, var(--accent-lo) 100%);
-  box-shadow:
-    0 14px 30px rgba(var(--accent-rgb,245,158,11),0.20),
-    0 8px 20px rgba(0,0,0,0.38),
-    inset 0 1px 0 rgba(255,255,255,0.42);
+  background:var(--accent);
+  box-shadow:0 10px 24px rgba(0,0,0,0.38);
 }
-.vcard.is-solid .vc-title{color:var(--cd-title-ink);text-shadow:0 1px 2px rgba(0,0,0,0.16)}
+.vcard.is-solid .vc-title{color:var(--cd-title-ink);text-shadow:none}
 .vcard.is-solid .vc-prompt{color:var(--cd-ink-68)}
 .vcard.is-solid .vc-prompt .prompt-more{color:var(--cd-ink);font-weight:800}
 .vcard.is-solid .vc-meta{color:var(--cd-ink-68)}
@@ -1049,6 +1049,9 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
     0 12px 28px rgba(0,0,0,0.38),
     inset 0 1px 0 rgba(255,255,255,0.06);
 }
+.vcard-swipe.is-swiping .vcard.is-glass-draft{
+  background:linear-gradient(148deg, rgba(255,255,255,0.08), rgba(var(--bg-rgb),0.84) 100%);
+}
 .vcard.is-glass-draft::before{
   content:"";position:absolute;top:0;left:14%;right:14%;height:1px;pointer-events:none;z-index:2;
   background:linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
@@ -1059,13 +1062,13 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
 .vcard.is-glass-draft .vc-foot{border-top:1px solid rgba(var(--ink-rgb,247,244,240),0.09);color:rgba(var(--ink-rgb,247,244,240),0.68)}
 .vcard.is-glass-draft .vc-dots{color:var(--accent)}
 .vcard.is-glass-draft .vc-dots .off{color:rgba(var(--ink-rgb,247,244,240),0.20)}
-.vc-meta{font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px}
+.vc-meta{font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:9px}
 .vc-title{
-  font-size:16px;font-weight:850;line-height:1.22;letter-spacing:-0.025em;
-  min-height:calc(16px * 1.22 * 2);
+  font-size:19px;font-weight:850;line-height:1.18;letter-spacing:-0.028em;
+  min-height:calc(19px * 1.18 * 2);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.vc-prompt{font-size:11px;line-height:1.38;margin-top:12px;font-weight:500;word-break:break-word}
+.vc-prompt{font-size:11px;line-height:1.38;margin-top:11px;font-weight:500;word-break:break-word}
 .vc-foot{padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:750}
 .vc-dots{font-size:9px;letter-spacing:1.5px}
 
@@ -1091,9 +1094,18 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
 }
 .lg-car-card.is-dragging,.lg-car-card.is-wrapping{transition:none!important}
 .lg-car-card .vault-action-bg{border-radius:22px;overflow:hidden}
+.lg-car-card .vault-act-btn{width:var(--swipe-fill, 90px)}
+.lg-car-card .vault-act-edit{padding-right:22px!important;border-radius:22px 0 0 22px!important}
+.lg-car-card .vault-act-del{padding-left:22px!important;border-radius:0 22px 22px 0!important}
 .lg-car-fg{
   position:relative;z-index:2;width:100%;height:100%;
   border-radius:22px;padding:18px 20px;overflow:hidden;
+  background:rgba(var(--bg-rgb),0.46);
+  box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb,247,244,240),0.05);
+  transition:transform .22s cubic-bezier(0.22,1,0.36,1);
+  will-change:transform;
+}
+.lg-car-card.is-center .lg-car-fg{
   background:linear-gradient(
     148deg,
     rgba(255,255,255,0.0725) 0%,
@@ -1101,20 +1113,18 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
     rgba(var(--bg-rgb),0.28) 100%
   );
   box-shadow:
-    0 18px 42px rgba(0,0,0,0.38),
-    inset 0 1px 0 rgba(255,255,255,0.06);
-  transition:transform .22s cubic-bezier(0.22,1,0.36,1), box-shadow .32s ease;
-  will-change:transform;
+    0 18px 42px rgba(0,0,0,0.42),
+    inset 0 1px 0 rgba(255,255,255,0.08);
 }
-.lg-car-card.is-center .lg-car-fg{
-  box-shadow:
-    0 24px 56px rgba(0,0,0,0.46),
-    inset 0 1px 0 rgba(255,255,255,0.09);
+.lg-car-card.is-swiping .lg-car-fg{
+  background:linear-gradient(148deg, rgba(255,255,255,0.08), rgba(var(--bg-rgb),0.84) 100%);
 }
 .lg-car-fg::before{
   content:"";position:absolute;top:0;left:14%;right:14%;height:1px;pointer-events:none;z-index:2;
   background:linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  opacity:0;
 }
+.lg-car-card.is-center .lg-car-fg::before{opacity:1}
 .lg-car-content{
   position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;
   width:100%;height:100%;
@@ -2727,6 +2737,7 @@ function applyAppTheme(cfg){
     r.setProperty('--cd-title-ink', useWhiteTitle ? '#ffffff' : effAccInk);
     r.setProperty('--cd-ink-78', `rgba(${cr},0.78)`);
     r.setProperty('--cd-ink-72', `rgba(${cr},0.72)`);
+    r.setProperty('--cd-ink-68', `rgba(${cr},0.70)`);
     r.setProperty('--cd-ink-62', `rgba(${cr},0.62)`);
     r.setProperty('--cd-ink-58', `rgba(${cr},0.58)`);
     r.setProperty('--cd-ink-52', `rgba(${cr},0.52)`);
@@ -2737,6 +2748,7 @@ function applyAppTheme(cfg){
     r.setProperty('--cd-ink-22', `rgba(${cr},0.22)`);
     r.setProperty('--cd-ink-18', `rgba(${cr},0.18)`);
     r.setProperty('--cd-ink-14', `rgba(${cr},0.14)`);
+    r.setProperty('--cd-ink-12', `rgba(${cr},0.12)`);
     r.setProperty('--cd-ink-11', `rgba(${cr},0.11)`);
     r.setProperty('--cd-ink-09', `rgba(${cr},0.09)`);
     r.setProperty('--cd-ink-08', `rgba(${cr},0.08)`);
@@ -2752,6 +2764,7 @@ function applyAppTheme(cfg){
     r.setProperty('--cd-title-ink', '#ffffff');
     r.setProperty('--cd-ink-78', `rgba(${cr},0.86)`);
     r.setProperty('--cd-ink-72', `rgba(${cr},0.80)`);
+    r.setProperty('--cd-ink-68', `rgba(${cr},0.78)`);
     r.setProperty('--cd-ink-62', `rgba(${cr},0.72)`);
     r.setProperty('--cd-ink-58', `rgba(${cr},0.68)`);
     r.setProperty('--cd-ink-52', `rgba(${cr},0.62)`);
@@ -2762,6 +2775,7 @@ function applyAppTheme(cfg){
     r.setProperty('--cd-ink-22', `rgba(${cr},0.28)`);
     r.setProperty('--cd-ink-18', `rgba(${cr},0.24)`);
     r.setProperty('--cd-ink-14', `rgba(${cr},0.20)`);
+    r.setProperty('--cd-ink-12', `rgba(${cr},0.16)`);
     r.setProperty('--cd-ink-11', `rgba(${cr},0.16)`);
     r.setProperty('--cd-ink-09', `rgba(${cr},0.14)`);
     r.setProperty('--cd-ink-08', `rgba(${cr},0.11)`);
@@ -10006,6 +10020,7 @@ function initListCarousel(stageEl, list, mode){
     const card = stageEl.querySelector(`.lg-car-card[data-cidx="${horizOpen.idx}"]`);
     if(card){
       card.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
+      card.style.removeProperty('--swipe-fill');
       const fg = card.querySelector('.lg-car-fg');
       if(fg){ fg.style.transition = ''; fg.style.transform = 'translateX(0px)'; }
     }
@@ -10030,9 +10045,9 @@ function initListCarousel(stageEl, list, mode){
         requestAnimationFrame(() => el.classList.remove('is-wrapping'));
       }
       el.classList.toggle('is-dragging', Boolean(dragging));
-      el.classList.toggle('is-center', abs < 0.45);
-      // CRITICAL Chromium fix: keep centered card flat (no perspective()) so backdrop-filter:url(#list-lg-s3) refracts live!
-      if(abs < 0.05){
+      el.classList.toggle('is-center', abs < 0.42);
+      // Only drop perspective(1100px) when settled at rest on center card (prevents mid-drag 3D->2D flash on WebKit!)
+      if(!dragging && abs < 0.05){
         el.style.transform = 'translate3d(0, 0, 0)';
         el.style.opacity = '1';
         el.style.filter = 'none';
@@ -10080,6 +10095,7 @@ function initListCarousel(stageEl, list, mode){
       const baseOff = (horizOpen && horizOpen.idx === targetIdx) ? (horizOpen.dir === 'right' ? 68 : -68) : 0;
       const clamped = Math.max(minX, Math.min(maxX, baseOff + dx));
       const fg = targetCard.querySelector('.lg-car-fg');
+      targetCard.style.setProperty('--swipe-fill', `${Math.min(110, Math.abs(clamped) + 22).toFixed(1)}px`);
       targetCard.classList.toggle('is-swiping', Math.abs(clamped) > 4);
       targetCard.classList.toggle('is-swipe-right', clamped > 4);
       targetCard.classList.toggle('is-swipe-left', clamped < -4);
@@ -10107,18 +10123,21 @@ function initListCarousel(stageEl, list, mode){
       if(fg) fg.style.transition = '';
       if(isComp && finalX > 42){
         closeHoriz();
+        targetCard.style.setProperty('--swipe-fill', '90px');
         targetCard.classList.add('is-swiping','is-swipe-right');
         targetCard.classList.remove('is-swipe-left');
         if(fg) fg.style.transform = 'translateX(68px)';
         horizOpen = { idx: targetIdx, dir:'right' };
       } else if(finalX < -42){
         closeHoriz();
+        targetCard.style.setProperty('--swipe-fill', '90px');
         targetCard.classList.add('is-swiping','is-swipe-left');
         targetCard.classList.remove('is-swipe-right');
         if(fg) fg.style.transform = 'translateX(-68px)';
         horizOpen = { idx: targetIdx, dir:'left' };
       } else {
         targetCard.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
+        targetCard.style.removeProperty('--swipe-fill');
         if(fg) fg.style.transform = 'translateX(0px)';
         if(horizOpen && horizOpen.idx === targetIdx) horizOpen = null;
       }
@@ -10179,6 +10198,7 @@ function initStyle2RowSwipe(list){
     if(!pairEl) return;
     pairEl.querySelectorAll('.vcard-swipe').forEach(s => {
       s.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
+      s.style.removeProperty('--swipe-fill');
       const fg = s.querySelector('.vcard');
       if(fg){ fg.style.transition = ''; fg.style.transform = 'translateX(0px)'; }
     });
@@ -10205,6 +10225,7 @@ function initStyle2RowSwipe(list){
       const minX = -(openPx + 12), maxX = isComp ? (openPx + 12) : 0;
       const base = (openState && openState.rowEl === slot) ? (openState.dir === 'right' ? openPx : -openPx) : 0;
       const clamped = Math.max(minX, Math.min(maxX, base + dx));
+      slot.style.setProperty('--swipe-fill', `${Math.min(90, Math.abs(clamped) + 14).toFixed(1)}px`);
       slot.classList.toggle('is-swiping', Math.abs(clamped) > 4);
       slot.classList.toggle('is-swipe-right', clamped > 4);
       slot.classList.toggle('is-swipe-left', clamped < -4);
@@ -10222,12 +10243,14 @@ function initStyle2RowSwipe(list){
       if(isComp && finalX > openPx * 0.54){
         const couple = (col === 0);
         resetPair(pairEl);
+        slot.style.setProperty('--swipe-fill', '76px');
         slot.classList.add('is-swiping','is-swipe-right');
         setPairShift(slot, couple ? siblingSlot : null, openPx, false);
         openState = { rowEl: slot, pairEl, dir:'right' };
       } else if(finalX < -openPx * 0.54){
         const couple = (col === 1);
         resetPair(pairEl);
+        slot.style.setProperty('--swipe-fill', '76px');
         slot.classList.add('is-swiping','is-swipe-left');
         setPairShift(slot, couple ? siblingSlot : null, -openPx, false);
         openState = { rowEl: slot, pairEl, dir:'left' };
