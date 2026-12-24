@@ -677,26 +677,26 @@ html.is-popup-gl .plus-popup-card.is-glass-orb{
   transition:opacity .22s ease;
 }
 #sheet-backdrop.hidden{display:none!important}
-/* Shared Home Screen Background Layer for Deck & Shoot List Views */
-.sheet-home-bg,.sheet-home-motif{
-  position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;
-  transition:opacity .22s ease;
+/* Live Pixel-Identical Home Screen Background Canvas for Deck & Shoot List Views */
+#sheet-home-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;display:none;
 }
-.sheet-home-bg{
-  background:
-    radial-gradient(circle at 50% 44%, rgba(var(--accent-rgb,245,158,11), calc(var(--aura-int,0.25) * 0.82)) 0%, rgba(var(--accent-rgb,245,158,11), calc(var(--aura-int,0.25) * 0.24)) 38%, rgba(var(--bg-rgb), 0) 68%),
-    radial-gradient(circle at 84% 16%, rgba(var(--accent-hi-rgb,253,230,138), calc(var(--aura-int,0.25) * 0.36)) 0%, rgba(var(--bg-rgb), 0) 44%),
-    radial-gradient(circle at 18% 82%, rgba(var(--accent-lo-rgb,180,83,9), calc(var(--aura-int,0.25) * 0.42)) 0%, rgba(var(--bg-rgb), 0) 46%),
-    linear-gradient(180deg, rgba(var(--bg-rgb), 0.94) 0%, rgba(var(--bg-rgb), 1) 100%);
+#sheet-backdrop.is-home-bg-sheet #sheet-home-canvas{display:block}
+#sheet-backdrop.is-home-bg-sheet .sheet-top-fade{
+  background:linear-gradient(to bottom,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.98) 0%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.86) 54%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.38) 78%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0) 100%);
 }
-.sheet-home-motif{
-  background-image:
-    repeating-radial-gradient(circle at 50% 52%, transparent 0 18px, rgba(var(--accent-rgb,245,158,11), 0.58) 18px 19px);
-  mask-image:radial-gradient(circle at 50% 52%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 70%);
-  -webkit-mask-image:radial-gradient(circle at 50% 52%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 70%);
+#sheet-backdrop.is-home-bg-sheet .sheet-bottom-fade{
+  background:linear-gradient(to top,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.96) 0%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.80) 52%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0.34) 78%,
+    rgba(var(--home-bg-rgb, var(--bg-rgb)),0) 100%);
 }
-#sheet-backdrop.is-home-bg-sheet .sheet-home-bg{opacity:1}
-#sheet-backdrop.is-home-bg-sheet .sheet-home-motif{opacity:var(--motif-op,0.10)}
 /* Borderless Progressive-Fade Top & Bottom Gradient Layers (iOS black-translucent style scroll dissolve) */
 .sheet-top-fade{
   position:absolute;top:0;left:0;right:0;z-index:40;pointer-events:none;
@@ -2342,8 +2342,7 @@ html:not(.is-svg-lg) .lg-refract-bg.is-s3{
 
   <!-- Active Bubble Fullscreen Sheet (Borderless Progressive Fade + Title Inside Body, No X button) -->
   <div id="sheet-backdrop" class="hidden" style="opacity:0">
-    <div class="sheet-home-bg" aria-hidden="true"></div>
-    <div class="sheet-home-motif" aria-hidden="true"></div>
+    <canvas id="sheet-home-canvas" aria-hidden="true"></canvas>
     <div class="sheet-top-fade" aria-hidden="true"></div>
     <div class="sheet-bottom-fade" aria-hidden="true"></div>
     <div id="sheet-scroll" class="sheet-scroll">
@@ -2813,6 +2812,7 @@ function applyAppTheme(cfg){
   if(traceGlow) traceGlow.setAttribute('stroke', `rgba(${accRgb.join(',')},0.30)`);
 
   const baseHex = isDefStory ? '#0f0b0c' : thmMixHex('#060707', t.darker, t.greyLift / 100);
+  r.setProperty('--home-bg-rgb', thmHexToRgb(baseHex).join(','));
   activeTheme = {
     presetId: t.presetId, balance: t.balance,
     isDefaultStoryteller: isDefStory, baseHex,
@@ -3506,27 +3506,117 @@ function initHomeBubbleOptics(){
   };
   let curLensColorRgb = activeTheme.accRgb.slice();
 
+  function paintHomeBackdrop(ctx, W, H, dpr, tNow, lensRgb){
+    const cx = W * 0.5, cy = H * 0.5;
+    const th = activeTheme;
+    const lr = Math.round(lensRgb[0]), lg = Math.round(lensRgb[1]), lb = Math.round(lensRgb[2]);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = th.baseHex || '#0f0b0c';
+    ctx.fillRect(0, 0, W, H);
+
+    if(th.balance === 'layered'){
+      const [dr,dg,db] = th.darkRgb;
+      const bgG = ctx.createRadialGradient(cx, cy * 0.86, 18, cx, cy * 0.86, 290);
+      bgG.addColorStop(0, `rgba(${dr},${dg},${db},0.65)`);
+      bgG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bgG;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Lens Menu Color soft glow behind center
+    const inten = Math.max(0, Math.min(1, (th.intensity ?? 25) / 100));
+    if(inten > 0.005){
+      const spr = 0.55 + 0.58 * 0.95;
+      const orbR = 145 * spr;
+      const orbA = inten * 0.56;
+      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
+      rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
+      rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
+      rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Soft Secondary Corner Glint (White Pop / Layered / Coral & Marigold)
+    if((th.balance !== 'studio' || th.presetId === 'graphite_coral') && inten > 0.005){
+      const [r2,g2,b2] = th.acc2Rgb;
+      const sg = ctx.createRadialGradient(W * 0.85, H * 0.82, 0, W * 0.85, H * 0.82, 220);
+      sg.addColorStop(0, `rgba(${r2},${g2},${b2},${(inten * 0.24).toFixed(3)})`);
+      sg.addColorStop(1, `rgba(${r2},${g2},${b2},0)`);
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // +humbaprint Organic DNA / Fingerprint Contour Ridges
+    const t = (tNow || performance.now()) * 0.00045;
+    const mop = Math.max(0, Math.min(0.5, (th.motifOp ?? 10) / 100));
+    if(mop > 0.004){
+      const [wr,wg,wb] = th.inkRgb;
+      ctx.lineWidth = 1.15;
+      for(let k = 0; k < 11; k++){
+        const baseR = 46 + k * 28;
+        const fade = Math.max(0.12, 1 - k * 0.075);
+        ctx.strokeStyle = k % 3 === 0
+          ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
+          : `rgba(${wr},${wg},${wb},${(mop * fade * 0.55).toFixed(3)})`;
+        ctx.beginPath();
+        const segs = 84;
+        for(let s = 0; s <= segs; s++){
+          const a = (s / segs) * Math.PI * 2;
+          const wave = Math.sin(a * 3 + k * 0.55 + t * 0.9) * (6 + k * 1.1) + Math.cos(a * 2 - t * 0.6) * 5;
+          const px = cx + Math.cos(a) * (baseR + wave) * 0.88;
+          const py = cy + Math.sin(a) * (baseR + wave) * 1.18;
+          if(s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  window._paintHomeBackdrop = paintHomeBackdrop;
+
+  let sheetHomeBgRaf = 0;
+  let sheetHomeBgActive = false;
+  function renderSheetHomeBgFrame(tNow){
+    if(!sheetHomeBgActive){ sheetHomeBgRaf = 0; return; }
+    const bd = document.getElementById('sheet-backdrop');
+    const cv = document.getElementById('sheet-home-canvas');
+    if(!bd || !cv || !bd.classList.contains('is-home-bg-sheet')){
+      sheetHomeBgActive = false;
+      sheetHomeBgRaf = 0;
+      return;
+    }
+    const W = bd.clientWidth || window.innerWidth || 390;
+    const H = bd.clientHeight || window.innerHeight || 844;
+    const sdpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.max(1, Math.round(W * sdpr));
+    const ph = Math.max(1, Math.round(H * sdpr));
+    if(cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
+    const shCtx = cv.getContext('2d');
+    if(shCtx){
+      paintHomeBackdrop(shCtx, W, H, sdpr, tNow || performance.now(), activeTheme.accRgb);
+    }
+    sheetHomeBgRaf = requestAnimationFrame(renderSheetHomeBgFrame);
+  }
+  window.startSheetHomeBgLoop = () => {
+    sheetHomeBgActive = true;
+    if(!sheetHomeBgRaf){
+      renderSheetHomeBgFrame(performance.now());
+    }
+  };
+  window.stopSheetHomeBgLoop = () => {
+    sheetHomeBgActive = false;
+    if(sheetHomeBgRaf){ cancelAnimationFrame(sheetHomeBgRaf); sheetHomeBgRaf = 0; }
+  };
+
   homeGL = {
     render(list, lensR, tNow){
       if(activeSheet) return;
       resizeGL();
       const W = stageW, H = stageH, cx = W * 0.5, cy = H * 0.5;
       const th = activeTheme;
-      // 1. Paint themed base + optional layered grey vignette + Lens Aura + +humbaprint motif
-      sctx.save();
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sctx.fillStyle = th.baseHex || '#0f0b0c';
-      sctx.fillRect(0, 0, W, H);
-
-      if(th.balance === 'layered'){
-        const [dr,dg,db] = th.darkRgb;
-        const bgG = sctx.createRadialGradient(cx, cy * 0.86, 18, cx, cy * 0.86, 290);
-        bgG.addColorStop(0, `rgba(${dr},${dg},${db},0.65)`);
-        bgG.addColorStop(1, 'rgba(0,0,0,0)');
-        sctx.fillStyle = bgG;
-        sctx.fillRect(0, 0, W, H);
-      }
-
       const activeId = list[0]?.item?.id || 'add';
       const targetRgb = th.isDefaultStoryteller
         ? (HOME_MENU_COLORS[activeId] || th.accRgb)
@@ -3536,55 +3626,10 @@ function initHomeBubbleOptics(){
       curLensColorRgb[2] += (targetRgb[2] - curLensColorRgb[2]) * 0.10;
       const lr = Math.round(curLensColorRgb[0]), lg = Math.round(curLensColorRgb[1]), lb = Math.round(curLensColorRgb[2]);
 
-      // Lens Menu Color soft glow behind Center Lens
-      const inten = Math.max(0, Math.min(1, (th.intensity ?? 25) / 100));
-      if(inten > 0.005){
-        const spr = 0.55 + 0.58 * 0.95;
-        const orbR = 145 * spr;
-        const orbA = inten * 0.56;
-        const rg = sctx.createRadialGradient(cx, cy, 0, cx, cy, orbR);
-        rg.addColorStop(0, `rgba(${lr},${lg},${lb},${orbA.toFixed(3)})`);
-        rg.addColorStop(0.55, `rgba(${lr},${lg},${lb},${(orbA * 0.32).toFixed(3)})`);
-        rg.addColorStop(1, `rgba(${lr},${lg},${lb},0)`);
-        sctx.fillStyle = rg;
-        sctx.fillRect(0, 0, W, H);
-      }
-
-      // Soft Secondary Corner Glint (White Pop / Layered / Coral & Marigold)
-      if((th.balance !== 'studio' || th.presetId === 'graphite_coral') && inten > 0.005){
-        const [r2,g2,b2] = th.acc2Rgb;
-        const sg = sctx.createRadialGradient(W * 0.85, H * 0.82, 0, W * 0.85, H * 0.82, 220);
-        sg.addColorStop(0, `rgba(${r2},${g2},${b2},${(inten * 0.24).toFixed(3)})`);
-        sg.addColorStop(1, `rgba(${r2},${g2},${b2},0)`);
-        sctx.fillStyle = sg;
-        sctx.fillRect(0, 0, W, H);
-      }
-
-      // +humbaprint Organic DNA / Fingerprint Contour Ridges
-      const t = (tNow || performance.now()) * 0.00045;
-      const mop = Math.max(0, Math.min(0.5, (th.motifOp ?? 10) / 100));
-      if(mop > 0.004){
-        const [wr,wg,wb] = th.inkRgb;
-        sctx.lineWidth = 1.15;
-        for(let k = 0; k < 11; k++){
-          const baseR = 46 + k * 28;
-          const fade = Math.max(0.12, 1 - k * 0.075);
-          sctx.strokeStyle = k % 3 === 0
-            ? `rgba(${lr},${lg},${lb},${(mop * fade * 0.95).toFixed(3)})`
-            : `rgba(${wr},${wg},${wb},${(mop * fade * 0.55).toFixed(3)})`;
-          sctx.beginPath();
-          const segs = 84;
-          for(let s = 0; s <= segs; s++){
-            const a = (s / segs) * Math.PI * 2;
-            const wave = Math.sin(a * 3 + k * 0.55 + t * 0.9) * (6 + k * 1.1) + Math.cos(a * 2 - t * 0.6) * 5;
-            const px = cx + Math.cos(a) * (baseR + wave) * 0.88;
-            const py = cy + Math.sin(a) * (baseR + wave) * 1.18;
-            if(s === 0) sctx.moveTo(px, py); else sctx.lineTo(px, py);
-          }
-          sctx.closePath();
-          sctx.stroke();
-        }
-      }
+      // 1. Paint exact shared themed Home backdrop (base + aura + +humbaprint contour ridges)
+      paintHomeBackdrop(sctx, W, H, dpr, tNow, [lr, lg, lb]);
+      sctx.save();
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       sctx.textAlign = 'center';
       sctx.textBaseline = 'top';
@@ -6530,7 +6575,7 @@ function closeSheet(){
   morph.style.transition = 'transform 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease';
   morph.style.transform = `translate(-50%,-50%) scale(${c?.scale || 1})`;
 
-  setTimeout(()=>{ sheet.classList.add('hidden'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; hpSub = null; shootSelectedId = null; closeHpRegenModal(); syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
+  setTimeout(()=>{ if(typeof stopSheetHomeBgLoop==='function') stopSheetHomeBgLoop(); sheet.classList.add('hidden'); sheet.classList.remove('is-home-bg-sheet'); morph.style.opacity = '0'; activeSheet = null; settingsSub = null; hpSub = null; shootSelectedId = null; closeHpRegenModal(); syncHomeIncompleteNote(); buildHoneycomb(); }, 220);
   setTimeout(()=>{ morph.style.display = 'none'; }, 370);
 }
 $('#sheet-close-btn')?.addEventListener('click', closeSheet);
@@ -10288,6 +10333,8 @@ function renderSheet(){
   if(sheetBd){
     const useHomeBg = (activeSheet === 'ideas' || activeSheet === 'platform' || (activeSheet === 'shoot' && !shootSelectedId));
     sheetBd.classList.toggle('is-home-bg-sheet', useHomeBg);
+    if(useHomeBg && typeof startSheetHomeBgLoop === 'function') startSheetHomeBgLoop();
+    else if(typeof stopSheetHomeBgLoop === 'function') stopSheetHomeBgLoop();
   }
   right.innerHTML = '';
   const _backBtn = $('#sheet-back-btn');
