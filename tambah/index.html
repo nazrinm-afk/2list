@@ -1011,16 +1011,32 @@ html:not(.is-svg-lg) .lg-car-card.is-center .lg-refract-bg.is-s3{
   position:relative;border-radius:14px;overflow:visible;
   touch-action:pan-y;
 }
-.vcard-swipe .vault-action-bg{border-radius:14px;overflow:hidden}
-.vcard-swipe .vault-act-btn{width:var(--swipe-fill, 76px)}
-.vcard-swipe .vault-act-edit{padding-right:14px!important;border-radius:14px 0 0 14px!important}
-.vcard-swipe .vault-act-del{padding-left:14px!important;border-radius:0 14px 14px 0!important}
+.vcard-swipe .vault-action-bg{
+  border-radius:14px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#fff,#fff), var(--card-mask, linear-gradient(#fff,#fff));
+  -webkit-mask-size:100% 100%, 100% 100%;
+  -webkit-mask-position:0 0, var(--swipe-dx, 0px) 0px;
+  -webkit-mask-repeat:no-repeat, no-repeat;
+  -webkit-mask-composite:xor;
+  mask-image:linear-gradient(#fff,#fff), var(--card-mask, linear-gradient(#fff,#fff));
+  mask-size:100% 100%, 100% 100%;
+  mask-position:0 0, var(--swipe-dx, 0px) 0px;
+  mask-repeat:no-repeat, no-repeat;
+  mask-composite:exclude;
+  transition:opacity .15s ease, -webkit-mask-position .22s cubic-bezier(0.22,1,0.36,1), mask-position .22s cubic-bezier(0.22,1,0.36,1);
+}
+.vcard-swipe.is-x-dragging .vault-action-bg{transition:opacity .15s ease!important}
+.vcard-swipe .vault-act-btn{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit!important;
+}
+.vcard-swipe .vault-act-edit{justify-content:flex-start;padding-left:21px!important}
+.vcard-swipe .vault-act-del{justify-content:flex-end;padding-right:21px!important}
 .vcard{
   position:relative;z-index:2;width:100%;aspect-ratio:328 / 420;
   border-radius:14px;padding:15px 14px;
   display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;
   border:none;font-family:inherit;overflow:hidden;
-  transition:transform .24s cubic-bezier(0.22,1,0.36,1);
+  transition:transform .22s cubic-bezier(0.22,1,0.36,1);
   will-change:transform;
 }
 .vcard-content{
@@ -1048,9 +1064,6 @@ html:not(.is-svg-lg) .lg-car-card.is-center .lg-refract-bg.is-s3{
   box-shadow:
     0 12px 28px rgba(0,0,0,0.38),
     inset 0 1px 0 rgba(255,255,255,0.06);
-}
-.vcard-swipe.is-swiping .vcard.is-glass-draft{
-  background:linear-gradient(148deg, rgba(255,255,255,0.08), rgba(var(--bg-rgb),0.84) 100%);
 }
 .vcard.is-glass-draft::before{
   content:"";position:absolute;top:0;left:14%;right:14%;height:1px;pointer-events:none;z-index:2;
@@ -1093,10 +1106,26 @@ html:not(.is-svg-lg) .lg-car-card.is-center .lg-refract-bg.is-s3{
   transition:transform .42s cubic-bezier(0.19,1,0.22,1), opacity .32s ease, filter .32s ease;
 }
 .lg-car-card.is-dragging,.lg-car-card.is-wrapping{transition:none!important}
-.lg-car-card .vault-action-bg{border-radius:22px;overflow:hidden}
-.lg-car-card .vault-act-btn{width:var(--swipe-fill, 90px)}
-.lg-car-card .vault-act-edit{padding-right:22px!important;border-radius:22px 0 0 22px!important}
-.lg-car-card .vault-act-del{padding-left:22px!important;border-radius:0 22px 22px 0!important}
+.lg-car-card .vault-action-bg{
+  border-radius:22px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#fff,#fff), var(--card-mask, linear-gradient(#fff,#fff));
+  -webkit-mask-size:100% 100%, 100% 100%;
+  -webkit-mask-position:0 0, var(--swipe-dx, 0px) 0px;
+  -webkit-mask-repeat:no-repeat, no-repeat;
+  -webkit-mask-composite:xor;
+  mask-image:linear-gradient(#fff,#fff), var(--card-mask, linear-gradient(#fff,#fff));
+  mask-size:100% 100%, 100% 100%;
+  mask-position:0 0, var(--swipe-dx, 0px) 0px;
+  mask-repeat:no-repeat, no-repeat;
+  mask-composite:exclude;
+  transition:opacity .15s ease, -webkit-mask-position .22s cubic-bezier(0.22,1,0.36,1), mask-position .22s cubic-bezier(0.22,1,0.36,1);
+}
+.lg-car-card.is-x-dragging .vault-action-bg{transition:opacity .15s ease!important}
+.lg-car-card .vault-act-btn{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit!important;
+}
+.lg-car-card .vault-act-edit{justify-content:flex-start;padding-left:24px!important}
+.lg-car-card .vault-act-del{justify-content:flex-end;padding-right:24px!important}
 .lg-car-fg{
   position:relative;z-index:2;width:100%;height:100%;
   border-radius:22px;padding:18px 20px;overflow:hidden;
@@ -1117,7 +1146,10 @@ html:not(.is-svg-lg) .lg-car-card.is-center .lg-refract-bg.is-s3{
     inset 0 1px 0 rgba(255,255,255,0.08);
 }
 .lg-car-card.is-swiping .lg-car-fg{
-  background:linear-gradient(148deg, rgba(255,255,255,0.08), rgba(var(--bg-rgb),0.84) 100%);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,0.48),
+    0 0 24px rgba(0,0,0,0.36),
+    inset 0 1px 0 rgba(255,255,255,0.09);
 }
 .lg-car-fg::before{
   content:"";position:absolute;top:0;left:14%;right:14%;height:1px;pointer-events:none;z-index:2;
@@ -9971,6 +10003,17 @@ function renderListPrompt(text, maxChars){
   cut = cut.replace(/[,.;:!?…\s]+$/,'');
   return `${esc(cut)}<span class="prompt-more"> ... More</span>`;
 }
+function setSwipeCardMask(el, radius){
+  if(!el) return;
+  const w = Math.max(1, Math.round(el.offsetWidth || 340));
+  const h = Math.max(1, Math.round(el.offsetHeight || 170));
+  const r = Math.min(radius, Math.floor(Math.min(w, h) / 2));
+  const key = `${w}x${h}r${r}`;
+  if(el._maskKey === key) return;
+  el._maskKey = key;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><rect width='${w}' height='${h}' rx='${r}' ry='${r}' fill='#fff'/></svg>`;
+  el.style.setProperty('--card-mask', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+}
 function listSwipeBgHtml(id, isComplete, editSvg, delSvg){
   if(isComplete){
     return `<div class="vault-action-bg">
@@ -10019,8 +10062,8 @@ function initListCarousel(stageEl, list, mode){
     if(!horizOpen) return;
     const card = stageEl.querySelector(`.lg-car-card[data-cidx="${horizOpen.idx}"]`);
     if(card){
-      card.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
-      card.style.removeProperty('--swipe-fill');
+      card.classList.remove('is-swiping','is-swipe-left','is-swipe-right','is-x-dragging');
+      card.style.setProperty('--swipe-dx', '0px');
       const fg = card.querySelector('.lg-car-fg');
       if(fg){ fg.style.transition = ''; fg.style.transform = 'translateX(0px)'; }
     }
@@ -10095,7 +10138,9 @@ function initListCarousel(stageEl, list, mode){
       const baseOff = (horizOpen && horizOpen.idx === targetIdx) ? (horizOpen.dir === 'right' ? 68 : -68) : 0;
       const clamped = Math.max(minX, Math.min(maxX, baseOff + dx));
       const fg = targetCard.querySelector('.lg-car-fg');
-      targetCard.style.setProperty('--swipe-fill', `${Math.min(110, Math.abs(clamped) + 22).toFixed(1)}px`);
+      setSwipeCardMask(targetCard, 22);
+      targetCard.classList.add('is-x-dragging');
+      targetCard.style.setProperty('--swipe-dx', `${clamped.toFixed(1)}px`);
       targetCard.classList.toggle('is-swiping', Math.abs(clamped) > 4);
       targetCard.classList.toggle('is-swipe-right', clamped > 4);
       targetCard.classList.toggle('is-swipe-left', clamped < -4);
@@ -10120,24 +10165,27 @@ function initListCarousel(stageEl, list, mode){
       const baseOff = (horizOpen && horizOpen.idx === targetIdx) ? (horizOpen.dir === 'right' ? 68 : -68) : 0;
       const finalX = Math.max(-76, Math.min(isComp ? 76 : 0, baseOff + dx));
       const fg = targetCard.querySelector('.lg-car-fg');
+      targetCard.classList.remove('is-x-dragging');
       if(fg) fg.style.transition = '';
       if(isComp && finalX > 42){
         closeHoriz();
-        targetCard.style.setProperty('--swipe-fill', '90px');
+        setSwipeCardMask(targetCard, 22);
+        targetCard.style.setProperty('--swipe-dx', '68px');
         targetCard.classList.add('is-swiping','is-swipe-right');
         targetCard.classList.remove('is-swipe-left');
         if(fg) fg.style.transform = 'translateX(68px)';
         horizOpen = { idx: targetIdx, dir:'right' };
       } else if(finalX < -42){
         closeHoriz();
-        targetCard.style.setProperty('--swipe-fill', '90px');
+        setSwipeCardMask(targetCard, 22);
+        targetCard.style.setProperty('--swipe-dx', '-68px');
         targetCard.classList.add('is-swiping','is-swipe-left');
         targetCard.classList.remove('is-swipe-right');
         if(fg) fg.style.transform = 'translateX(-68px)';
         horizOpen = { idx: targetIdx, dir:'left' };
       } else {
         targetCard.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
-        targetCard.style.removeProperty('--swipe-fill');
+        targetCard.style.setProperty('--swipe-dx', '0px');
         if(fg) fg.style.transform = 'translateX(0px)';
         if(horizOpen && horizOpen.idx === targetIdx) horizOpen = null;
       }
@@ -10197,8 +10245,8 @@ function initStyle2RowSwipe(list){
   const resetPair = pairEl => {
     if(!pairEl) return;
     pairEl.querySelectorAll('.vcard-swipe').forEach(s => {
-      s.classList.remove('is-swiping','is-swipe-left','is-swipe-right');
-      s.style.removeProperty('--swipe-fill');
+      s.classList.remove('is-swiping','is-swipe-left','is-swipe-right','is-x-dragging');
+      s.style.setProperty('--swipe-dx', '0px');
       const fg = s.querySelector('.vcard');
       if(fg){ fg.style.transition = ''; fg.style.transform = 'translateX(0px)'; }
     });
@@ -10225,7 +10273,9 @@ function initStyle2RowSwipe(list){
       const minX = -(openPx + 12), maxX = isComp ? (openPx + 12) : 0;
       const base = (openState && openState.rowEl === slot) ? (openState.dir === 'right' ? openPx : -openPx) : 0;
       const clamped = Math.max(minX, Math.min(maxX, base + dx));
-      slot.style.setProperty('--swipe-fill', `${Math.min(90, Math.abs(clamped) + 14).toFixed(1)}px`);
+      setSwipeCardMask(slot, 14);
+      slot.classList.add('is-x-dragging');
+      slot.style.setProperty('--swipe-dx', `${clamped.toFixed(1)}px`);
       slot.classList.toggle('is-swiping', Math.abs(clamped) > 4);
       slot.classList.toggle('is-swipe-right', clamped > 4);
       slot.classList.toggle('is-swipe-left', clamped < -4);
@@ -10239,18 +10289,21 @@ function initStyle2RowSwipe(list){
       const minX = -(openPx + 12), maxX = isComp ? (openPx + 12) : 0;
       const base = (openState && openState.rowEl === slot) ? (openState.dir === 'right' ? openPx : -openPx) : 0;
       const finalX = Math.max(minX, Math.min(maxX, base + dx));
+      slot.classList.remove('is-x-dragging');
       suppressVaultClick = true; setTimeout(() => { suppressVaultClick = false; }, 220);
       if(isComp && finalX > openPx * 0.54){
         const couple = (col === 0);
         resetPair(pairEl);
-        slot.style.setProperty('--swipe-fill', '76px');
+        setSwipeCardMask(slot, 14);
+        slot.style.setProperty('--swipe-dx', '62px');
         slot.classList.add('is-swiping','is-swipe-right');
         setPairShift(slot, couple ? siblingSlot : null, openPx, false);
         openState = { rowEl: slot, pairEl, dir:'right' };
       } else if(finalX < -openPx * 0.54){
         const couple = (col === 1);
         resetPair(pairEl);
-        slot.style.setProperty('--swipe-fill', '76px');
+        setSwipeCardMask(slot, 14);
+        slot.style.setProperty('--swipe-dx', '-62px');
         slot.classList.add('is-swiping','is-swipe-left');
         setPairShift(slot, couple ? siblingSlot : null, -openPx, false);
         openState = { rowEl: slot, pairEl, dir:'left' };
