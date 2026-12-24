@@ -1919,6 +1919,7 @@ html.is-standalone-pwa .sheet-scroll{
 /* === Traditional +humbaprint Display List & Focused Sub-Pages === */
 .hp-ml-line{margin:0 0 14px;font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hp-ml-line strong{color:rgba(247,244,240,0.9);font-weight:700}
+.hp-missing-note{margin:-8px 0 14px;font-size:11.5px;font-weight:650;color:#fde68a;opacity:0.88;line-height:1.4}
 .hp-list-group{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .hp-setting-row{
   width:100%;border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
@@ -1929,7 +1930,8 @@ html.is-standalone-pwa .sheet-scroll{
 }
 .hp-setting-row:active{background:rgba(255,255,255,0.05)!important}
 .hp-sr-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
-.hp-sr-title{font-size:12px;font-weight:650;letter-spacing:0.01em;color:var(--muted)}
+.hp-sr-title{font-size:12px;font-weight:650;letter-spacing:0.01em;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.hp-sr-dot{width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 8px rgba(245,158,11,0.65);flex-shrink:0}
 .hp-sr-val{font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);word-wrap:break-word}
 .hp-sr-val.is-empty{color:rgba(255,255,255,0.34);font-style:italic;font-weight:500}
 .hp-sr-sub{font-size:13px;font-weight:500;line-height:1.38;color:rgba(247,244,240,0.68);margin-top:2px;word-wrap:break-word}
@@ -4678,14 +4680,19 @@ function openVoiceQuickPopup(){
 }
 let bcState = { plat:'TikTok', dur:'30s', style:'On Camera', isReview:false };
 let bcTitleTimer = null, bcTitleReqSeq = 0, bcTitleLastText = '', bcTitleManual = false;
+function clampIdeaTitle(rawStr){
+  const s = String(rawStr || '').replace(/^["'“”*#\s]+|["'“”*\s]+$/g, '').replace(/^title\s*:\s*/i, '').replace(/[.!?,;:]+$/g, '').trim();
+  const words = s.split(/\s+/).filter(Boolean).slice(0, 4);
+  return words.join(' ');
+}
 async function generateAutoTitle(rawText){
   const clean = String(rawText || '').trim();
-  if(clean.length < 10) return '';
+  if(clean.length < 6) return '';
   try{
     const {text} = await geminiGenerate([{
-      text:`Summarize this short-form video idea into ONE crisp, natural title (max 8-9 words) in the EXACT same language/register the user wrote (Malay, Manglish, or English). Keep specific brand or product names exact (e.g. Head & Shoulders). Return ONLY the plain title text — no quotes, no markdown, no "Title:" prefix.\n\nIDEA:\n${clean}`
-    }], {useSearch:false, maxTokens:48});
-    return String(text || '').replace(/^["'“”*#\s]+|["'“”*\s]+$/g, '').replace(/^title\s*:\s*/i, '').split('\n')[0].trim();
+      text:`Turn this video idea into a super short 2 to 4 word Idea ID title ONLY (strictly 2-4 words, never a full sentence) in the same language (Malay, Manglish, or English). Example: "esok rasa nak try tambah sambal udang pula, rasa-rasa laku keras tak, korang?" -> "Tambah Sambal Udang". Keep exact product/brand names. Return ONLY the 2-4 word title — no quotes, no punctuation, no markdown.\n\nIDEA:\n${clean}`
+    }], {useSearch:false, maxTokens:32});
+    return clampIdeaTitle(String(text || '').split('\n')[0]);
   }catch{
     return '';
   }
@@ -4912,20 +4919,31 @@ function cdCubicBezier(x1, y1, x2, y2, x){
 function extractSmartTitle(text){
   const raw = String(text || '').replace(/\r/g, '').trim();
   if(!raw) return '';
+  const toTitle = str => {
+    const words = str.split(/\s+/).filter(Boolean).slice(0, 4);
+    return words.map(w => (/^[A-Z0-9&+]{2,}$/.test(w) ? w : (w.charAt(0).toUpperCase() + w.slice(1)))).join(' ');
+  };
   const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
   if(lines.length >= 2){
     const firstClean = lines[0].replace(/^[•\-*]\s+/, '').trim();
     const words = firstClean.split(/\s+/).filter(Boolean);
-    if(firstClean && words.length <= 7 && firstClean.length <= 50 && !/[.!?]$/.test(firstClean)){
-      return firstClean;
+    if(firstClean && words.length >= 1 && words.length <= 4 && firstClean.length <= 36 && !/[.!?]$/.test(firstClean)){
+      return toTitle(firstClean);
     }
   }
   const intent = raw.match(/(?:make a video about|video about|talk about|content about|cerita pasal|buat video pasal|video pasal|tentang|pasal)\s+([^.!?\n,]{2,44})/i);
-  if(intent && intent[1]) return intent[1].replace(/\s+/g, ' ').trim();
-  const cleaned = raw.replace(/^[•\-*]\s+/, '')
-    .replace(/^(?:okay|ok|so|um|uh|eh|actually|basically|i want to|i wanna|aku nak|saya nak)[,\s]+/i, '')
-    .trim();
-  return cleaned.split(/\s+/).slice(0, 5).join(' ');
+  let cand = (intent && intent[1]) ? intent[1] : raw.split('\n')[0];
+  cand = cand.replace(/^[•\-*]\s+/, '').trim();
+  cand = cand.split(/[,?!;]/)[0].replace(/\s+(?:pula|pulak|korang|tau|gak|ni|tu|je|jer|lah|la|eh|kan|kot|pun|saja|sahaja)\b.*$/i, '').trim();
+  let prev = '';
+  const prefixRe = /^(?:okay|ok|so|um|uh|eh|actually|basically|esok|hari ni|harini|tadi|semalam|kalau|rasa nak try|rasa nak|nak try|nak buat|aku rasa|saya rasa|aku perasan|saya perasan|aku nak|saya nak|i want to|i wanna|we should|let's|lets|jom|apa kata|try)\s+/i;
+  while(cand !== prev && prefixRe.test(cand)){
+    prev = cand;
+    cand = cand.replace(prefixRe, '').trim();
+  }
+  cand = cand.replace(/[.!?,;:]+$/g, '').trim();
+  if(!cand) cand = raw.replace(/^[•\-*]\s+/, '').trim();
+  return toTitle(cand);
 }
 function cdGetEquippedPersonas(){
   const hp = space?.humbaprint || {};
@@ -6199,7 +6217,7 @@ function expandBubble(c){
 
   if(c.item.id === 'vo'){ activeSheet = 'add'; captureMode = 'vo'; }
   else if(c.item.group === 'platform'){ activeSheet = 'platform'; activePlatform = c.item.label; capturePlatform = c.item.label; }
-  else { activeSheet = c.item.id; if(c.item.id==='add') captureMode = 'idea'; }
+  else { activeSheet = c.item.id; if(c.item.id==='add') captureMode = 'idea'; if(c.item.id==='shoot') shootSelectedId = null; }
 
   renderSheet();
   document.documentElement.classList.add('is-in-menu');
@@ -9760,17 +9778,17 @@ function renderSheet(){
     if(ideaStageTab==='direction') initSlidingToggles();
   } else if(activeSheet === 'shoot'){
     const backBtn = $('#sheet-back-btn');
-    const it = shootSelectedId ? space.items.find(x=>x.id===shootSelectedId) : null;
-    if(shootSelectedId && !it){ shootSelectedId = null; }
+    let it = shootSelectedId ? space.items.find(x=>x.id===shootSelectedId) : null;
+    if(shootSelectedId && (!it || !isIdeaT4Complete(it))){ shootSelectedId = null; it = null; }
     if(!it){
       if(backBtn){ backBtn.classList.add('hidden'); backBtn.onclick = null; }
-      ey.textContent = 'ON-SET SHOTLIST';
+      ey.textContent = '';
       ti.textContent = 'Shoot';
       if(!space.items.length){
         body.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px"><p class="sub">No videos in Deck yet. Create &amp; finish a script in <strong>Deck</strong> or <strong>Create</strong> first.</p></div>`;
       } else {
-        body.innerHTML = space.items.map((x, idx) => {
-          const isReady = Boolean(x.hook || x.body);
+        body.innerHTML = space.items.map(x => {
+          const isReady = isIdeaT4Complete(x);
           const isSaved = Boolean(isReady && x.shootSaved && Array.isArray(x.shots) && x.shots.length);
           const doneCnt = Array.isArray(x.shots) ? x.shots.filter(s=>s.done).length : 0;
           const badge = !isReady
@@ -9780,10 +9798,10 @@ function renderSheet(){
                 : `<span style="font-size:11px;font-weight:750;color:var(--accent)">✨ Tap to generate shots</span>`);
           return `<button type="button" class="idea-card" data-act="${isReady?'shoot-select-video':'shoot-open-incomplete'}" data-id="${esc(x.id)}" style="width:100%;text-align:left;${isReady?'':'opacity:0.58'}">
             <div class="row-between">
-              <span class="eyebrow" style="color:var(--muted)">Video ${idx+1} · ${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
+              <span class="eyebrow" style="color:var(--muted)">${esc(x.platform)} · ${esc(x.targetDuration||'60s')}</span>
               ${badge}
             </div>
-            <div class="idea-title">${esc(x.title || x.raw || (x.story||'').slice(0,60) || 'Untitled')}</div>
+            <div class="idea-title">${esc(x.title || x.raw || (x.story||'').slice(0,40) || 'Untitled')}</div>
           </button>`;
         }).join('');
       }
@@ -9793,7 +9811,7 @@ function renderSheet(){
         backBtn.classList.remove('hidden');
         backBtn.onclick = () => { shootSelectedId = null; renderSheet(); };
       }
-      ey.textContent = `${it.platform} · ${it.targetDuration||'60s'} · ON-SET`;
+      ey.textContent = `${it.platform} · ${it.targetDuration||'60s'}`;
       ti.textContent = it.title || it.raw || (it.story||'').slice(0,60) || 'Untitled';
       if(it.hook || it.body) right.innerHTML = `<button type="button" class="primary" style="min-height:34px;padding:6px 12px;font-size:12px" data-act="open-read">👁️ Read</button>`;
       const done = (it.shots||[]).filter(s=>s.done).length;
@@ -9897,14 +9915,21 @@ function renderSheet(){
       const audLoc = hp.targetScope === 'global' ? 'Global' : `Local (${hp.location || detectDefaultLocation()})`;
       const ageLo = Math.max(18, Math.min(80, Number(hp.ageMin) || 18));
       const ageHi = Math.max(ageLo, Math.min(80, Number(hp.ageMax) || 45));
+      const [pId, pSoul, pTarget, pDna] = hpProg.pillars;
+      const missingPillars = [
+        !pId ? 'Identity (account / niche)' : '',
+        !pSoul ? 'Soul (topic + 2+ Gene Pool words)' : '',
+        !pTarget ? 'Target (Language / Guardrails / Default CTA)' : '',
+        !pDna ? 'Voice DNA (upload 1 clip or finish 3 scripts)' : ''
+      ].filter(Boolean);
       const rows = [
-        { id:'identity', title:'Identity', val: identityTop, sub: (hp.niche||'').trim(), empty:'Set account, persona & content about' },
-        { id:'pool', title:'Gene Pool', val: (hp.pool||[]).join(' · '), empty:'Pick flavor words' },
-        { id:'voice', title:'Voice & Inspo', val: voiceParts.join(' · '), empty:'Add account or upload clip' },
-        { id:'lang', title:'Language & Guardrails', val: langParts.join(' · '), empty:'Auto-detect language' },
+        { id:'identity', title:'Identity', val: identityTop, sub: (hp.niche||'').trim(), empty:'Set account, persona & content about', needsFill: !pId || (!pSoul && !hp.niche?.trim() && !hp.coreTopics?.trim()) },
+        { id:'pool', title:'Gene Pool', val: (hp.pool||[]).join(' · '), empty:'Pick flavor words', needsFill: !pSoul && (hp.pool||[]).length < 2 },
+        { id:'voice', title:'Voice & Inspo', val: voiceParts.join(' · '), empty:'Upload 1 clip or finish 3 scripts', needsFill: !pDna },
+        { id:'lang', title:'Language & Guardrails', val: langParts.join(' · '), empty:'Auto-detect language', needsFill: !pTarget },
         { id:'target', title:'Target Audience', val: `${audLoc} · ${ageLo}–${ageHi} · ${GENDER_LABELS[hp.gender] || 'All'}` },
         { id:'defaults', title:'Content Defaults', val: `${SELL_LABELS[hp.sellingStyle||'soft']} · ${HOOK_LABELS[hp.hookVibe||'auto']} · ${hp.defaultDuration||'60s'} · ${REV_LABELS[hp.reviewPlacement||'middle']} · ${RHYTHM_LABELS[Number(hp.weeklyRhythm)||3]||'3×/wk'}` },
-        { id:'cta', title:'Default CTA', val: (hp.defaultCta||'').trim(), empty:'Uses persona signature CTA' }
+        { id:'cta', title:'Default CTA', val: (hp.defaultCta||'').trim(), empty:'Uses persona signature CTA', needsFill: !pTarget && !hp.defaultCta?.trim() }
       ];
       const chevSvg = `<svg class="hp-sr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
       body.innerHTML = `
@@ -9912,11 +9937,12 @@ function renderSheet(){
           <span>Module Learning: <strong>${lr.completedScripts||0} scripts · ${lr.totalHooksPicked||0} hooks</strong>${topHook?` · Top: ${esc(topHook[0])}`:''}</span>
           ${(lr.completedScripts || lr.totalHooksPicked || (lr.editLessons||[]).length) ? `<button type="button" class="text-btn" data-act="reset-learning" style="font-size:11px;padding:0;min-height:0;color:var(--muted)">Reset AI</button>` : ''}
         </div>
+        ${missingPillars.length ? `<p class="hp-missing-note">Missing: ${esc(missingPillars.join(' · '))}</p>` : ''}
         <div class="hp-list-group">
           ${rows.map(r => `
             <button type="button" class="hp-setting-row" data-hp-open="${r.id}">
               <span class="hp-sr-body">
-                <span class="hp-sr-title">${esc(r.title)}</span>
+                <span class="hp-sr-title">${esc(r.title)}${r.needsFill ? '<span class="hp-sr-dot" aria-label="Incomplete"></span>' : ''}</span>
                 <span class="hp-sr-val ${r.val?'':'is-empty'}">${esc(r.val || r.empty)}</span>
                 ${r.sub ? `<span class="hp-sr-sub">${esc(r.sub)}</span>` : ''}
               </span>
@@ -11128,12 +11154,32 @@ document.addEventListener('click', async e=>{
     if(!entry) return;
     let it = entry.linkedItemId ? space.items.find(x=>x.id===entry.linkedItemId) : null;
     if(!it){
-      it = createItem({raw:entry.idea, title:entry.idea, mode:'idea', platform:'TikTok'});
+      const shortTitle = extractSmartTitle(entry.idea) || 'New Idea';
+      it = createItem({raw:'', story:entry.idea, title:shortTitle, mode:'idea', platform:'TikTok'});
       space.items.unshift(it);
       entry.linkedItemId = it.id;
       saveSpace(space);
+      generateAutoTitle(entry.idea).then(aiT => {
+        if(!aiT || !it) return;
+        if(cdItem && cdItem.id === it.id && cdTitleManual) return;
+        it.title = aiT;
+        saveSpace(space);
+        if(cueDeckOpen && cdItem && cdItem.id === it.id){
+          cdSyncTitles();
+          const tIn = $('#cd-title-in');
+          if(tIn && !cdTypeTimer) tIn.value = aiT;
+        }
+      }).catch(()=>{});
     }
     selectedIdeaId = it.id;
+    if(isIdeaT4Complete(it)){
+      openReadMode();
+      return;
+    }
+    if(typeof openCueDeckForItem === 'function'){
+      openCueDeckForItem(it);
+      return;
+    }
     ideaStageTab = (it.hook || it.body) ? 'script' : 'story';
     activeSheet = 'idea-detail';
     renderSheet();
