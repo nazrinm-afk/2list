@@ -39,3 +39,9 @@ Whenever the user mentions **"Liquid Glass"** anywhere in this workspace (`2List
 ### 2. Full-Screen iPhone Standalone PWA Dimensions (Match `2List`)
 - **NEVER** set `height: 100%`, `overflow: hidden`, or `height: var(--visual-height)` on `html`, `body`, `#app`, or `#sheet-backdrop` — on iOS `black-translucent` standalone PWAs this shrinks the viewport by ~59px and leaves a dead black bar at the bottom.
 - Always use `min-height: 100%; min-height: 100dvh;` on `html, body`, and `height: 100dvh; min-height: 100vh;` on top-level full-screen shells (`#app`, `#sheet-backdrop`). Reserve `--visual-height` strictly for keyboard-aware `dialog` `max-height`.
+
+---
+
+## Behavioral Rule — Verify Live UI Before Instructing
+- Never guess menu names, button labels, URLs, or disabled/enabled states from memory for **any** app or web console — including Google sister products (**Antigravity App**, **Google Cloud Console**, **Google AI Studio**, **Gemini**) as well as **GitHub**, **Netlify**, **`+humba`**, and **`2List`**.
+- **Always verify first**: inspect live `index.html` for own apps, read `antigravity-guide` / live `antigravity.google/docs/*.md` for Antigravity, and use `search_web` for Google Cloud Console / AI Studio / external web consoles before giving step-by-step instructions. If uncertain, say so upfront instead of guessing.
