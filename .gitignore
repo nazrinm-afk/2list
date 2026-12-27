@@ -1,4 +1,12 @@
 .cloudflared_bin
 .DS_Store
+.env
+.env.*
+node_modules/
+*.pdf
+*.m4a
+*.mp4
+*.MP4
+*.mov
 *.xlsx
 !ANGGUN S4.xlsx
