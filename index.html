@@ -1442,7 +1442,7 @@ class SheetsAdapter {
   resolve(id,token,choice){return this.call('resolveConflict',id,token,choice);}
 }
 
-const DEFAULT_GEMINI_KEY = atob('QVEuQWI4Uk42S2hOWjA2MG40Ui1pMjNsN2FZaFhiMmdnbHVjN0w1NmNQcS0xbnhEb2NQZmc=');
+const DEFAULT_GEMINI_KEY = '';
 
 function buildGeminiPrompt(project, options) {
   const key = String(options.target || '');
@@ -4579,10 +4579,6 @@ async function ensureSeedProjects(){
   const existingScripts = (existingProj?.scripts && Object.keys(existingProj.scripts).length)
     ? existingProj.scripts
     : (p?.scripts && Object.keys(p.scripts).length ? p.scripts : null);
-
-  if(!safeStorage.getItem('rs:gemini_api_key')){
-    safeStorage.setItem('rs:gemini_api_key', DEFAULT_GEMINI_KEY);
-  }
 
   if(storedSeedVer!==currentSeedVer){
    safeStorage.removeItem('rs:draft:local:anggun-s4');
